@@ -1,0 +1,96 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isKiitStudent() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.matches('^[A-Za-z0-9._%+-]+@kiit\\.ac\\.in$');
+    }
+
+    function roleOf(uid) {
+      return exists(/databases/$(database)/documents/userRoles/$(uid))
+        ? get(/databases/$(database)/documents/userRoles/$(uid)).data.role
+        : 'guest';
+    }
+
+    function isAdmin() {
+      return isKiitStudent() && roleOf(request.auth.uid) == 'admin';
+    }
+
+    function owns(uid) {
+      return isKiitStudent() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'updatedAt'
+        ])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email;
+      allow delete: if isAdmin();
+    }
+
+    match /userRoles/{uid} {
+      allow get: if owns(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'role', 'updatedAt', 'updatedBy'])
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['guest', 'member', 'admin'];
+      allow delete: if isAdmin();
+    }
+
+    match /weeks/{weekId} {
+      allow read: if isKiitStudent()
+        && (resource.data.published == true || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /questions/{questionId} {
+      allow read: if isKiitStudent()
+        && (resource.data.published == true || isAdmin());
+      allow write: if isAdmin();
+
+      match /testCases/{testCaseId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    match /attempts/{attemptId} {
+      allow create: if owns(request.resource.data.uid);
+      allow read: if owns(resource.data.uid) || isAdmin();
+      allow update, delete: if owns(resource.data.uid) || isAdmin();
+    }
+
+    match /submissions/{submissionId} {
+      allow create: if owns(request.resource.data.uid)
+        && request.resource.data.status == 'local';
+      allow read: if owns(resource.data.uid) || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /leaderboardEntries/{uid} {
+      allow read: if isKiitStudent();
+      allow write: if isAdmin();
+    }
+
+    match /appSettings/{settingId} {
+      allow read: if isKiitStudent();
+      allow write: if isAdmin();
+    }
+  }
+}

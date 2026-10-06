@@ -1,0 +1,149 @@
+import { useEffect, useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { Check, CircleHelp, Cpu, Settings2 } from "lucide-react";
+import { Badge } from "../../components/ui/Badge";
+import { PageHeading } from "../../components/PageHeading";
+import { useAuth } from "../../auth/useAuth";
+import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
+import type { ProgrammingLanguage } from "../../types/models";
+
+const languages: { value: ProgrammingLanguage; label: string }[] = [
+  { value: "rust", label: "Rust" },
+  { value: "cpp", label: "C++20" },
+  { value: "python", label: "Python 3" },
+];
+
+function initialLanguage(): ProgrammingLanguage {
+  const saved = localStorage.getItem("coding-arena-language");
+  return languages.some((language) => language.value === saved)
+    ? (saved as ProgrammingLanguage)
+    : "rust";
+}
+
+export function SettingsPage() {
+  const { user } = useAuth();
+  const [language, setLanguage] = useState(initialLanguage);
+  const [saved, setSaved] = useState(false);
+  const compilerQuery = useCompilerAvailability();
+
+  useEffect(() => {
+    if (!saved) return;
+    const timeout = window.setTimeout(() => setSaved(false), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [saved]);
+
+  function handleLanguageChange(value: string) {
+    setLanguage(value as ProgrammingLanguage);
+    localStorage.setItem("coding-arena-language", value);
+    setSaved(true);
+  }
+
+  return (
+    <div className="page-content settings-page">
+      <PageHeading
+        title="Settings"
+        description="Tune the local editor and check this device’s toolchain."
+      />
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <div>
+            <h2>Editor defaults</h2>
+            <p>These preferences stay on this device.</p>
+          </div>
+        </div>
+        <div className="settings-row">
+          <div className="settings-label">
+            <strong>Default language</strong>
+            <span>Used when opening a question in the editor.</span>
+          </div>
+          <div className="settings-control">
+            <select
+              aria-label="Default language"
+              value={language}
+              onChange={(event) => handleLanguageChange(event.target.value)}
+            >
+              {languages.map((option) => (
+                <option value={option.value} key={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {saved && (
+              <span className="saved-indicator">
+                <Check size={13} /> Saved
+              </span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <div>
+            <h2>Local compilers</h2>
+            <p>Run and judging tools are detected from your system PATH.</p>
+          </div>
+          <button
+            className="subtle-refresh"
+            type="button"
+            onClick={() => void compilerQuery.refetch()}
+          >
+            <Cpu size={15} /> Check again
+          </button>
+        </div>
+        {compilerQuery.isError && (
+          <p className="inline-error" role="alert">
+            {compilerQuery.error.message}
+          </p>
+        )}
+        {compilerQuery.isPending && (
+          <div className="loading-row">
+            <span className="context-signal" /> Checking this device…
+          </div>
+        )}
+        {compilerQuery.isSuccess && !isTauri() && (
+          <div className="compiler-browser-note">
+            <CircleHelp size={16} /> Open the desktop app to detect and run local compilers.
+          </div>
+        )}
+        {compilerQuery.isSuccess && isTauri() && (
+          <div className="compiler-list">
+            {compilerQuery.data.map((compiler) => (
+              <div className="compiler-row" key={compiler.language}>
+                <div>
+                  <span className={`compiler-indicator${compiler.available ? " available" : ""}`} />
+                  <strong>
+                    {languages.find((item) => item.value === compiler.language)?.label ??
+                      compiler.language}
+                  </strong>
+                </div>
+                <span className="compiler-command">{compiler.command ?? "Not found on PATH"}</span>
+                <Badge tone={compiler.available ? "signal" : "danger"}>
+                  {compiler.available ? "Ready" : "Missing"}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <div>
+            <h2>Account</h2>
+            <p>Access comes from your KIIT account and lab assignment.</p>
+          </div>
+        </div>
+        <div className="settings-row account-settings-row">
+          <div className="settings-label">
+            <strong>{user?.displayName}</strong>
+            <span>{user?.email}</span>
+          </div>
+          <Badge tone={user?.role === "admin" ? "warning" : "quiet"}>
+            <Settings2 size={13} /> {user?.role}
+          </Badge>
+        </div>
+      </section>
+    </div>
+  );
+}

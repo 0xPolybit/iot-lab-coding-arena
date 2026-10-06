@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-06T05:54:50Z",
+  "title": "Design System: IoT Lab Coding Arena",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Lab Signal Mint",
+        "canonical": "#7ce0b7",
+        "tonalRamp": [
+          "oklch(15% 0.112 165)",
+          "oklch(25% 0.112 165)",
+          "oklch(35% 0.112 165)",
+          "oklch(45% 0.112 165)",
+          "oklch(55% 0.112 165)",
+          "oklch(65% 0.112 165)",
+          "oklch(75% 0.112 165)",
+          "oklch(95% 0.112 165)"
+        ]
+      },
+      "primary-strong": {
+        "role": "primary",
+        "displayName": "Signal Mint Highlight",
+        "canonical": "#a0efcf",
+        "tonalRamp": [
+          "oklch(15% 0.090 167)",
+          "oklch(25% 0.090 167)",
+          "oklch(35% 0.090 167)",
+          "oklch(45% 0.090 167)",
+          "oklch(55% 0.090 167)",
+          "oklch(65% 0.090 167)",
+          "oklch(75% 0.090 167)",
+          "oklch(95% 0.090 167)"
+        ]
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "Instrument Amber",
+        "canonical": "#f3bf75",
+        "tonalRamp": [
+          "oklch(15% 0.110 75)",
+          "oklch(25% 0.110 75)",
+          "oklch(35% 0.110 75)",
+          "oklch(45% 0.110 75)",
+          "oklch(55% 0.110 75)",
+          "oklch(65% 0.110 75)",
+          "oklch(75% 0.110 75)",
+          "oklch(95% 0.110 75)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Instrument Red",
+        "canonical": "#ff8585",
+        "tonalRamp": [
+          "oklch(15% 0.149 21)",
+          "oklch(25% 0.149 21)",
+          "oklch(35% 0.149 21)",
+          "oklch(45% 0.149 21)",
+          "oklch(55% 0.149 21)",
+          "oklch(65% 0.149 21)",
+          "oklch(75% 0.149 21)",
+          "oklch(95% 0.149 21)"
+        ]
+      },
+      "neutral-bg": {
+        "role": "neutral",
+        "displayName": "Graphite Canvas",
+        "canonical": "#101317",
+        "tonalRamp": [
+          "oklch(15% 0.009 256)",
+          "oklch(25% 0.009 256)",
+          "oklch(35% 0.009 256)",
+          "oklch(45% 0.009 256)",
+          "oklch(55% 0.009 256)",
+          "oklch(65% 0.009 256)",
+          "oklch(75% 0.009 256)",
+          "oklch(95% 0.009 256)"
+        ]
+      },
+      "surface-sidebar": {
+        "role": "neutral",
+        "displayName": "Charcoal Sidebar",
+        "canonical": "#12171b",
+        "tonalRamp": [
+          "oklch(15% 0.011 242)",
+          "oklch(25% 0.011 242)",
+          "oklch(35% 0.011 242)",
+          "oklch(45% 0.011 242)",
+          "oklch(55% 0.011 242)",
+          "oklch(65% 0.011 242)",
+          "oklch(75% 0.011 242)",
+          "oklch(95% 0.011 242)"
+        ]
+      },
+      "surface-editor": {
+        "role": "neutral",
+        "displayName": "Editor Graphite",
+        "canonical": "#141a1f",
+        "tonalRamp": [
+          "oklch(15% 0.013 244)",
+          "oklch(25% 0.013 244)",
+          "oklch(35% 0.013 244)",
+          "oklch(45% 0.013 244)",
+          "oklch(55% 0.013 244)",
+          "oklch(65% 0.013 244)",
+          "oklch(75% 0.013 244)",
+          "oklch(95% 0.013 244)"
+        ]
+      },
+      "surface-button": {
+        "role": "neutral",
+        "displayName": "Button Slate",
+        "canonical": "#161c21",
+        "tonalRamp": [
+          "oklch(15% 0.013 244)",
+          "oklch(25% 0.013 244)",
+          "oklch(35% 0.013 244)",
+          "oklch(45% 0.013 244)",
+          "oklch(55% 0.013 244)",
+          "oklch(65% 0.013 244)",
+          "oklch(75% 0.013 244)",
+          "oklch(95% 0.013 244)"
+        ]
+      },
+      "surface-control": {
+        "role": "neutral",
+        "displayName": "Control Slate",
+        "canonical": "#171e23",
+        "tonalRamp": [
+          "oklch(15% 0.014 239)",
+          "oklch(25% 0.014 239)",
+          "oklch(35% 0.014 239)",
+          "oklch(45% 0.014 239)",
+          "oklch(55% 0.014 239)",
+          "oklch(65% 0.014 239)",
+          "oklch(75% 0.014 239)",
+          "oklch(95% 0.014 239)"
+        ]
+      },
+      "surface-hover": {
+        "role": "neutral",
+        "displayName": "Hover Slate",
+        "canonical": "#1a2227",
+        "tonalRamp": [
+          "oklch(15% 0.015 236)",
+          "oklch(25% 0.015 236)",
+          "oklch(35% 0.015 236)",
+          "oklch(45% 0.015 236)",
+          "oklch(55% 0.015 236)",
+          "oklch(65% 0.015 236)",
+          "oklch(75% 0.015 236)",
+          "oklch(95% 0.015 236)"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised Slate",
+        "canonical": "#1d252b",
+        "tonalRamp": [
+          "oklch(15% 0.016 241)",
+          "oklch(25% 0.016 241)",
+          "oklch(35% 0.016 241)",
+          "oklch(45% 0.016 241)",
+          "oklch(55% 0.016 241)",
+          "oklch(65% 0.016 241)",
+          "oklch(75% 0.016 241)",
+          "oklch(95% 0.016 241)"
+        ]
+      },
+      "nav-active": {
+        "role": "neutral",
+        "displayName": "Active Forest",
+        "canonical": "#1a2722",
+        "tonalRamp": [
+          "oklch(15% 0.020 169)",
+          "oklch(25% 0.020 169)",
+          "oklch(35% 0.020 169)",
+          "oklch(45% 0.020 169)",
+          "oklch(55% 0.020 169)",
+          "oklch(65% 0.020 169)",
+          "oklch(75% 0.020 169)",
+          "oklch(95% 0.020 169)"
+        ]
+      },
+      "nav-active-text": {
+        "role": "neutral",
+        "displayName": "Pale Mint Copy",
+        "canonical": "#c4f3df",
+        "tonalRamp": [
+          "oklch(15% 0.055 167)",
+          "oklch(25% 0.055 167)",
+          "oklch(35% 0.055 167)",
+          "oklch(45% 0.055 167)",
+          "oklch(55% 0.055 167)",
+          "oklch(65% 0.055 167)",
+          "oklch(75% 0.055 167)",
+          "oklch(95% 0.055 167)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline Slate",
+        "canonical": "#2b363d",
+        "tonalRamp": [
+          "oklch(15% 0.019 236)",
+          "oklch(25% 0.019 236)",
+          "oklch(35% 0.019 236)",
+          "oklch(45% 0.019 236)",
+          "oklch(55% 0.019 236)",
+          "oklch(65% 0.019 236)",
+          "oklch(75% 0.019 236)",
+          "oklch(95% 0.019 236)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Slate",
+        "canonical": "#3a4a52",
+        "tonalRamp": [
+          "oklch(15% 0.024 230)",
+          "oklch(25% 0.024 230)",
+          "oklch(35% 0.024 230)",
+          "oklch(45% 0.024 230)",
+          "oklch(55% 0.024 230)",
+          "oklch(65% 0.024 230)",
+          "oklch(75% 0.024 230)",
+          "oklch(95% 0.024 230)"
+        ]
+      },
+      "copy": {
+        "role": "neutral",
+        "displayName": "Cool Copy",
+        "canonical": "#e5edee",
+        "tonalRamp": [
+          "oklch(15% 0.009 206)",
+          "oklch(25% 0.009 206)",
+          "oklch(35% 0.009 206)",
+          "oklch(45% 0.009 206)",
+          "oklch(55% 0.009 206)",
+          "oklch(65% 0.009 206)",
+          "oklch(75% 0.009 206)",
+          "oklch(95% 0.009 206)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Steel",
+        "canonical": "#a1adb2",
+        "tonalRamp": [
+          "oklch(15% 0.015 225)",
+          "oklch(25% 0.015 225)",
+          "oklch(35% 0.015 225)",
+          "oklch(45% 0.015 225)",
+          "oklch(55% 0.015 225)",
+          "oklch(65% 0.015 225)",
+          "oklch(75% 0.015 225)",
+          "oklch(95% 0.015 225)"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Quiet Steel",
+        "canonical": "#849198",
+        "tonalRamp": [
+          "oklch(15% 0.018 231)",
+          "oklch(25% 0.018 231)",
+          "oklch(35% 0.018 231)",
+          "oklch(45% 0.018 231)",
+          "oklch(55% 0.018 231)",
+          "oklch(65% 0.018 231)",
+          "oklch(75% 0.018 231)",
+          "oklch(95% 0.018 231)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "#111a18",
+        "tonalRamp": [
+          "oklch(15% 0.014 180)",
+          "oklch(25% 0.014 180)",
+          "oklch(35% 0.014 180)",
+          "oklch(45% 0.014 180)",
+          "oklch(55% 0.014 180)",
+          "oklch(65% 0.014 180)",
+          "oklch(75% 0.014 180)",
+          "oklch(95% 0.014 180)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Sign-in introduction."
+      },
+      "headline": {
+        "displayName": "Page headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Panel and section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface and problem prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Navigation captions and compact metadata."
+      },
+      "code": {
+        "displayName": "Code and data",
+        "purpose": "Editor contents, identifiers, and measured values."
+      }
+    },
+    "shadows": [
+      {
+        "name": "status-halo",
+        "value": "0 0 0 3px rgb(124 224 183 / 11%)",
+        "purpose": "Small ready and running indicators only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "120ms ease",
+        "purpose": "Color and border changes on interactive controls."
+      },
+      {
+        "name": "run-signal",
+        "value": "1.35s cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Single execution signal sweep; disabled or reduced for reduced-motion users."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-shell",
+        "value": "1150px"
+      },
+      {
+        "name": "editor-compact",
+        "value": "930px"
+      },
+      {
+        "name": "signin-stack",
+        "value": "820px"
+      },
+      {
+        "name": "mobile",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Mint-filled primary action; used for judging samples and form submission.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Judge samples</button>",
+      "css": ".ds-button-primary { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 6px; padding: 0 12px; color: #111a18; background: #7ce0b7; font: 500 12px/1 \"Inter\", sans-serif; transition: background-color 120ms ease; cursor: pointer; } .ds-button-primary:hover { background: #a0efcf; } .ds-button-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #101317, 0 0 0 4px rgb(124 224 183 / 70%); } .ds-button-primary:disabled { opacity: 0.45; pointer-events: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet bordered action for adjacent tasks such as running code.",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\">Run</button>",
+      "css": ".ds-button-secondary { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2b363d; border-radius: 6px; padding: 0 12px; color: #e5edee; background: #161c21; font: 500 12px/1 \"Inter\", sans-serif; transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease; cursor: pointer; } .ds-button-secondary:hover { border-color: #3a4a52; background: #1d252b; } .ds-button-secondary:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; } .ds-button-secondary:disabled { opacity: 0.45; pointer-events: none; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis action used in the application shell.",
+      "html": "<button class=\"ds-button-ghost\" type=\"button\">Sign out</button>",
+      "css": ".ds-button-ghost { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 6px; padding: 0 12px; color: #a1adb2; background: transparent; font: 500 12px/1 \"Inter\", sans-serif; transition: color 120ms ease, background-color 120ms ease; cursor: pointer; } .ds-button-ghost:hover { color: #e5edee; background: #1d252b; } .ds-button-ghost:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; } .ds-button-ghost:disabled { opacity: 0.45; pointer-events: none; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Isolated destructive action with red text, border, and restrained hover wash.",
+      "html": "<button class=\"ds-button-danger\" type=\"button\">Remove</button>",
+      "css": ".ds-button-danger { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgb(255 133 133 / 40%); border-radius: 6px; padding: 0 12px; color: #ff8585; background: transparent; font: 500 12px/1 \"Inter\", sans-serif; transition: background-color 120ms ease; cursor: pointer; } .ds-button-danger:hover { background: rgb(255 133 133 / 10%); } .ds-button-danger:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; } .ds-button-danger:disabled { opacity: 0.45; pointer-events: none; }"
+    },
+    {
+      "name": "Signal Badge",
+      "kind": "chip",
+      "refersTo": "badge-signal",
+      "description": "Pill badge for a named ready or membership state.",
+      "html": "<span class=\"ds-badge-signal\"><span class=\"ds-badge-dot\"></span>Local bench</span>",
+      "css": ".ds-badge-signal { display: inline-flex; width: fit-content; align-items: center; gap: 6px; border: 1px solid rgb(124 224 183 / 35%); border-radius: 9999px; padding: 4px 10px; color: #7ce0b7; background: rgb(124 224 183 / 10%); font: 500 11px/1 Inter, sans-serif; } .ds-badge-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: #8ce8c4; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Dark single-line filter or settings field with a visible mint focus ring.",
+      "html": "<input class=\"ds-field\" type=\"text\" aria-label=\"Find a student\" placeholder=\"Name or @kiit.ac.in email\" />",
+      "css": ".ds-field { width: 100%; min-width: 0; height: 34px; border: 1px solid #39464d; border-radius: 5px; padding: 0 10px; color: #dce6e7; background: #171e23; font: 400 10px/1.5 Inter, sans-serif; } .ds-field::placeholder { color: #849198; } .ds-field:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; }"
+    },
+    {
+      "name": "Active Navigation Link",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Selected application destination, with a quiet green surface and trailing state marker.",
+      "html": "<a class=\"ds-nav-link ds-nav-link-active\" href=\"#\" aria-current=\"page\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M10 2v7.31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M14 9.3V2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M8.5 2h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M14 9.31 17.53 15a2 2 0 0 1-1.7 3H8.17a2 2 0 0 1-1.7-3L10 9.31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M6.5 15h11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg><span>Weekly workspace</span><i></i></a>",
+      "css": ".ds-nav-link { position: relative; display: flex; min-height: 37px; align-items: center; gap: 11px; border: 1px solid transparent; border-radius: 6px; padding: 0 10px; color: #a1adb2; background: transparent; font: 400 12px/1 Inter, sans-serif; text-decoration: none; transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease; } .ds-nav-link svg { width: 16px; height: 16px; } .ds-nav-link:hover { color: #e5edee; background: #1a2227; } .ds-nav-link-active { border-color: #2b4038; color: #c4f3df; background: #1a2722; } .ds-nav-link i { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: #7ce0b7; } .ds-nav-link:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; }"
+    },
+    {
+      "name": "Workspace Panel",
+      "kind": "card",
+      "refersTo": "workspace-panel",
+      "description": "Flat bordered surface for editor-adjacent content and result regions.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-heading\">Results</div><div class=\"ds-panel-body\">Run your solution to inspect the local result.</div></section>",
+      "css": ".ds-panel { overflow: hidden; border: 1px solid #2b363d; border-radius: 7px; color: #e5edee; background: #141a1f; font-family: Inter, sans-serif; } .ds-panel-heading { display: flex; min-height: 40px; align-items: center; border-bottom: 1px solid #263139; padding: 0 14px; color: #dce6e7; font-size: 10px; font-weight: 500; } .ds-panel-body { padding: 12px 14px; color: #9ba9ad; font-size: 10px; line-height: 1.5; }"
+    },
+    {
+      "name": "Local Execution State",
+      "kind": "custom",
+      "description": "Text-labeled running signal used beside local result readings.",
+      "html": "<span class=\"ds-running\"><span class=\"ds-running-dot\"></span>Running locally</span>",
+      "css": ".ds-running { display: inline-flex; align-items: center; gap: 8px; color: #ace8cd; font: 400 9px/1.4 Inter, sans-serif; } .ds-running-dot { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: #7ce0b7; box-shadow: 0 0 0 3px rgb(124 224 183 / 11%); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Instrument Bench",
+    "overview": "The interface treats local execution as the shared signal across questions, code, and results. Graphite and charcoal surfaces form a quiet working instrument; fine dividers, compact labels, and restrained mint accents make the active state legible without turning the workspace into decoration.\n\nInter is the intentionally selected face for navigation, controls, and readable problem prose. IBM Plex Mono is reserved for code and information that benefits from stable alignment: identifiers, compiler commands, timings, and input or output. Execution states pair color with plain-language labels or icons, and motion stays brief and respects reduced-motion preferences.",
+    "keyCharacteristics": [
+      "Dark, low-glare surfaces distinguished by tonal steps and hairline borders.",
+      "A single mint signal for primary action and ready/progress states; amber and red carry warning and failure.",
+      "Inter UI typography paired with IBM Plex Mono for code and measured data.",
+      "Compact, persistent work regions with explicit text labels and visible focus."
+    ],
+    "rules": [
+      {
+        "name": "The Named-State Rule",
+        "body": "Every state color is paired with a plain-language label, icon, or both; color never carries the meaning alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-For-Data Rule",
+        "body": "Use IBM Plex Mono for code, question identifiers, compiler commands, timings, and aligned numeric readings. Keep explanatory prose in Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Keep panels flat at rest. Use the existing small status halo for state emphasis; do not add ambient shadows to ordinary containers.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do pair every status color with explicit text or an icon.",
+      "Do reserve IBM Plex Mono for code, identifiers, commands, timings, and aligned measurements.",
+      "Do separate regions with tonal shifts and fine borders; keep neutral panels flat.",
+      "Do preserve visible focus treatment and reduced-motion behavior.",
+      "Do show truthful loading, empty, and permission-error states; never populate absent challenges, people, or results with invented data."
+    ],
+    "donts": [
+      "Don't use amber or red as decorative accents.",
+      "Don't set explanatory prose in the mono face.",
+      "Don't communicate compile, run, or judge state through hue or motion alone.",
+      "Don't invent challenge text, user records, scores, or standings."
+    ]
+  }
+}

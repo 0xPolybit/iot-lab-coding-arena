@@ -1,0 +1,78 @@
+import Editor, { type OnMount } from "@monaco-editor/react";
+import type { ProgrammingLanguage } from "../../types/models";
+
+const monacoLanguage: Record<ProgrammingLanguage, string> = {
+  rust: "rust",
+  cpp: "cpp",
+  python: "python",
+};
+
+export function CodeEditor({
+  language,
+  value,
+  onChange,
+}: {
+  language: ProgrammingLanguage;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const handleMount: OnMount = (_editor, monaco) => {
+    monaco.editor.defineTheme("instrument-bench", {
+      base: "vs-dark",
+      inherit: false,
+      rules: [
+        { token: "", foreground: "DDE8E8", background: "141A1F" },
+        { token: "comment", foreground: "82948E", fontStyle: "italic" },
+        { token: "keyword", foreground: "9DD9F2" },
+        { token: "number", foreground: "E8BE82" },
+        { token: "string", foreground: "A7DDB8" },
+        { token: "type", foreground: "82CDB2" },
+        { token: "delimiter", foreground: "B5C0C3" },
+      ],
+      colors: {
+        "editor.background": "#141A1F",
+        "editor.foreground": "#DDE8E8",
+        "editorLineNumber.foreground": "#64727A",
+        "editorLineNumber.activeForeground": "#B3C1C1",
+        "editorCursor.foreground": "#8CE8C4",
+        "editor.selectionBackground": "#294338",
+        "editor.lineHighlightBackground": "#1A2227",
+        "editorIndentGuide.background1": "#263139",
+        "editorIndentGuide.activeBackground1": "#43534F",
+        "editorWidget.background": "#192126",
+        "editorWidget.border": "#36434A",
+        "editorGutter.background": "#141A1F",
+        "scrollbarSlider.background": "#43505880",
+        "scrollbarSlider.hoverBackground": "#65757d90",
+      },
+    });
+    monaco.editor.setTheme("instrument-bench");
+  };
+
+  return (
+    <Editor
+      height="100%"
+      language={monacoLanguage[language]}
+      value={value}
+      onChange={(nextValue) => onChange(nextValue ?? "")}
+      onMount={handleMount}
+      theme="instrument-bench"
+      options={{
+        accessibilitySupport: "auto",
+        ariaLabel: "Solution code editor",
+        automaticLayout: true,
+        fontFamily: '"IBM Plex Mono", monospace',
+        fontLigatures: true,
+        fontSize: 13,
+        lineHeight: 22,
+        lineNumbersMinChars: 3,
+        minimap: { enabled: false },
+        padding: { top: 14, bottom: 18 },
+        scrollBeyondLastLine: false,
+        smoothScrolling: true,
+        tabSize: language === "python" ? 4 : 4,
+        wordWrap: "on",
+      }}
+    />
+  );
+}
