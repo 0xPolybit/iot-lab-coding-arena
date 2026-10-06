@@ -4,18 +4,26 @@ A Tauri desktop workspace for weekly competitive-programming challenges from the
 
 ## Architecture
 
-- **Desktop shell:** Tauri v2, with native Rust commands for compiler detection, compilation, execution, sample judging, and a temporary localhost authentication bridge.
+- **Desktop shell:** Tauri v2, with narrow native Rust commands for language detection/version reporting, local compilation and execution, run cancellation, sample judging, and a temporary localhost authentication bridge.
 - **Frontend:** React, TypeScript, Vite, pnpm, Tailwind CSS, React Router, TanStack Query, and Monaco Editor. The default surface is a dark, editor-first Instrument Bench.
 - **Authenticated shell:** a persistent collapsible sidebar links to Weekly Questions, Leaderboard, and Settings; Admin appears only for the Firestore `admin` role. The account menu shows the Google profile and sign-out action. Sidebar width and dark/light/system theme preferences stay locally on the device; `Ctrl+B` toggles the sidebar.
 - **Weekly Questions:** selects the live company week from Firestore `startsAt`/`endsAt` timestamps, falls forward to the nearest upcoming week or back to the latest completed/archive week, and reads questions and per-user progress only for the selected week. Week summaries load 52 at a time; older archive pages load on demand. Rows deep-link to `/week/:weekId/question/:questionId`, which opens the local editor and problem statement. Guest and member solving access is identical.
 - **Identity and data:** Firebase Authentication with Google sign-in and Cloud Firestore. The React Firebase SDK owns the persistent user session and reads and writes Firestore directly under `firestore.rules`; there is no application server.
 - **Roles:** `users/{uid}.role` stores `guest`, `member`, or `admin`. A verified student is created as a guest at first sign-in; administrators assign later role changes. Login does not ask users to choose a role, and roles are not custom Auth claims.
 
-The main UI is organized under `src/app`, `src/auth`, `src/components`, `src/features`, `src/firebase`, `src/hooks`, `src/lib`, and `src/types`. Native code is split into `src-tauri/src/auth`, `runner`, `languages`, `judge`, and `commands`. Firestore rules and index definitions are at the repository root; Firebase emulator test notes are under `firebase/tests`.
+The main UI is organized under `src/app`, `src/auth`, `src/components`, `src/features`, `src/firebase`, `src/hooks`, `src/lib`, and `src/types`. Native code is split into `src-tauri/src/auth`, `runner`, `languages`, `judge`, and `commands`. The runner uses a `LanguageAdapter` per language; adapters own executable discovery and argument construction. Firestore rules and index definitions are at the repository root; Firebase emulator test notes are under `firebase/tests`.
 
 ## Local setup
 
-Requirements: Node.js, pnpm, Rust, and the platform dependencies required by Tauri v2. Install the compiler(s) you want to use: `rustc`, `g++` (C++20), and/or Python 3. The app detects them at runtime.
+Requirements: Node.js, pnpm, Rust, and the platform dependencies required by Tauri v2. Local execution detects tools from `PATH`; installation locations are not hard-coded. Install the toolchains you want to use:
+
+- Python 3 (`python` or `python3`)
+- A C++20 compiler (`g++` or `clang++`)
+- A JDK providing both `javac` and `java`
+- Node.js (`node`)
+- Rust (`rustc`), retained for existing Rust questions
+
+The toolchain is detected when Settings refreshes or the editor loads its compiler list. Java submissions use the controlled source filename `Main.java` and an entry class named `Main`.
 
 1. Install JavaScript dependencies with `pnpm install`.
 2. Copy `.env.example` to `.env.local` and fill it with the Firebase Web App values already provided for this project. The local `.env.local` is ignored by Git. `VITE_FIREBASE_MEASUREMENT_ID` is optional and currently unused.
@@ -45,9 +53,11 @@ The React client uses Firebase local persistence (IndexedDB, with browser local 
 
 The app uses reusable typed Firestore converters and path builders in `src/firebase/converters.ts` and `src/firebase/collections.ts`. Feature services build typed queries and atomic admin writes on top. Required compound indexes are in `firestore.indexes.json`.
 
-## Local judging limits
+## Local execution limits
 
-Compilation and execution happen on the student's computer, not in a trusted server sandbox. The native runner applies input/source/output caps and a wall-clock timeout, but it does not isolate filesystem or network access, enforce memory limits, or safely terminate every child process spawned by a submission. Run only code you trust. Judging currently uses the published sample cases present in the desktop client; hidden tests are not sent to a server. A local score is user-reported data and does not update the admin-managed leaderboard automatically. These local results must not be treated as authoritative contest results.
+Compilation and execution happen on the student's computer. The app exposes only the fixed `detect_languages`, `get_language_versions`, `run_code`, and `cancel_run` Tauri commands; React cannot choose an executable or send arbitrary process arguments. The Rust adapters invoke toolchains directly with argument arrays, never through shell interpolation. Each run uses a random temporary directory, a controlled source filename, file-backed stdin, and bounded concurrent stdout/stderr capture using the question's configured output limit (capped at 1 MiB combined). Execution has a wall-clock limit (100 ms–10 s) and compilation is capped at 20 s. Cancellation and limits terminate the process tree where the operating system permits. Temporary run files are deleted when the operation ends.
+
+This is local execution on the user's machine, **not a secure remote sandbox**. The runner does not isolate filesystem or network access or enforce memory limits; submitted programs execute with the current user's local permissions. Run only code you trust. Judging currently uses the published sample cases present in the desktop client; hidden tests are not sent to a server. A local score is user-reported data and does not update the admin-managed leaderboard automatically. These local results must not be treated as authoritative contest results.
 
 ## Firestore rules tests
 
@@ -67,6 +77,8 @@ pnpm test:weeks
 cargo test --manifest-path src-tauri/Cargo.toml auth::loopback::tests
 pnpm test:rules
 cargo fmt --manifest-path src-tauri/Cargo.toml
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml
 cargo check --manifest-path src-tauri/Cargo.toml
 pnpm build
 ```

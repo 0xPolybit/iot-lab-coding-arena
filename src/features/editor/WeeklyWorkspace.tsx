@@ -43,11 +43,24 @@ const emptyQuestions: Question[] = [];
 
 function storedLanguage(): ProgrammingLanguage {
   const value = localStorage.getItem("coding-arena-language");
-  return value === "cpp" || value === "python" ? value : "rust";
+  return value === "cpp" || value === "python" || value === "java" || value === "javascript"
+    ? value
+    : "rust";
 }
 
 function languageLabel(language: ProgrammingLanguage): string {
-  return language === "cpp" ? "C++20" : language === "python" ? "Python 3" : "Rust";
+  switch (language) {
+    case "cpp":
+      return "C++20";
+    case "python":
+      return "Python 3";
+    case "java":
+      return "Java";
+    case "javascript":
+      return "JavaScript";
+    case "rust":
+      return "Rust";
+  }
 }
 
 function selectedQuestion(questions: Question[], questionId: string | null): Question | null {
@@ -66,6 +79,7 @@ export function WeeklyWorkspace() {
   const [stdin, setStdin] = useState("");
   const [result, setResult] = useState<ExecutionResult>(null);
   const [runError, setRunError] = useState<string | null>(null);
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const weeksQuery = useCompetitionWeeks();
   const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? emptyWeeks;
   const requestedWeekId = routeWeekId ?? searchParams.get("weekId");
@@ -142,12 +156,25 @@ export function WeeklyWorkspace() {
       if (!isTauri()) throw new Error("Run and judging are available in the Tauri desktop app.");
       if (!activeQuestion) throw new Error("Choose a published question first.");
       if (mode === "run") {
-        return {
-          kind: "run" as const,
-          value: await invoke<RunResponse>("run_code", {
-            request: { language, sourceCode, stdin, timeoutMs: activeQuestion.timeLimitMs },
-          }),
-        };
+        const runId = crypto.randomUUID();
+        setActiveRunId(runId);
+        try {
+          return {
+            kind: "run" as const,
+            value: await invoke<RunResponse>("run_code", {
+              request: {
+                runId,
+                language,
+                sourceCode,
+                stdin,
+                timeoutMs: activeQuestion.timeLimitMs,
+                outputLimitBytes: activeQuestion.outputLimitBytes,
+              },
+            }),
+          };
+        } finally {
+          setActiveRunId(null);
+        }
       }
       if (activeQuestion.examples.length === 0) {
         throw new Error("This question has no published sample cases to judge locally.");
@@ -482,7 +509,17 @@ export function WeeklyWorkspace() {
                   <Code2 size={14} />
                 </span>
                 <span>
-                  solution.{language === "cpp" ? "cpp" : language === "python" ? "py" : "rs"}
+                  {language === "java"
+                    ? "Main.java"
+                    : `solution.${
+                        language === "cpp"
+                          ? "cpp"
+                          : language === "python"
+                            ? "py"
+                            : language === "javascript"
+                              ? "js"
+                              : "rs"
+                      }`}
                 </span>
                 <span className="edited-mark" aria-label="Unsaved local code" />
               </div>
@@ -547,6 +584,17 @@ export function WeeklyWorkspace() {
               stdin={stdin}
               onStdinChange={setStdin}
               running={executeMutation.isPending}
+              onCancel={
+                activeRunId
+                  ? () => {
+                      void invoke<boolean>("cancel_run", { runId: activeRunId }).catch(() => {
+                        setRunError(
+                          "Could not cancel the local process. It will stop at its time limit.",
+                        );
+                      });
+                    }
+                  : undefined
+              }
               hasCases={activeQuestion.examples.length > 0}
               error={runError}
             />
@@ -556,7 +604,8 @@ export function WeeklyWorkspace() {
                 {executeMutation.isPending ? "Execution in progress" : "Ready"}
               </span>
               <span>
-                <Clock3 size={12} /> {activeQuestion.timeLimitMs} ms limit
+                <Clock3 size={12} /> {Math.min(Math.max(activeQuestion.timeLimitMs, 100), 10_000)}{" "}
+                ms limit
               </span>
               <span>{activeQuestion.outputLimitBytes.toLocaleString("en-IN")} byte output cap</span>
               {result?.kind === "judge" && result.value.status === "accepted" && (

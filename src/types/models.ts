@@ -34,7 +34,7 @@ export interface Week {
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-export type ProgrammingLanguage = "rust" | "cpp" | "python";
+export type ProgrammingLanguage = "rust" | "cpp" | "python" | "java" | "javascript";
 
 export interface QuestionExample {
   input: string;

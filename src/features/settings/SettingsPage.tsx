@@ -12,6 +12,8 @@ const languages: { value: ProgrammingLanguage; label: string }[] = [
   { value: "rust", label: "Rust" },
   { value: "cpp", label: "C++20" },
   { value: "python", label: "Python 3" },
+  { value: "java", label: "Java" },
+  { value: "javascript", label: "JavaScript (Node.js)" },
 ];
 
 function initialLanguage(): ProgrammingLanguage {
@@ -144,7 +146,11 @@ export function SettingsPage() {
                       compiler.language}
                   </strong>
                 </div>
-                <span className="compiler-command">{compiler.command ?? "Not found on PATH"}</span>
+                <span className="compiler-command">
+                  {compiler.command
+                    ? `${compiler.command}${compiler.version ? ` · ${compiler.version}` : ""}`
+                    : "Not found on PATH"}
+                </span>
                 <Badge tone={compiler.available ? "signal" : "danger"}>
                   {compiler.available ? "Ready" : "Missing"}
                 </Badge>

@@ -4,12 +4,17 @@ mod judge;
 mod languages;
 mod runner;
 
+use std::sync::Arc;
+
 pub fn run() {
     tauri::Builder::default()
         .manage(auth::LoginFlowState::default())
+        .manage(Arc::new(runner::RunManager::default()))
         .invoke_handler(tauri::generate_handler![
             auth::loopback::auth_start_google_login,
-            commands::detect_compilers,
+            commands::cancel_run,
+            commands::detect_languages,
+            commands::get_language_versions,
             commands::judge_submission,
             commands::run_code
         ])

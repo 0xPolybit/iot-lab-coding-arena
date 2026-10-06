@@ -230,7 +230,7 @@ function QuestionForm() {
         .filter(Boolean),
       examples: cases,
       starterCode: {},
-      allowedLanguages: ["rust", "cpp", "python"],
+      allowedLanguages: ["rust", "cpp", "python", "java", "javascript"],
       timeLimitMs: Number(form.get("timeLimitMs")),
       outputLimitBytes: Number(form.get("outputLimitBytes")),
       points: Number(form.get("points")),

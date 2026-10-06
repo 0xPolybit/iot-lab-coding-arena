@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, CircleAlert, Clock3, Terminal, X } from "lucide-react";
+import { Check, CircleAlert, Clock3, Square, Terminal, X } from "lucide-react";
 import type { JudgeResponse, RunResponse } from "../../types/native";
 
 type ExecutionResult =
@@ -10,6 +10,7 @@ export function ExecutionPanel({
   stdin,
   onStdinChange,
   running,
+  onCancel,
   hasCases,
   error,
 }: {
@@ -17,6 +18,7 @@ export function ExecutionPanel({
   stdin: string;
   onStdinChange: (value: string) => void;
   running: boolean;
+  onCancel?: () => void;
   hasCases: boolean;
   error: string | null;
 }) {
@@ -24,7 +26,7 @@ export function ExecutionPanel({
   const runResult = result?.kind === "run" ? result.value : null;
   const judgeResult = result?.kind === "judge" ? result.value : null;
   const currentStatus = judgeResult?.status ?? runResult?.status;
-  const accepted = currentStatus === "accepted" || currentStatus === "success";
+  const accepted = currentStatus === "accepted" || currentStatus === "SUCCESS";
 
   return (
     <section className="execution-panel" aria-label="Program input and results">
@@ -54,6 +56,11 @@ export function ExecutionPanel({
               <span className="context-signal" /> Running locally
             </span>
           )}
+          {running && onCancel && (
+            <button type="button" className="execution-tab" onClick={onCancel}>
+              <Square size={12} /> Stop
+            </button>
+          )}
           {judgeResult && (
             <span className="mono-small">
               {judgeResult.passedCount}/{judgeResult.totalCount} passed
@@ -61,7 +68,7 @@ export function ExecutionPanel({
           )}
           {runResult && (
             <span className="mono-small">
-              <Clock3 size={12} /> {runResult.durationMs} ms
+              <Clock3 size={12} /> {runResult.runtimeMs} ms
             </span>
           )}
         </div>
@@ -104,7 +111,7 @@ export function ExecutionPanel({
                 ) : (
                   <CircleAlert size={15} />
                 )}
-                <strong>{result.value.status.replaceAll("_", " ")}</strong>
+                <strong>{result.value.status.toLowerCase().replaceAll("_", " ")}</strong>
                 <span>
                   {result.value.passedCount} of {result.value.totalCount} sample cases passed
                 </span>
@@ -134,17 +141,23 @@ export function ExecutionPanel({
             <div className="run-results">
               <div className={`judge-summary${result.value.success ? " accepted" : " rejected"}`}>
                 {result.value.success ? <Check size={15} /> : <CircleAlert size={15} />}
-                <strong>{result.value.status.replaceAll("_", " ")}</strong>
+                <strong>{result.value.status.toLowerCase().replaceAll("_", " ")}</strong>
                 {result.value.exitCode !== null && <span>exit {result.value.exitCode}</span>}
               </div>
+              {result.value.compileOutput && (
+                <pre className="output-pre">{result.value.compileOutput}</pre>
+              )}
               {result.value.message && <p className="run-message">{result.value.message}</p>}
               {result.value.stdout && <pre className="output-pre">{result.value.stdout}</pre>}
               {result.value.stderr && (
                 <pre className="output-pre error-pre">{result.value.stderr}</pre>
               )}
-              {!result.value.stdout && !result.value.stderr && !result.value.message && (
-                <div className="output-placeholder">Program finished with no output.</div>
-              )}
+              {!result.value.stdout &&
+                !result.value.stderr &&
+                !result.value.compileOutput &&
+                !result.value.message && (
+                  <div className="output-placeholder">Program finished with no output.</div>
+                )}
             </div>
           )}
         </div>

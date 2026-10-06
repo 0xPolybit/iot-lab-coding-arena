@@ -59,12 +59,12 @@ pub fn judge(
             passed,
             stdout: result.stdout,
             stderr: result.stderr,
-            duration_ms: result.duration_ms,
+            duration_ms: result.runtime_ms,
         });
 
         if status != ExecutionStatus::Success {
             return Ok(JudgeResponse {
-                status: status.as_str().to_string(),
+                status: status.as_judge_str().to_string(),
                 passed_count: results.iter().filter(|case| case.passed).count(),
                 total_count: test_cases.len(),
                 cases: results,

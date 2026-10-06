@@ -196,10 +196,10 @@ service cloud.firestore {
         && data.examples is list
         && data.examples.size() <= 20
         && data.starterCode is map
-        && data.starterCode.keys().hasOnly(['rust', 'cpp', 'python'])
+        && data.starterCode.keys().hasOnly(['rust', 'cpp', 'python', 'java', 'javascript'])
         && data.allowedLanguages is list
         && data.allowedLanguages.size() > 0
-        && data.allowedLanguages.hasOnly(['rust', 'cpp', 'python'])
+        && data.allowedLanguages.hasOnly(['rust', 'cpp', 'python', 'java', 'javascript'])
         && data.order is int
         && data.order > 0
         && data.points is int

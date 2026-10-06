@@ -6,6 +6,8 @@ const monacoLanguage: Record<ProgrammingLanguage, string> = {
   rust: "rust",
   cpp: "cpp",
   python: "python",
+  java: "java",
+  javascript: "javascript",
 };
 
 export function CodeEditor({

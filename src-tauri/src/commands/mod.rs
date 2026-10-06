@@ -1,17 +1,35 @@
 use crate::judge::{judge, JudgeRequest, JudgeResponse};
 use crate::runner::{
-    detect_compilers as detect, run_code as execute, validate_source_and_input, CompileFailure,
-    ExecutionStatus, RunRequest, RunResponse, TemporaryWorkspace,
+    detect_languages as detect, get_language_versions as versions, validate_source_and_input,
+    CompileFailure, RunManager, RunRequest, RunResponse, TemporaryWorkspace,
 };
+use std::sync::Arc;
+use tauri::State;
 
 #[tauri::command]
-pub fn detect_compilers() -> Vec<crate::runner::CompilerStatus> {
+pub fn detect_languages() -> Vec<crate::runner::CompilerStatus> {
     detect()
 }
 
 #[tauri::command]
-pub fn run_code(request: RunRequest) -> Result<RunResponse, String> {
-    execute(request)
+pub fn get_language_versions() -> Vec<crate::runner::LanguageVersion> {
+    versions()
+}
+
+#[tauri::command]
+pub async fn run_code(
+    request: RunRequest,
+    manager: State<'_, Arc<RunManager>>,
+) -> Result<RunResponse, String> {
+    let manager = Arc::clone(&manager);
+    tauri::async_runtime::spawn_blocking(move || manager.run(request))
+        .await
+        .map_err(|error| format!("The local runner task failed: {error}"))?
+}
+
+#[tauri::command]
+pub fn cancel_run(run_id: String, manager: State<'_, Arc<RunManager>>) -> bool {
+    manager.cancel(&run_id)
 }
 
 #[tauri::command]
@@ -48,7 +66,7 @@ fn compile_failure_message(error: CompileFailure) -> String {
         error.stderr
     };
     if details.trim().is_empty() {
-        ExecutionStatus::CompileError.as_str().to_string()
+        error.status.as_judge_str().to_string()
     } else {
         details
     }

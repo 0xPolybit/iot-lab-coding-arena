@@ -39,7 +39,13 @@ const lifecycleLabel = {
   completed: "Completed",
   archived: "Archived",
 } as const;
-const languageNames = { rust: "Rust", cpp: "C++20", python: "Python 3" } as const;
+const languageNames = {
+  rust: "Rust",
+  cpp: "C++20",
+  python: "Python 3",
+  java: "Java",
+  javascript: "Node.js",
+} as const;
 const emptyWeeks: Week[] = [];
 const emptyQuestions: Question[] = [];
 const emptyAttempts: Attempt[] = [];
