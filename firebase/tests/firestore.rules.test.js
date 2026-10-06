@@ -132,6 +132,10 @@ beforeEach(async () => {
       ...publishedWeek,
       status: "draft",
     });
+    await setDoc(doc(firestore, "weeks", "archived"), {
+      ...publishedWeek,
+      status: "archived",
+    });
     await setDoc(doc(firestore, "weeks", "published", "questions", "sample"), {
       weekId: "published",
       title: "Sample problem",
@@ -165,6 +169,28 @@ beforeEach(async () => {
         updatedAt: serverTimestamp(),
       },
     );
+    await setDoc(doc(firestore, "weeks", "archived", "questions", "archive-sample"), {
+      weekId: "archived",
+      title: "Archived problem",
+      slug: "archived-problem",
+      description: "An old challenge.",
+      inputFormat: "One integer.",
+      outputFormat: "The integer.",
+      difficulty: "easy",
+      topics: ["basics"],
+      constraints: ["1 <= n <= 10"],
+      examples: [{ input: "1", expectedOutput: "1" }],
+      starterCode: {},
+      allowedLanguages: ["rust"],
+      order: 1,
+      points: 50,
+      timeLimitMs: 1000,
+      outputLimitBytes: 1024,
+      published: true,
+      createdBy: "admin",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
   });
 });
 
@@ -201,7 +227,15 @@ test("unverified KIIT accounts are rejected", async () => {
 test("KIIT guests can read published challenges and create only a guest profile", async () => {
   const firestore = kiitContext("new-guest").firestore();
   await assertSucceeds(getDoc(doc(firestore, "weeks", "published")));
+  await assertSucceeds(getDoc(doc(firestore, "weeks", "archived")));
+  await assertSucceeds(getDoc(doc(firestore, "weeks", "archived", "questions", "archive-sample")));
   await assertFails(getDoc(doc(firestore, "weeks", "draft")));
+  await assertSucceeds(
+    collection(firestore, "weeks")
+      .where("status", "in", ["published", "archived"])
+      .orderBy("startsAt", "desc")
+      .get(),
+  );
   await assertSucceeds(
     setDoc(doc(firestore, "users", "new-guest"), {
       uid: "new-guest",
@@ -219,9 +253,41 @@ test("KIIT members are authorized from their Firestore profile role", async () =
   const firestore = kiitContext("member").firestore();
   await assertSucceeds(getDoc(doc(firestore, "users", "member")));
   await assertSucceeds(getDoc(doc(firestore, "weeks", "published")));
+  await assertSucceeds(getDoc(doc(firestore, "weeks", "archived")));
+  await assertSucceeds(getDoc(doc(firestore, "weeks", "published", "questions", "sample")));
   await assertFails(
     getDoc(doc(firestore, "weeks", "published", "questions", "sample", "judgeTests", "hidden")),
   );
+});
+
+test("KIIT guests and members have identical challenge and attempt access", async () => {
+  for (const uid of ["guest", "member"]) {
+    const firestore = kiitContext(uid).firestore();
+    await assertSucceeds(
+      getDoc(doc(firestore, "weeks", "archived", "questions", "archive-sample")),
+    );
+
+    await assertSucceeds(
+      setDoc(doc(firestore, "attempts", `${uid}-week-attempt`), {
+        uid,
+        weekId: "archived",
+        questionId: "archive-sample",
+        startedAt: serverTimestamp(),
+        solvedAt: null,
+        failedSubmissions: 0,
+        status: "in_progress",
+        language: "rust",
+      }),
+    );
+    await assertSucceeds(
+      firestore
+        .collection("attempts")
+        .where("uid", "==", uid)
+        .where("weekId", "==", "archived")
+        .orderBy("startedAt", "desc")
+        .get(),
+    );
+  }
 });
 
 test("KIIT admins can read user profiles and hidden judge tests", async () => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   BookOpenText,
@@ -13,16 +13,21 @@ import {
   Send,
   SquareArrowOutUpRight,
 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { PageHeading } from "../../components/PageHeading";
-import { listPublishedWeeks, listQuestionsForWeek } from "../../firebase/questions";
 import { createAttempt, updateAttempt } from "../../firebase/attempts";
 import { saveLocalSubmission } from "../../firebase/submissions";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
+import {
+  useCompetitionWeeks,
+  useWeekQuestions,
+  weeklyQuestionKeys,
+} from "../questions/useWeeklyQuestions";
+import { selectFeaturedWeek } from "../questions/weekSelection.js";
 import { CodeEditor } from "./CodeEditor";
 import { starterCode } from "./starterCode";
 import { ExecutionPanel } from "./ExecutionPanel";
@@ -50,32 +55,34 @@ function selectedQuestion(questions: Question[], questionId: string | null): Que
 
 export function WeeklyWorkspace() {
   const { user } = useAuth();
+  const { weekId: routeWeekId, questionId: routeQuestionId } = useParams();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const queryClient = useQueryClient();
   const [language, setLanguage] = useState<ProgrammingLanguage>(storedLanguage);
   const [sourceCode, setSourceCode] = useState(() => starterCode(storedLanguage()));
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [stdin, setStdin] = useState("");
   const [result, setResult] = useState<ExecutionResult>(null);
   const [runError, setRunError] = useState<string | null>(null);
-  const weeksQuery = useQuery({ queryKey: ["weeks"], queryFn: listPublishedWeeks });
+  const weeksQuery = useCompetitionWeeks();
   const weeks = weeksQuery.data ?? emptyWeeks;
-  const requestedWeekId = searchParams.get("weekId");
-  const activeWeek = useMemo<Week | null>(
-    () => weeks.find((week) => week.id === requestedWeekId) ?? weeks[0] ?? null,
-    [weeks, requestedWeekId],
-  );
-  const questionsQuery = useQuery({
-    queryKey: ["questions", activeWeek?.id],
-    queryFn: () => listQuestionsForWeek(activeWeek!.id),
-    enabled: Boolean(activeWeek?.id),
-  });
+  const requestedWeekId = routeWeekId ?? searchParams.get("weekId");
+  const activeWeek = useMemo<Week | null>(() => {
+    if (requestedWeekId) return weeks.find((week) => week.id === requestedWeekId) ?? null;
+    return selectFeaturedWeek(weeks, new Date());
+  }, [weeks, requestedWeekId]);
+  const questionsQuery = useWeekQuestions(activeWeek?.id);
   const questions = questionsQuery.data ?? emptyQuestions;
-  const activeQuestion = selectedQuestion(questions, searchParams.get("questionId"));
+  const requestedQuestionId = routeQuestionId ?? searchParams.get("questionId");
+  const activeQuestion = routeQuestionId
+    ? (questions.find((question) => question.id === routeQuestionId) ?? null)
+    : selectedQuestion(questions, requestedQuestionId);
   const compilerQuery = useCompilerAvailability();
   const selectedCompiler = compilerQuery.data?.find((item) => item.language === language);
 
   useEffect(() => {
-    if (!activeWeek) return;
+    if (!activeWeek || routeWeekId) return;
     const queryQuestionId = searchParams.get("questionId");
     const validQuestion = questions.find((question) => question.id === queryQuestionId);
     if (
@@ -89,7 +96,19 @@ export function WeeklyWorkspace() {
       else params.delete("questionId");
       setSearchParams(params, { replace: true });
     }
-  }, [activeWeek, questions, requestedWeekId, searchParams, setSearchParams]);
+  }, [activeWeek, questions, requestedWeekId, routeWeekId, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (!routeWeekId || !routeQuestionId || !questionsQuery.isSuccess || questions.length === 0) {
+      return;
+    }
+    if (!questions.some((question) => question.id === routeQuestionId)) {
+      navigate(
+        `/week/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questions[0].id)}`,
+        { replace: true },
+      );
+    }
+  }, [navigate, questions, questionsQuery.isSuccess, routeQuestionId, routeWeekId]);
 
   useEffect(() => {
     setSourceCode(activeQuestion?.starterCode[language] ?? starterCode(language));
@@ -159,6 +178,9 @@ export function WeeklyWorkspace() {
             language,
             failed: !accepted,
           });
+          await queryClient.invalidateQueries({
+            queryKey: weeklyQuestionKeys.attempts(user.uid, activeQuestion.weekId),
+          });
         } catch {
           // The local judge result remains available while progress sync is unavailable.
         }
@@ -188,6 +210,12 @@ export function WeeklyWorkspace() {
   });
 
   function chooseQuestion(questionId: string) {
+    if (routeWeekId) {
+      navigate(
+        `/week/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questionId)}`,
+      );
+      return;
+    }
     const params = new URLSearchParams(searchParams);
     if (activeWeek) params.set("weekId", activeWeek.id);
     params.set("questionId", questionId);
@@ -195,6 +223,10 @@ export function WeeklyWorkspace() {
   }
 
   function chooseWeek(weekId: string) {
+    if (routeWeekId) {
+      navigate(`/arena?weekId=${encodeURIComponent(weekId)}`);
+      return;
+    }
     const params = new URLSearchParams(searchParams);
     params.set("weekId", weekId);
     params.delete("questionId");
@@ -225,7 +257,7 @@ export function WeeklyWorkspace() {
                 <label className="week-select-wrap">
                   <span>Week</span>
                   <select
-                    aria-label="Choose a published week"
+                    aria-label="Choose a challenge week"
                     value={activeWeek?.id ?? ""}
                     onChange={(event) => chooseWeek(event.target.value)}
                   >
@@ -248,12 +280,17 @@ export function WeeklyWorkspace() {
 
       {queryError && (
         <div className="workspace-query-error">
-          <ErrorState error={queryError} retry={() => void weeksQuery.refetch()} />
+          <ErrorState
+            error={queryError}
+            retry={() =>
+              void (questionsQuery.isError ? questionsQuery.refetch() : weeksQuery.refetch())
+            }
+          />
         </div>
       )}
       {weeksQuery.isPending && (
         <div className="workspace-loading">
-          <span className="context-signal" /> Loading published challenge weeks…
+          <span className="context-signal" /> Loading challenge weeks…
         </div>
       )}
       {weeksQuery.isSuccess && weeks.length === 0 && (
@@ -275,6 +312,37 @@ export function WeeklyWorkspace() {
           <span className="context-signal" /> Loading this week’s questions…
         </div>
       )}
+      {routeWeekId && weeksQuery.isSuccess && !activeWeek && (
+        <div className="workspace-empty-wrap">
+          <EmptyState
+            icon={<BookOpenText size={21} />}
+            title="This challenge week is unavailable"
+            description="It may be a draft, or it may no longer be available to your account."
+            action={
+              <Link className="text-action" to="/questions">
+                Return to Weekly Questions <SquareArrowOutUpRight size={13} />
+              </Link>
+            }
+          />
+        </div>
+      )}
+      {routeQuestionId && activeWeek && questionsQuery.isSuccess && questions.length === 0 && (
+        <div className="workspace-empty-wrap">
+          <EmptyState
+            icon={<BookOpenText size={21} />}
+            title="This question is unavailable"
+            description="The question may have been unpublished or removed from this week."
+            action={
+              <Link
+                className="text-action"
+                to={`/questions?week=${encodeURIComponent(activeWeek.id)}`}
+              >
+                Return to this week <SquareArrowOutUpRight size={13} />
+              </Link>
+            }
+          />
+        </div>
+      )}
       {activeWeek && questionsQuery.isSuccess && questions.length === 0 && (
         <div className="workspace-empty-wrap">
           <EmptyState
@@ -292,7 +360,10 @@ export function WeeklyWorkspace() {
                 <h2>Questions</h2>
                 <span>{questions.length} in this week</span>
               </div>
-              <Link to="/questions" aria-label="Open question library">
+              <Link
+                to={`/questions?week=${encodeURIComponent(activeWeek.id)}`}
+                aria-label="Open weekly questions"
+              >
                 <SquareArrowOutUpRight size={14} />
               </Link>
             </div>

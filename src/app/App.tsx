@@ -74,6 +74,11 @@ const pathTitles: Record<string, string> = {
   "/admin": "Admin",
 };
 
+function getRouteTitle(pathname: string): string {
+  if (pathname.startsWith("/week/")) return "Question workspace";
+  return pathTitles[pathname] ?? "Coding Arena";
+}
+
 const navIcons = {
   questions: BookOpenText,
   leaderboard: Trophy,
@@ -236,7 +241,7 @@ function AppShell() {
   if (!user) return <Navigate to="/signin" replace />;
 
   const navigation = navigationForRole(user.role);
-  const activeTitle = pathTitles[location.pathname] ?? "Coding Arena";
+  const activeTitle = getRouteTitle(location.pathname);
   const currentRole = roleLabel[user.role];
 
   async function handleSignOut() {
@@ -302,7 +307,9 @@ function AppShell() {
                   const Icon = navIcons[item.id];
                   const isWeeklyRoute =
                     item.id === "questions" &&
-                    (location.pathname === "/arena" || location.pathname.startsWith("/questions"));
+                    (location.pathname === "/arena" ||
+                      location.pathname.startsWith("/questions") ||
+                      location.pathname.startsWith("/week/"));
                   const isActive = isWeeklyRoute || location.pathname === item.to;
                   return (
                     <Link
@@ -548,6 +555,14 @@ function AuthenticatedApp() {
             path="arena"
             element={
               <RouteView label="Weekly workspace">
+                <WeeklyWorkspace />
+              </RouteView>
+            }
+          />
+          <Route
+            path="week/:weekId/question/:questionId"
+            element={
+              <RouteView label="Question workspace">
                 <WeeklyWorkspace />
               </RouteView>
             }

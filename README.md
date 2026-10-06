@@ -1,12 +1,13 @@
 # IoT Lab Coding Arena
 
-A Tauri desktop workspace for weekly competitive-programming challenges from the KIIT IoT Lab. Students sign in with a verified `@kiit.ac.in` Google account, browse published questions, and compile, run, and judge sample cases on their own computer.
+A Tauri desktop workspace for weekly competitive-programming challenges from the KIIT IoT Lab. Students sign in with a verified `@kiit.ac.in` Google account, browse current and archived company question sets, and compile, run, and judge sample cases on their own computer.
 
 ## Architecture
 
 - **Desktop shell:** Tauri v2, with native Rust commands for compiler detection, compilation, execution, sample judging, and a temporary localhost authentication bridge.
 - **Frontend:** React, TypeScript, Vite, pnpm, Tailwind CSS, React Router, TanStack Query, and Monaco Editor. The default surface is a dark, editor-first Instrument Bench.
 - **Authenticated shell:** a persistent collapsible sidebar links to Weekly Questions, Leaderboard, and Settings; Admin appears only for the Firestore `admin` role. The account menu shows the Google profile and sign-out action. Sidebar width and dark/light/system theme preferences stay locally on the device; `Ctrl+B` toggles the sidebar.
+- **Weekly Questions:** selects the live company week from Firestore `startsAt`/`endsAt` timestamps, falls forward to the nearest upcoming week or back to the latest completed/archive week, and reads questions and per-user progress only for the selected week. Rows deep-link to `/week/:weekId/question/:questionId`, which opens the local editor and problem statement. Guest and member solving access is identical.
 - **Identity and data:** Firebase Authentication with Google sign-in and Cloud Firestore. The React Firebase SDK owns the persistent user session and reads and writes Firestore directly under `firestore.rules`; there is no application server.
 - **Roles:** `users/{uid}.role` stores `guest`, `member`, or `admin`. A verified student is created as a guest at first sign-in; administrators assign later role changes. Login does not ask users to choose a role, and roles are not custom Auth claims.
 
@@ -33,7 +34,7 @@ The React client uses Firebase local persistence (IndexedDB, with browser local 
 ## Firestore collections
 
 - `users/{uid}` — identity fields, role, creation time, and last sign-in time. Users can create only their own initial guest profile and update their display name, photo, and last sign-in time. Identity and role fields remain immutable to the user.
-- `weeks/{weekId}` — company, schedule, publication status, penalty, creator, and timestamps.
+- `weeks/{weekId}` — company, schedule, publication status, penalty, creator, and timestamps. Verified KIIT users can read published and archived weeks; drafts stay private to admins.
 - `weeks/{weekId}/questions/{questionId}` — problem description, constraints, examples, starter code, allowed languages, limits, points, and publication status.
 - `weeks/{weekId}/questions/{questionId}/judgeTests/{testId}` — hidden test inputs and expected outputs; only admins can read or manage them.
 - `attempts/{attemptId}` — owner-scoped progress, solve time, language, and failed-submission count.
@@ -62,6 +63,7 @@ pnpm lint
 pnpm typecheck
 pnpm test:auth
 pnpm test:shell
+pnpm test:weeks
 cargo test --manifest-path src-tauri/Cargo.toml auth::loopback::tests
 pnpm test:rules
 cargo fmt --manifest-path src-tauri/Cargo.toml
@@ -70,6 +72,8 @@ pnpm build
 ```
 
 The authentication policy tests cover exact KIIT domain and verified Google provider checks. Rust unit tests cover matching one-time callback state and duplicate callback rejection. The system-browser OAuth exchange requires network access to Firebase and Google while signing in; the local listener itself is loopback-only and does not depend on a paid Firebase service.
+
+Weekly Questions selection tests cover timestamp-based active, upcoming, completed, archived, and empty states. Firestore Emulator rules tests verify that both KIIT guests and members can read archived challenges while drafts and hidden judge tests remain protected.
 
 ## Security model
 

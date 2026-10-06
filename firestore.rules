@@ -374,7 +374,8 @@ service cloud.firestore {
     }
 
     match /weeks/{weekId} {
-      allow read: if isAdmin() || (isKiitUser() && resource.data.status == 'published');
+      allow read: if isAdmin()
+        || (isKiitUser() && resource.data.status in ['published', 'archived']);
 
       allow create: if isAdmin()
         && validWeek(request.resource.data)
@@ -393,7 +394,8 @@ service cloud.firestore {
       match /questions/{questionId} {
         allow read: if isAdmin() || (
           isKiitUser()
-          && get(/databases/$(database)/documents/weeks/$(weekId)).data.status == 'published'
+          && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
+            in ['published', 'archived']
           && resource.data.published == true
         );
 

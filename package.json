@@ -15,6 +15,7 @@
     "format:check": "prettier --check .",
     "test:auth": "node --test src/auth/authPolicy.test.js",
     "test:shell": "node --test src/app/navigation.test.js",
+    "test:weeks": "node --test src/features/questions/weekSelection.test.js",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

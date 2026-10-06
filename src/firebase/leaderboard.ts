@@ -1,6 +1,14 @@
-import { getDocs, limit, orderBy, query } from "firebase/firestore";
+import { getDoc, getDocs, limit, orderBy, query } from "firebase/firestore";
 import type { LeaderboardEntry } from "../types/models";
-import { leaderboardEntriesCollection } from "./collections";
+import { leaderboardEntriesCollection, leaderboardEntryDocument } from "./collections";
+
+export async function getLeaderboardEntry(
+  weekId: string,
+  uid: string,
+): Promise<LeaderboardEntry | null> {
+  const result = await getDoc(leaderboardEntryDocument(weekId, uid));
+  return result.exists() ? result.data() : null;
+}
 
 export async function getLeaderboard(weekId: string): Promise<LeaderboardEntry[]> {
   const results = await getDocs(

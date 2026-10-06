@@ -66,3 +66,19 @@ export async function listMyAttempts(uid: string): Promise<Attempt[]> {
   );
   return results.docs.map((snapshot) => snapshot.data());
 }
+
+export async function listMyAttemptsForWeek(uid: string, weekId: string): Promise<Attempt[]> {
+  if (auth.currentUser?.uid !== uid) {
+    throw new Error("You can only view attempts for your own account.");
+  }
+
+  const results = await getDocs(
+    query(
+      attemptsCollection(),
+      where("uid", "==", uid),
+      where("weekId", "==", weekId),
+      orderBy("startedAt", "desc"),
+    ),
+  );
+  return results.docs.map((snapshot) => snapshot.data());
+}
