@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
@@ -10,7 +19,9 @@ import {
   Code2,
   FlaskConical,
   Play,
+  RotateCcw,
   Send,
+  Settings2,
   SquareArrowOutUpRight,
 } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -29,11 +40,22 @@ import {
   weeklyQuestionKeys,
 } from "../questions/useWeeklyQuestions";
 import { selectFeaturedWeek } from "../questions/weekSelection.js";
-import { CodeEditor } from "./CodeEditor";
 import { starterCode } from "./starterCode";
 import { ExecutionPanel } from "./ExecutionPanel";
 import type { ProgrammingLanguage, Question, Week } from "../../types/models";
 import type { JudgeResponse, RunResponse } from "../../types/native";
+import { useEditorPreferences } from "./useEditorPreferences";
+import {
+  draftStorageKey,
+  getOrCreateTimerStart,
+  loadDraft,
+  questionTimerKey,
+  saveDraft,
+} from "./workspaceStorage";
+
+const CodeEditor = lazy(() =>
+  import("./CodeEditor").then((module) => ({ default: module.CodeEditor })),
+);
 
 type ExecutionResult =
   { kind: "run"; value: RunResponse } | { kind: "judge"; value: JudgeResponse } | null;
@@ -42,10 +64,44 @@ const emptyWeeks: Week[] = [];
 const emptyQuestions: Question[] = [];
 
 function storedLanguage(): ProgrammingLanguage {
-  const value = localStorage.getItem("coding-arena-language");
+  let value: string | null = null;
+  try {
+    value = localStorage.getItem("coding-arena-language");
+  } catch {
+    return "python";
+  }
   return value === "cpp" || value === "python" || value === "java" || value === "javascript"
     ? value
-    : "rust";
+    : value === "rust"
+      ? value
+      : "python";
+}
+
+const problemPanelWidthKey = "coding-arena.workspace.problem-width";
+const executionPanelHeightKey = "coding-arena.workspace.execution-height";
+
+function readDimension(key: string, fallback: number, min: number, max: number): number {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeDimension(key: string, value: number): void {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Panel resizing remains available for the current session.
+  }
+}
+
+function formatElapsed(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainder = seconds % 60;
+  return [hours, minutes, remainder].map((value) => String(value).padStart(2, "0")).join(":");
 }
 
 function languageLabel(language: ProgrammingLanguage): string {
@@ -74,12 +130,31 @@ export function WeeklyWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [language, setLanguage] = useState<ProgrammingLanguage>(storedLanguage);
-  const [sourceCode, setSourceCode] = useState(() => starterCode(storedLanguage()));
+  const [draft, setDraft] = useState<{ key: string; code: string; dirty: boolean } | null>(null);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const [draftSaveState, setDraftSaveState] = useState<
+    "starter" | "saving" | "saved" | "unavailable"
+  >("starter");
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [stdin, setStdin] = useState("");
+  const [selectedSample, setSelectedSample] = useState<number | null>(0);
   const [result, setResult] = useState<ExecutionResult>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [problemPanelWidth, setProblemPanelWidth] = useState(() =>
+    readDimension(problemPanelWidthKey, 370, 280, 740),
+  );
+  const [executionPanelHeight, setExecutionPanelHeight] = useState(() =>
+    readDimension(executionPanelHeightKey, 226, 150, 560),
+  );
+  const [timerNow, setTimerNow] = useState(Date.now());
+  const problemPanelRef = useRef<HTMLElement>(null);
+  const editorColumnRef = useRef<HTMLElement>(null);
+  const problemResizeRef = useRef(false);
+  const executionResizeRef = useRef<{ pointerY: number; height: number } | null>(null);
+  const { preferences: editorPreferences, updatePreferences: updateEditorPreferences } =
+    useEditorPreferences();
   const weeksQuery = useCompetitionWeeks();
   const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? emptyWeeks;
   const requestedWeekId = routeWeekId ?? searchParams.get("weekId");
@@ -101,6 +176,34 @@ export function WeeklyWorkspace() {
     : selectedQuestion(questions, requestedQuestionId);
   const compilerQuery = useCompilerAvailability();
   const selectedCompiler = compilerQuery.data?.find((item) => item.language === language);
+  const draftKey =
+    user && activeQuestion
+      ? draftStorageKey(user.uid, activeQuestion.weekId, activeQuestion.id, language)
+      : null;
+  const starter = activeQuestion?.starterCode[language] ?? starterCode(language);
+  const firstSampleInput = activeQuestion?.examples[0]?.input;
+  const draftLoaded = Boolean(draftKey && draft?.key === draftKey);
+  const sourceCode = draftLoaded ? draft!.code : starter;
+  const timerKey =
+    user && activeQuestion
+      ? questionTimerKey(user.uid, activeQuestion.weekId, activeQuestion.id)
+      : null;
+  const timerStart = timerKey ? getOrCreateTimerStart(timerKey) : timerNow;
+  const elapsedSeconds = Math.max(0, Math.floor((timerNow - timerStart) / 1000));
+  const configuredLanguages = activeQuestion
+    ? activeQuestion.allowedLanguages.filter(
+        (allowedLanguage) =>
+          !isTauri() ||
+          !compilerQuery.isSuccess ||
+          compilerQuery.data.some((compiler) => compiler.language === allowedLanguage),
+      )
+    : [];
+  const missingCompilerLabels = configuredLanguages
+    .filter((allowedLanguage) => {
+      const compiler = compilerQuery.data?.find((item) => item.language === allowedLanguage);
+      return isTauri() && compilerQuery.isSuccess && compiler?.available === false;
+    })
+    .map(languageLabel);
 
   useEffect(() => {
     if (!activeWeek || routeWeekId) return;
@@ -132,14 +235,45 @@ export function WeeklyWorkspace() {
   }, [navigate, questions, questionsQuery.isSuccess, routeQuestionId, routeWeekId]);
 
   useEffect(() => {
-    setSourceCode(activeQuestion?.starterCode[language] ?? starterCode(language));
+    if (!draftKey) return;
+    const savedCode = loadDraft(draftKey);
+    setDraft({ key: draftKey, code: savedCode ?? starter, dirty: false });
+    setDraftSaveState(savedCode === null ? "starter" : "saved");
+  }, [draftKey, starter]);
+
+  useEffect(() => {
+    if (!draftKey || draft?.key !== draftKey || !draft.dirty) return;
+    setDraftSaveState("saving");
+    const timeout = window.setTimeout(() => {
+      const saved = saveDraft(draftKey, draft.code);
+      setDraft((current) => (current?.key === draftKey ? { ...current, dirty: false } : current));
+      setDraftSaveState(saved ? "saved" : "unavailable");
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [draft, draftKey]);
+
+  useEffect(() => {
+    if (!draftKey) return;
+    const currentKey = draftKey;
+    return () => {
+      const latest = draftRef.current;
+      if (latest?.key === currentKey && latest.dirty) saveDraft(currentKey, latest.code);
+    };
+  }, [draftKey]);
+
+  useEffect(() => {
     setResult(null);
     setRunError(null);
-  }, [language, activeQuestion?.id, activeQuestion?.starterCode]);
+  }, [language, activeQuestion?.id]);
+
+  useEffect(() => {
+    setStdin(firstSampleInput ?? "");
+    setSelectedSample(firstSampleInput !== undefined ? 0 : null);
+  }, [activeQuestion?.id, firstSampleInput]);
 
   useEffect(() => {
     if (activeQuestion && !activeQuestion.allowedLanguages.includes(language)) {
-      setLanguage(activeQuestion.allowedLanguages[0] ?? "rust");
+      setLanguage(activeQuestion.allowedLanguages[0] ?? "python");
     }
   }, [activeQuestion, language]);
 
@@ -148,8 +282,81 @@ export function WeeklyWorkspace() {
   }, [activeWeek?.id, activeQuestion?.id, user?.uid]);
 
   useEffect(() => {
-    localStorage.setItem("coding-arena-language", language);
+    try {
+      localStorage.setItem("coding-arena-language", language);
+    } catch {
+      // Language selection remains active for this session.
+    }
   }, [language]);
+
+  useEffect(() => {
+    writeDimension(problemPanelWidthKey, problemPanelWidth);
+  }, [problemPanelWidth]);
+
+  useEffect(() => {
+    writeDimension(executionPanelHeightKey, executionPanelHeight);
+  }, [executionPanelHeight]);
+
+  useEffect(() => {
+    if (!timerKey) return;
+    getOrCreateTimerStart(timerKey);
+    setTimerNow(Date.now());
+    const interval = window.setInterval(() => setTimerNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [timerKey]);
+
+  function updateSourceCode(code: string) {
+    if (draftKey) setDraft({ key: draftKey, code, dirty: true });
+  }
+
+  function chooseSample(index: number) {
+    const sample = activeQuestion?.examples[index];
+    if (!sample) return;
+    setSelectedSample(index);
+    setStdin(sample.input);
+    setRunError(null);
+  }
+
+  function changeStdin(value: string) {
+    setStdin(value);
+    const matchingIndex = activeQuestion?.examples.findIndex((sample) => sample.input === value);
+    setSelectedSample(matchingIndex !== undefined && matchingIndex >= 0 ? matchingIndex : null);
+  }
+
+  function updateProblemWidth(clientX: number) {
+    const bounds = problemPanelRef.current?.parentElement?.getBoundingClientRect();
+    if (!bounds) return;
+    const next = Math.round(Math.min(Math.max(clientX - bounds.left, 280), bounds.width * 0.52));
+    setProblemPanelWidth(next);
+  }
+
+  function updateExecutionHeight(clientY: number) {
+    const bounds = editorColumnRef.current?.getBoundingClientRect();
+    const resize = executionResizeRef.current;
+    if (!bounds || !resize) return;
+    const next = Math.round(
+      Math.min(Math.max(resize.height + resize.pointerY - clientY, 150), bounds.height * 0.62),
+    );
+    setExecutionPanelHeight(next);
+  }
+
+  function handleProblemResizeKey(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      setProblemPanelWidth((width) =>
+        Math.max(280, Math.min(740, width + (event.key === "ArrowRight" ? 16 : -16))),
+      );
+    }
+  }
+
+  function handleExecutionResizeKey(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setExecutionPanelHeight((height) =>
+        Math.max(150, Math.min(560, height + (event.key === "ArrowUp" ? 16 : -16))),
+      );
+    }
+  }
 
   const executeMutation = useMutation({
     mutationFn: async (mode: "run" | "judge") => {
@@ -270,7 +477,11 @@ export function WeeklyWorkspace() {
   function handleLanguage(value: string) {
     const nextLanguage = value as ProgrammingLanguage;
     setLanguage(nextLanguage);
-    localStorage.setItem("coding-arena-language", nextLanguage);
+    try {
+      localStorage.setItem("coding-arena-language", nextLanguage);
+    } catch {
+      // Language selection remains active for this session.
+    }
   }
 
   const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
@@ -396,8 +607,20 @@ export function WeeklyWorkspace() {
         </div>
       )}
       {activeQuestion && activeWeek && (
-        <div className="editor-workspace">
-          <aside className="problem-panel" aria-label="Weekly questions and problem statement">
+        <div
+          className="editor-workspace"
+          style={
+            {
+              "--problem-panel-width": `${problemPanelWidth}px`,
+              "--execution-panel-height": `${executionPanelHeight}px`,
+            } as CSSProperties
+          }
+        >
+          <aside
+            ref={problemPanelRef}
+            className="problem-panel"
+            aria-label="Weekly questions and problem statement"
+          >
             <div className="question-list-heading">
               <div>
                 <h2>Questions</h2>
@@ -432,6 +655,20 @@ export function WeeklyWorkspace() {
             </div>
 
             <div className="problem-content">
+              <div className="problem-company-line">
+                {activeWeek.companyLogoUrl && (
+                  <img
+                    src={activeWeek.companyLogoUrl}
+                    alt=""
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                    }}
+                  />
+                )}
+                <span>{activeWeek.company}</span>
+                <span aria-hidden="true">·</span>
+                <span>{activeWeek.title}</span>
+              </div>
               <div className="problem-title-line">
                 <Badge
                   tone={
@@ -487,14 +724,18 @@ export function WeeklyWorkspace() {
                         <button
                           type="button"
                           onClick={() => {
-                            setStdin(testCase.input);
-                            setRunError(null);
+                            chooseSample(index);
                           }}
                         >
                           Use input
                         </button>
                       </div>
                       <pre>{testCase.input || "(empty input)"}</pre>
+                      <div className="sample-output">
+                        <strong>Expected output</strong>
+                        <pre>{testCase.expectedOutput || "(empty output)"}</pre>
+                      </div>
+                      {testCase.explanation && <p>{testCase.explanation}</p>}
                     </div>
                   ))}
                 </section>
@@ -502,7 +743,37 @@ export function WeeklyWorkspace() {
             </div>
           </aside>
 
-          <section className="editor-column" aria-label="Solution editor and execution results">
+          <button
+            type="button"
+            className="workspace-column-resizer"
+            role="separator"
+            aria-label="Resize question panel"
+            aria-orientation="vertical"
+            aria-valuemin={280}
+            aria-valuemax={740}
+            aria-valuenow={problemPanelWidth}
+            aria-keyshortcuts="ArrowLeft ArrowRight"
+            onKeyDown={handleProblemResizeKey}
+            onPointerDown={(event) => {
+              problemResizeRef.current = true;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (problemResizeRef.current) updateProblemWidth(event.clientX);
+            }}
+            onPointerUp={() => {
+              problemResizeRef.current = false;
+            }}
+            onLostPointerCapture={() => {
+              problemResizeRef.current = false;
+            }}
+          />
+
+          <section
+            ref={editorColumnRef}
+            className="editor-column"
+            aria-label="Solution editor and execution results"
+          >
             <div className="editor-toolbar">
               <div className="editor-file-label">
                 <span className="file-code-icon">
@@ -521,9 +792,22 @@ export function WeeklyWorkspace() {
                               : "rs"
                       }`}
                 </span>
-                <span className="edited-mark" aria-label="Unsaved local code" />
+                <span className="draft-save-state" role="status" aria-live="polite">
+                  {draftSaveState === "saving"
+                    ? "Saving draft…"
+                    : draftSaveState === "saved"
+                      ? "Saved locally"
+                      : draftSaveState === "unavailable"
+                        ? "Local draft storage unavailable"
+                        : "Starter code"}
+                </span>
               </div>
               <div className="editor-toolbar-actions">
+                <span className="elapsed-timer" title="Time spent on this question">
+                  <Clock3 size={13} aria-hidden="true" />
+                  <span className="sr-only">Elapsed time</span>
+                  <time dateTime={`PT${elapsedSeconds}S`}>{formatElapsed(elapsedSeconds)}</time>
+                </span>
                 <label className="language-select-wrap">
                   <span className="sr-only">Programming language</span>
                   <select
@@ -531,24 +815,85 @@ export function WeeklyWorkspace() {
                     value={language}
                     onChange={(event) => handleLanguage(event.target.value)}
                   >
-                    {activeQuestion.allowedLanguages.map((allowedLanguage) => (
-                      <option value={allowedLanguage} key={allowedLanguage}>
-                        {languageLabel(allowedLanguage)}
-                      </option>
-                    ))}
+                    {configuredLanguages.length === 0 ? (
+                      <option value={language}>No supported language</option>
+                    ) : (
+                      configuredLanguages.map((allowedLanguage) => {
+                        const compiler = compilerQuery.data?.find(
+                          (item) => item.language === allowedLanguage,
+                        );
+                        const unavailable =
+                          isTauri() && compilerQuery.isSuccess && compiler?.available === false;
+                        return (
+                          <option
+                            value={allowedLanguage}
+                            key={allowedLanguage}
+                            disabled={unavailable}
+                          >
+                            {languageLabel(allowedLanguage)}
+                            {unavailable ? " · not installed" : ""}
+                          </option>
+                        );
+                      })
+                    )}
                   </select>
                   <ChevronDown size={13} aria-hidden="true" />
                 </label>
-                {selectedCompiler && !selectedCompiler.available && (
-                  <span className="compiler-missing">
-                    <CircleAlert size={13} /> Compiler missing
-                  </span>
-                )}
+                <details className="editor-options">
+                  <summary aria-label="Editor display settings" title="Editor display settings">
+                    <Settings2 size={15} aria-hidden="true" />
+                  </summary>
+                  <div className="editor-options-popover">
+                    <label>
+                      <span>Font size</span>
+                      <select
+                        value={editorPreferences.fontSize}
+                        onChange={(event) =>
+                          updateEditorPreferences({ fontSize: Number(event.target.value) })
+                        }
+                      >
+                        {[12, 13, 14, 15, 16, 18, 20, 22].map((size) => (
+                          <option key={size} value={size}>
+                            {size}px
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <span>Tab size</span>
+                      <select
+                        value={editorPreferences.tabSize}
+                        onChange={(event) =>
+                          updateEditorPreferences({ tabSize: Number(event.target.value) as 2 | 4 })
+                        }
+                      >
+                        <option value={2}>2 spaces</option>
+                        <option value={4}>4 spaces</option>
+                      </select>
+                    </label>
+                    <label className="editor-minimap-option">
+                      <input
+                        type="checkbox"
+                        checked={editorPreferences.minimap}
+                        onChange={(event) =>
+                          updateEditorPreferences({ minimap: event.target.checked })
+                        }
+                      />
+                      <span>Show minimap</span>
+                    </label>
+                  </div>
+                </details>
                 <Button
                   variant="secondary"
                   size="sm"
-                  disabled={executeMutation.isPending || !isTauri()}
+                  disabled={
+                    executeMutation.isPending ||
+                    !isTauri() ||
+                    !selectedCompiler?.available ||
+                    !draftLoaded
+                  }
                   onClick={() => executeMutation.mutate("run")}
+                  title="Run (Ctrl/Cmd + Enter)"
                 >
                   <Play size={14} /> Run
                 </Button>
@@ -556,18 +901,51 @@ export function WeeklyWorkspace() {
                   variant="primary"
                   size="sm"
                   disabled={
-                    executeMutation.isPending || !isTauri() || activeQuestion.examples.length === 0
+                    executeMutation.isPending ||
+                    !isTauri() ||
+                    !selectedCompiler?.available ||
+                    !draftLoaded ||
+                    activeQuestion.examples.length === 0
                   }
                   onClick={() => executeMutation.mutate("judge")}
+                  title="Submit (Ctrl/Cmd + Shift + Enter)"
                 >
-                  <Send size={14} /> Judge samples
+                  <Send size={14} /> Submit
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={!draftLoaded}
+                  onClick={() => {
+                    if (
+                      !window.confirm("Reset this language draft to the question’s starter code?")
+                    ) {
+                      return;
+                    }
+                    updateSourceCode(starter);
+                  }}
+                  title="Reset to starter code"
+                >
+                  <RotateCcw size={14} /> Reset
                 </Button>
               </div>
             </div>
-            {compilerQuery.isSuccess && isTauri() && !selectedCompiler?.available && (
+            {compilerQuery.isPending && isTauri() && (
+              <div className="compiler-warning" role="status">
+                <CircleAlert size={14} /> Checking installed languages…
+              </div>
+            )}
+            {compilerQuery.isError && isTauri() && (
+              <div className="compiler-warning" role="alert">
+                <CircleAlert size={14} /> Could not detect local compilers. Check again in{" "}
+                <Link to="/settings">Settings</Link>.
+              </div>
+            )}
+            {compilerQuery.isSuccess && isTauri() && missingCompilerLabels.length > 0 && (
               <div className="compiler-warning">
-                <CircleAlert size={14} /> {languageLabel(language)} is not installed. See{" "}
-                <Link to="/settings">Settings</Link> for detected compilers.
+                <CircleAlert size={14} /> Unavailable toolchains: {missingCompilerLabels.join(", ")}
+                . Install a compiler and add it to PATH, then check{" "}
+                <Link to="/settings">Settings</Link>.
               </div>
             )}
             {!isTauri() && (
@@ -576,13 +954,73 @@ export function WeeklyWorkspace() {
                 launched in Tauri.
               </div>
             )}
-            <div className="monaco-surface">
-              <CodeEditor language={language} value={sourceCode} onChange={setSourceCode} />
+            <div className="monaco-surface" aria-busy={!draftLoaded}>
+              {draftLoaded ? (
+                <Suspense
+                  fallback={
+                    <div className="editor-restore-state" role="status">
+                      <span className="context-signal" /> Loading the code editor…
+                    </div>
+                  }
+                >
+                  <CodeEditor
+                    key={draftKey}
+                    language={language}
+                    value={sourceCode}
+                    onChange={updateSourceCode}
+                    preferences={editorPreferences}
+                    onRun={() => {
+                      if (!executeMutation.isPending && selectedCompiler?.available) {
+                        executeMutation.mutate("run");
+                      }
+                    }}
+                    onSubmit={() => {
+                      if (
+                        !executeMutation.isPending &&
+                        selectedCompiler?.available &&
+                        activeQuestion.examples.length > 0
+                      ) {
+                        executeMutation.mutate("judge");
+                      }
+                    }}
+                  />
+                </Suspense>
+              ) : (
+                <div className="editor-restore-state" role="status">
+                  <span className="context-signal" /> Restoring this language draft…
+                </div>
+              )}
             </div>
+            <button
+              type="button"
+              className="execution-panel-resizer"
+              role="separator"
+              aria-label="Resize execution output panel"
+              aria-orientation="horizontal"
+              aria-valuemin={150}
+              aria-valuemax={560}
+              aria-valuenow={executionPanelHeight}
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              onKeyDown={handleExecutionResizeKey}
+              onPointerDown={(event) => {
+                executionResizeRef.current = {
+                  pointerY: event.clientY,
+                  height: executionPanelHeight,
+                };
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => updateExecutionHeight(event.clientY)}
+              onPointerUp={() => {
+                executionResizeRef.current = null;
+              }}
+              onLostPointerCapture={() => {
+                executionResizeRef.current = null;
+              }}
+            />
             <ExecutionPanel
               result={result}
               stdin={stdin}
-              onStdinChange={setStdin}
+              onStdinChange={changeStdin}
               running={executeMutation.isPending}
               onCancel={
                 activeRunId
@@ -595,18 +1033,41 @@ export function WeeklyWorkspace() {
                     }
                   : undefined
               }
-              hasCases={activeQuestion.examples.length > 0}
+              samples={activeQuestion.examples}
+              selectedSample={selectedSample}
+              onSelectSample={chooseSample}
               error={runError}
             />
             <div className="editor-statusbar">
-              <span>
-                <span className="status-dot" />{" "}
-                {executeMutation.isPending ? "Execution in progress" : "Ready"}
+              <div className="execution-pipeline" aria-label="Compile, run, and judge">
+                <span className={executeMutation.isPending ? "pipeline-active" : ""}>Compile</span>
+                <ChevronDown size={11} className="pipeline-arrow" aria-hidden="true" />
+                <span
+                  className={
+                    result?.kind === "run" || result?.kind === "judge" ? "pipeline-active" : ""
+                  }
+                >
+                  Run
+                </span>
+                <ChevronDown size={11} className="pipeline-arrow" aria-hidden="true" />
+                <span className={result?.kind === "judge" ? "pipeline-active" : ""}>Judge</span>
+              </div>
+              <span className="execution-state-label" role="status" aria-live="polite">
+                <span className={`status-dot${executeMutation.isPending ? " is-running" : ""}`} />
+                {executeMutation.isPending
+                  ? executeMutation.variables === "judge"
+                    ? "Checking sample cases"
+                    : "Running locally"
+                  : result?.kind === "judge"
+                    ? `${result.value.passedCount}/${result.value.totalCount} samples checked`
+                    : runError
+                      ? "See compile output"
+                      : "Ready to run locally"}
               </span>
-              <span>
-                <Clock3 size={12} /> {Math.min(Math.max(activeQuestion.timeLimitMs, 100), 10_000)}{" "}
-                ms limit
+              <span title="Elapsed time on this question">
+                <Clock3 size={12} /> {formatElapsed(elapsedSeconds)}
               </span>
+              <span>{Math.min(Math.max(activeQuestion.timeLimitMs, 100), 10_000)} ms limit</span>
               <span>{activeQuestion.outputLimitBytes.toLocaleString("en-IN")} byte output cap</span>
               {result?.kind === "judge" && result.value.status === "accepted" && (
                 <span className="accepted-label">

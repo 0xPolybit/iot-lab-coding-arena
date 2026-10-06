@@ -1,6 +1,8 @@
-import Editor, { type OnMount } from "@monaco-editor/react";
+import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
+import { useRef } from "react";
 import { useTheme } from "../../app/themeContext";
 import type { ProgrammingLanguage } from "../../types/models";
+import type { EditorPreferences } from "./workspaceStorage";
 
 const monacoLanguage: Record<ProgrammingLanguage, string> = {
   rust: "rust",
@@ -14,15 +16,23 @@ export function CodeEditor({
   language,
   value,
   onChange,
+  preferences,
+  onRun,
+  onSubmit,
 }: {
   language: ProgrammingLanguage;
   value: string;
   onChange: (value: string) => void;
+  preferences: EditorPreferences;
+  onRun: () => void;
+  onSubmit: () => void;
 }) {
   const { resolvedTheme } = useTheme();
   const editorTheme = resolvedTheme === "dark" ? "instrument-bench" : "instrument-bench-light";
+  const actions = useRef({ onRun, onSubmit });
+  actions.current = { onRun, onSubmit };
 
-  const handleMount: OnMount = (_editor, monaco) => {
+  const defineThemes: BeforeMount = (monaco) => {
     monaco.editor.defineTheme("instrument-bench", {
       base: "vs-dark",
       inherit: false,
@@ -83,28 +93,49 @@ export function CodeEditor({
     });
   };
 
+  const handleMount: OnMount = (editor, monaco) => {
+    editor.addAction({
+      id: "coding-arena.run",
+      label: "Run code",
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+      run: () => actions.current.onRun(),
+    });
+    editor.addAction({
+      id: "coding-arena.submit",
+      label: "Submit solution",
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter],
+      run: () => actions.current.onSubmit(),
+    });
+  };
+
   return (
     <Editor
       height="100%"
       language={monacoLanguage[language]}
       value={value}
       onChange={(nextValue) => onChange(nextValue ?? "")}
+      beforeMount={defineThemes}
       onMount={handleMount}
       theme={editorTheme}
       options={{
         accessibilitySupport: "auto",
         ariaLabel: "Solution code editor",
         automaticLayout: true,
+        bracketPairColorization: { enabled: true },
+        cursorBlinking: "smooth",
+        guides: { bracketPairs: true, indentation: true },
         fontFamily: '"IBM Plex Mono", monospace',
         fontLigatures: true,
-        fontSize: 13,
+        fontSize: preferences.fontSize,
         lineHeight: 22,
         lineNumbersMinChars: 3,
-        minimap: { enabled: false },
+        minimap: { enabled: preferences.minimap, scale: 1 },
         padding: { top: 14, bottom: 18 },
+        quickSuggestions: true,
+        suggestOnTriggerCharacters: true,
         scrollBeyondLastLine: false,
         smoothScrolling: true,
-        tabSize: language === "python" ? 4 : 4,
+        tabSize: preferences.tabSize,
         wordWrap: "on",
       }}
     />

@@ -13,6 +13,16 @@ A Tauri desktop workspace for weekly competitive-programming challenges from the
 
 The main UI is organized under `src/app`, `src/auth`, `src/components`, `src/features`, `src/firebase`, `src/hooks`, `src/lib`, and `src/types`. Native code is split into `src-tauri/src/auth`, `runner`, `languages`, `judge`, and `commands`. The runner uses a `LanguageAdapter` per language; adapters own executable discovery and argument construction. Firestore rules and index definitions are at the repository root; Firebase emulator test notes are under `firebase/tests`.
 
+## Problem-solving workspace
+
+Question routes open a split workspace with a resizable problem panel and Monaco editor. A second keyboard-accessible divider resizes the execution area. Panel dimensions are harmless local UI preferences and persist on this device. The problem panel keeps the selected company's context, question details, constraints, and public sample input/output together.
+
+The language menu uses `detect_languages` from the Rust runner and intersects its supported adapters with the question's `allowedLanguages`. Installed toolchains are selectable; configured but missing toolchains remain visible but disabled, with a PATH hint. Languages the native runner does not report are omitted. Monaco follows the app's dark/light theme, offers editor-local run/submit shortcuts (`Ctrl/Cmd+Enter` and `Ctrl/Cmd+Shift+Enter`), and uses the font-size, tab-size, and minimap preferences from Settings.
+
+Code drafts are autosaved in local storage under the signed-in user, week, question, and language. Switching language restores that language's draft or the question's starter code; Reset asks before replacing the current draft. A per-question elapsed timer also resumes from a local start timestamp. Drafts and test input stay on the device and are not written to Firestore.
+
+Run executes the selected published sample input or custom input through the local Rust runner. Submit calls the local `judge_submission` command with the question's published examples; results are sample checks, not an authoritative contest score. Hidden `judgeTests` remain admin-only in Firestore and are never fetched by the normal workspace. Test Cases, Test Results, Console, and Compile Output each have a separate bottom-panel view.
+
 ## Local setup
 
 Requirements: Node.js, pnpm, Rust, and the platform dependencies required by Tauri v2. Local execution detects tools from `PATH`; installation locations are not hard-coded. Install the toolchains you want to use:
@@ -55,7 +65,7 @@ The app uses reusable typed Firestore converters and path builders in `src/fireb
 
 ## Local execution limits
 
-Compilation and execution happen on the student's computer. The app exposes only the fixed `detect_languages`, `get_language_versions`, `run_code`, and `cancel_run` Tauri commands; React cannot choose an executable or send arbitrary process arguments. The Rust adapters invoke toolchains directly with argument arrays, never through shell interpolation. Each run uses a random temporary directory, a controlled source filename, file-backed stdin, and bounded concurrent stdout/stderr capture using the question's configured output limit (capped at 1 MiB combined). Execution has a wall-clock limit (100 ms–10 s) and compilation is capped at 20 s. Cancellation and limits terminate the process tree where the operating system permits. Temporary run files are deleted when the operation ends.
+Compilation and execution happen on the student's computer. The app exposes only the fixed `detect_languages`, `get_language_versions`, `run_code`, `cancel_run`, and `judge_submission` Tauri commands; React cannot choose an executable or send arbitrary process arguments. The Rust adapters invoke toolchains directly with argument arrays, never through shell interpolation. Each run uses a random temporary directory, a controlled source filename, file-backed stdin, and bounded concurrent stdout/stderr capture using the question's configured output limit (capped at 1 MiB combined). Execution has a wall-clock limit (100 ms–10 s) and compilation is capped at 20 s. Cancellation and limits terminate the process tree where the operating system permits. Temporary run files are deleted when the operation ends.
 
 This is local execution on the user's machine, **not a secure remote sandbox**. The runner does not isolate filesystem or network access or enforce memory limits; submitted programs execute with the current user's local permissions. Run only code you trust. Judging currently uses the published sample cases present in the desktop client; hidden tests are not sent to a server. A local score is user-reported data and does not update the admin-managed leaderboard automatically. These local results must not be treated as authoritative contest results.
 

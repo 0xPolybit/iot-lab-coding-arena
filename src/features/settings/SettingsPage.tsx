@@ -6,6 +6,7 @@ import { PageHeading } from "../../components/PageHeading";
 import { useAuth } from "../../auth/useAuth";
 import { useTheme, type ThemePreference } from "../../app/themeContext";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
+import { useEditorPreferences } from "../editor/useEditorPreferences";
 import type { ProgrammingLanguage } from "../../types/models";
 
 const languages: { value: ProgrammingLanguage; label: string }[] = [
@@ -29,6 +30,7 @@ export function SettingsPage() {
   const [language, setLanguage] = useState(initialLanguage);
   const [saved, setSaved] = useState(false);
   const compilerQuery = useCompilerAvailability();
+  const { preferences, updatePreferences } = useEditorPreferences();
 
   useEffect(() => {
     if (!saved) return;
@@ -70,6 +72,67 @@ export function SettingsPage() {
               <option value="dark">Dark</option>
               <option value="light">Light</option>
             </select>
+          </div>
+        </div>
+      </section>
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <div>
+            <h2>Code editor</h2>
+            <p>Monaco display preferences stay on this device and follow the selected theme.</p>
+          </div>
+        </div>
+        <div className="settings-row">
+          <div className="settings-label">
+            <strong>Font size</strong>
+            <span>Adjust the code text without changing interface text.</span>
+          </div>
+          <div className="settings-control">
+            <select
+              aria-label="Editor font size"
+              value={preferences.fontSize}
+              onChange={(event) => updatePreferences({ fontSize: Number(event.target.value) })}
+            >
+              {[12, 13, 14, 15, 16, 18, 20, 22].map((size) => (
+                <option value={size} key={size}>
+                  {size}px
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="settings-row">
+          <div className="settings-label">
+            <strong>Tab size</strong>
+            <span>Spaces inserted when you press Tab in the editor.</span>
+          </div>
+          <div className="settings-control">
+            <select
+              aria-label="Editor tab size"
+              value={preferences.tabSize}
+              onChange={(event) =>
+                updatePreferences({ tabSize: Number(event.target.value) as 2 | 4 })
+              }
+            >
+              <option value={2}>2 spaces</option>
+              <option value={4}>4 spaces</option>
+            </select>
+          </div>
+        </div>
+        <div className="settings-row">
+          <div className="settings-label">
+            <strong>Minimap</strong>
+            <span>Show a compact code overview beside the editor.</span>
+          </div>
+          <div className="settings-control">
+            <label className="settings-checkbox-label">
+              <input
+                type="checkbox"
+                checked={preferences.minimap}
+                onChange={(event) => updatePreferences({ minimap: event.target.checked })}
+              />
+              <span>{preferences.minimap ? "Shown" : "Hidden"}</span>
+            </label>
           </div>
         </div>
       </section>
