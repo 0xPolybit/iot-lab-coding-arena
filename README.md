@@ -6,6 +6,7 @@ A Tauri desktop workspace for weekly competitive-programming challenges from the
 
 - **Desktop shell:** Tauri v2, with native Rust commands for compiler detection, compilation, execution, sample judging, and a temporary localhost authentication bridge.
 - **Frontend:** React, TypeScript, Vite, pnpm, Tailwind CSS, React Router, TanStack Query, and Monaco Editor. The default surface is a dark, editor-first Instrument Bench.
+- **Authenticated shell:** a persistent collapsible sidebar links to Weekly Questions, Leaderboard, and Settings; Admin appears only for the Firestore `admin` role. The account menu shows the Google profile and sign-out action. Sidebar width and dark/light/system theme preferences stay locally on the device; `Ctrl+B` toggles the sidebar.
 - **Identity and data:** Firebase Authentication with Google sign-in and Cloud Firestore. The React Firebase SDK owns the persistent user session and reads and writes Firestore directly under `firestore.rules`; there is no application server.
 - **Roles:** `users/{uid}.role` stores `guest`, `member`, or `admin`. A verified student is created as a guest at first sign-in; administrators assign later role changes. Login does not ask users to choose a role, and roles are not custom Auth claims.
 
@@ -51,6 +52,8 @@ Compilation and execution happen on the student's computer, not in a trusted ser
 
 Install Java and the Firebase CLI, then run `pnpm test:rules`. This starts the Firestore Emulator against a `demo-` project ID and runs `firebase/tests/firestore.rules.test.js`; it does not use the configured production project. The test suite covers unauthenticated, non-KIIT, guest, member, and admin access, role escalation, profile ownership, week administration, role assignment, and attempt ownership.
 
+The authenticated shell's Admin route checks the role loaded from `users/{uid}` before rendering admin tools. That route guard is a navigation and UX boundary only; Firestore Security Rules remain authoritative for all data access and writes.
+
 ## Development checks
 
 ```sh
@@ -58,6 +61,7 @@ pnpm format
 pnpm lint
 pnpm typecheck
 pnpm test:auth
+pnpm test:shell
 cargo test --manifest-path src-tauri/Cargo.toml auth::loopback::tests
 pnpm test:rules
 cargo fmt --manifest-path src-tauri/Cargo.toml

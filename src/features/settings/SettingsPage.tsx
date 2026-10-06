@@ -4,6 +4,7 @@ import { Check, CircleHelp, Cpu, Settings2 } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { PageHeading } from "../../components/PageHeading";
 import { useAuth } from "../../auth/useAuth";
+import { useTheme, type ThemePreference } from "../../app/themeContext";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import type { ProgrammingLanguage } from "../../types/models";
 
@@ -22,6 +23,7 @@ function initialLanguage(): ProgrammingLanguage {
 
 export function SettingsPage() {
   const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [language, setLanguage] = useState(initialLanguage);
   const [saved, setSaved] = useState(false);
   const compilerQuery = useCompilerAvailability();
@@ -42,8 +44,33 @@ export function SettingsPage() {
     <div className="page-content settings-page">
       <PageHeading
         title="Settings"
-        description="Tune the local editor and check this device’s toolchain."
+        description="Set your appearance and editor defaults, then check this device’s toolchain."
       />
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <div>
+            <h2>Appearance</h2>
+            <p>Choose a theme for this device. System follows your operating system setting.</p>
+          </div>
+        </div>
+        <div className="settings-row">
+          <div className="settings-label">
+            <strong>Color theme</strong>
+            <span>Saved locally and applied across the workspace.</span>
+          </div>
+          <div className="settings-control">
+            <select
+              aria-label="Color theme"
+              value={theme}
+              onChange={(event) => setTheme(event.target.value as ThemePreference)}
+            >
+              <option value="system">System</option>
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+        </div>
+      </section>
       <section className="settings-section">
         <div className="settings-section-heading">
           <div>

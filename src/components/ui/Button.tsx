@@ -7,7 +7,7 @@ const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: "bg-signal text-ink hover:bg-signal-strong",
+        primary: "bg-signal-fill text-ink hover:bg-signal-fill-strong",
         secondary: "border border-line bg-panel text-copy hover:border-line-strong hover:bg-raised",
         ghost: "text-muted hover:bg-raised hover:text-copy",
         danger: "border border-danger/40 bg-transparent text-danger hover:bg-danger/10",

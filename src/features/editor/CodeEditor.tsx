@@ -1,4 +1,5 @@
 import Editor, { type OnMount } from "@monaco-editor/react";
+import { useTheme } from "../../app/themeContext";
 import type { ProgrammingLanguage } from "../../types/models";
 
 const monacoLanguage: Record<ProgrammingLanguage, string> = {
@@ -16,6 +17,9 @@ export function CodeEditor({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { resolvedTheme } = useTheme();
+  const editorTheme = resolvedTheme === "dark" ? "instrument-bench" : "instrument-bench-light";
+
   const handleMount: OnMount = (_editor, monaco) => {
     monaco.editor.defineTheme("instrument-bench", {
       base: "vs-dark",
@@ -46,7 +50,35 @@ export function CodeEditor({
         "scrollbarSlider.hoverBackground": "#65757d90",
       },
     });
-    monaco.editor.setTheme("instrument-bench");
+    monaco.editor.defineTheme("instrument-bench-light", {
+      base: "vs",
+      inherit: false,
+      rules: [
+        { token: "", foreground: "1D2C31", background: "F7F9FA" },
+        { token: "comment", foreground: "62746D", fontStyle: "italic" },
+        { token: "keyword", foreground: "155C84" },
+        { token: "number", foreground: "8A5710" },
+        { token: "string", foreground: "287447" },
+        { token: "type", foreground: "147452" },
+        { token: "delimiter", foreground: "4B5A5E" },
+      ],
+      colors: {
+        "editor.background": "#F7F9FA",
+        "editor.foreground": "#1D2C31",
+        "editorLineNumber.foreground": "#87969B",
+        "editorLineNumber.activeForeground": "#405156",
+        "editorCursor.foreground": "#147452",
+        "editor.selectionBackground": "#B9E7D2",
+        "editor.lineHighlightBackground": "#EAF0F1",
+        "editorIndentGuide.background1": "#D6E0E2",
+        "editorIndentGuide.activeBackground1": "#AABBB5",
+        "editorWidget.background": "#FFFFFF",
+        "editorWidget.border": "#C7D4D7",
+        "editorGutter.background": "#F7F9FA",
+        "scrollbarSlider.background": "#AAB8BC80",
+        "scrollbarSlider.hoverBackground": "#82959B90",
+      },
+    });
   };
 
   return (
@@ -56,7 +88,7 @@ export function CodeEditor({
       value={value}
       onChange={(nextValue) => onChange(nextValue ?? "")}
       onMount={handleMount}
-      theme="instrument-bench"
+      theme={editorTheme}
       options={{
         accessibilitySupport: "auto",
         ariaLabel: "Solution code editor",
