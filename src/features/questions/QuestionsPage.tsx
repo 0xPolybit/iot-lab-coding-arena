@@ -152,7 +152,7 @@ export function QuestionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const now = useCompetitionClock();
   const weeksQuery = useCompetitionWeeks();
-  const weeks = weeksQuery.data ?? emptyWeeks;
+  const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? emptyWeeks;
   const featuredWeek = useMemo(() => selectFeaturedWeek(weeks, new Date(now)), [weeks, now]);
   const requestedWeekId = searchParams.get("week");
   const selectedWeek = weeks.find((week) => week.id === requestedWeekId) ?? featuredWeek ?? null;
@@ -222,6 +222,17 @@ export function QuestionsPage() {
                 </select>
                 <ChevronDown size={14} aria-hidden="true" />
               </label>
+            )}
+            {weeksQuery.hasNextPage && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={weeksQuery.isFetchingNextPage}
+                onClick={() => void weeksQuery.fetchNextPage()}
+              >
+                <ChevronDown size={14} />
+                {weeksQuery.isFetchingNextPage ? "Loading archive…" : "Load older weeks"}
+              </Button>
             )}
             <Button variant="secondary" size="sm" onClick={() => void refresh()}>
               <RefreshCw size={14} /> Refresh

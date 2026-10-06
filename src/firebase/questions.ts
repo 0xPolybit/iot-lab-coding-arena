@@ -1,6 +1,20 @@
-import { getDoc, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { getDoc, getDocs, limit, orderBy, query, startAfter, where } from "firebase/firestore";
+import type { QueryDocumentSnapshot } from "firebase/firestore";
 import type { Question, Week } from "../types/models";
-import { questionDocument, questionsCollection, weeksCollection } from "./collections";
+import {
+  questionDocument,
+  questionsCollection,
+  weekDocument,
+  weeksCollection,
+} from "./collections";
+
+const competitionWeekPageSize = 52;
+
+export interface CompetitionWeeksPage {
+  weeks: Week[];
+  cursor: QueryDocumentSnapshot<Week> | null;
+  hasMore: boolean;
+}
 
 export async function listPublishedWeeks(): Promise<Week[]> {
   const result = await getDocs(
@@ -9,16 +23,30 @@ export async function listPublishedWeeks(): Promise<Week[]> {
   return result.docs.map((snapshot) => snapshot.data());
 }
 
-export async function listCompetitionWeeks(): Promise<Week[]> {
-  const result = await getDocs(
-    query(
-      weeksCollection(),
-      where("status", "in", ["published", "archived"]),
-      orderBy("startsAt", "desc"),
-      limit(52),
-    ),
+export async function listCompetitionWeeks(
+  cursor: QueryDocumentSnapshot<Week> | null = null,
+): Promise<CompetitionWeeksPage> {
+  let weeksQuery = query(
+    weeksCollection(),
+    where("status", "in", ["published", "archived"]),
+    orderBy("startsAt", "desc"),
   );
-  return result.docs.map((snapshot) => snapshot.data());
+  if (cursor) weeksQuery = query(weeksQuery, startAfter(cursor));
+  const result = await getDocs(query(weeksQuery, limit(competitionWeekPageSize)));
+  const lastDocument = result.docs.at(-1) ?? null;
+  return {
+    weeks: result.docs.map((snapshot) => snapshot.data()),
+    cursor: lastDocument,
+    hasMore: result.docs.length === competitionWeekPageSize,
+  };
+}
+
+export async function getAccessibleWeek(weekId: string): Promise<Week | null> {
+  const result = await getDoc(weekDocument(weekId));
+  return result.exists() &&
+    (result.data().status === "published" || result.data().status === "archived")
+    ? result.data()
+    : null;
 }
 
 export async function listQuestionsForWeek(weekId: string): Promise<Question[]> {

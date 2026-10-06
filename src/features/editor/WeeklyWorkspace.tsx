@@ -23,6 +23,7 @@ import { createAttempt, updateAttempt } from "../../firebase/attempts";
 import { saveLocalSubmission } from "../../firebase/submissions";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import {
+  useAccessibleWeek,
   useCompetitionWeeks,
   useWeekQuestions,
   weeklyQuestionKeys,
@@ -66,12 +67,18 @@ export function WeeklyWorkspace() {
   const [result, setResult] = useState<ExecutionResult>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const weeksQuery = useCompetitionWeeks();
-  const weeks = weeksQuery.data ?? emptyWeeks;
+  const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? emptyWeeks;
   const requestedWeekId = routeWeekId ?? searchParams.get("weekId");
+  const accessibleWeekQuery = useAccessibleWeek(
+    requestedWeekId ?? undefined,
+    Boolean(requestedWeekId && !weeks.some((week) => week.id === requestedWeekId)),
+  );
   const activeWeek = useMemo<Week | null>(() => {
-    if (requestedWeekId) return weeks.find((week) => week.id === requestedWeekId) ?? null;
+    if (requestedWeekId) {
+      return weeks.find((week) => week.id === requestedWeekId) ?? accessibleWeekQuery.data ?? null;
+    }
     return selectFeaturedWeek(weeks, new Date());
-  }, [weeks, requestedWeekId]);
+  }, [accessibleWeekQuery.data, weeks, requestedWeekId]);
   const questionsQuery = useWeekQuestions(activeWeek?.id);
   const questions = questionsQuery.data ?? emptyQuestions;
   const requestedQuestionId = routeQuestionId ?? searchParams.get("questionId");
@@ -239,7 +246,7 @@ export function WeeklyWorkspace() {
     localStorage.setItem("coding-arena-language", nextLanguage);
   }
 
-  const queryError = weeksQuery.error ?? questionsQuery.error;
+  const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
 
   return (
     <div className="workspace-page">
@@ -283,7 +290,11 @@ export function WeeklyWorkspace() {
           <ErrorState
             error={queryError}
             retry={() =>
-              void (questionsQuery.isError ? questionsQuery.refetch() : weeksQuery.refetch())
+              void (accessibleWeekQuery.isError
+                ? accessibleWeekQuery.refetch()
+                : questionsQuery.isError
+                  ? questionsQuery.refetch()
+                  : weeksQuery.refetch())
             }
           />
         </div>
@@ -291,6 +302,11 @@ export function WeeklyWorkspace() {
       {weeksQuery.isPending && (
         <div className="workspace-loading">
           <span className="context-signal" /> Loading challenge weeks…
+        </div>
+      )}
+      {requestedWeekId && accessibleWeekQuery.isPending && !activeWeek && (
+        <div className="workspace-loading" role="status">
+          <span className="context-signal" /> Loading this challenge week…
         </div>
       )}
       {weeksQuery.isSuccess && weeks.length === 0 && (
@@ -312,7 +328,7 @@ export function WeeklyWorkspace() {
           <span className="context-signal" /> Loading this week’s questions…
         </div>
       )}
-      {routeWeekId && weeksQuery.isSuccess && !activeWeek && (
+      {requestedWeekId && weeksQuery.isSuccess && !activeWeek && !accessibleWeekQuery.isPending && (
         <div className="workspace-empty-wrap">
           <EmptyState
             icon={<BookOpenText size={21} />}
