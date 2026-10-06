@@ -1,3 +1,5 @@
-# Security rules checks
+# Firestore rules tests
 
-Rules tests can be added here with `@firebase/rules-unit-testing` and the Firestore emulator. The local workspace did not include an emulator setup or test harness at takeover; production rules are in the root `firestore.rules` file.
+Run `pnpm test:rules` to start the Firestore Emulator with an isolated `demo-` project and
+execute the authorization tests. The emulator loads the root `firestore.rules` file from
+`firebase.json`. No production Firebase project, login, paid service, or server SDK is used.

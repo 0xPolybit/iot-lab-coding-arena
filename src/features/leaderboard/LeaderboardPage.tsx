@@ -5,16 +5,27 @@ import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { PageHeading } from "../../components/PageHeading";
 import { getLeaderboard } from "../../firebase/leaderboard";
 import { useAuth } from "../../auth/useAuth";
+import { listPublishedWeeks } from "../../firebase/questions";
 
 export function LeaderboardPage() {
   const { user } = useAuth();
-  const leaderboard = useQuery({ queryKey: ["leaderboard"], queryFn: getLeaderboard });
+  const weeksQuery = useQuery({ queryKey: ["weeks"], queryFn: listPublishedWeeks });
+  const activeWeek = weeksQuery.data?.[0] ?? null;
+  const leaderboard = useQuery({
+    queryKey: ["leaderboard", activeWeek?.id],
+    queryFn: () => (activeWeek ? getLeaderboard(activeWeek.id) : Promise.resolve([])),
+    enabled: weeksQuery.isSuccess,
+  });
 
   return (
     <div className="page-content">
       <PageHeading
         title="Leaderboard"
-        description="Weekly standings published by IoT Lab administrators."
+        description={
+          activeWeek
+            ? `Standings for ${activeWeek.title}, published by IoT Lab administrators.`
+            : "Weekly standings published by IoT Lab administrators."
+        }
         actions={
           <Badge tone="quiet">
             <Medal size={13} /> Admin-managed

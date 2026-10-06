@@ -5,69 +5,34 @@ import {
   signOut,
   type User as FirebaseUser,
 } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { User } from "../types/models";
-import { auth, db } from "./client";
-import { getUserRole } from "./roles";
+import { auth } from "./client";
+import { syncUserProfile } from "./users";
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ hd: "kiit.ac.in" });
-const profileSyncs = new Map<string, Promise<void>>();
+const profileSyncs = new Map<string, Promise<User>>();
 
 export function isKiitEmail(email: string | null | undefined): email is string {
   return Boolean(email?.toLowerCase().endsWith("@kiit.ac.in"));
 }
 
-async function syncLocalProfile(firebaseUser: FirebaseUser): Promise<void> {
-  if (!firebaseUser.email || !isKiitEmail(firebaseUser.email) || !firebaseUser.emailVerified) {
-    throw new Error("Use a verified @kiit.ac.in Google account to sign in.");
-  }
-
-  const existing = profileSyncs.get(firebaseUser.uid);
-  if (existing) return existing;
-
-  const synchronization = (async () => {
-    const profileRef = doc(db, "users", firebaseUser.uid);
-    const profile = await getDoc(profileRef);
-    const profileFields = {
-      displayName: firebaseUser.displayName ?? firebaseUser.email!.split("@")[0],
-      photoURL: firebaseUser.photoURL,
-      updatedAt: serverTimestamp(),
-    };
-
-    if (profile.exists()) {
-      await updateDoc(profileRef, profileFields);
-    } else {
-      await setDoc(profileRef, {
-        uid: firebaseUser.uid,
-        email: firebaseUser.email,
-        ...profileFields,
-        createdAt: serverTimestamp(),
-      });
-    }
-  })();
-  profileSyncs.set(firebaseUser.uid, synchronization);
-  try {
-    await synchronization;
-  } finally {
-    profileSyncs.delete(firebaseUser.uid);
-  }
-}
-
 export async function resolveAppUser(firebaseUser: FirebaseUser): Promise<User> {
-  await syncLocalProfile(firebaseUser);
   const email = firebaseUser.email;
   if (!isKiitEmail(email)) {
     throw new Error("Use a verified @kiit.ac.in Google account to sign in.");
   }
-  return {
-    uid: firebaseUser.uid,
-    email,
-    displayName: firebaseUser.displayName ?? email.split("@")[0],
-    photoURL: firebaseUser.photoURL,
-    role: await getUserRole(firebaseUser.uid),
-  };
+  const existing = profileSyncs.get(firebaseUser.uid);
+  if (existing) return existing;
+
+  const synchronization = syncUserProfile(firebaseUser);
+  profileSyncs.set(firebaseUser.uid, synchronization);
+  try {
+    return await synchronization;
+  } finally {
+    profileSyncs.delete(firebaseUser.uid);
+  }
 }
 
 export async function signInStudent(): Promise<void> {

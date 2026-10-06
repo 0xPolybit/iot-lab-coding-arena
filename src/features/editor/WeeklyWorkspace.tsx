@@ -20,6 +20,7 @@ import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { PageHeading } from "../../components/PageHeading";
 import { listPublishedWeeks, listQuestionsForWeek } from "../../firebase/questions";
+import { createAttempt, updateAttempt } from "../../firebase/attempts";
 import { saveLocalSubmission } from "../../firebase/submissions";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import { CodeEditor } from "./CodeEditor";
@@ -52,6 +53,7 @@ export function WeeklyWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [language, setLanguage] = useState<ProgrammingLanguage>(storedLanguage);
   const [sourceCode, setSourceCode] = useState(() => starterCode(storedLanguage()));
+  const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [stdin, setStdin] = useState("");
   const [result, setResult] = useState<ExecutionResult>(null);
   const [runError, setRunError] = useState<string | null>(null);
@@ -90,10 +92,20 @@ export function WeeklyWorkspace() {
   }, [activeWeek, questions, requestedWeekId, searchParams, setSearchParams]);
 
   useEffect(() => {
-    setSourceCode(starterCode(language));
+    setSourceCode(activeQuestion?.starterCode[language] ?? starterCode(language));
     setResult(null);
     setRunError(null);
-  }, [language, activeQuestion?.id]);
+  }, [language, activeQuestion?.id, activeQuestion?.starterCode]);
+
+  useEffect(() => {
+    if (activeQuestion && !activeQuestion.allowedLanguages.includes(language)) {
+      setLanguage(activeQuestion.allowedLanguages[0] ?? "rust");
+    }
+  }, [activeQuestion, language]);
+
+  useEffect(() => {
+    setActiveAttemptId(null);
+  }, [activeWeek?.id, activeQuestion?.id, user?.uid]);
 
   useEffect(() => {
     localStorage.setItem("coding-arena-language", language);
@@ -111,14 +123,14 @@ export function WeeklyWorkspace() {
           }),
         };
       }
-      if (activeQuestion.sampleTestCases.length === 0) {
+      if (activeQuestion.examples.length === 0) {
         throw new Error("This question has no published sample cases to judge locally.");
       }
       const response = await invoke<JudgeResponse>("judge_submission", {
         request: {
           language,
           sourceCode,
-          testCases: activeQuestion.sampleTestCases.map(({ input, expectedOutput }) => ({
+          testCases: activeQuestion.examples.map(({ input, expectedOutput }) => ({
             input,
             expectedOutput,
           })),
@@ -126,12 +138,30 @@ export function WeeklyWorkspace() {
         },
       });
       if (user) {
-        const score =
-          response.status === "accepted"
-            ? activeQuestion.points
-            : Math.floor(
-                (activeQuestion.points * response.passedCount) / Math.max(response.totalCount, 1),
-              );
+        const accepted = response.status === "accepted";
+        const score = accepted
+          ? activeQuestion.points
+          : Math.floor(
+              (activeQuestion.points * response.passedCount) / Math.max(response.totalCount, 1),
+            );
+        try {
+          const attemptId =
+            activeAttemptId ??
+            (await createAttempt({
+              uid: user.uid,
+              weekId: activeQuestion.weekId,
+              questionId: activeQuestion.id,
+              language,
+            }));
+          setActiveAttemptId(accepted ? null : attemptId);
+          await updateAttempt(attemptId, {
+            status: accepted ? "solved" : "in_progress",
+            language,
+            failed: !accepted,
+          });
+        } catch {
+          // The local judge result remains available while progress sync is unavailable.
+        }
         try {
           await saveLocalSubmission({
             uid: user.uid,
@@ -310,7 +340,7 @@ export function WeeklyWorkspace() {
                   <span key={topic}>{topic}</span>
                 ))}
               </div>
-              <div className="problem-statement">{activeQuestion.statement}</div>
+              <div className="problem-statement">{activeQuestion.description}</div>
               {activeQuestion.inputFormat && (
                 <section className="problem-section">
                   <h3>Input format</h3>
@@ -333,11 +363,11 @@ export function WeeklyWorkspace() {
                   </ul>
                 </section>
               )}
-              {activeQuestion.sampleTestCases.length > 0 && (
+              {activeQuestion.examples.length > 0 && (
                 <section className="problem-section sample-section">
                   <h3>Sample cases</h3>
-                  {activeQuestion.sampleTestCases.map((testCase, index) => (
-                    <div className="sample-card" key={testCase.id}>
+                  {activeQuestion.examples.map((testCase, index) => (
+                    <div className="sample-card" key={`${index}-${testCase.input.slice(0, 16)}`}>
                       <div className="sample-card-header">
                         <span>Sample {String(index + 1).padStart(2, "0")}</span>
                         <button
@@ -377,9 +407,11 @@ export function WeeklyWorkspace() {
                     value={language}
                     onChange={(event) => handleLanguage(event.target.value)}
                   >
-                    <option value="rust">Rust</option>
-                    <option value="cpp">C++20</option>
-                    <option value="python">Python 3</option>
+                    {activeQuestion.allowedLanguages.map((allowedLanguage) => (
+                      <option value={allowedLanguage} key={allowedLanguage}>
+                        {languageLabel(allowedLanguage)}
+                      </option>
+                    ))}
                   </select>
                   <ChevronDown size={13} aria-hidden="true" />
                 </label>
@@ -400,9 +432,7 @@ export function WeeklyWorkspace() {
                   variant="primary"
                   size="sm"
                   disabled={
-                    executeMutation.isPending ||
-                    !isTauri() ||
-                    activeQuestion.sampleTestCases.length === 0
+                    executeMutation.isPending || !isTauri() || activeQuestion.examples.length === 0
                   }
                   onClick={() => executeMutation.mutate("judge")}
                 >
@@ -430,7 +460,7 @@ export function WeeklyWorkspace() {
               stdin={stdin}
               onStdinChange={setStdin}
               running={executeMutation.isPending}
-              hasCases={activeQuestion.sampleTestCases.length > 0}
+              hasCases={activeQuestion.examples.length > 0}
               error={runError}
             />
             <div className="editor-statusbar">
@@ -441,7 +471,7 @@ export function WeeklyWorkspace() {
               <span>
                 <Clock3 size={12} /> {activeQuestion.timeLimitMs} ms limit
               </span>
-              <span>{activeQuestion.memoryLimitMb} MB memory target</span>
+              <span>{activeQuestion.outputLimitBytes.toLocaleString("en-IN")} byte output cap</span>
               {result?.kind === "judge" && result.value.status === "accepted" && (
                 <span className="accepted-label">
                   <Check size={12} /> Samples passed

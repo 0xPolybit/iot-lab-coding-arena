@@ -2,95 +2,476 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function isKiitStudent() {
-      return signedIn()
+    function isKiitUser() {
+      return isSignedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email is string
-        && request.auth.token.email.matches('^[A-Za-z0-9._%+-]+@kiit\\.ac\\.in$');
+        && request.auth.token.email.matches('(?i)^.+@kiit\\.ac\\.in$');
     }
 
-    function roleOf(uid) {
-      return exists(/databases/$(database)/documents/userRoles/$(uid))
-        ? get(/databases/$(database)/documents/userRoles/$(uid)).data.role
-        : 'guest';
+    function isOwner(uid) {
+      return isKiitUser() && request.auth.uid == uid;
+    }
+
+    function hasRole(role) {
+      return isKiitUser()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
     }
 
     function isAdmin() {
-      return isKiitStudent() && roleOf(request.auth.uid) == 'admin';
+      return hasRole('admin');
     }
 
-    function owns(uid) {
-      return isKiitStudent() && request.auth.uid == uid;
+    function isMember() {
+      return hasRole('member') || isAdmin();
+    }
+
+    function validRole(role) {
+      return role in ['guest', 'member', 'admin'];
+    }
+
+    function validProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLoginAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLoginAt'
+        ])
+        && data.uid == uid
+        && data.email == request.auth.token.email
+        && data.email is string
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 120
+        && (data.photoURL == null
+          || (data.photoURL is string
+            && data.photoURL.size() <= 2048
+            && data.photoURL.matches('^https://.*$')))
+        && validRole(data.role)
+        && data.createdAt is timestamp
+        && data.lastLoginAt is timestamp;
+    }
+
+    function validWeek(data) {
+      return data.keys().hasAll([
+          'number', 'title', 'company', 'companyLogoUrl', 'description', 'startsAt', 'endsAt',
+          'status', 'penaltyMinutes', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'number', 'title', 'company', 'companyLogoUrl', 'description', 'startsAt', 'endsAt',
+          'status', 'penaltyMinutes', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.number is int
+        && data.number > 0
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && data.company is string
+        && data.company.size() > 0
+        && data.company.size() <= 120
+        && (data.companyLogoUrl == null
+          || (data.companyLogoUrl is string
+            && data.companyLogoUrl.size() <= 2048
+            && data.companyLogoUrl.matches('^https://.*$')))
+        && data.description is string
+        && data.description.size() <= 5000
+        && data.startsAt is timestamp
+        && data.endsAt is timestamp
+        && data.startsAt < data.endsAt
+        && data.status in ['draft', 'published', 'archived']
+        && data.penaltyMinutes is int
+        && data.penaltyMinutes >= 0
+        && data.penaltyMinutes <= 10000
+        && data.createdBy is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validQuestion(data) {
+      return data.keys().hasAll([
+          'weekId', 'title', 'slug', 'description', 'inputFormat', 'outputFormat', 'difficulty',
+          'topics', 'constraints', 'examples', 'starterCode', 'allowedLanguages', 'order',
+          'points', 'timeLimitMs', 'outputLimitBytes', 'published', 'createdBy', 'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'weekId', 'title', 'slug', 'description', 'inputFormat', 'outputFormat', 'difficulty',
+          'topics', 'constraints', 'examples', 'starterCode', 'allowedLanguages', 'order',
+          'points', 'timeLimitMs', 'outputLimitBytes', 'published', 'createdBy', 'createdAt',
+          'updatedAt'
+        ])
+        && data.weekId is string
+        && data.weekId.size() > 0
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 160
+        && data.slug is string
+        && data.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && data.description is string
+        && data.description.size() > 0
+        && data.description.size() <= 20000
+        && data.inputFormat is string
+        && data.inputFormat.size() <= 5000
+        && data.outputFormat is string
+        && data.outputFormat.size() <= 5000
+        && data.difficulty in ['easy', 'medium', 'hard']
+        && data.topics is list
+        && data.topics.size() <= 16
+        && data.constraints is list
+        && data.constraints.size() <= 32
+        && data.examples is list
+        && data.examples.size() <= 20
+        && data.starterCode is map
+        && data.starterCode.keys().hasOnly(['rust', 'cpp', 'python'])
+        && data.allowedLanguages is list
+        && data.allowedLanguages.size() > 0
+        && data.allowedLanguages.hasOnly(['rust', 'cpp', 'python'])
+        && data.order is int
+        && data.order > 0
+        && data.points is int
+        && data.points >= 0
+        && data.points <= 100000
+        && data.timeLimitMs is int
+        && data.timeLimitMs >= 50
+        && data.timeLimitMs <= 30000
+        && data.outputLimitBytes is int
+        && data.outputLimitBytes > 0
+        && data.outputLimitBytes <= 1048576
+        && data.published is bool
+        && data.createdBy is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validJudgeTest(data) {
+      return data.keys().hasAll([
+          'input', 'expectedOutput', 'isHidden', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'input', 'expectedOutput', 'isHidden', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.input is string
+        && data.input.size() <= 100000
+        && data.expectedOutput is string
+        && data.expectedOutput.size() <= 100000
+        && data.isHidden == true
+        && data.createdBy is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validAttempt(data) {
+      return data.keys().hasAll([
+          'uid', 'weekId', 'questionId', 'startedAt', 'solvedAt', 'failedSubmissions',
+          'status', 'language'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'weekId', 'questionId', 'startedAt', 'solvedAt', 'failedSubmissions',
+          'status', 'language'
+        ])
+        && data.uid is string
+        && data.weekId is string
+        && data.questionId is string
+        && data.startedAt is timestamp
+        && (data.solvedAt == null || data.solvedAt is timestamp)
+        && data.failedSubmissions is int
+        && data.failedSubmissions >= 0
+        && data.failedSubmissions <= 10000
+        && data.status in ['in_progress', 'solved', 'abandoned']
+        && data.language in ['rust', 'cpp', 'python'];
+    }
+
+    function validSubmission(data) {
+      return data.keys().hasAll([
+          'uid', 'weekId', 'questionId', 'language', 'sourceCode', 'status', 'score',
+          'passedCount', 'totalCount', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'weekId', 'questionId', 'language', 'sourceCode', 'status', 'score',
+          'passedCount', 'totalCount', 'createdAt'
+        ])
+        && data.uid is string
+        && data.weekId is string
+        && data.questionId is string
+        && data.language in ['rust', 'cpp', 'python']
+        && data.sourceCode is string
+        && data.sourceCode.size() <= 200000
+        && data.status == 'local'
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 100000
+        && data.passedCount is int
+        && data.passedCount >= 0
+        && data.totalCount is int
+        && data.totalCount > 0
+        && data.totalCount <= 100
+        && data.passedCount <= data.totalCount
+        && data.createdAt is timestamp;
+    }
+
+    function validLeaderboardEntry(data, weekId, uid) {
+      return data.keys().hasAll([
+          'uid', 'weekId', 'displayName', 'photoURL', 'score', 'solvedCount', 'rank', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'weekId', 'displayName', 'photoURL', 'score', 'solvedCount', 'rank', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.weekId == weekId
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 120
+        && (data.photoURL == null
+          || (data.photoURL is string
+            && data.photoURL.size() <= 2048
+            && data.photoURL.matches('^https://.*$')))
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 10000000
+        && data.solvedCount is int
+        && data.solvedCount >= 0
+        && data.solvedCount <= 100000
+        && data.rank is int
+        && data.rank > 0
+        && data.updatedAt is timestamp;
+    }
+
+    function validAuditLog(data) {
+      return data.keys().hasAll([
+          'actorUid', 'action', 'targetPath', 'targetId', 'metadata', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'actorUid', 'action', 'targetPath', 'targetId', 'metadata', 'createdAt'
+        ])
+        && data.actorUid == request.auth.uid
+        && data.action in [
+          'week.created', 'week.updated', 'question.created', 'question.updated',
+          'judge_test.created', 'judge_test.updated', 'judge_test.deleted',
+          'user.role_assigned', 'leaderboard.entry_updated', 'system.settings_updated',
+          'system.bootstrapped'
+        ]
+        && data.targetPath is string
+        && data.targetPath.size() > 0
+        && data.targetPath.size() <= 512
+        && data.targetId is string
+        && data.targetId.size() > 0
+        && data.targetId.size() <= 256
+        && data.metadata is map
+        && data.metadata.keys().size() <= 12
+        && data.createdAt is timestamp;
     }
 
     match /users/{uid} {
-      allow read: if owns(uid) || isAdmin();
-      allow create: if owns(uid)
-        && request.resource.data.keys().hasOnly([
-          'uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'
-        ])
-        && request.resource.data.uid == uid
-        && request.resource.data.email == request.auth.token.email;
-      allow update: if owns(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'displayName', 'photoURL', 'updatedAt'
-        ])
-        && request.resource.data.uid == resource.data.uid
-        && request.resource.data.email == resource.data.email;
-      allow delete: if isAdmin();
-    }
-
-    match /userRoles/{uid} {
-      allow get: if owns(uid) || isAdmin();
+      allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['uid', 'role', 'updatedAt', 'updatedBy'])
-        && request.resource.data.uid == uid
-        && request.resource.data.role in ['guest', 'member', 'admin'];
-      allow delete: if isAdmin();
+
+      allow create: if isOwner(uid)
+        && validProfile(request.resource.data, uid)
+        && request.resource.data.role == 'guest'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastLoginAt == request.time;
+
+      allow update: if (
+          isOwner(uid)
+          && validProfile(request.resource.data, uid)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && (
+            resource.data.keys().hasAny(['role'])
+              ? request.resource.data.role == resource.data.role
+              : request.resource.data.role == 'guest'
+          )
+          && (
+            resource.data.keys().hasAny(['createdAt'])
+              ? request.resource.data.createdAt == resource.data.createdAt
+              : request.resource.data.createdAt == request.time
+          )
+          && request.resource.data.lastLoginAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'displayName', 'photoURL', 'lastLoginAt', 'role', 'updatedAt'
+          ])
+        ) || (
+          isAdmin()
+          && request.resource.data.role in ['guest', 'member', 'admin']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+        );
+
+      allow delete: if false;
     }
 
     match /weeks/{weekId} {
-      allow read: if isKiitStudent()
-        && (resource.data.published == true || isAdmin());
-      allow write: if isAdmin();
-    }
+      allow read: if isAdmin() || (isKiitUser() && resource.data.status == 'published');
 
-    match /questions/{questionId} {
-      allow read: if isKiitStudent()
-        && (resource.data.published == true || isAdmin());
-      allow write: if isAdmin();
+      allow create: if isAdmin()
+        && validWeek(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
 
-      match /testCases/{testCaseId} {
-        allow read, write: if isAdmin();
+      allow update: if isAdmin()
+        && validWeek(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+
+      match /questions/{questionId} {
+        allow read: if isAdmin() || (
+          isKiitUser()
+          && get(/databases/$(database)/documents/weeks/$(weekId)).data.status == 'published'
+          && resource.data.published == true
+        );
+
+        allow create: if isAdmin()
+          && validQuestion(request.resource.data)
+          && request.resource.data.weekId == weekId
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isAdmin()
+          && validQuestion(request.resource.data)
+          && request.resource.data.weekId == resource.data.weekId
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if isAdmin();
+
+        match /judgeTests/{testId} {
+          allow read: if isAdmin();
+
+          allow create: if isAdmin()
+            && validJudgeTest(request.resource.data)
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.updatedAt == request.time;
+
+          allow update: if isAdmin()
+            && validJudgeTest(request.resource.data)
+            && request.resource.data.createdBy == resource.data.createdBy
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.updatedAt == request.time;
+
+          allow delete: if isAdmin();
+        }
       }
     }
 
     match /attempts/{attemptId} {
-      allow create: if owns(request.resource.data.uid);
-      allow read: if owns(resource.data.uid) || isAdmin();
-      allow update, delete: if owns(resource.data.uid) || isAdmin();
+      allow create: if isOwner(request.resource.data.uid)
+        && validAttempt(request.resource.data)
+        && request.resource.data.status == 'in_progress'
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.solvedAt == null
+        && request.resource.data.failedSubmissions == 0;
+
+      allow get, list: if isOwner(resource.data.uid) || isAdmin();
+
+      allow update: if isOwner(resource.data.uid)
+        && validAttempt(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.weekId == resource.data.weekId
+        && request.resource.data.questionId == resource.data.questionId
+        && request.resource.data.startedAt == resource.data.startedAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'solvedAt', 'failedSubmissions', 'status', 'language'
+        ])
+        && request.resource.data.failedSubmissions in [
+          resource.data.failedSubmissions,
+          resource.data.failedSubmissions + 1
+        ]
+        && (
+          (resource.data.status == 'in_progress'
+            && request.resource.data.status == 'in_progress'
+            && request.resource.data.solvedAt == null)
+          || (resource.data.status == 'in_progress'
+            && request.resource.data.status == 'solved'
+            && request.resource.data.solvedAt == request.time
+            && request.resource.data.failedSubmissions == resource.data.failedSubmissions)
+          || (resource.data.status == 'in_progress'
+            && request.resource.data.status == 'abandoned'
+            && request.resource.data.solvedAt == null)
+        );
+
+      allow delete: if false;
     }
 
     match /submissions/{submissionId} {
-      allow create: if owns(request.resource.data.uid)
-        && request.resource.data.status == 'local';
-      allow read: if owns(resource.data.uid) || isAdmin();
-      allow update, delete: if isAdmin();
+      allow create: if isOwner(request.resource.data.uid)
+        && validSubmission(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+
+      allow get, list: if isOwner(resource.data.uid) || isAdmin();
+      allow update, delete: if false;
     }
 
-    match /leaderboardEntries/{uid} {
-      allow read: if isKiitStudent();
-      allow write: if isAdmin();
+    match /leaderboards/{weekId}/entries/{uid} {
+      allow read: if isKiitUser();
+
+      allow create: if isAdmin()
+        && validLeaderboardEntry(request.resource.data, weekId, uid)
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && validLeaderboardEntry(request.resource.data, weekId, uid)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
     }
 
-    match /appSettings/{settingId} {
-      allow read: if isKiitStudent();
-      allow write: if isAdmin();
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && validAuditLog(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /system/settings {
+      allow read: if isKiitUser();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'activeWeekId', 'allowGuestQuestions', 'defaultLanguage', 'updatedAt', 'updatedBy'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'activeWeekId', 'allowGuestQuestions', 'defaultLanguage', 'updatedAt', 'updatedBy'
+        ])
+        && (request.resource.data.activeWeekId == null
+          || request.resource.data.activeWeekId is string)
+        && request.resource.data.allowGuestQuestions is bool
+        && request.resource.data.defaultLanguage in ['rust', 'cpp', 'python']
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /system/bootstrap {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['initializedAt', 'initializedBy', 'schemaVersion'])
+        && request.resource.data.keys().hasOnly(['initializedAt', 'initializedBy', 'schemaVersion'])
+        && request.resource.data.initializedAt == request.time
+        && request.resource.data.initializedBy == request.auth.uid
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.schemaVersion > 0;
+
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasAll(['initializedAt', 'initializedBy', 'schemaVersion'])
+        && request.resource.data.keys().hasOnly(['initializedAt', 'initializedBy', 'schemaVersion'])
+        && request.resource.data.initializedAt == resource.data.initializedAt
+        && request.resource.data.initializedBy == resource.data.initializedBy
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.schemaVersion > 0;
+
+      allow delete: if false;
     }
   }
 }

@@ -2,35 +2,44 @@ import type { Timestamp } from "firebase/firestore";
 
 export type UserRole = "guest" | "member" | "admin";
 
+export type FirestoreDate = Timestamp | Date;
+
 export interface User {
   uid: string;
   email: string;
   displayName: string;
   photoURL: string | null;
   role: UserRole;
+  createdAt: FirestoreDate;
+  lastLoginAt: FirestoreDate;
 }
 
-export type FirestoreDate = Timestamp | Date;
+export type WeekStatus = "draft" | "published" | "archived";
 
 export interface Week {
   id: string;
   number: number;
   title: string;
+  company: string;
+  companyLogoUrl: string | null;
   description: string;
   startsAt: FirestoreDate;
   endsAt: FirestoreDate;
-  published: boolean;
+  status: WeekStatus;
+  penaltyMinutes: number;
+  createdBy: string;
   createdAt: FirestoreDate;
   updatedAt: FirestoreDate;
 }
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-export interface TestCase {
-  id: string;
+export type ProgrammingLanguage = "rust" | "cpp" | "python";
+
+export interface QuestionExample {
   input: string;
   expectedOutput: string;
-  isSample: boolean;
+  explanation?: string;
 }
 
 export interface Question {
@@ -38,48 +47,54 @@ export interface Question {
   weekId: string;
   title: string;
   slug: string;
-  difficulty: Difficulty;
-  topics: string[];
-  statement: string;
+  description: string;
   inputFormat: string;
   outputFormat: string;
+  difficulty: Difficulty;
+  topics: string[];
   constraints: string[];
-  sampleTestCases: TestCase[];
-  timeLimitMs: number;
-  memoryLimitMb: number;
-  points: number;
+  examples: QuestionExample[];
+  starterCode: Partial<Record<ProgrammingLanguage, string>>;
+  allowedLanguages: ProgrammingLanguage[];
   order: number;
+  points: number;
+  timeLimitMs: number;
+  outputLimitBytes: number;
   published: boolean;
+  createdBy: string;
   createdAt: FirestoreDate;
   updatedAt: FirestoreDate;
 }
 
-export type ProgrammingLanguage = "rust" | "cpp" | "python";
+export interface TestCase {
+  id: string;
+  input: string;
+  expectedOutput: string;
+  isHidden: boolean;
+  createdBy: string;
+  createdAt: FirestoreDate;
+  updatedAt: FirestoreDate;
+}
 
-export type AttemptStatus =
-  "accepted" | "wrong_answer" | "compile_error" | "runtime_error" | "time_limit_exceeded";
+export type AttemptStatus = "in_progress" | "solved" | "abandoned";
 
 export interface Attempt {
   id: string;
   uid: string;
-  questionId: string;
   weekId: string;
-  language: ProgrammingLanguage;
-  sourceCode: string;
+  questionId: string;
+  startedAt: FirestoreDate;
+  solvedAt: FirestoreDate | null;
+  failedSubmissions: number;
   status: AttemptStatus;
-  stdout: string;
-  stderr: string;
-  passedCount: number;
-  totalCount: number;
-  durationMs: number;
-  createdAt: FirestoreDate;
+  language: ProgrammingLanguage;
 }
 
 export interface Submission {
   id: string;
   uid: string;
-  questionId: string;
   weekId: string;
+  questionId: string;
   language: ProgrammingLanguage;
   sourceCode: string;
   status: "local";
@@ -91,6 +106,7 @@ export interface Submission {
 
 export interface LeaderboardEntry {
   uid: string;
+  weekId: string;
   displayName: string;
   photoURL: string | null;
   score: number;
@@ -100,9 +116,27 @@ export interface LeaderboardEntry {
 }
 
 export interface AppSettings {
-  id: "global";
+  id: "settings";
   activeWeekId: string | null;
   allowGuestQuestions: boolean;
   defaultLanguage: ProgrammingLanguage;
   updatedAt: FirestoreDate;
+  updatedBy: string;
+}
+
+export interface BootstrapDocument {
+  id: "bootstrap";
+  initializedAt: FirestoreDate;
+  initializedBy: string;
+  schemaVersion: number;
+}
+
+export interface AuditLog {
+  id: string;
+  actorUid: string;
+  action: string;
+  targetPath: string;
+  targetId: string;
+  metadata: Record<string, string | number | boolean | null>;
+  createdAt: FirestoreDate;
 }

@@ -59,9 +59,10 @@ export function AdminPage() {
 
 function WeekForm() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [message, setMessage] = useState<string | null>(null);
   const createMutation = useMutation({
-    mutationFn: createWeek,
+    mutationFn: (input: Parameters<typeof createWeek>[0]) => createWeek(input, user!.uid),
     onSuccess: async () => {
       setMessage("Week created.");
       await queryClient.invalidateQueries({ queryKey: ["weeks"] });
@@ -82,10 +83,13 @@ function WeekForm() {
     createMutation.mutate({
       number: Number(form.get("number")),
       title: String(form.get("title")).trim(),
+      company: String(form.get("company")).trim(),
+      companyLogoUrl: String(form.get("companyLogoUrl") || "").trim() || null,
       description: String(form.get("description")).trim(),
       startsAt: start,
       endsAt: end,
-      published: form.get("published") === "on",
+      status: form.get("published") === "on" ? "published" : "draft",
+      penaltyMinutes: Number(form.get("penaltyMinutes")),
     });
     event.currentTarget.reset();
   }
@@ -108,6 +112,14 @@ function WeekForm() {
             <span>Title</span>
             <input name="title" required maxLength={90} placeholder="A concise challenge title" />
           </label>
+          <label>
+            <span>Company or challenge partner</span>
+            <input name="company" required maxLength={120} defaultValue="IoT Lab" />
+          </label>
+          <label>
+            <span>Company logo URL</span>
+            <input name="companyLogoUrl" type="url" placeholder="https://…" />
+          </label>
           <label className="span-two">
             <span>Description</span>
             <textarea
@@ -124,6 +136,17 @@ function WeekForm() {
           <label>
             <span>Ends</span>
             <input name="endsAt" type="datetime-local" required />
+          </label>
+          <label>
+            <span>Penalty per wrong submission (minutes)</span>
+            <input
+              name="penaltyMinutes"
+              type="number"
+              min="0"
+              max="10000"
+              defaultValue="0"
+              required
+            />
           </label>
         </div>
         <div className="admin-form-footer">
@@ -158,7 +181,7 @@ function QuestionForm() {
   const weeksQuery = useQuery({ queryKey: ["admin-weeks"], queryFn: listAdminWeeks });
   const [message, setMessage] = useState<string | null>(null);
   const createMutation = useMutation({
-    mutationFn: createQuestion,
+    mutationFn: (input: Parameters<typeof createQuestion>[0]) => createQuestion(input, user!.uid),
     onSuccess: async () => {
       setMessage("Question created.");
       await queryClient.invalidateQueries({ queryKey: ["questions"] });
@@ -198,20 +221,18 @@ function QuestionForm() {
         .split(",")
         .map((topic) => topic.trim())
         .filter(Boolean),
-      statement: String(form.get("statement")).trim(),
+      description: String(form.get("statement")).trim(),
       inputFormat: String(form.get("inputFormat")).trim(),
       outputFormat: String(form.get("outputFormat")).trim(),
       constraints: String(form.get("constraints"))
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean),
-      sampleTestCases: cases.map((item, index) => ({
-        id: `sample-${index + 1}`,
-        ...item,
-        isSample: true,
-      })),
+      examples: cases,
+      starterCode: {},
+      allowedLanguages: ["rust", "cpp", "python"],
       timeLimitMs: Number(form.get("timeLimitMs")),
-      memoryLimitMb: Number(form.get("memoryLimitMb")),
+      outputLimitBytes: Number(form.get("outputLimitBytes")),
       points: Number(form.get("points")),
       order: Number(form.get("order")),
       published: form.get("published") === "on",
@@ -316,13 +337,13 @@ function QuestionForm() {
             />
           </label>
           <label>
-            <span>Memory target (MiB)</span>
+            <span>Output limit (bytes)</span>
             <input
-              name="memoryLimitMb"
+              name="outputLimitBytes"
               type="number"
-              min="16"
-              max="4096"
-              defaultValue="256"
+              min="1"
+              max="1048576"
+              defaultValue="65536"
               required
             />
           </label>
@@ -363,12 +384,10 @@ function QuestionForm() {
 
 function RolesPanel() {
   const queryClient = useQueryClient();
-  const { user: currentUser } = useAuth();
   const [filter, setFilter] = useState("");
   const usersQuery = useQuery({ queryKey: ["admin-users"], queryFn: listAdminUsers });
   const roleMutation = useMutation({
-    mutationFn: ({ uid, role }: { uid: string; role: UserRole }) =>
-      assignUserRole(uid, role, currentUser!.uid),
+    mutationFn: ({ uid, role }: { uid: string; role: UserRole }) => assignUserRole(uid, role),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-users"] }),
   });
   const matches = (usersQuery.data ?? []).filter((candidate) =>

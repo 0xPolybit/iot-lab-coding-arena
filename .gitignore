@@ -27,6 +27,7 @@ coverage/
 .cargo-cache/
 .firebase/
 firebase-debug.log
+firestore-debug.log
 ui-debug.log
 
 # Local configuration and secrets

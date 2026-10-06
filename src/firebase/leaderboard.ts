@@ -1,23 +1,17 @@
-import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
+import { getDocs, limit, orderBy, query } from "firebase/firestore";
 import type { LeaderboardEntry } from "../types/models";
-import { db } from "./client";
+import { leaderboardEntriesCollection } from "./collections";
 
-export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
-  const entries = await getDocs(
+export async function getLeaderboard(weekId: string): Promise<LeaderboardEntry[]> {
+  const results = await getDocs(
     query(
-      collection(db, "leaderboardEntries"),
+      leaderboardEntriesCollection(weekId),
       orderBy("score", "desc"),
       orderBy("solvedCount", "desc"),
       orderBy("displayName", "asc"),
       limit(100),
     ),
   );
-  return entries.docs.map(
-    (entry, index) =>
-      ({
-        uid: entry.id,
-        rank: index + 1,
-        ...entry.data(),
-      }) as LeaderboardEntry,
-  );
+
+  return results.docs.map((snapshot, index) => ({ ...snapshot.data(), rank: index + 1 }));
 }
