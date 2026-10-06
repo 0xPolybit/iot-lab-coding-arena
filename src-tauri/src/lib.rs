@@ -6,11 +6,9 @@ mod runner;
 
 pub fn run() {
     tauri::Builder::default()
-        .manage(auth::bridge::AuthBridgeState::default())
+        .manage(auth::LoginFlowState::default())
         .invoke_handler(tauri::generate_handler![
-            auth::bridge::auth_bridge_clear_session,
-            auth::bridge::auth_bridge_set_session,
-            auth::bridge::auth_bridge_status,
+            auth::loopback::auth_start_google_login,
             commands::detect_compilers,
             commands::judge_submission,
             commands::run_code

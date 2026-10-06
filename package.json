@@ -13,6 +13,7 @@
     "test:rules": "firebase emulators:exec --project demo-iotlab-coding-arena --only firestore \"node --test firebase/tests/firestore.rules.test.js\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:auth": "node --test src/auth/authPolicy.test.js",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

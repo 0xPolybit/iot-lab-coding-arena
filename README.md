@@ -4,9 +4,9 @@ A Tauri desktop workspace for weekly competitive-programming challenges from the
 
 ## Architecture
 
-- **Desktop shell:** Tauri v2, with native Rust commands for compiler detection, compilation, execution, sample judging, and a small Firebase ID-token session bridge.
+- **Desktop shell:** Tauri v2, with native Rust commands for compiler detection, compilation, execution, sample judging, and a temporary localhost authentication bridge.
 - **Frontend:** React, TypeScript, Vite, pnpm, Tailwind CSS, React Router, TanStack Query, and Monaco Editor. The default surface is a dark, editor-first Instrument Bench.
-- **Identity and data:** Firebase Authentication with Google sign-in and Cloud Firestore. The browser Firebase SDK reads and writes data directly under `firestore.rules`; there is no application server.
+- **Identity and data:** Firebase Authentication with Google sign-in and Cloud Firestore. The React Firebase SDK owns the persistent user session and reads and writes Firestore directly under `firestore.rules`; there is no application server.
 - **Roles:** `users/{uid}.role` stores `guest`, `member`, or `admin`. A verified student is created as a guest at first sign-in; administrators assign later role changes. Login does not ask users to choose a role, and roles are not custom Auth claims.
 
 The main UI is organized under `src/app`, `src/auth`, `src/components`, `src/features`, `src/firebase`, `src/hooks`, `src/lib`, and `src/types`. Native code is split into `src-tauri/src/auth`, `runner`, `languages`, `judge`, and `commands`. Firestore rules and index definitions are at the repository root; Firebase emulator test notes are under `firebase/tests`.
@@ -25,7 +25,9 @@ The existing Firebase project alias is recorded in `.firebaserc`; keep the exist
 firebase deploy --only firestore:rules,firestore:indexes
 ```
 
-Google sign-in accepts verified `@kiit.ac.in` accounts. The Firebase Authentication authorized domain must include the configured local development host. To initialize the first administrator, have that person sign in once, then change their `users/{uid}.role` from `guest` to `admin` in the Firestore console. Client rules intentionally prevent self-promotion, so there is no client-side first-admin shortcut. Afterwards, admins can assign roles in the app; role changes and other admin writes add append-only audit records.
+Google sign-in accepts only verified `@kiit.ac.in` Google accounts. In the Tauri app, Rust binds a temporary listener to `127.0.0.1` on an OS-assigned port and creates a cryptographically random, one-use state value. Tauri opens `http://localhost:<port>/login` in the system browser; that local page initializes Firebase with the existing Web App config and runs `GoogleAuthProvider` plus `signInWithPopup`. The page checks the verified email and Google provider, then POSTs the short-lived provider credential to the same local listener. No credential is put in a URL or application log. Rust validates the callback state and returns the credential once to the React process, which uses `GoogleAuthProvider.credential` and `signInWithCredential`, validates Firebase's resulting identity again, and clears the temporary credential. The listener closes after the callback or a five-minute timeout. Google authentication never runs inside the Tauri WebView. Frontend-only browser development uses Firebase's ordinary browser popup flow.
+
+The React client uses Firebase local persistence (IndexedDB, with browser local persistence as a fallback) and restores the session when the app starts. A first verified KIIT sign-in creates `users/{uid}` with the `guest` role; the role is loaded from Firestore on session restore. To initialize the first administrator, have that person sign in once, then change their `users/{uid}.role` from `guest` to `admin` in the Firestore console. Client rules intentionally prevent self-promotion, so there is no client-side first-admin shortcut. Afterwards, admins can assign roles in the app; role changes and other admin writes add append-only audit records.
 
 ## Firestore collections
 
@@ -55,11 +57,15 @@ Install Java and the Firebase CLI, then run `pnpm test:rules`. This starts the F
 pnpm format
 pnpm lint
 pnpm typecheck
+pnpm test:auth
+cargo test --manifest-path src-tauri/Cargo.toml auth::loopback::tests
 pnpm test:rules
 cargo fmt --manifest-path src-tauri/Cargo.toml
 cargo check --manifest-path src-tauri/Cargo.toml
 pnpm build
 ```
+
+The authentication policy tests cover exact KIIT domain and verified Google provider checks. Rust unit tests cover matching one-time callback state and duplicate callback rejection. The system-browser OAuth exchange requires network access to Firebase and Google while signing in; the local listener itself is loopback-only and does not depend on a paid Firebase service.
 
 ## Security model
 

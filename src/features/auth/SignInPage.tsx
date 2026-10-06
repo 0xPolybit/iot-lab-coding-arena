@@ -95,7 +95,9 @@ export function SignInPage() {
             <span className="google-g" aria-hidden="true">
               G
             </span>
-            <span>{busy ? "Connecting to Google…" : "Continue with Google"}</span>
+            <span>
+              {busy ? "Opening your system browser…" : "Continue with KIIT Google Account"}
+            </span>
             {!busy && <ArrowRight size={16} className="google-arrow" />}
           </Button>
           <div className="signin-separator">
