@@ -126,9 +126,11 @@ export interface AppSettings {
 
 export interface BootstrapDocument {
   id: "bootstrap";
+  initialized: true;
+  adminUid: string;
+  adminEmail: string;
   initializedAt: FirestoreDate;
-  initializedBy: string;
-  schemaVersion: number;
+  auditLogId: string;
 }
 
 export interface AuditLog {

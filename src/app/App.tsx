@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   BrowserRouter,
   Navigate,
@@ -26,11 +26,13 @@ import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
 import { SectionDivider } from "../components/ui/SectionDivider";
 import { SignInPage } from "../features/auth/SignInPage";
+import { BootstrapAdminPage } from "../features/auth/BootstrapAdminPage";
 import { WeeklyWorkspace } from "../features/editor/WeeklyWorkspace";
 import { QuestionsPage } from "../features/questions/QuestionsPage";
 import { LeaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { AdminPage } from "../features/admin/AdminPage";
+import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -192,8 +194,47 @@ function AppShell() {
 
 function AuthenticatedApp() {
   const { user, loading } = useAuth();
+  const bootstrapCandidate = user?.email === INITIAL_ADMIN_EMAIL && user.role === "guest";
+  const bootstrapQuery = useQuery({
+    queryKey: ["system-bootstrap"],
+    queryFn: getBootstrapStatus,
+    enabled: bootstrapCandidate,
+  });
+
   if (loading) return <LoadingScreen />;
   if (!user) return <SignInPage />;
+  if (bootstrapCandidate && bootstrapQuery.isPending) return <LoadingScreen />;
+  if (bootstrapCandidate && bootstrapQuery.isError) {
+    return (
+      <main className="signin-screen">
+        <section className="signin-panel" aria-labelledby="bootstrap-status-title">
+          <div className="signin-panel-inner">
+            <h2 id="bootstrap-status-title">Administrator setup unavailable</h2>
+            <p role="alert">{bootstrapQuery.error.message}</p>
+            <Button variant="secondary" onClick={() => void bootstrapQuery.refetch()}>
+              Check setup again
+            </Button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+  if (bootstrapCandidate && !bootstrapQuery.data) return <BootstrapAdminPage />;
+  if (bootstrapCandidate && bootstrapQuery.data?.initialized !== true) {
+    return (
+      <main className="signin-screen">
+        <section className="signin-panel" aria-labelledby="bootstrap-invalid-title">
+          <div className="signin-panel-inner">
+            <h2 id="bootstrap-invalid-title">Administrator setup needs attention</h2>
+            <p role="alert">
+              A bootstrap record already exists but is incomplete. The one-time setup was not
+              restarted to protect the administrator role.
+            </p>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <Routes>

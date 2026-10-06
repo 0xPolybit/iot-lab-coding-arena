@@ -10,6 +10,8 @@ import firebase from "firebase/compat/app";
 import "firebase/compat/firestore";
 
 const serverTimestamp = () => firebase.firestore.FieldValue.serverTimestamp();
+const initialAdminUid = "first-admin";
+const initialAdminEmail = "24052392@kiit.ac.in";
 
 function doc(parent, ...segments) {
   if (segments.length === 0) return parent.doc();
@@ -57,23 +59,46 @@ const publishedWeek = {
 
 let testEnv;
 
-function kiitContext(uid) {
+function kiitContext(uid, email = `${uid}@kiit.ac.in`) {
+  const authenticatedEmail = email.includes("@") ? email : `${uid}@kiit.ac.in`;
   return testEnv.authenticatedContext(uid, {
-    email: `${uid}@kiit.ac.in`,
+    email: authenticatedEmail,
     email_verified: true,
   });
 }
 
-async function seedProfile(firestore, uid, role) {
+async function seedProfile(firestore, uid, role, email = `${uid}@kiit.ac.in`) {
   await setDoc(doc(firestore, "users", uid), {
     uid,
-    email: `${uid}@kiit.ac.in`,
+    email,
     displayName: uid,
     photoURL: null,
     role,
     createdAt: serverTimestamp(),
     lastLoginAt: serverTimestamp(),
   });
+}
+
+function bootstrapBatch(firestore, uid = initialAdminUid, email = initialAdminEmail) {
+  const auditRef = doc(collection(firestore, "auditLogs"));
+  const batch = writeBatch(firestore);
+  batch.update(doc(firestore, "users", uid), { role: "admin" });
+  batch.set(doc(firestore, "system", "bootstrap"), {
+    initialized: true,
+    adminUid: uid,
+    adminEmail: email,
+    initializedAt: serverTimestamp(),
+    auditLogId: auditRef.id,
+  });
+  batch.set(auditRef, {
+    actorUid: uid,
+    action: "system.bootstrapped",
+    targetPath: "system/bootstrap",
+    targetId: "bootstrap",
+    metadata: { adminEmail: email },
+    createdAt: serverTimestamp(),
+  });
+  return batch;
 }
 
 before(async () => {
@@ -92,6 +117,7 @@ beforeEach(async () => {
       seedProfile(firestore, "member", "member"),
       seedProfile(firestore, "admin", "admin"),
       seedProfile(firestore, "target", "guest"),
+      seedProfile(firestore, initialAdminUid, "guest", initialAdminEmail),
       setDoc(doc(firestore, "users", "legacy"), {
         uid: "legacy",
         email: "legacy@kiit.ac.in",
@@ -342,6 +368,90 @@ test("an admin can manage questions and hidden judge tests", async () => {
     updateDoc(testRef, { expectedOutput: "updated", updatedAt: serverTimestamp() }),
   );
   await assertSucceeds(testRef.delete());
+});
+
+test("the configured KIIT account atomically becomes the initial administrator", async () => {
+  const firestore = kiitContext(initialAdminUid, initialAdminEmail).firestore();
+  await assertSucceeds(bootstrapBatch(firestore).commit());
+
+  const profile = await getDoc(doc(firestore, "users", initialAdminUid));
+  const bootstrap = await getDoc(doc(firestore, "system", "bootstrap"));
+  assert.equal(profile.data()?.role, "admin");
+  assert.deepEqual(
+    {
+      initialized: bootstrap.data()?.initialized,
+      adminUid: bootstrap.data()?.adminUid,
+      adminEmail: bootstrap.data()?.adminEmail,
+    },
+    { initialized: true, adminUid: initialAdminUid, adminEmail: initialAdminEmail },
+  );
+  const audit = await getDoc(doc(firestore, "auditLogs", bootstrap.data().auditLogId));
+  assert.equal(audit.data()?.action, "system.bootstrapped");
+});
+
+test("a different verified KIIT email cannot initialize the administrator", async () => {
+  const uid = "wrong-initial-admin";
+  const email = "another.student@kiit.ac.in";
+  const firestore = kiitContext(uid, email).firestore();
+  await assertSucceeds(seedProfile(firestore, uid, "guest", email));
+  await assertFails(bootstrapBatch(firestore, uid, initialAdminEmail).commit());
+});
+
+test("a Gmail account cannot initialize the administrator", async () => {
+  const uid = "gmail-initial-admin";
+  const firestore = testEnv
+    .authenticatedContext(uid, { email: "student@gmail.com", email_verified: true })
+    .firestore();
+  await assertFails(bootstrapBatch(firestore, uid, initialAdminEmail).commit());
+});
+
+test("the bootstrap operation cannot run a second time", async () => {
+  const firestore = kiitContext(initialAdminUid, initialAdminEmail).firestore();
+  await assertSucceeds(bootstrapBatch(firestore).commit());
+  await assertFails(bootstrapBatch(firestore).commit());
+});
+
+test("a guest cannot promote their role outside the bootstrap operation", async () => {
+  const firestore = kiitContext(initialAdminUid, initialAdminEmail).firestore();
+  await assertFails(updateDoc(doc(firestore, "users", initialAdminUid), { role: "admin" }));
+});
+
+test("the initialized bootstrap document cannot be overwritten", async () => {
+  const firestore = kiitContext(initialAdminUid, initialAdminEmail).firestore();
+  await assertSucceeds(bootstrapBatch(firestore).commit());
+  const admin = kiitContext(initialAdminUid, initialAdminEmail).firestore();
+  await assertFails(
+    updateDoc(doc(admin, "system", "bootstrap"), { adminEmail: "other@kiit.ac.in" }),
+  );
+});
+
+test("a normal user cannot delete the bootstrap document", async () => {
+  const initialAdmin = kiitContext(initialAdminUid, initialAdminEmail).firestore();
+  await assertSucceeds(bootstrapBatch(initialAdmin).commit());
+  const guest = kiitContext("guest").firestore();
+  await assertFails(doc(guest, "system", "bootstrap").delete());
+});
+
+test("the admin role, bootstrap lock, and audit record must commit together", async () => {
+  const firestore = kiitContext(initialAdminUid, initialAdminEmail).firestore();
+  const profileRef = doc(firestore, "users", initialAdminUid);
+  const bootstrapRef = doc(firestore, "system", "bootstrap");
+  await assertFails(updateDoc(profileRef, { role: "admin" }));
+
+  const auditId = doc(collection(firestore, "auditLogs")).id;
+  const partialBatch = writeBatch(firestore);
+  partialBatch.update(profileRef, { role: "admin" });
+  partialBatch.set(bootstrapRef, {
+    initialized: true,
+    adminUid: initialAdminUid,
+    adminEmail: initialAdminEmail,
+    initializedAt: serverTimestamp(),
+    auditLogId: auditId,
+  });
+  await assertFails(partialBatch.commit());
+
+  assert.equal((await getDoc(profileRef)).data()?.role, "guest");
+  assert.equal((await getDoc(bootstrapRef)).exists, false);
 });
 
 test("an admin can assign a role and create its audit record atomically", async () => {

@@ -7,6 +7,7 @@ export interface AuthContextValue {
   error: string | null;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
+  refreshUser: () => Promise<void>;
   clearError: () => void;
 }
 

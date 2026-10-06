@@ -52,6 +52,10 @@ export async function resolveAppUser(firebaseUser: FirebaseUser): Promise<User> 
   }
 }
 
+export async function refreshStudentProfile(): Promise<User | null> {
+  return auth.currentUser ? resolveAppUser(auth.currentUser) : null;
+}
+
 export async function signInStudent(): Promise<void> {
   await authPersistenceReady;
   if (auth.currentUser) return;

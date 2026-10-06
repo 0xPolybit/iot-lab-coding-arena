@@ -35,6 +35,75 @@ service cloud.firestore {
       return role in ['guest', 'member', 'admin'];
     }
 
+    function bootstrapDocumentPath() {
+      return /databases/$(database)/documents/system/bootstrap;
+    }
+
+    function bootstrapUserPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function isInitialAdminCandidate() {
+      return isKiitUser()
+        && request.auth.token.email == '24052392@kiit.ac.in'
+        && request.auth.token.email.matches('(?i)^.+@kiit\\.ac\\.in$');
+    }
+
+    function bootstrapAuditMatches(logId, data) {
+      return logId.matches('^[A-Za-z0-9_-]{20}$')
+        && data.actorUid == request.auth.uid
+        && data.action == 'system.bootstrapped'
+        && data.targetPath == 'system/bootstrap'
+        && data.targetId == 'bootstrap'
+        && data.metadata is map
+        && data.metadata.keys().hasOnly(['adminEmail'])
+        && data.metadata.adminEmail == '24052392@kiit.ac.in'
+        && data.createdAt == request.time;
+    }
+
+    function validBootstrapDocument(data) {
+      return data.keys().hasAll([
+          'initialized', 'adminUid', 'adminEmail', 'initializedAt', 'auditLogId'
+        ])
+        && data.keys().hasOnly([
+          'initialized', 'adminUid', 'adminEmail', 'initializedAt', 'auditLogId'
+        ])
+        && data.initialized == true
+        && data.adminUid == request.auth.uid
+        && data.adminEmail == '24052392@kiit.ac.in'
+        && data.initializedAt == request.time
+        && data.auditLogId is string
+        && data.auditLogId.matches('^[A-Za-z0-9_-]{20}$');
+    }
+
+    function isAtomicBootstrapPromotion(uid) {
+      return isInitialAdminCandidate()
+        && isOwner(uid)
+        && request.auth.uid == uid
+        && resource.data.uid == uid
+        && resource.data.email == '24052392@kiit.ac.in'
+        && resource.data.role == 'guest'
+        && validProfile(request.resource.data, uid)
+        && request.resource.data.role == 'admin'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+        && !exists(bootstrapDocumentPath())
+        && getAfter(bootstrapDocumentPath()).data.initialized == true
+        && getAfter(bootstrapDocumentPath()).data.adminUid == uid
+        && getAfter(bootstrapDocumentPath()).data.adminEmail == '24052392@kiit.ac.in'
+        && getAfter(bootstrapDocumentPath()).data.initializedAt == request.time;
+    }
+
+    function isAtomicBootstrapAudit(logId, data) {
+      return isInitialAdminCandidate()
+        && bootstrapAuditMatches(logId, data)
+        && get(bootstrapUserPath(request.auth.uid)).data.role == 'guest'
+        && getAfter(bootstrapUserPath(request.auth.uid)).data.role == 'admin'
+        && getAfter(bootstrapDocumentPath()).data.initialized == true
+        && getAfter(bootstrapDocumentPath()).data.adminUid == request.auth.uid
+        && getAfter(bootstrapDocumentPath()).data.adminEmail == '24052392@kiit.ac.in'
+        && getAfter(bootstrapDocumentPath()).data.auditLogId == logId;
+    }
+
     function validProfile(data, uid) {
       return data.keys().hasAll([
           'uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLoginAt'
@@ -295,7 +364,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'displayName', 'photoURL', 'lastLoginAt', 'role', 'updatedAt'
           ])
-        ) || (
+        ) || isAtomicBootstrapPromotion(uid) || (
           isAdmin()
           && request.resource.data.role in ['guest', 'member', 'admin']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
@@ -428,9 +497,12 @@ service cloud.firestore {
 
     match /auditLogs/{logId} {
       allow read: if isAdmin();
-      allow create: if isAdmin()
-        && validAuditLog(request.resource.data)
-        && request.resource.data.createdAt == request.time;
+      allow create: if validAuditLog(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && (
+          (isAdmin() && request.resource.data.action != 'system.bootstrapped')
+          || isAtomicBootstrapAudit(logId, request.resource.data)
+        );
       allow update, delete: if false;
     }
 
@@ -453,24 +525,21 @@ service cloud.firestore {
     }
 
     match /system/bootstrap {
-      allow read: if isAdmin();
+      allow get: if isAdmin() || isInitialAdminCandidate();
+      allow list: if false;
 
-      allow create: if isAdmin()
-        && request.resource.data.keys().hasAll(['initializedAt', 'initializedBy', 'schemaVersion'])
-        && request.resource.data.keys().hasOnly(['initializedAt', 'initializedBy', 'schemaVersion'])
-        && request.resource.data.initializedAt == request.time
-        && request.resource.data.initializedBy == request.auth.uid
-        && request.resource.data.schemaVersion is int
-        && request.resource.data.schemaVersion > 0;
+      allow create: if isInitialAdminCandidate()
+        && !exists(bootstrapDocumentPath())
+        && validBootstrapDocument(request.resource.data)
+        && get(bootstrapUserPath(request.auth.uid)).data.email == '24052392@kiit.ac.in'
+        && get(bootstrapUserPath(request.auth.uid)).data.role == 'guest'
+        && getAfter(bootstrapUserPath(request.auth.uid)).data.role == 'admin'
+        && bootstrapAuditMatches(
+          request.resource.data.auditLogId,
+          getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.auditLogId)).data
+        );
 
-      allow update: if isAdmin()
-        && request.resource.data.keys().hasAll(['initializedAt', 'initializedBy', 'schemaVersion'])
-        && request.resource.data.keys().hasOnly(['initializedAt', 'initializedBy', 'schemaVersion'])
-        && request.resource.data.initializedAt == resource.data.initializedAt
-        && request.resource.data.initializedBy == resource.data.initializedBy
-        && request.resource.data.schemaVersion is int
-        && request.resource.data.schemaVersion > 0;
-
+      allow update: if false;
       allow delete: if false;
     }
   }

@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { User } from "../types/models";
-import { signInStudent, signOutStudent, watchFirebaseSession } from "../firebase/auth";
+import {
+  refreshStudentProfile,
+  signInStudent,
+  signOutStudent,
+  watchFirebaseSession,
+} from "../firebase/auth";
 import { AuthContext, type AuthContextValue } from "./context";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -30,6 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       error,
       signIn: signInStudent,
       signOut: signOutStudent,
+      refreshUser: async () => {
+        setUser(await refreshStudentProfile());
+      },
       clearError: () => setError(null),
     }),
     [user, loading, error],
