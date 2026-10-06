@@ -402,7 +402,11 @@ pub struct TemporaryWorkspace {
 impl TemporaryWorkspace {
     pub fn new() -> Result<Self, String> {
         let root = std::env::temp_dir().join("iot-lab-coding-arena");
-        fs::create_dir_all(&root)
+        Self::create_under(&root)
+    }
+
+    fn create_under(root: &Path) -> Result<Self, String> {
+        fs::create_dir_all(root)
             .map_err(|error| format!("Could not create a temporary runner directory: {error}"))?;
         for _ in 0..8 {
             let mut random = [0_u8; 16];
@@ -644,6 +648,9 @@ fn run_command(
     command
         .args(&spec.arguments)
         .current_dir(workspace)
+        .env("TMPDIR", workspace)
+        .env("TMP", workspace)
+        .env("TEMP", workspace)
         .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -1176,6 +1183,67 @@ mod tests {
                 response.message
             );
             assert_eq!(response.stdout.trim(), expected, "{language:?}");
+        }
+    }
+
+    #[test]
+    fn each_installed_cpp_compiler_builds_and_runs_code() {
+        for compiler in ["g++", "clang++"] {
+            if !command_available(compiler) {
+                continue;
+            }
+            // Keep the Clang probe independent of this host's optional MSVC STL installation.
+            let (source_code, expected_output) = if compiler == "clang++" {
+                ("int main() { return 0; }\n", "")
+            } else {
+                (
+                    "#include <iostream>\nint main(){std::cout << \"cpp toolchain\\n\";}\n",
+                    "cpp toolchain",
+                )
+            };
+            let workspace_root =
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/cpp-runner-tests");
+            let workspace = TemporaryWorkspace::create_under(&workspace_root).unwrap();
+            let source = workspace.path().join("solution.cpp");
+            let executable = binary_path(workspace.path());
+            fs::write(&source, source_code).unwrap();
+            let compile = CommandSpec::strings(
+                compiler,
+                [
+                    "-std=c++20".into(),
+                    "-O2".into(),
+                    path_arg(&source),
+                    "-o".into(),
+                    path_arg(&executable),
+                ],
+            );
+            let compile_result = run_command(
+                &compile,
+                None,
+                workspace.path(),
+                COMPILE_TIMEOUT_MS,
+                MAX_OUTPUT_BYTES,
+                None,
+            );
+            assert_eq!(
+                compile_result.status,
+                ExecutionStatus::Success,
+                "{compiler} compilation failed: {}",
+                compile_result.stderr
+            );
+
+            let program = CompiledProgram {
+                command: CommandSpec::new(path_arg(&executable), []),
+                compile_output: String::new(),
+            };
+            let result = run_program(&program, "", workspace.path(), 3_000);
+            assert_eq!(
+                result.status,
+                ExecutionStatus::Success,
+                "{compiler} execution failed: {}",
+                result.stderr
+            );
+            assert_eq!(result.stdout.trim(), expected_output, "{compiler}");
         }
     }
 

@@ -23,7 +23,7 @@ Requirements: Node.js, pnpm, Rust, and the platform dependencies required by Tau
 - Node.js (`node`)
 - Rust (`rustc`), retained for existing Rust questions
 
-The toolchain is detected when Settings refreshes or the editor loads its compiler list. Java submissions use the controlled source filename `Main.java` and an entry class named `Main`.
+The toolchain is detected when Settings refreshes or the editor loads its compiler list. Detection confirms that the executable responds to its version command; it cannot guarantee every SDK or standard-library pairing will compile. On Windows, `clang++` must be paired with a compatible C++ standard library/toolchain. Java submissions use the controlled source filename `Main.java` and an entry class named `Main`.
 
 1. Install JavaScript dependencies with `pnpm install`.
 2. Copy `.env.example` to `.env.local` and fill it with the Firebase Web App values already provided for this project. The local `.env.local` is ignored by Git. `VITE_FIREBASE_MEASUREMENT_ID` is optional and currently unused.
