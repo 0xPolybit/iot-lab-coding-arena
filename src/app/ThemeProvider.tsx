@@ -1,7 +1,11 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { ThemeContext, type ResolvedTheme, type ThemePreference } from "./themeContext";
-
-const storageKey = "coding-arena.theme";
+import {
+  LOCAL_PREFERENCE_KEYS,
+  readDisplayDensity,
+  saveDisplayDensity,
+  type DisplayDensity,
+} from "../features/settings/localPreferences";
 
 function isThemePreference(value: string | null): value is ThemePreference {
   return value === "dark" || value === "light" || value === "system";
@@ -9,7 +13,7 @@ function isThemePreference(value: string | null): value is ThemePreference {
 
 function readThemePreference(): ThemePreference {
   try {
-    const saved = window.localStorage.getItem(storageKey);
+    const saved = window.localStorage.getItem(LOCAL_PREFERENCE_KEYS.theme);
     return isThemePreference(saved) ? saved : "system";
   } catch {
     return "system";
@@ -18,12 +22,17 @@ function readThemePreference(): ThemePreference {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemePreference>(readThemePreference);
+  const [density, setDensityState] = useState<DisplayDensity>(readDisplayDensity);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
     window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   );
   const resolvedTheme: ResolvedTheme = theme === "system" ? systemTheme : theme;
 
   const setTheme = useCallback((nextTheme: ThemePreference) => setThemeState(nextTheme), []);
+  const setDensity = useCallback((nextDensity: DisplayDensity) => {
+    setDensityState(nextDensity);
+    saveDisplayDensity(nextDensity);
+  }, []);
 
   useLayoutEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
@@ -36,7 +45,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     applyTheme();
     try {
-      window.localStorage.setItem(storageKey, theme);
+      window.localStorage.setItem(LOCAL_PREFERENCE_KEYS.theme, theme);
     } catch {
       // Theme selection remains active for this session without local storage.
     }
@@ -46,9 +55,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mediaQuery.removeEventListener("change", applyTheme);
   }, [theme]);
 
+  useLayoutEffect(() => {
+    document.documentElement.dataset.density = density;
+    saveDisplayDensity(density);
+  }, [density]);
+
   const value = useMemo(
-    () => ({ theme, resolvedTheme, setTheme }),
-    [theme, resolvedTheme, setTheme],
+    () => ({ theme, resolvedTheme, setTheme, density, setDensity }),
+    [theme, resolvedTheme, setTheme, density, setDensity],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -136,7 +136,7 @@ export function CodeEditor({
         scrollBeyondLastLine: false,
         smoothScrolling: true,
         tabSize: preferences.tabSize,
-        wordWrap: "on",
+        wordWrap: preferences.wordWrap ? "on" : "off",
       }}
     />
   );

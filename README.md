@@ -19,7 +19,9 @@ The main UI is organized under `src/app`, `src/auth`, `src/components`, `src/fea
 
 Question routes open a split workspace with a resizable problem panel and Monaco editor. A second keyboard-accessible divider resizes the execution area. Panel dimensions are harmless local UI preferences and persist on this device. The problem panel keeps the selected company's context, question details, constraints, and public sample input/output together.
 
-The language menu uses `detect_languages` from the Rust runner and intersects its supported adapters with the question's `allowedLanguages`. Installed toolchains are selectable; configured but missing toolchains remain visible but disabled, with a PATH hint. Languages the native runner does not report are omitted. Monaco follows the app's dark/light theme, offers editor-local run/submit shortcuts (`Ctrl/Cmd+Enter` and `Ctrl/Cmd+Shift+Enter`), and uses the font-size, tab-size, and minimap preferences from Settings.
+The language menu uses `detect_languages` from the Rust runner and intersects its supported adapters with the question's `allowedLanguages`. Installed toolchains are selectable; configured but missing toolchains remain visible but disabled, with a PATH hint. Languages the native runner does not report are omitted. Monaco follows the app's dark/light theme and locally saved font-size, tab-size, word-wrap, and minimap settings. Default language and compact/comfortable density are local preferences too. Settings also shows the current compiler versions, a cached week summary, application/platform details, and a low-frequency Firestore connectivity check; it never displays authentication tokens. Resetting preferences preserves code drafts and the sign-in session.
+
+Run and submit shortcuts are `Ctrl/Cmd+Enter` and `Ctrl/Cmd+Shift+Enter`; `Ctrl/Cmd+B` collapses or expands the sidebar. Settings uses the same compiler detection API as the editor and allows an explicit refresh.
 
 Code drafts and custom run input stay on the device; drafts are autosaved in local storage under the signed-in user, week, question, and language. Switching language restores that language's draft or the question's starter code; Reset asks before replacing the current draft. Opening a question creates or reuses its deterministic Firestore attempt. The elapsed timer uses immutable server `startedAt`; a low-frequency server-timestamp heartbeat estimates local clock drift. Closing the app does not pause or restart the timer. Submission writes are transactional, while editor drafts and custom input are not streamed to Firestore.
 
@@ -50,6 +52,10 @@ firebase deploy --only firestore:rules,firestore:indexes
 Google sign-in accepts only verified `@kiit.ac.in` Google accounts. In the Tauri app, Rust binds a temporary listener to `127.0.0.1` on an OS-assigned port and creates a cryptographically random, one-use state value. Tauri opens `http://localhost:<port>/login` in the system browser; that local page initializes Firebase with the existing Web App config and runs `GoogleAuthProvider` plus `signInWithPopup`. The page checks the verified email and Google provider, then POSTs the short-lived provider credential to the same local listener. No credential is put in a URL or application log. Rust validates the callback state and returns the credential once to the React process, which uses `GoogleAuthProvider.credential` and `signInWithCredential`, validates Firebase's resulting identity again, and clears the temporary credential. The listener closes after the callback or a five-minute timeout. Google authentication never runs inside the Tauri WebView. Frontend-only browser development uses Firebase's ordinary browser popup flow.
 
 The React client uses Firebase local persistence (IndexedDB, with browser local persistence as a fallback) and restores the session when the app starts. A first verified KIIT sign-in creates `users/{uid}` with the `guest` role; the role is loaded from Firestore on session restore. On an uninitialized database, only the verified Google account `24052392@kiit.ac.in` sees **Initialize Administrator Account**. That one-time Firestore transaction promotes its guest profile, creates the immutable `system/bootstrap` lock, and writes a linked audit record atomically. Firestore Security Rules require all three writes together and reject any later bootstrap or lock modification. No Firebase Console role edit is needed. After setup, all role changes go through the regular Admin → Users interface and create append-only audit records.
+
+## Settings and device preferences
+
+Settings shows the signed-in profile and Firestore role without providing a role-edit control. Theme, density, editor font/tab size, wrapping, minimap, default language, and harmless panel layout preferences are stored locally on the device. The compiler section reports the Rust runner's detected language commands and versions. Application diagnostics show the Firebase project ID, authenticated UID, app/Tauri versions, platform, current featured week, and a low-frequency Firestore connectivity check; credentials and authentication tokens are never displayed. Resetting preferences restores UI defaults while preserving saved code drafts and the sign-in session.
 
 ## Firestore collections
 
@@ -92,6 +98,7 @@ pnpm typecheck
 pnpm test:auth
 pnpm test:shell
 pnpm test:weeks
+pnpm test:settings
 cargo test --manifest-path src-tauri/Cargo.toml auth::loopback::tests
 pnpm test:rules
 cargo fmt --manifest-path src-tauri/Cargo.toml

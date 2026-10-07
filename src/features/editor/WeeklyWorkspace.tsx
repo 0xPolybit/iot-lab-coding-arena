@@ -40,6 +40,12 @@ import { listJudgeTestsForQuestion } from "../../firebase/questions";
 import { recordLocalSubmission } from "../../firebase/submissions";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import {
+  LOCAL_PREFERENCE_KEYS,
+  LOCAL_PREFERENCES_RESET_EVENT,
+  readDefaultLanguage,
+  saveDefaultLanguage,
+} from "../settings/localPreferences";
+import {
   useAccessibleWeek,
   useCompetitionWeeks,
   useWeekQuestions,
@@ -65,21 +71,11 @@ const emptyWeeks: Week[] = [];
 const emptyQuestions: Question[] = [];
 
 function storedLanguage(): ProgrammingLanguage {
-  let value: string | null = null;
-  try {
-    value = localStorage.getItem("coding-arena-language");
-  } catch {
-    return "python";
-  }
-  return value === "cpp" || value === "python" || value === "java" || value === "javascript"
-    ? value
-    : value === "rust"
-      ? value
-      : "python";
+  return readDefaultLanguage();
 }
 
-const problemPanelWidthKey = "coding-arena.workspace.problem-width";
-const executionPanelHeightKey = "coding-arena.workspace.execution-height";
+const problemPanelWidthKey = LOCAL_PREFERENCE_KEYS.problemPanelWidth;
+const executionPanelHeightKey = LOCAL_PREFERENCE_KEYS.executionPanelHeight;
 
 function readDimension(key: string, fallback: number, min: number, max: number): number {
   try {
@@ -319,12 +315,17 @@ export function WeeklyWorkspace() {
   }, [attemptQuestionId, attemptWeekId, attemptUserId, language]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem("coding-arena-language", language);
-    } catch {
-      // Language selection remains active for this session.
-    }
+    saveDefaultLanguage(language);
   }, [language]);
+
+  useEffect(() => {
+    const resetPanels = () => {
+      setProblemPanelWidth(370);
+      setExecutionPanelHeight(226);
+    };
+    window.addEventListener(LOCAL_PREFERENCES_RESET_EVENT, resetPanels);
+    return () => window.removeEventListener(LOCAL_PREFERENCES_RESET_EVENT, resetPanels);
+  }, []);
 
   useEffect(() => {
     writeDimension(problemPanelWidthKey, problemPanelWidth);
@@ -532,11 +533,7 @@ export function WeeklyWorkspace() {
   function handleLanguage(value: string) {
     const nextLanguage = value as ProgrammingLanguage;
     setLanguage(nextLanguage);
-    try {
-      localStorage.setItem("coding-arena-language", nextLanguage);
-    } catch {
-      // Language selection remains active for this session.
-    }
+    saveDefaultLanguage(nextLanguage);
   }
 
   const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;

@@ -19,6 +19,7 @@
     "test:weeks": "node --test src/features/questions/weekSelection.test.js",
     "test:leaderboard": "node --test src/features/leaderboard/ranking.test.js",
     "test:timer": "node --test src/features/editor/timerClock.test.js",
+    "test:settings": "node --test src/features/settings/preferences.test.js",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

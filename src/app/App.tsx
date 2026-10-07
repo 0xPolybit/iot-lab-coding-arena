@@ -32,6 +32,10 @@ import { useToast } from "../components/toastContext";
 import { BootstrapAdminPage } from "../features/auth/BootstrapAdminPage";
 import { SignInPage } from "../features/auth/SignInPage";
 import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
+import {
+  LOCAL_PREFERENCE_KEYS,
+  LOCAL_PREFERENCES_RESET_EVENT,
+} from "../features/settings/localPreferences";
 import { navigationForRole, type ShellNavId } from "./navigation";
 import { ThemeProvider } from "./ThemeProvider";
 import { useTheme, type ThemePreference } from "./themeContext";
@@ -65,7 +69,7 @@ const queryClient = new QueryClient({
   },
 });
 
-const preferenceKey = "coding-arena.sidebar-collapsed";
+const preferenceKey = LOCAL_PREFERENCE_KEYS.sidebarCollapsed;
 const pathTitles: Record<string, string> = {
   "/arena": "Weekly workspace",
   "/questions": "Weekly Questions",
@@ -220,6 +224,12 @@ function AppShell() {
   }, [collapsed]);
 
   useEffect(() => {
+    const resetSidebar = () => setCollapsed(false);
+    window.addEventListener(LOCAL_PREFERENCES_RESET_EVENT, resetSidebar);
+    return () => window.removeEventListener(LOCAL_PREFERENCES_RESET_EVENT, resetSidebar);
+  }, []);
+
+  useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "b") return;
       if (event.target instanceof HTMLElement) {
@@ -278,7 +288,7 @@ function AppShell() {
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
             aria-keyshortcuts="Control+B Meta+B"
-            title={`${collapsed ? "Expand" : "Collapse"} sidebar (Ctrl+B)`}
+            title={`${collapsed ? "Expand" : "Collapse"} sidebar (Ctrl/Cmd+B)`}
             onClick={() => setCollapsed((current) => !current)}
           >
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}

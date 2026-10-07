@@ -15,6 +15,11 @@
   --app-amber-rgb: 243 191 117;
   --app-danger-rgb: 255 133 133;
   --app-blue-rgb: 131 186 255;
+  --density-settings-row-height: 59px;
+  --density-compiler-row-height: 49px;
+  --density-question-row-height: 58px;
+  --density-weekly-row-height: 65px;
+  --density-leaderboard-row-height: 61px;
   --ui-fg-e5edee: #e5edee;
   --ui-bg-101317: #101317;
   --ui-edge-7ce0b7: #7ce0b7;
@@ -150,6 +155,14 @@
   --ui-edge-64523b: #64523b;
   --ui-fg-eacb91: #eacb91;
   --ui-bg-241f17: #241f17;
+}
+
+:root[data-density="compact"] {
+  --density-settings-row-height: 49px;
+  --density-compiler-row-height: 42px;
+  --density-question-row-height: 49px;
+  --density-weekly-row-height: 54px;
+  --density-leaderboard-row-height: 52px;
 }
 
 :root[data-theme="light"] {
@@ -1200,7 +1213,7 @@ textarea:focus-visible {
 }
 
 .question-row {
-  min-height: 58px;
+  min-height: var(--density-question-row-height);
   border-bottom: 1px solid var(--ui-edge-253038);
   color: inherit;
   text-decoration: none;
@@ -1430,7 +1443,7 @@ textarea:focus-visible {
 
 .leaderboard-row {
   display: grid;
-  min-height: 61px;
+  min-height: var(--density-leaderboard-row-height);
   grid-template-columns: 66px minmax(180px, 1fr) 105px 95px minmax(155px, 190px);
   align-items: center;
   gap: 12px;
@@ -1620,7 +1633,7 @@ textarea:focus-visible {
 
 .settings-row {
   display: flex;
-  min-height: 59px;
+  min-height: var(--density-settings-row-height);
   align-items: center;
   justify-content: space-between;
   gap: 20px;
@@ -1712,7 +1725,7 @@ textarea:focus-visible {
 
 .compiler-row {
   display: grid;
-  min-height: 49px;
+  min-height: var(--density-compiler-row-height);
   grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.1fr) auto;
   align-items: center;
   gap: 15px;
@@ -1776,6 +1789,202 @@ textarea:focus-visible {
 
 .account-settings-row {
   min-height: 66px;
+}
+
+.settings-profile-row {
+  min-height: 78px;
+}
+
+.settings-profile-identity,
+.settings-profile-actions,
+.compiler-status-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-profile-identity {
+  min-width: 0;
+}
+
+.settings-profile-actions {
+  flex: 0 0 auto;
+}
+
+.settings-avatar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--ui-edge-344149);
+  border-radius: 50%;
+  color: rgb(var(--app-signal-rgb));
+  background: rgb(var(--app-raised-rgb));
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.settings-value {
+  color: rgb(var(--app-copy-rgb));
+  font-size: 11px;
+  text-align: right;
+}
+
+.settings-week-value {
+  display: flex;
+  max-width: min(58vw, 430px);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.settings-week-value small {
+  color: rgb(var(--app-muted-rgb));
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.settings-connectivity {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgb(var(--app-muted-rgb));
+  font-size: 11px;
+}
+
+.settings-connectivity > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--app-amber-rgb));
+}
+
+.settings-connectivity.is-online {
+  color: rgb(var(--app-signal-rgb));
+}
+
+.settings-connectivity.is-online > span {
+  background: rgb(var(--app-signal-rgb));
+}
+
+.compiler-status-cell {
+  justify-content: flex-end;
+}
+
+.compiler-version {
+  overflow: hidden;
+  color: rgb(var(--app-muted-rgb));
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-footnote {
+  margin: 9px 0 0;
+  color: rgb(var(--app-faint-rgb));
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.settings-shortcuts {
+  display: grid;
+  min-width: min(100%, 380px);
+  gap: 5px;
+}
+
+.settings-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgb(var(--app-muted-rgb));
+  font-size: 10px;
+}
+
+.settings-shortcut kbd {
+  border: 1px solid rgb(var(--app-line-strong-rgb));
+  border-radius: 4px;
+  padding: 3px 6px;
+  color: rgb(var(--app-copy-rgb));
+  background: rgb(var(--app-background-rgb));
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.settings-reset-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.settings-reset-confirm > span {
+  color: rgb(var(--app-muted-rgb));
+  font-size: 10px;
+}
+
+.settings-diagnostic-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 10px;
+  color: rgb(var(--app-faint-rgb));
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.settings-diagnostic-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.settings-mono-value {
+  max-width: min(58vw, 430px);
+  overflow: hidden;
+  color: rgb(var(--app-copy-rgb));
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-page .settings-row {
+  margin-bottom: 7px;
+}
+
+.settings-page .settings-row:last-child {
+  margin-bottom: 0;
+}
+
+.settings-page .settings-control {
+  max-width: 65%;
+}
+
+.settings-page .settings-control > select {
+  max-width: 100%;
+}
+
+.settings-spin {
+  animation: settings-spin 1s linear infinite;
+}
+
+@keyframes settings-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .workspace-page {
@@ -3155,6 +3364,18 @@ textarea:focus-visible {
   .settings-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .settings-page .settings-control {
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-between;
+  }
+
+  .settings-week-value {
+    max-width: 100%;
+    align-items: flex-start;
+    text-align: left;
   }
 
   .workspace-page-heading {
@@ -5424,7 +5645,7 @@ textarea:focus-visible {
 }
 
 .weekly-question-row {
-  min-height: 65px;
+  min-height: var(--density-weekly-row-height);
   border-top: 1px solid rgb(var(--app-line-rgb));
   color: inherit;
   text-decoration: none;

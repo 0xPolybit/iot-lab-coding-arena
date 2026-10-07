@@ -1,18 +1,21 @@
 import type { ProgrammingLanguage } from "../../types/models";
+import { LOCAL_PREFERENCE_KEYS } from "../settings/localPreferences.ts";
 
 export interface EditorPreferences {
   fontSize: number;
   tabSize: number;
   minimap: boolean;
+  wordWrap: boolean;
 }
 
 export const DEFAULT_EDITOR_PREFERENCES: EditorPreferences = {
   fontSize: 13,
   tabSize: 4,
   minimap: false,
+  wordWrap: true,
 };
 
-const preferencesKey = "coding-arena.editor-preferences";
+const preferencesKey = LOCAL_PREFERENCE_KEYS.editor;
 const preferencesChangedEvent = "coding-arena:editor-preferences-changed";
 
 function readStoredValue(key: string): string | null {
@@ -63,6 +66,7 @@ export function readEditorPreferences(): EditorPreferences {
           : DEFAULT_EDITOR_PREFERENCES.fontSize,
       tabSize: candidate.tabSize === 2 || candidate.tabSize === 4 ? candidate.tabSize : 4,
       minimap: typeof candidate.minimap === "boolean" ? candidate.minimap : false,
+      wordWrap: typeof candidate.wordWrap === "boolean" ? candidate.wordWrap : true,
     };
   } catch {
     return DEFAULT_EDITOR_PREFERENCES;
