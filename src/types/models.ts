@@ -14,7 +14,8 @@ export interface User {
   lastLoginAt: FirestoreDate;
 }
 
-export type WeekStatus = "draft" | "published" | "archived";
+/** `published` remains readable for existing weeks created by the first admin UI. */
+export type WeekStatus = "draft" | "scheduled" | "active" | "completed" | "archived" | "published";
 
 export interface Week {
   id: string;
@@ -40,6 +41,7 @@ export interface QuestionExample {
   input: string;
   expectedOutput: string;
   explanation?: string;
+  timeLimitMs?: number | null;
 }
 
 export interface Question {
@@ -61,6 +63,7 @@ export interface Question {
   timeLimitMs: number;
   outputLimitBytes: number;
   published: boolean;
+  archived?: boolean;
   createdBy: string;
   createdAt: FirestoreDate;
   updatedAt: FirestoreDate;
@@ -71,6 +74,8 @@ export interface TestCase {
   input: string;
   expectedOutput: string;
   isHidden: boolean;
+  order?: number;
+  timeLimitMs?: number | null;
   createdBy: string;
   createdAt: FirestoreDate;
   updatedAt: FirestoreDate;

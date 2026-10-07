@@ -19,7 +19,11 @@ export interface CompetitionWeeksPage {
 
 export async function listPublishedWeeks(): Promise<Week[]> {
   const result = await getDocs(
-    query(weeksCollection(), where("status", "==", "published"), orderBy("number", "desc")),
+    query(
+      weeksCollection(),
+      where("status", "in", ["published", "scheduled", "active", "completed"]),
+      orderBy("number", "desc"),
+    ),
   );
   return result.docs.map((snapshot) => snapshot.data());
 }
@@ -29,7 +33,7 @@ export async function listCompetitionWeeks(
 ): Promise<CompetitionWeeksPage> {
   let weeksQuery = query(
     weeksCollection(),
-    where("status", "in", ["published", "archived"]),
+    where("status", "in", ["published", "scheduled", "active", "completed", "archived"]),
     orderBy("startsAt", "desc"),
   );
   if (cursor) weeksQuery = query(weeksQuery, startAfter(cursor));
@@ -44,10 +48,7 @@ export async function listCompetitionWeeks(
 
 export async function getAccessibleWeek(weekId: string): Promise<Week | null> {
   const result = await getDoc(weekDocument(weekId));
-  return result.exists() &&
-    (result.data().status === "published" || result.data().status === "archived")
-    ? result.data()
-    : null;
+  return result.exists() && result.data().status !== "draft" ? result.data() : null;
 }
 
 export async function listQuestionsForWeek(weekId: string): Promise<Question[]> {
@@ -68,5 +69,9 @@ export async function listJudgeTestsForQuestion(
   questionId: string,
 ): Promise<TestCase[]> {
   const result = await getDocs(judgeTestsCollection(weekId, questionId));
-  return result.docs.map((snapshot) => snapshot.data());
+  return result.docs
+    .map((snapshot) => snapshot.data())
+    .sort(
+      (left, right) => (left.order ?? 0) - (right.order ?? 0) || left.id.localeCompare(right.id),
+    );
 }

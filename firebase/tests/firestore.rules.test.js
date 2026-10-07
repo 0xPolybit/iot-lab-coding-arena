@@ -424,6 +424,47 @@ test("a guest cannot create a week", async () => {
   );
 });
 
+test("guests and members cannot manage weeks, questions, samples, or judge tests through the SDK", async () => {
+  for (const role of ["guest", "member"]) {
+    const firestore = kiitContext(role).firestore();
+    await assertFails(
+      updateDoc(doc(firestore, "weeks", "published"), {
+        title: `Changed by ${role}`,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(firestore, "weeks", "published", "questions", "sample"), {
+        examples: [{ input: "1", expectedOutput: "admin only" }],
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(
+        doc(firestore, "weeks", "published", "questions", "sample", "judgeTests", `${role}-test`),
+        {
+          input: "private input",
+          expectedOutput: "private output",
+          isHidden: true,
+          order: 1,
+          timeLimitMs: 500,
+          createdBy: role,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
+      ),
+    );
+    await assertFails(
+      setDoc(doc(firestore, "weeks", "member-created-week"), {
+        ...publishedWeek,
+        createdBy: role,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  }
+});
+
 test("an admin can create and edit a week", async () => {
   const firestore = kiitContext("admin").firestore();
   const weekRef = doc(firestore, "weeks", "admin-created");
@@ -439,6 +480,19 @@ test("an admin can create and edit a week", async () => {
     updateDoc(weekRef, { title: "Edited by admin", updatedAt: serverTimestamp() }),
   );
   assert.equal((await getDoc(weekRef)).data()?.title, "Edited by admin");
+});
+
+test("an admin can create a scheduled week", async () => {
+  const firestore = kiitContext("admin").firestore();
+  await assertSucceeds(
+    setDoc(doc(firestore, "weeks", "scheduled-week"), {
+      ...publishedWeek,
+      status: "scheduled",
+      createdBy: "admin",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }),
+  );
 });
 
 test("an admin can manage questions and hidden judge tests", async () => {
@@ -463,6 +517,7 @@ test("an admin can manage questions and hidden judge tests", async () => {
       timeLimitMs: 1000,
       outputLimitBytes: 4096,
       published: false,
+      archived: false,
       createdBy: "admin",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -484,6 +539,8 @@ test("an admin can manage questions and hidden judge tests", async () => {
       input: "hidden input",
       expectedOutput: "hidden output",
       isHidden: true,
+      order: 0,
+      timeLimitMs: 750,
       createdBy: "admin",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),

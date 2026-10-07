@@ -8,6 +8,7 @@ use std::path::Path;
 pub struct TestCaseInput {
     pub input: String,
     pub expected_output: String,
+    pub time_limit_ms: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -109,7 +110,10 @@ impl LocalJudge {
                 &program,
                 &test_case.input,
                 workspace,
-                self.timeout_ms,
+                test_case
+                    .time_limit_ms
+                    .unwrap_or(self.timeout_ms)
+                    .clamp(100, 10_000),
                 self.output_limit_bytes,
             );
             runtime_ms += result.runtime_ms;
@@ -210,6 +214,7 @@ mod tests {
         vec![TestCaseInput {
             input: "".into(),
             expected_output: expected_output.into(),
+            time_limit_ms: None,
         }]
     }
 
@@ -250,10 +255,12 @@ mod tests {
             TestCaseInput {
                 input: String::new(),
                 expected_output: "wrong".into(),
+                time_limit_ms: None,
             },
             TestCaseInput {
                 input: String::new(),
                 expected_output: "answer".into(),
+                time_limit_ms: None,
             },
         ];
         let result = LocalJudge::new(1_000, 16_384).judge(
@@ -306,5 +313,30 @@ mod tests {
             output_workspace.path(),
         );
         assert!(matches!(output.status, JudgeStatus::OutputLimitExceeded));
+    }
+
+    #[test]
+    fn local_judge_uses_a_test_specific_timeout_override() {
+        if !language_available(ProgrammingLanguage::Python) {
+            return;
+        }
+        let workspace = TemporaryWorkspace::new().unwrap();
+        let tests = vec![TestCaseInput {
+            input: String::new(),
+            expected_output: String::new(),
+            time_limit_ms: Some(100),
+        }];
+        let result = LocalJudge::new(2_000, 16_384).judge(
+            ProgrammingLanguage::Python,
+            "while True: pass\n",
+            &tests,
+            workspace.path(),
+        );
+        assert!(matches!(result.status, JudgeStatus::TimeLimitExceeded));
+        assert!(
+            result.runtime_ms < 1_500,
+            "override was not applied: {} ms",
+            result.runtime_ms
+        );
     }
 }

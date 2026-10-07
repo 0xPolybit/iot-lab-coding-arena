@@ -43,6 +43,13 @@ pub fn judge_submission(request: JudgeRequest) -> Result<JudgeResponse, String> 
     }) {
         return Err("A test case is larger than 1 MiB.".into());
     }
+    if request.test_cases.iter().any(|test_case| {
+        test_case
+            .time_limit_ms
+            .is_some_and(|limit| !(100..=10_000).contains(&limit))
+    }) {
+        return Err("Per-test time limits must be between 100 and 10,000 ms.".into());
+    }
 
     let timeout_ms = request.timeout_ms.unwrap_or(2_000).clamp(100, 10_000);
     let output_limit_bytes = request.output_limit_bytes.unwrap_or(1024 * 1024);

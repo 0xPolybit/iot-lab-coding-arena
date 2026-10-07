@@ -29,6 +29,7 @@ import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
+import { MarkdownPreview } from "../../components/MarkdownPreview";
 import { PageHeading } from "../../components/PageHeading";
 import {
   firestoreDateToMillis,
@@ -420,6 +421,8 @@ export function WeeklyWorkspace() {
       if (!activeQuestion) throw new Error("Choose a published question first.");
       if (mode === "run") {
         const runId = crypto.randomUUID();
+        const selectedExample =
+          selectedSample === null ? undefined : activeQuestion.examples[selectedSample];
         setActiveRunId(runId);
         try {
           return {
@@ -430,7 +433,7 @@ export function WeeklyWorkspace() {
                 language,
                 sourceCode,
                 stdin,
-                timeoutMs: activeQuestion.timeLimitMs,
+                timeoutMs: selectedExample?.timeLimitMs ?? activeQuestion.timeLimitMs,
                 outputLimitBytes: activeQuestion.outputLimitBytes,
               },
             }),
@@ -447,9 +450,10 @@ export function WeeklyWorkspace() {
         request: {
           language,
           sourceCode,
-          testCases: judgeTests.map(({ input, expectedOutput }) => ({
+          testCases: judgeTests.map(({ input, expectedOutput, timeLimitMs }) => ({
             input,
             expectedOutput,
+            timeLimitMs: timeLimitMs ?? null,
           })),
           timeoutMs: activeQuestion.timeLimitMs,
           outputLimitBytes: activeQuestion.outputLimitBytes,
@@ -742,7 +746,9 @@ export function WeeklyWorkspace() {
                   <span key={topic}>{topic}</span>
                 ))}
               </div>
-              <div className="problem-statement">{activeQuestion.description}</div>
+              <div className="problem-statement">
+                <MarkdownPreview source={activeQuestion.description} />
+              </div>
               {activeQuestion.inputFormat && (
                 <section className="problem-section">
                   <h3>Input format</h3>

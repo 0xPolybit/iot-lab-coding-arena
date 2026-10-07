@@ -35,7 +35,7 @@ service cloud.firestore {
       return weekId is string
         && exists(/databases/$(database)/documents/weeks/$(weekId))
         && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
-          in ['published', 'archived'];
+          in ['published', 'scheduled', 'active', 'completed', 'archived'];
     }
 
     function publicProfilePath(uid) {
@@ -204,7 +204,7 @@ service cloud.firestore {
         && data.startsAt is timestamp
         && data.endsAt is timestamp
         && data.startsAt < data.endsAt
-        && data.status in ['draft', 'published', 'archived']
+        && data.status in ['draft', 'published', 'scheduled', 'active', 'completed', 'archived']
         && data.penaltyMinutes is int
         && data.penaltyMinutes >= 0
         && data.penaltyMinutes <= 10000
@@ -217,14 +217,14 @@ service cloud.firestore {
       return data.keys().hasAll([
           'weekId', 'title', 'slug', 'description', 'inputFormat', 'outputFormat', 'difficulty',
           'topics', 'constraints', 'examples', 'starterCode', 'allowedLanguages', 'order',
-          'points', 'timeLimitMs', 'outputLimitBytes', 'published', 'createdBy', 'createdAt',
-          'updatedAt'
+          'points', 'timeLimitMs', 'outputLimitBytes', 'published', 'archived', 'createdBy',
+          'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'weekId', 'title', 'slug', 'description', 'inputFormat', 'outputFormat', 'difficulty',
           'topics', 'constraints', 'examples', 'starterCode', 'allowedLanguages', 'order',
-          'points', 'timeLimitMs', 'outputLimitBytes', 'published', 'createdBy', 'createdAt',
-          'updatedAt'
+          'points', 'timeLimitMs', 'outputLimitBytes', 'published', 'archived', 'createdBy',
+          'createdAt', 'updatedAt'
         ])
         && data.weekId is string
         && data.weekId.size() > 0
@@ -264,6 +264,7 @@ service cloud.firestore {
         && data.outputLimitBytes > 0
         && data.outputLimitBytes <= 1048576
         && data.published is bool
+        && (!data.keys().hasAny(['archived']) || data.archived is bool)
         && data.createdBy is string
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -274,13 +275,17 @@ service cloud.firestore {
           'input', 'expectedOutput', 'isHidden', 'createdBy', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'input', 'expectedOutput', 'isHidden', 'createdBy', 'createdAt', 'updatedAt'
+          'input', 'expectedOutput', 'isHidden', 'order', 'timeLimitMs', 'createdBy',
+          'createdAt', 'updatedAt'
         ])
         && data.input is string
         && data.input.size() <= 100000
         && data.expectedOutput is string
         && data.expectedOutput.size() <= 100000
         && data.isHidden == true
+        && (!data.keys().hasAny(['order']) || (data.order is int && data.order >= 0))
+        && (!data.keys().hasAny(['timeLimitMs']) || data.timeLimitMs == null
+          || (data.timeLimitMs is int && data.timeLimitMs >= 50 && data.timeLimitMs <= 30000))
         && data.createdBy is string
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -458,7 +463,8 @@ service cloud.firestore {
         ])
         && data.actorUid == request.auth.uid
         && data.action in [
-          'week.created', 'week.updated', 'question.created', 'question.updated',
+          'week.created', 'week.updated', 'week.deleted', 'question.created', 'question.updated',
+          'question.deleted',
           'judge_test.created', 'judge_test.updated', 'judge_test.deleted',
           'user.role_assigned', 'leaderboard.entry_updated', 'system.settings_updated',
           'system.bootstrapped'
@@ -527,7 +533,8 @@ service cloud.firestore {
 
     match /weeks/{weekId} {
       allow read: if isAdmin()
-        || (isKiitUser() && resource.data.status in ['published', 'archived']);
+        || (isKiitUser() && resource.data.status
+          in ['published', 'scheduled', 'active', 'completed', 'archived']);
 
       allow create: if isAdmin()
         && !weekId.matches('.*~.*')
@@ -548,7 +555,7 @@ service cloud.firestore {
         allow read: if isAdmin() || (
           isKiitUser()
           && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
-            in ['published', 'archived']
+            in ['published', 'scheduled', 'active', 'completed', 'archived']
           && resource.data.published == true
         );
 
@@ -575,7 +582,7 @@ service cloud.firestore {
           allow read: if isAdmin() || (
             isKiitUser()
             && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
-              in ['published', 'archived']
+              in ['published', 'scheduled', 'active', 'completed', 'archived']
             && get(/databases/$(database)/documents/weeks/$(weekId)/questions/$(questionId))
               .data.published == true
             && resource.data.isHidden == true
@@ -609,7 +616,7 @@ service cloud.firestore {
         && request.resource.data.solvedAt == null
         && request.resource.data.failedSubmissions == 0
         && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)).data.status
-          in ['published', 'archived']
+          in ['published', 'scheduled', 'active', 'completed', 'archived']
         && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)/questions/$(request.resource.data.questionId))
           .data.published == true;
 
