@@ -36,19 +36,16 @@ Do not put confidential assessment material in `judgeTests`, and do not use loca
 
 ## Review and test commands
 
-The Firestore Emulator suite tests authorization directly through the SDK. Rust unit tests cover loopback state handling, loopback binding, compiler-probe limits, concurrency, temporary workspace permissions, runner limits, and judging output caps. Run checks from the repository root:
+The Firestore Emulator suite tests authorization directly through the SDK. In CI, `pnpm test:firebase` runs those rules tests and smoke-tests the local demo seed without production credentials. The seed helper refuses non-loopback emulator hosts. Rust unit tests cover loopback state handling, loopback binding, compiler-probe limits, concurrency, temporary workspace permissions, runner limits, and judging output caps. Run checks from the repository root:
 
 ```sh
-pnpm test:rules
-pnpm test:auth
-pnpm test:shell
-pnpm test:weeks
-pnpm test:leaderboard
-pnpm test:timer
-pnpm test:settings
+pnpm test:unit
+pnpm test:firebase
+pnpm seed:emulator # with the local Firestore emulator already running
 pnpm lint
 pnpm typecheck
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo check --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
 ```
