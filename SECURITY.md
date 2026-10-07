@@ -14,6 +14,16 @@ The client also reports its own result to Firestore. Rules validate ownership, f
 
 For these reasons, do not put confidential assessment material in `judgeTests` and do not use local results as the sole basis for high-stakes ranking. A trusted remote judge would require a trusted backend, which is outside the Spark-only constraints of this project.
 
+## Administrator role management
+
+Roles live in `users/{uid}.role`; there are no custom claims or server-side role service. Firestore Rules read the requesting account's current role from its user document. Only a verified KIIT account whose current Firestore role is `admin` can change another account's role. Normal profile updates cannot alter a role, and the current administrator cannot demote their own account through the role-management path.
+
+Each administrator role change must update `users/{uid}`, synchronize `publicProfiles/{uid}`, and create one `auditLogs/{logId}` record in the same atomic Firestore transaction. The user document stores the audit ID so Rules can use `getAfter()` to verify that the append-only record matches the target UID/email, old and new roles, authenticated performer, and server request time. This prevents an admin role update from being committed without its corresponding audit record through direct client SDK calls. Audit records are readable only by administrators.
+
+The Admin → Users interface requires an explicit second confirmation to grant admin or remove admin access, and disables role controls on the current administrator's own row. It warns that Spark-only Firestore Rules cannot securely guarantee that at least one administrator remains: Rules cannot perform a trusted global count of administrator profiles, and another admin can still remove the final peer admin. Do not treat this client-only design as a last-admin lock or a substitute for an independently managed recovery process.
+
+The Users panel does not show solved totals. Without a trusted aggregate, calculating them would require additional reads across attempts for each listed account and would still use client-reported local judging data.
+
 ## Competition timer and records
 
 An attempt document ID is derived from the signed-in UID, week ID, and question ID. Firestore rules reject an alternate attempt ID for the same identity and prevent changing the attempt owner, week, question, or `startedAt`. The app periodically writes a server-timestamp heartbeat to estimate local clock drift; it never changes `startedAt`. Closing or restarting the app does not pause or reset elapsed time.

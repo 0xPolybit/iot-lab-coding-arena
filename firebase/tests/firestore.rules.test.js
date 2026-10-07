@@ -638,8 +638,12 @@ test("the admin role, bootstrap lock, and audit record must commit together", as
 
 test("an admin can assign a role and create its audit record atomically", async () => {
   const firestore = kiitContext("admin", "admin").firestore();
+  const auditId = doc(collection(firestore, "auditLogs")).id;
   const batch = writeBatch(firestore);
-  batch.update(doc(firestore, "users", "target"), { role: "member" });
+  batch.update(doc(firestore, "users", "target"), {
+    role: "member",
+    roleChangeAuditId: auditId,
+  });
   batch.set(doc(firestore, "publicProfiles", "target"), {
     uid: "target",
     displayName: "target",
@@ -647,18 +651,64 @@ test("an admin can assign a role and create its audit record atomically", async 
     role: "member",
     updatedAt: serverTimestamp(),
   });
-  const logRef = doc(collection(firestore, "auditLogs"));
-  batch.set(logRef, {
+  batch.set(doc(firestore, "auditLogs", auditId), {
     actorUid: "admin",
     action: "user.role_assigned",
     targetPath: "users/target",
     targetId: "target",
     metadata: { previousRole: "guest", role: "member" },
+    targetUid: "target",
+    targetEmail: "target@kiit.ac.in",
+    oldRole: "guest",
+    newRole: "member",
+    performedBy: "admin",
+    performedAt: serverTimestamp(),
     createdAt: serverTimestamp(),
   });
   await assertSucceeds(batch.commit());
-  assert.equal((await getDoc(doc(firestore, "users", "target"))).data()?.role, "member");
+  const updatedUser = (await getDoc(doc(firestore, "users", "target"))).data();
+  assert.equal(updatedUser?.role, "member");
+  assert.equal(updatedUser?.roleChangeAuditId, auditId);
   assert.equal((await getDoc(doc(firestore, "publicProfiles", "target"))).data()?.role, "member");
+  const audit = (await getDoc(doc(firestore, "auditLogs", auditId))).data();
+  assert.equal(audit?.targetUid, "target");
+  assert.equal(audit?.targetEmail, "target@kiit.ac.in");
+  assert.equal(audit?.oldRole, "guest");
+  assert.equal(audit?.newRole, "member");
+  assert.equal(audit?.performedBy, "admin");
+  assert.ok(audit?.performedAt);
+});
+
+test("guests and members cannot change roles", async () => {
+  for (const actor of ["guest", "member"]) {
+    const firestore = kiitContext(actor, actor).firestore();
+    await assertFails(
+      updateDoc(doc(firestore, "users", "target"), {
+        role: "admin",
+        roleChangeAuditId: "Abcdefghijklmnopqrst",
+      }),
+    );
+  }
+});
+
+test("an admin role update without its linked audit record fails", async () => {
+  const firestore = kiitContext("admin", "admin").firestore();
+  await assertFails(
+    updateDoc(doc(firestore, "users", "target"), {
+      role: "member",
+      roleChangeAuditId: "Abcdefghijklmnopqrst",
+    }),
+  );
+});
+
+test("normal users cannot change role through their profile update", async () => {
+  const firestore = kiitContext("guest", "guest").firestore();
+  await assertFails(
+    updateDoc(doc(firestore, "users", "guest"), {
+      role: "admin",
+      lastLoginAt: serverTimestamp(),
+    }),
+  );
 });
 
 function deterministicAttemptId(uid, weekId, questionId) {

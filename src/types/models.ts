@@ -10,6 +10,8 @@ export interface User {
   displayName: string;
   photoURL: string | null;
   role: UserRole;
+  /** Points to the append-only audit record for the latest admin role change. */
+  roleChangeAuditId?: string;
   createdAt: FirestoreDate;
   lastLoginAt: FirestoreDate;
 }
@@ -185,4 +187,10 @@ export interface AuditLog {
   targetId: string;
   metadata: Record<string, string | number | boolean | null>;
   createdAt: FirestoreDate;
+  targetUid?: string;
+  targetEmail?: string;
+  oldRole?: UserRole;
+  newRole?: UserRole;
+  performedBy?: string;
+  performedAt?: FirestoreDate;
 }

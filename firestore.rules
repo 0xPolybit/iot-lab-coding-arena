@@ -145,7 +145,8 @@ service cloud.firestore {
           'uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLoginAt'
         ])
         && data.keys().hasOnly([
-          'uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLoginAt'
+          'uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLoginAt',
+          'roleChangeAuditId'
         ])
         && data.uid == uid
         && data.email == request.auth.token.email
@@ -159,7 +160,45 @@ service cloud.firestore {
             && data.photoURL.matches('^https://.*$')))
         && validRole(data.role)
         && data.createdAt is timestamp
-        && data.lastLoginAt is timestamp;
+        && data.lastLoginAt is timestamp
+        && (!data.keys().hasAny(['roleChangeAuditId'])
+          || (data.roleChangeAuditId is string
+            && data.roleChangeAuditId.matches('^[A-Za-z0-9_-]{20}$')));
+    }
+
+    function roleChangeAuditMatches(logId, data, uid) {
+      let targetUserPath = /databases/$(database)/documents/users/$(uid);
+      return data.keys().hasAll([
+          'actorUid', 'action', 'targetPath', 'targetId', 'metadata', 'createdAt',
+          'targetUid', 'targetEmail', 'oldRole', 'newRole', 'performedBy', 'performedAt'
+        ])
+        && data.keys().hasOnly([
+          'actorUid', 'action', 'targetPath', 'targetId', 'metadata', 'createdAt',
+          'targetUid', 'targetEmail', 'oldRole', 'newRole', 'performedBy', 'performedAt'
+        ])
+        && exists(targetUserPath)
+        && existsAfter(targetUserPath)
+        && data.actorUid == request.auth.uid
+        && data.action == 'user.role_assigned'
+        && data.targetPath == 'users/' + uid
+        && data.targetId == uid
+        && data.targetUid == uid
+        && data.targetEmail == get(targetUserPath).data.email
+        && data.targetEmail is string
+        && data.targetEmail.matches('(?i)^.+@kiit\\.ac\\.in$')
+        && validRole(data.oldRole)
+        && validRole(data.newRole)
+        && data.oldRole == get(targetUserPath).data.role
+        && data.newRole == getAfter(targetUserPath).data.role
+        && data.oldRole != data.newRole
+        && data.performedBy == request.auth.uid
+        && data.performedAt == request.time
+        && data.createdAt == request.time
+        && data.metadata is map
+        && data.metadata.keys().hasOnly(['previousRole', 'role'])
+        && data.metadata.previousRole == data.oldRole
+        && data.metadata.role == data.newRole
+        && getAfter(targetUserPath).data.roleChangeAuditId == logId;
     }
 
     function validPublicProfile(data, uid) {
@@ -454,12 +493,13 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    function validAuditLog(data) {
+    function validAuditLog(logId, data) {
       return data.keys().hasAll([
           'actorUid', 'action', 'targetPath', 'targetId', 'metadata', 'createdAt'
         ])
         && data.keys().hasOnly([
-          'actorUid', 'action', 'targetPath', 'targetId', 'metadata', 'createdAt'
+          'actorUid', 'action', 'targetPath', 'targetId', 'metadata', 'createdAt',
+          'targetUid', 'targetEmail', 'oldRole', 'newRole', 'performedBy', 'performedAt'
         ])
         && data.actorUid == request.auth.uid
         && data.action in [
@@ -477,7 +517,9 @@ service cloud.firestore {
         && data.targetId.size() <= 256
         && data.metadata is map
         && data.metadata.keys().size() <= 12
-        && data.createdAt is timestamp;
+        && data.createdAt is timestamp
+        && (data.action != 'user.role_assigned'
+          || roleChangeAuditMatches(logId, data, data.targetUid));
     }
 
     match /users/{uid} {
@@ -514,7 +556,21 @@ service cloud.firestore {
         ) || isAtomicBootstrapPromotion(uid) || (
           isAdmin()
           && request.resource.data.role in ['guest', 'member', 'admin']
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role != resource.data.role
+          && (uid != request.auth.uid || request.resource.data.role == 'admin')
+          && request.resource.data.roleChangeAuditId is string
+          && request.resource.data.roleChangeAuditId.matches('^[A-Za-z0-9_-]{20}$')
+          && (!resource.data.keys().hasAny(['roleChangeAuditId'])
+            || request.resource.data.roleChangeAuditId != resource.data.roleChangeAuditId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'role', 'roleChangeAuditId'
+          ])
+          && existsAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.roleChangeAuditId))
+          && roleChangeAuditMatches(
+            request.resource.data.roleChangeAuditId,
+            getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.roleChangeAuditId)).data,
+            uid
+          )
           && publicProfileMatchesUser(uid)
         );
 
@@ -678,10 +734,12 @@ service cloud.firestore {
 
     match /auditLogs/{logId} {
       allow read: if isAdmin();
-      allow create: if validAuditLog(request.resource.data)
+      allow create: if validAuditLog(logId, request.resource.data)
         && request.resource.data.createdAt == request.time
         && (
-          (isAdmin() && request.resource.data.action != 'system.bootstrapped')
+          (isAdmin() && request.resource.data.action != 'system.bootstrapped'
+            && (request.resource.data.action != 'user.role_assigned'
+              || roleChangeAuditMatches(logId, request.resource.data, request.resource.data.targetUid)))
           || isAtomicBootstrapAudit(logId, request.resource.data)
         );
       allow update, delete: if false;

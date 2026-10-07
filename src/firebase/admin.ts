@@ -480,6 +480,9 @@ export async function listAdminUsers(): Promise<User[]> {
 
 export async function assignUserRole(uid: string, role: UserRole): Promise<void> {
   const actorUid = requireCurrentUser();
+  if (uid === actorUid && role !== "admin") {
+    throw new Error("You cannot change your own administrator role here.");
+  }
   const profileRef = userDocument(uid);
   const auditRef = doc(auditLogsCollection());
 
@@ -487,12 +490,15 @@ export async function assignUserRole(uid: string, role: UserRole): Promise<void>
     const profile = await transaction.get(profileRef);
     if (!profile.exists()) throw new Error("Create the student's profile before assigning a role.");
 
-    const previousRole = profile.data().role;
-    transaction.update(profileRef, { role });
+    const current = profile.data();
+    const previousRole = current.role;
+    if (previousRole === role) return;
+
+    transaction.update(profileRef, { role, roleChangeAuditId: auditRef.id });
     transaction.set(publicProfileDocument(uid), {
       uid,
-      displayName: profile.data().displayName,
-      photoURL: profile.data().photoURL ?? null,
+      displayName: current.displayName,
+      photoURL: current.photoURL ?? null,
       role,
       updatedAt: serverTimestamp(),
     });
@@ -503,6 +509,12 @@ export async function assignUserRole(uid: string, role: UserRole): Promise<void>
       targetPath: `users/${uid}`,
       targetId: uid,
       metadata: { previousRole, role },
+      targetUid: uid,
+      targetEmail: current.email,
+      oldRole: previousRole,
+      newRole: role,
+      performedBy: actorUid,
+      performedAt: serverTimestamp(),
       createdAt: serverTimestamp(),
     });
   });
