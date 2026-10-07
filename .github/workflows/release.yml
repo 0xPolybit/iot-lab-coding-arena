@@ -9,8 +9,32 @@ permissions:
   contents: write
 
 jobs:
+  prepare:
+    name: Check release state
+    runs-on: ubuntu-latest
+    outputs:
+      release_exists: ${{ steps.release.outputs.exists }}
+    steps:
+      - id: release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              await github.rest.repos.getReleaseByTag({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                tag: 'v0.1',
+              });
+              core.setOutput('exists', 'true');
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.setOutput('exists', 'false');
+            }
+
   windows:
     name: Build Windows installers
+    needs: prepare
+    if: needs.prepare.outputs.release_exists != 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +64,8 @@ jobs:
 
   linux:
     name: Build Linux packages
-    needs: windows
+    needs: [prepare, windows]
+    if: always() && (needs.prepare.outputs.release_exists == 'true' || needs.windows.result == 'success')
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
