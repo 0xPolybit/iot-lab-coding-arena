@@ -66,6 +66,9 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
     if (attempt.status === "abandoned") {
       throw new Error("This attempt has been closed and cannot accept submissions.");
     }
+    if (attempt.status === "solved" && input.status !== "ACCEPTED") {
+      throw new Error("A solved attempt cannot add failed submissions.");
+    }
 
     const accepted = input.status === "ACCEPTED";
     const solvedAt = accepted ? (attempt.solvedAt ?? serverTimestamp()) : attempt.solvedAt;

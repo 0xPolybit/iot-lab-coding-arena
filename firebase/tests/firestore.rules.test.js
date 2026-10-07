@@ -367,15 +367,16 @@ test("a user can edit allowed profile fields without changing their role or iden
   const firestore = kiitContext("guest").firestore();
   const profileRef = doc(firestore, "users", "guest");
   const updateBatch = writeBatch(firestore);
+  const photoURL = "https://lh3.googleusercontent.com/a/student-photo";
   updateBatch.update(profileRef, {
     displayName: "Guest Student",
-    photoURL: "https://example.com/avatar.png",
+    photoURL,
     lastLoginAt: serverTimestamp(),
   });
   updateBatch.set(doc(firestore, "publicProfiles", "guest"), {
     uid: "guest",
     displayName: "Guest Student",
-    photoURL: "https://example.com/avatar.png",
+    photoURL,
     role: "guest",
     updatedAt: serverTimestamp(),
   });
@@ -384,6 +385,19 @@ test("a user can edit allowed profile fields without changing their role or iden
   await assertFails(
     updateDoc(profileRef, { email: "new@kiit.ac.in", lastLoginAt: serverTimestamp() }),
   );
+  const untrustedPhotoBatch = writeBatch(firestore);
+  untrustedPhotoBatch.update(profileRef, {
+    photoURL: "https://tracker.example/avatar.png",
+    lastLoginAt: serverTimestamp(),
+  });
+  untrustedPhotoBatch.set(doc(firestore, "publicProfiles", "guest"), {
+    uid: "guest",
+    displayName: "Guest Student",
+    photoURL: "https://tracker.example/avatar.png",
+    role: "guest",
+    updatedAt: serverTimestamp(),
+  });
+  await assertFails(untrustedPhotoBatch.commit());
   await assertFails(updateDoc(profileRef, { createdAt: serverTimestamp() }));
 });
 
@@ -706,6 +720,7 @@ test("normal users cannot change role through their profile update", async () =>
   await assertFails(
     updateDoc(doc(firestore, "users", "guest"), {
       role: "admin",
+      displayName: "Role change hidden among profile fields",
       lastLoginAt: serverTimestamp(),
     }),
   );
@@ -878,6 +893,41 @@ test("accepted submissions can repeat without counting a solve twice", async () 
   assert.equal(attempt.failedSubmissions, 0);
   assert.equal((await getDoc(first)).data().status, "ACCEPTED");
   assert.equal((await getDoc(second)).data().status, "ACCEPTED");
+});
+
+test("a solved timestamp cannot be overwritten or accrue failed submissions", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const attemptRef = await openAttempt(firestore);
+  await saveJudgedSubmission(firestore, attemptRef, "ACCEPTED");
+  const original = (await getDoc(attemptRef)).data();
+  const forgedSubmission = doc(collection(firestore, "submissions"));
+  const overwriteBatch = writeBatch(firestore);
+  overwriteBatch.update(attemptRef, {
+    status: "solved",
+    solvedAt: new Date(original.solvedAt.toMillis() + 60_000),
+    failedSubmissions: original.failedSubmissions,
+    language: original.language,
+    lastSubmissionId: forgedSubmission.id,
+  });
+  overwriteBatch.set(forgedSubmission, {
+    attemptId: attemptRef.id,
+    uid: original.uid,
+    weekId: original.weekId,
+    questionId: original.questionId,
+    language: original.language,
+    status: "ACCEPTED",
+    runtimeMs: 15,
+    failedTests: 0,
+    passedTests: 2,
+    totalTests: 2,
+    submittedAt: serverTimestamp(),
+  });
+  await assertFails(overwriteBatch.commit());
+  await assertFails(saveJudgedSubmission(firestore, attemptRef, "WRONG_ANSWER"));
+
+  const unchanged = (await getDoc(attemptRef)).data();
+  assert.equal(unchanged.solvedAt.toMillis(), original.solvedAt.toMillis());
+  assert.equal(unchanged.failedSubmissions, 0);
 });
 
 test("attempt updates without a matching submission are rejected", async () => {

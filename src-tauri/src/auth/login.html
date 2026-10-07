@@ -142,7 +142,7 @@
             callbackSent = true;
             throw new Error(accountError);
           }
-          if (!credential.idToken && !credential.accessToken) {
+          if (!credential.idToken) {
             await sendResult({ state, error: "credential-missing" });
             callbackSent = true;
             throw new Error("Google sign-in did not return a usable credential. Please try again.");
@@ -150,17 +150,23 @@
           payload = {
             state,
             idToken: credential.idToken ?? "",
-            accessToken: credential.accessToken ?? "",
           };
           show("Finishing sign-in in IoT Lab Coding Arena…");
           const response = await sendResult(payload);
           callbackSent = true;
           payload.idToken = "";
-          payload.accessToken = "";
+          credential = null;
+          result = null;
           if (!response.ok)
             throw new Error("The local sign-in session could not accept this response.");
           show("Sign-in response received. Return to IoT Lab Coding Arena.");
         } catch (error) {
+          if (payload) {
+            payload.idToken = "";
+          }
+          credential = null;
+          result = null;
+          payload = null;
           const code =
             typeof error === "object" && error !== null && "code" in error
               ? String(error.code)
@@ -190,7 +196,6 @@
           }
           if (payload) {
             payload.idToken = "";
-            payload.accessToken = "";
           }
           result = null;
           credential = null;

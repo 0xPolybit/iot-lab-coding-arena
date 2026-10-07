@@ -1,37 +1,54 @@
-# Security model and local judging limits
+# Security model and review
 
-This application uses Firebase Authentication and Cloud Firestore client SDKs on the Firebase Spark plan. It has no trusted server judge, Firebase Admin SDK, Cloud Functions, custom claims, or paid backend.
+## Architecture and trust boundaries
 
-## Local execution
+This app uses Firebase Authentication and Cloud Firestore client SDKs on the Firebase Spark plan. It has no trusted backend, Cloud Functions, Firebase Admin SDK, custom claims, service accounts, or paid server dependency. Firestore Security Rules are the authorization boundary for cloud data. The React route guards and local judge are convenience features, not security boundaries.
 
-Code runs on the student's own computer through Tauri's narrowly scoped Rust runner. It is not a secure remote sandbox: submitted programs run with the local user's operating-system permissions, and this project does not isolate filesystem or network access or enforce memory limits.
+The Tauri IPC surface is limited to `auth_start_google_login`, `detect_languages`, `get_language_versions`, `run_code`, `cancel_run`, and `judge_submission`. The app does not register shell, filesystem, or arbitrary-process plugins. The default Tauri capability grants core APIs only. Native execution chooses fixed language adapters and invokes executable argument arrays without shell interpolation.
 
-## Judge data and results
+## Authentication
 
-When a verified KIIT user submits code for a published question, the app reads that question's `judgeTests` from Firestore and executes them locally. The normal UI does not render judge inputs, expected outputs, or individual case output. These tests are not cryptographically hidden: a technically sophisticated user can inspect the client, Firestore requests, local process, or app memory and extract or modify the test data and local judge.
+The desktop sign-in page runs in the system browser, never in the Tauri WebView. Rust binds an ephemeral listener to `127.0.0.1` only. A 256-bit random state binds the browser page to the active flow; the listener checks the exact localhost `Host`, callback `Origin`, JSON content type, and one-use state. Requests have a 64 KiB cap and a five-second read deadline; the entire flow expires after five minutes. Invalid-state callbacks are rejected without terminating the valid flow, and successful callbacks cannot be replayed.
 
-The client also reports its own result to Firestore. Rules validate ownership, field shape, immutable attempt identity, timestamp handling, and that a submission and its attempt transition are linked in one atomic write. Rules cannot prove that the submitted source was executed or that a reported result is truthful. A modified client can forge a local status or test outcome. Local submissions are therefore progress feedback only; they are not authoritative scores, prizes, or leaderboard proof.
+The browser verifies the Google provider, verified email, and exact `@kiit.ac.in` domain before sending the Google ID token in a POST to the loopback listener. The access token is not sent to the app. Rust returns the ID token once over Tauri IPC; the frontend exchanges it with Firebase Authentication and rechecks the resulting identity. Transient Rust strings and request buffers are overwritten before release, and frontend references are cleared after exchange. JavaScript strings and Firebase SDK internals cannot be reliably zeroized; this is best-effort lifetime reduction, not a memory-forensics guarantee. Credentials are not put in callback URLs or application logs. Firebase's persistent authenticated session is retained by design until sign-out.
 
-For these reasons, do not put confidential assessment material in `judgeTests` and do not use local results as the sole basis for high-stakes ranking. A trusted remote judge would require a trusted backend, which is outside the Spark-only constraints of this project.
+## Firestore authorization and integrity
 
-## Administrator role management
+`firestore.rules` requires a signed-in user with a verified email ending exactly in `@kiit.ac.in`. The current role is read from `users/{uid}.role`; users cannot grant themselves a role or change immutable identity/creation fields. Profile edits are owner-scoped and mirror the restricted public profile projection. Profile photo URLs are limited to Google user-content hosts.
 
-Roles live in `users/{uid}.role`; there are no custom claims or server-side role service. Firestore Rules read the requesting account's current role from its user document. Only a verified KIIT account whose current Firestore role is `admin` can change another account's role. Normal profile updates cannot alter a role, and the current administrator cannot demote their own account through the role-management path.
+Role assignments require an existing admin and an atomic user/public-profile/audit update. The initial administrator is fixed to `24052392@kiit.ac.in`; Rules use `getAfter()` to bind the guest-to-admin change, immutable bootstrap lock, public profile, and audit record to one commit. The bootstrap record cannot be changed or deleted. Emulator tests exercise role escalation, cross-user profile changes, guest week creation, bootstrap edits/deletes, and attempt ownership/timestamp invariants.
 
-Each administrator role change must update `users/{uid}`, synchronize `publicProfiles/{uid}`, and create one `auditLogs/{logId}` record in the same atomic Firestore transaction. The user document stores the audit ID so Rules can use `getAfter()` to verify that the append-only record matches the target UID/email, old and new roles, authenticated performer, and server request time. This prevents an admin role update from being committed without its corresponding audit record through direct client SDK calls. Audit records are readable only by administrators.
+Attempts have deterministic owner/week/question IDs and immutable `startedAt`, `uid`, `weekId`, and `questionId`. Submissions are append-only and must be atomic with the corresponding attempt transition. Once solved, `solvedAt` cannot be overwritten and later failed submissions cannot increase the penalty count. These rules keep records internally consistent; they cannot prove that a source file ran or that the client-reported outcome is honest.
 
-The Admin → Users interface requires an explicit second confirmation to grant admin or remove admin access, and disables role controls on the current administrator's own row. It warns that Spark-only Firestore Rules cannot securely guarantee that at least one administrator remains: Rules cannot perform a trusted global count of administrator profiles, and another admin can still remove the final peer admin. Do not treat this client-only design as a last-admin lock or a substitute for an independently managed recovery process.
+## Local execution limits
 
-The Users panel does not show solved totals. Without a trusted aggregate, calculating them would require additional reads across attempts for each listed account and would still use client-reported local judging data.
+Code runs on the student's computer under that user's operating-system account. The runner accepts at most 256 KiB of source, 1 MiB of run input, and 1 MiB of captured output. Compilation is limited to 20 seconds; a run or individual judge case is limited to at most 10 seconds. A judge request is limited to 50 cases and 4 MiB of combined case input/expected-output data; captured judge output is capped at 1 MiB across the response. At most two runs/judges execute concurrently, and no more than 16 output-reader threads are retained if child processes escape. Compiler probes have a two-second timeout and 16 KiB output cap. Invalid UTF-8 process output is converted lossily rather than panicking.
 
-## Competition timer and records
+Each execution uses a random controlled workspace, fixed source filenames, and file-backed stdin. On Unix the run directory is created with mode `0700`; Windows inherits the current user's temporary-directory ACL. The app attempts workspace cleanup on normal completion, timeout, output overflow, and cancellation; a surviving process that retains files can delay that cleanup. Process groups on Unix and Windows Job Objects (with a `taskkill` fallback) terminate ordinary child trees where supported. A program can deliberately escape its process group/session, retain inherited resources, or survive app termination; process-tree cleanup is best-effort. Output-reader waits are bounded so an escaped descendant cannot hang the app indefinitely, and retained reader threads are capped.
 
-An attempt document ID is derived from the signed-in UID, week ID, and question ID. Firestore rules reject an alternate attempt ID for the same identity and prevent changing the attempt owner, week, question, or `startedAt`. The app periodically writes a server-timestamp heartbeat to estimate local clock drift; it never changes `startedAt`. Closing or restarting the app does not pause or reset elapsed time.
+This is **not a secure sandbox**. Programs can access the local user's files, network, environment, and permissions; this app does not impose memory limits or isolate the process. A malicious program can consume resources or intentionally evade best-effort child cleanup. Run only code you trust.
 
-Submissions are append-only and owner-scoped. A transaction writes each submission together with its attempt update. Repeated accepted submissions keep the original `solvedAt` and do not increment the attempt's solve state again. These constraints protect record consistency, not the truth of a local judge result.
+## Spark-only judging and competition integrity
 
-## Weekly leaderboard visibility
+There is no trusted cloud judge in this version. Judge-test documents must reach the client for local execution. A technically sophisticated user can inspect or alter those tests, modify the app, or forge a submission and attempt update using the client SDK. Firestore Rules can validate ownership, field shapes, timestamps, and atomic relationships, but cannot verify code execution or the truth of `ACCEPTED`. The leaderboard derives results from those client-reported attempts and is not tamper-proof or authoritative.
 
-The leaderboard is calculated in the desktop client from attempt documents for the selected published or archived week. Verified KIIT users can query those week-scoped attempts (up to 500 documents per request) so each client can derive standings without Cloud Functions or a paid backend. The records expose UIDs, question IDs, language, status, timestamps, and failed-submission counts. `publicProfiles/{uid}` exposes only a display name, avatar URL, and role; it does not contain an email. Private `users/{uid}` documents remain owner/admin-readable.
+Do not put confidential assessment material in `judgeTests`, and do not use local results for prizes, high-stakes selection, or authoritative ranking. Firestore Rules cannot securely count all admins or prevent every Spark quota-exhaustion attempt by an authenticated client. The UI disables obvious self-demotion, but cannot guarantee that at least one admin remains. These limits require trusted server-side infrastructure, which this project intentionally does not use.
 
-The calculation ranks by solved questions, lower summed solve-time-plus-retry-penalty, then earlier final solve time. Those inputs ultimately come from clients running local judges. A modified client can forge an accepted attempt or manipulate timestamps and failed-submission counts, so these rankings are not tamper-proof or authoritative contest results. TanStack Query caches standings for one minute; refreshing or changing weeks causes a new paged read of that week's attempts and participant profiles.
+## Review and test commands
+
+The Firestore Emulator suite tests authorization directly through the SDK. Rust unit tests cover loopback state handling, loopback binding, compiler-probe limits, concurrency, temporary workspace permissions, runner limits, and judging output caps. Run checks from the repository root:
+
+```sh
+pnpm test:rules
+pnpm test:auth
+pnpm test:shell
+pnpm test:weeks
+pnpm test:leaderboard
+pnpm test:timer
+pnpm test:settings
+pnpm lint
+pnpm typecheck
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo test --manifest-path src-tauri/Cargo.toml
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
+```

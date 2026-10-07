@@ -16,6 +16,13 @@ const MAX_INPUT_BYTES: usize = 1024 * 1024;
 const MAX_OUTPUT_BYTES: usize = 1024 * 1024;
 const COMPILE_TIMEOUT_MS: u64 = 20_000;
 const DEFAULT_TIMEOUT_MS: u64 = 2_000;
+const COMMAND_PROBE_TIMEOUT_MS: u64 = 2_000;
+const COMMAND_PROBE_OUTPUT_BYTES: usize = 16 * 1024;
+const OUTPUT_READER_DRAIN_TIMEOUT: Duration = Duration::from_millis(500);
+const MAX_CONCURRENT_EXECUTIONS: usize = 2;
+const MAX_OUTPUT_READER_THREADS: usize = 16;
+
+static ACTIVE_OUTPUT_READER_THREADS: AtomicUsize = AtomicUsize::new(0);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExecutionStatus {
@@ -414,7 +421,7 @@ impl TemporaryWorkspace {
                 .map(|byte| format!("{byte:02x}"))
                 .collect::<String>();
             let path = root.join(format!("run-{suffix}"));
-            match fs::create_dir(&path) {
+            match create_private_directory(&path) {
                 Ok(()) => return Ok(Self { path }),
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
                 Err(error) => return Err(format!("Could not create a run workspace: {error}")),
@@ -426,6 +433,19 @@ impl TemporaryWorkspace {
     pub fn path(&self) -> &Path {
         &self.path
     }
+}
+
+#[cfg(unix)]
+fn create_private_directory(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::DirBuilderExt;
+
+    let mut builder = fs::DirBuilder::new();
+    builder.mode(0o700).create(path)
+}
+
+#[cfg(not(unix))]
+fn create_private_directory(path: &Path) -> std::io::Result<()> {
+    fs::create_dir(path)
 }
 
 impl Drop for TemporaryWorkspace {
@@ -444,22 +464,8 @@ impl RunManager {
         validate_run_id(&request.run_id)?;
         let run_id = request.run_id.clone();
         let cancellation = Arc::new(AtomicBool::new(false));
-        {
-            let mut active = self
-                .active
-                .lock()
-                .map_err(|_| "The local run manager is unavailable.".to_string())?;
-            if active.contains_key(&run_id) {
-                return Err("A run with this ID is already active.".into());
-            }
-            active.insert(run_id.clone(), Arc::clone(&cancellation));
-        }
-
-        let result = run_code_cancellable(request, Some(&cancellation));
-        if let Ok(mut active) = self.active.lock() {
-            active.remove(&run_id);
-        }
-        result
+        let _lease = self.register(&run_id, Arc::clone(&cancellation))?;
+        run_code_cancellable(request, Some(&cancellation))
     }
 
     pub fn cancel(&self, run_id: &str) -> bool {
@@ -472,6 +478,57 @@ impl RunManager {
                 true
             })
             .unwrap_or(false)
+    }
+
+    pub fn with_execution_slot<T>(&self, operation: impl FnOnce() -> T) -> Result<T, String> {
+        let mut random = [0_u8; 16];
+        getrandom::fill(&mut random)
+            .map_err(|_| "Could not reserve a local execution slot.".to_string())?;
+        let run_id = format!(
+            "judge-{}",
+            random
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>()
+        );
+        let cancellation = Arc::new(AtomicBool::new(false));
+        let _lease = self.register(&run_id, cancellation)?;
+        Ok(operation())
+    }
+
+    fn register<'a>(
+        &'a self,
+        run_id: &str,
+        cancellation: Arc<AtomicBool>,
+    ) -> Result<RunLease<'a>, String> {
+        let mut active = self
+            .active
+            .lock()
+            .map_err(|_| "The local run manager is unavailable.".to_string())?;
+        if active.contains_key(run_id) {
+            return Err("A run with this ID is already active.".into());
+        }
+        if active.len() >= MAX_CONCURRENT_EXECUTIONS {
+            return Err("Two local executions are already active. Wait for one to finish.".into());
+        }
+        active.insert(run_id.to_string(), cancellation);
+        Ok(RunLease {
+            active: &self.active,
+            run_id: run_id.to_string(),
+        })
+    }
+}
+
+struct RunLease<'a> {
+    active: &'a Mutex<HashMap<String, Arc<AtomicBool>>>,
+    run_id: String,
+}
+
+impl Drop for RunLease<'_> {
+    fn drop(&mut self) {
+        if let Ok(mut active) = self.active.lock() {
+            active.remove(&self.run_id);
+        }
     }
 }
 
@@ -539,7 +596,7 @@ fn run_code_cancellable(
         request
             .output_limit_bytes
             .unwrap_or(MAX_OUTPUT_BYTES)
-            .min(MAX_OUTPUT_BYTES),
+            .clamp(1, MAX_OUTPUT_BYTES),
         cancellation,
     );
     Ok(RunResponse {
@@ -602,8 +659,10 @@ struct OutputCapture {
 fn capture_pipe<R: Read + Send + 'static>(
     mut reader: R,
     capture: Arc<OutputCapture>,
+    permit: OutputReaderPermit<'static>,
 ) -> JoinHandle<Vec<u8>> {
     thread::spawn(move || {
+        let _permit = permit;
         let mut output = Vec::new();
         let mut buffer = [0_u8; 8192];
         while let Ok(read) = reader.read(&mut buffer) {
@@ -635,6 +694,7 @@ fn run_command(
     max_output_bytes: usize,
     cancellation: Option<&AtomicBool>,
 ) -> ProcessResult {
+    let max_output_bytes = max_output_bytes.min(MAX_OUTPUT_BYTES);
     let stdin = match stdin_path {
         Some(path) => match fs::File::open(path) {
             Ok(file) => Stdio::from(file),
@@ -654,6 +714,12 @@ fn run_command(
         .stderr(Stdio::piped());
     configure_process_group(&mut command);
 
+    let Some(mut reader_permits) = reserve_output_readers(&ACTIVE_OUTPUT_READER_THREADS, 2) else {
+        return failed_process(
+            "Local output reader capacity is exhausted. Close escaped local processes and try again."
+                .into(),
+        );
+    };
     let started = Instant::now();
     let mut child = match command.spawn() {
         Ok(child) => child,
@@ -670,18 +736,18 @@ fn run_command(
     };
 
     let capture = Arc::new(OutputCapture {
-        max_bytes: max_output_bytes.clamp(1, MAX_OUTPUT_BYTES),
+        max_bytes: max_output_bytes,
         total_bytes: AtomicUsize::new(0),
         exceeded: AtomicBool::new(false),
     });
     let stdout_reader = child
         .stdout
         .take()
-        .map(|pipe| capture_pipe(pipe, Arc::clone(&capture)));
+        .map(|pipe| capture_pipe(pipe, Arc::clone(&capture), reader_permits.pop().unwrap()));
     let stderr_reader = child
         .stderr
         .take()
-        .map(|pipe| capture_pipe(pipe, Arc::clone(&capture)));
+        .map(|pipe| capture_pipe(pipe, Arc::clone(&capture), reader_permits.pop().unwrap()));
     let process_tree = ProcessTree::attach(&child);
     let (exit_status, status, message) = loop {
         if cancellation.is_some_and(|flag| flag.load(Ordering::Acquire)) {
@@ -697,7 +763,9 @@ fn run_command(
             break (
                 None,
                 ExecutionStatus::OutputLimitExceeded,
-                Some("Program output exceeded 1 MiB and was stopped.".into()),
+                Some(format!(
+                    "Program output exceeded the {max_output_bytes} byte limit and was stopped."
+                )),
             );
         }
         if started.elapsed() >= Duration::from_millis(timeout_ms) {
@@ -745,10 +813,24 @@ fn run_command(
 }
 
 fn join_output(reader: Option<JoinHandle<Vec<u8>>>) -> String {
-    reader
-        .and_then(|reader| reader.join().ok())
-        .map(|output| String::from_utf8_lossy(&output).into_owned())
-        .unwrap_or_default()
+    let Some(reader) = reader else {
+        return String::new();
+    };
+    let deadline = Instant::now() + OUTPUT_READER_DRAIN_TIMEOUT;
+    while !reader.is_finished() && Instant::now() < deadline {
+        thread::sleep(Duration::from_millis(5));
+    }
+    if reader.is_finished() {
+        reader
+            .join()
+            .ok()
+            .map(|output| String::from_utf8_lossy(&output).into_owned())
+            .unwrap_or_default()
+    } else {
+        // A deliberately detached descendant may still hold the inherited pipe open.
+        // Detach this bounded reader rather than allowing the application to hang forever.
+        String::new()
+    }
 }
 
 fn terminate_process_tree(child: &mut Child, process_tree: &ProcessTree) {
@@ -1000,34 +1082,111 @@ fn combine_output(stdout: &str, stderr: &str) -> String {
 }
 
 fn command_available(executable: &str) -> bool {
-    let mut command = Command::new(executable);
-    command
-        .arg("--version")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    silence_console(&mut command);
-    command.status().is_ok()
+    probe_command(executable, &["--version"]).is_some()
 }
 
 fn command_version(executable: &str, arguments: &[&str]) -> Option<String> {
+    probe_command(executable, arguments)
+}
+
+fn probe_command(executable: &str, arguments: &[&str]) -> Option<String> {
     let mut command = Command::new(executable);
     command
         .args(arguments)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    configure_process_group(&mut command);
     silence_console(&mut command);
-    let output = command.output().ok()?;
-    let bytes = if output.stdout.is_empty() {
-        output.stderr
-    } else {
-        output.stdout
-    };
-    String::from_utf8_lossy(&bytes)
+    let mut reader_permits = reserve_output_readers(&ACTIVE_OUTPUT_READER_THREADS, 2)?;
+    let started = Instant::now();
+    let mut child = command.spawn().ok()?;
+    let capture = Arc::new(OutputCapture {
+        max_bytes: COMMAND_PROBE_OUTPUT_BYTES,
+        total_bytes: AtomicUsize::new(0),
+        exceeded: AtomicBool::new(false),
+    });
+    let stdout_reader = child
+        .stdout
+        .take()
+        .map(|pipe| capture_pipe(pipe, Arc::clone(&capture), reader_permits.pop().unwrap()));
+    let stderr_reader = child
+        .stderr
+        .take()
+        .map(|pipe| capture_pipe(pipe, Arc::clone(&capture), reader_permits.pop().unwrap()));
+    let process_tree = ProcessTree::attach(&child);
+    let mut exit_status = None;
+    loop {
+        if capture.exceeded.load(Ordering::Acquire)
+            || started.elapsed() >= Duration::from_millis(COMMAND_PROBE_TIMEOUT_MS)
+        {
+            terminate_process_tree(&mut child, &process_tree);
+            break;
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                exit_status = Some(status);
+                break;
+            }
+            Ok(None) => thread::sleep(Duration::from_millis(10)),
+            Err(_) => {
+                terminate_process_tree(&mut child, &process_tree);
+                break;
+            }
+        }
+    }
+    process_tree.terminate();
+    let stdout = join_output(stdout_reader);
+    let stderr = join_output(stderr_reader);
+    if !exit_status?.success() || capture.exceeded.load(Ordering::Acquire) {
+        return None;
+    }
+    let output = combine_output(&stdout, &stderr);
+    String::from_utf8_lossy(output.as_bytes())
         .lines()
         .next()
         .map(str::trim)
         .filter(|line| !line.is_empty())
         .map(str::to_string)
+}
+
+struct OutputReaderPermit<'a> {
+    active: &'a AtomicUsize,
+}
+
+impl Drop for OutputReaderPermit<'_> {
+    fn drop(&mut self) {
+        self.active.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+fn reserve_output_readers(
+    active: &'static AtomicUsize,
+    count: usize,
+) -> Option<Vec<OutputReaderPermit<'static>>> {
+    reserve_output_readers_from(active, MAX_OUTPUT_READER_THREADS, count)
+}
+
+fn reserve_output_readers_from(
+    active: &AtomicUsize,
+    limit: usize,
+    count: usize,
+) -> Option<Vec<OutputReaderPermit<'_>>> {
+    if count == 0 || count > limit {
+        return None;
+    }
+    let mut current = active.load(Ordering::Acquire);
+    loop {
+        let next = current.checked_add(count)?;
+        if next > limit {
+            return None;
+        }
+        match active.compare_exchange_weak(current, next, Ordering::AcqRel, Ordering::Acquire) {
+            Ok(_) => {
+                return Some((0..count).map(|_| OutputReaderPermit { active }).collect());
+            }
+            Err(observed) => current = observed,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -1103,6 +1262,18 @@ mod tests {
         assert!(!first_path.exists());
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn run_workspace_permissions_are_private_to_the_current_user() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let workspace = TemporaryWorkspace::new().unwrap();
+        assert_eq!(
+            fs::metadata(workspace.path()).unwrap().permissions().mode() & 0o777,
+            0o700
+        );
+    }
+
     #[test]
     fn run_ids_are_restricted_to_non_path_identifiers() {
         assert!(validate_run_id("a1b2-C3").is_ok());
@@ -1133,6 +1304,64 @@ mod tests {
                 language.language
             );
         }
+    }
+
+    #[test]
+    fn compiler_probes_stop_when_the_executable_hangs_or_floods_output() {
+        let Some(python) = PYTHON_ADAPTER.detect() else {
+            return;
+        };
+        let started = Instant::now();
+        assert!(probe_command(python, &["-c", "import time; time.sleep(10)"]).is_none());
+        assert!(started.elapsed() < Duration::from_secs(5));
+        assert!(probe_command(
+            python,
+            &["-c", "import sys; sys.stdout.write('x' * 1000000)"]
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn run_manager_limits_parallel_runner_and_judge_work() {
+        use std::sync::mpsc;
+
+        let manager = Arc::new(RunManager::default());
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        let release_rx = Arc::new(Mutex::new(release_rx));
+        let mut workers = Vec::new();
+        for _ in 0..MAX_CONCURRENT_EXECUTIONS {
+            let manager = Arc::clone(&manager);
+            let entered_tx = entered_tx.clone();
+            let release_rx = Arc::clone(&release_rx);
+            workers.push(thread::spawn(move || {
+                manager.with_execution_slot(|| {
+                    entered_tx.send(()).unwrap();
+                    release_rx.lock().unwrap().recv().unwrap();
+                })
+            }));
+        }
+        for _ in 0..MAX_CONCURRENT_EXECUTIONS {
+            entered_rx.recv().unwrap();
+        }
+        assert!(manager.with_execution_slot(|| ()).is_err());
+        for _ in 0..MAX_CONCURRENT_EXECUTIONS {
+            release_tx.send(()).unwrap();
+        }
+        for worker in workers {
+            assert!(worker.join().unwrap().is_ok());
+        }
+        assert!(manager.with_execution_slot(|| ()).is_ok());
+    }
+
+    #[test]
+    fn output_reader_budget_caps_and_releases_stuck_readers() {
+        let active = AtomicUsize::new(0);
+        let permits = reserve_output_readers_from(&active, 4, 4).unwrap();
+        assert!(reserve_output_readers_from(&active, 4, 1).is_none());
+        drop(permits);
+        assert_eq!(active.load(Ordering::Acquire), 0);
+        assert_eq!(reserve_output_readers_from(&active, 4, 2).unwrap().len(), 2);
     }
 
     #[test]
@@ -1260,6 +1489,23 @@ mod tests {
     }
 
     #[test]
+    fn invalid_utf8_process_output_is_returned_lossily() {
+        if PYTHON_ADAPTER.detect().is_none() {
+            return;
+        }
+        let response = run_code_cancellable(
+            request(
+                ProgrammingLanguage::Python,
+                "import os; os.write(1, b'\\xff')\n",
+            ),
+            None,
+        )
+        .unwrap();
+        assert_eq!(response.status, ExecutionStatus::Success.as_str());
+        assert_eq!(response.stdout, "�");
+    }
+
+    #[test]
     fn python_output_limit_stops_the_process() {
         if PYTHON_ADAPTER.detect().is_none() {
             return;
@@ -1309,6 +1555,25 @@ mod tests {
         }
         let response = handle.join().unwrap();
         assert_eq!(response.status, ExecutionStatus::Cancelled.as_str());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn detached_descendant_cannot_hold_runner_response_open_indefinitely() {
+        if PYTHON_ADAPTER.detect().is_none() {
+            return;
+        }
+        let started = Instant::now();
+        let response = run_code_cancellable(
+            request(
+                ProgrammingLanguage::Python,
+                "import os, time\npid = os.fork()\nif pid == 0:\n os.setsid()\n time.sleep(0.7)\n os._exit(0)\nprint('parent done')\n",
+            ),
+            None,
+        )
+        .unwrap();
+        assert_eq!(response.status, ExecutionStatus::Success.as_str());
+        assert!(started.elapsed() < Duration::from_secs(2));
     }
 
     #[cfg(windows)]

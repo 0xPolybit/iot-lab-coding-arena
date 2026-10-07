@@ -3,6 +3,8 @@ use crate::runner::{run_program_with_limits, CompiledProgram, ExecutionStatus};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
+const MAX_JUDGE_OUTPUT_BYTES: usize = 1024 * 1024;
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TestCaseInput {
@@ -104,8 +106,10 @@ impl LocalJudge {
 
         let mut results = Vec::with_capacity(test_cases.len());
         let mut runtime_ms = 0;
+        let mut captured_output_bytes = 0_usize;
 
         for test_case in test_cases {
+            let remaining_output = MAX_JUDGE_OUTPUT_BYTES.saturating_sub(captured_output_bytes);
             let result = run_program_with_limits(
                 &program,
                 &test_case.input,
@@ -114,17 +118,23 @@ impl LocalJudge {
                     .time_limit_ms
                     .unwrap_or(self.timeout_ms)
                     .clamp(100, 10_000),
-                self.output_limit_bytes,
+                self.output_limit_bytes.min(remaining_output),
             );
             runtime_ms += result.runtime_ms;
-            let status = match result.status {
-                ExecutionStatus::Success => None,
-                ExecutionStatus::TimeLimitExceeded => Some(JudgeStatus::TimeLimitExceeded),
-                ExecutionStatus::OutputLimitExceeded => Some(JudgeStatus::OutputLimitExceeded),
-                ExecutionStatus::CompileError
-                | ExecutionStatus::RuntimeError
-                | ExecutionStatus::Cancelled
-                | ExecutionStatus::CompilerNotFound => Some(JudgeStatus::RuntimeError),
+            let case_output_bytes = result.stdout.len().saturating_add(result.stderr.len());
+            captured_output_bytes = captured_output_bytes.saturating_add(case_output_bytes);
+            let status = if case_output_bytes > remaining_output {
+                Some(JudgeStatus::OutputLimitExceeded)
+            } else {
+                match result.status {
+                    ExecutionStatus::Success => None,
+                    ExecutionStatus::TimeLimitExceeded => Some(JudgeStatus::TimeLimitExceeded),
+                    ExecutionStatus::OutputLimitExceeded => Some(JudgeStatus::OutputLimitExceeded),
+                    ExecutionStatus::CompileError
+                    | ExecutionStatus::RuntimeError
+                    | ExecutionStatus::Cancelled
+                    | ExecutionStatus::CompilerNotFound => Some(JudgeStatus::RuntimeError),
+                }
             };
             let passed = status.is_none()
                 && normalize_output(&result.stdout) == normalize_output(&test_case.expected_output);
@@ -313,6 +323,41 @@ mod tests {
             output_workspace.path(),
         );
         assert!(matches!(output.status, JudgeStatus::OutputLimitExceeded));
+    }
+
+    #[test]
+    fn local_judge_caps_captured_output_across_all_cases() {
+        if !language_available(ProgrammingLanguage::Python) {
+            return;
+        }
+        let workspace = TemporaryWorkspace::new().unwrap();
+        let tests = vec![
+            TestCaseInput {
+                input: String::new(),
+                expected_output: "x".repeat(600_000),
+                time_limit_ms: None,
+            },
+            TestCaseInput {
+                input: String::new(),
+                expected_output: "x".repeat(600_000),
+                time_limit_ms: None,
+            },
+        ];
+        let result = LocalJudge::new(1_000, 700_000).judge(
+            ProgrammingLanguage::Python,
+            "import sys; sys.stdout.write('x' * 600000)\n",
+            &tests,
+            workspace.path(),
+        );
+        assert!(matches!(result.status, JudgeStatus::OutputLimitExceeded));
+        assert!(
+            result
+                .cases
+                .iter()
+                .map(|case| case.stdout.len() + case.stderr.len())
+                .sum::<usize>()
+                <= MAX_JUDGE_OUTPUT_BYTES
+        );
     }
 
     #[test]

@@ -6,6 +6,9 @@ use crate::runner::{
 use std::sync::Arc;
 use tauri::State;
 
+const MAX_JUDGE_CASE_BYTES: usize = 1024 * 1024;
+const MAX_JUDGE_REQUEST_CASE_BYTES: usize = 4 * 1024 * 1024;
+
 #[tauri::command]
 pub fn detect_languages() -> Vec<crate::runner::CompilerStatus> {
     detect()
@@ -33,15 +36,27 @@ pub fn cancel_run(run_id: String, manager: State<'_, Arc<RunManager>>) -> bool {
 }
 
 #[tauri::command]
-pub fn judge_submission(request: JudgeRequest) -> Result<JudgeResponse, String> {
+pub async fn judge_submission(
+    request: JudgeRequest,
+    manager: State<'_, Arc<RunManager>>,
+) -> Result<JudgeResponse, String> {
     validate_source_and_input(&request.source_code, "")?;
     if request.test_cases.is_empty() || request.test_cases.len() > 50 {
         return Err("Judging requires between 1 and 50 test cases.".into());
     }
-    if request.test_cases.iter().any(|test_case| {
-        test_case.input.len() > 1024 * 1024 || test_case.expected_output.len() > 1024 * 1024
-    }) {
-        return Err("A test case is larger than 1 MiB.".into());
+    let mut total_case_bytes = 0_usize;
+    for test_case in &request.test_cases {
+        if test_case.input.len() > MAX_JUDGE_CASE_BYTES
+            || test_case.expected_output.len() > MAX_JUDGE_CASE_BYTES
+        {
+            return Err("A test input or expected output is larger than 1 MiB.".into());
+        }
+        total_case_bytes = total_case_bytes
+            .saturating_add(test_case.input.len())
+            .saturating_add(test_case.expected_output.len());
+        if total_case_bytes > MAX_JUDGE_REQUEST_CASE_BYTES {
+            return Err("Test case data exceeds the 4 MiB request limit.".into());
+        }
     }
     if request.test_cases.iter().any(|test_case| {
         test_case
@@ -51,13 +66,20 @@ pub fn judge_submission(request: JudgeRequest) -> Result<JudgeResponse, String> 
         return Err("Per-test time limits must be between 100 and 10,000 ms.".into());
     }
 
-    let timeout_ms = request.timeout_ms.unwrap_or(2_000).clamp(100, 10_000);
-    let output_limit_bytes = request.output_limit_bytes.unwrap_or(1024 * 1024);
-    let workspace = TemporaryWorkspace::new()?;
-    Ok(LocalJudge::new(timeout_ms, output_limit_bytes).judge(
-        request.language,
-        &request.source_code,
-        &request.test_cases,
-        workspace.path(),
-    ))
+    let manager = Arc::clone(&manager);
+    tauri::async_runtime::spawn_blocking(move || {
+        manager.with_execution_slot(|| {
+            let timeout_ms = request.timeout_ms.unwrap_or(2_000).clamp(100, 10_000);
+            let output_limit_bytes = request.output_limit_bytes.unwrap_or(1024 * 1024);
+            let workspace = TemporaryWorkspace::new()?;
+            Ok(LocalJudge::new(timeout_ms, output_limit_bytes).judge(
+                request.language,
+                &request.source_code,
+                &request.test_cases,
+                workspace.path(),
+            ))
+        })?
+    })
+    .await
+    .map_err(|_| "The local judge task failed.".to_string())?
 }

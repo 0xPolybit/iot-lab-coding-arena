@@ -24,7 +24,6 @@ const authPersistenceReady = setPersistence(auth, indexedDBLocalPersistence).cat
 
 interface LoopbackCredential {
   idToken: string;
-  accessToken: string;
 }
 
 export { isKiitEmail, isVerifiedKiitGoogleIdentity };
@@ -68,10 +67,7 @@ export async function signInStudent(): Promise<void> {
       credential = await invoke<LoopbackCredential>("auth_start_google_login", {
         firebaseConfig: firebaseAuthConfig,
       });
-      providerCredential = GoogleAuthProvider.credential(
-        credential.idToken || null,
-        credential.accessToken || null,
-      );
+      providerCredential = GoogleAuthProvider.credential(credential.idToken || null, null);
       firebaseUser = (await signInWithCredential(auth, providerCredential)).user;
     } else {
       firebaseUser = (await signInWithPopup(auth, googleProvider)).user;
@@ -90,13 +86,11 @@ export async function signInStudent(): Promise<void> {
   } catch (error) {
     if (credential) {
       credential.idToken = "";
-      credential.accessToken = "";
     }
     throw new Error(friendlyAuthError(error));
   } finally {
     if (credential) {
       credential.idToken = "";
-      credential.accessToken = "";
     }
     providerCredential = null;
   }
