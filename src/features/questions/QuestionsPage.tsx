@@ -165,7 +165,7 @@ export function QuestionsPage() {
   const lifecycle = selectedWeek ? getWeekLifecycle(selectedWeek, new Date(now)) : null;
   const weekQuestions = useWeekQuestions(selectedWeek?.id);
   const weekAttempts = useMyWeekAttempts(user?.uid, selectedWeek?.id);
-  const leaderboardEntry = useMyWeekRank(user?.uid, selectedWeek?.id);
+  const leaderboardEntry = useMyWeekRank(user?.uid, selectedWeek?.id, selectedWeek?.penaltyMinutes);
   const questions = weekQuestions.data ?? emptyQuestions;
   const attempts = weekAttempts.data ?? emptyAttempts;
 

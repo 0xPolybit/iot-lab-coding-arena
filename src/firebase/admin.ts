@@ -12,6 +12,7 @@ import {
   auditLogsCollection,
   judgeTestsCollection,
   leaderboardEntryDocument,
+  publicProfileDocument,
   questionDocument,
   questionsCollection,
   userDocument,
@@ -279,6 +280,13 @@ export async function assignUserRole(uid: string, role: UserRole): Promise<void>
 
     const previousRole = profile.data().role;
     transaction.update(profileRef, { role });
+    transaction.set(publicProfileDocument(uid), {
+      uid,
+      displayName: profile.data().displayName,
+      photoURL: profile.data().photoURL ?? null,
+      role,
+      updatedAt: serverTimestamp(),
+    });
     transaction.set(auditRef, {
       id: auditRef.id,
       actorUid,

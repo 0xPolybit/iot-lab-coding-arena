@@ -31,6 +31,29 @@ service cloud.firestore {
       return hasRole('member') || isAdmin();
     }
 
+    function isVisibleAttemptWeek(weekId) {
+      return weekId is string
+        && exists(/databases/$(database)/documents/weeks/$(weekId))
+        && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
+          in ['published', 'archived'];
+    }
+
+    function publicProfilePath(uid) {
+      return /databases/$(database)/documents/publicProfiles/$(uid);
+    }
+
+    function publicProfileMatchesUser(uid) {
+      return existsAfter(publicProfilePath(uid))
+        && getAfter(publicProfilePath(uid)).data.uid == uid
+        && getAfter(publicProfilePath(uid)).data.displayName
+          == getAfter(bootstrapUserPath(uid)).data.displayName
+        && getAfter(publicProfilePath(uid)).data.photoURL
+          == getAfter(bootstrapUserPath(uid)).data.photoURL
+        && getAfter(publicProfilePath(uid)).data.role
+          == getAfter(bootstrapUserPath(uid)).data.role
+        && getAfter(publicProfilePath(uid)).data.updatedAt == request.time;
+    }
+
     function validRole(role) {
       return role in ['guest', 'member', 'admin'];
     }
@@ -47,6 +70,18 @@ service cloud.firestore {
       return isKiitUser()
         && request.auth.token.email == '24052392@kiit.ac.in'
         && request.auth.token.email.matches('(?i)^.+@kiit\\.ac\\.in$');
+    }
+
+    function isBootstrapRolePromotion(uid) {
+      return isInitialAdminCandidate()
+        && request.auth.uid == uid
+        && get(bootstrapUserPath(uid)).data.role == 'guest'
+        && getAfter(bootstrapUserPath(uid)).data.role == 'admin'
+        && !exists(bootstrapDocumentPath())
+        && getAfter(bootstrapDocumentPath()).data.initialized == true
+        && getAfter(bootstrapDocumentPath()).data.adminUid == uid
+        && getAfter(bootstrapDocumentPath()).data.adminEmail == '24052392@kiit.ac.in'
+        && getAfter(bootstrapDocumentPath()).data.initializedAt == request.time;
     }
 
     function bootstrapAuditMatches(logId, data) {
@@ -90,7 +125,8 @@ service cloud.firestore {
         && getAfter(bootstrapDocumentPath()).data.initialized == true
         && getAfter(bootstrapDocumentPath()).data.adminUid == uid
         && getAfter(bootstrapDocumentPath()).data.adminEmail == '24052392@kiit.ac.in'
-        && getAfter(bootstrapDocumentPath()).data.initializedAt == request.time;
+        && getAfter(bootstrapDocumentPath()).data.initializedAt == request.time
+        && publicProfileMatchesUser(uid);
     }
 
     function isAtomicBootstrapAudit(logId, data) {
@@ -124,6 +160,22 @@ service cloud.firestore {
         && validRole(data.role)
         && data.createdAt is timestamp
         && data.lastLoginAt is timestamp;
+    }
+
+    function validPublicProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'role', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'updatedAt'])
+        && data.uid == uid
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 120
+        && (data.photoURL == null
+          || (data.photoURL is string
+            && data.photoURL.size() <= 2048
+            && data.photoURL.matches('^https://.*$')))
+        && validRole(data.role)
+        && data.updatedAt == request.time
+        && publicProfileMatchesUser(uid);
     }
 
     function validWeek(data) {
@@ -430,7 +482,8 @@ service cloud.firestore {
         && validProfile(request.resource.data, uid)
         && request.resource.data.role == 'guest'
         && request.resource.data.createdAt == request.time
-        && request.resource.data.lastLoginAt == request.time;
+        && request.resource.data.lastLoginAt == request.time
+        && publicProfileMatchesUser(uid);
 
       allow update: if (
           isOwner(uid)
@@ -448,6 +501,7 @@ service cloud.firestore {
               : request.resource.data.createdAt == request.time
           )
           && request.resource.data.lastLoginAt == request.time
+          && publicProfileMatchesUser(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'displayName', 'photoURL', 'lastLoginAt', 'role', 'updatedAt'
           ])
@@ -455,7 +509,18 @@ service cloud.firestore {
           isAdmin()
           && request.resource.data.role in ['guest', 'member', 'admin']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && publicProfileMatchesUser(uid)
         );
+
+      allow delete: if false;
+    }
+
+    match /publicProfiles/{uid} {
+      allow get, list: if isKiitUser();
+
+      allow create, update: if isKiitUser()
+        && (isOwner(uid) || isAdmin() || isBootstrapRolePromotion(uid))
+        && validPublicProfile(request.resource.data, uid);
 
       allow delete: if false;
     }
@@ -553,7 +618,12 @@ service cloud.firestore {
         && (attemptId.matches('^' + request.auth.uid + '~.*$')
           || isOwner(resource.data.uid))
       );
-      allow list: if isOwner(resource.data.uid) || isAdmin();
+      allow list: if isOwner(resource.data.uid) || isAdmin() || (
+        isKiitUser()
+        && request.query.limit is int
+        && request.query.limit <= 500
+        && isVisibleAttemptWeek(resource.data.weekId)
+      );
 
       allow update: if isOwner(resource.data.uid)
         && validAttempt(request.resource.data)

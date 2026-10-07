@@ -1,7 +1,7 @@
 import type { User as FirebaseUser } from "firebase/auth";
-import { getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { getDoc, serverTimestamp, writeBatch } from "firebase/firestore";
 import type { User } from "../types/models";
-import { userDocument } from "./collections";
+import { publicProfileDocument, userDocument } from "./collections";
 
 export async function getUserProfile(uid: string): Promise<User | null> {
   const snapshot = await getDoc(userDocument(uid));
@@ -32,13 +32,24 @@ export async function syncUserProfile(firebaseUser: FirebaseUser): Promise<User>
     existingRole === "member" || existingRole === "admin" || existingRole === "guest"
       ? existingRole
       : "guest";
-  await setDoc(profileRef, {
+  const nextProfile = {
     uid,
     email,
     ...profileFields,
     role,
     createdAt: existingProfile?.createdAt ?? serverTimestamp(),
-  });
+  };
+  const publicProfile = {
+    uid,
+    displayName: nextProfile.displayName,
+    photoURL: nextProfile.photoURL,
+    role,
+    updatedAt: serverTimestamp(),
+  };
+  const batch = writeBatch(profileRef.firestore);
+  batch.set(profileRef, nextProfile);
+  batch.set(publicProfileDocument(uid), publicProfile);
+  await batch.commit();
 
   const synchronizedProfile = await getDoc(profileRef);
   if (!synchronizedProfile.exists()) {

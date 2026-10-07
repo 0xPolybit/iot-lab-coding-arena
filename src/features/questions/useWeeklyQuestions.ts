@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { QueryDocumentSnapshot } from "firebase/firestore";
-import type { Attempt, LeaderboardEntry, Question, User, Week } from "../../types/models";
+import type { Attempt, LeaderboardStanding, Question, User, Week } from "../../types/models";
 import { listMyAttemptsForWeek } from "../../firebase/attempts";
-import { getLeaderboardEntry } from "../../firebase/leaderboard";
+import { getLeaderboard } from "../../firebase/leaderboard";
 import {
   getAccessibleWeek,
   listCompetitionWeeks,
@@ -13,7 +13,8 @@ export const weeklyQuestionKeys = {
   weeks: ["competition-weeks"] as const,
   questions: (weekId: string) => ["questions", weekId] as const,
   attempts: (uid: string, weekId: string) => ["week-attempts", uid, weekId] as const,
-  leaderboardEntry: (uid: string, weekId: string) => ["leaderboard-entry", weekId, uid] as const,
+  leaderboard: (weekId: string, penaltyMinutes: number) =>
+    ["leaderboard", weekId, penaltyMinutes] as const,
 };
 
 export function useCompetitionWeeks() {
@@ -53,11 +54,16 @@ export function useMyWeekAttempts(uid: User["uid"] | undefined, weekId: string |
   });
 }
 
-export function useMyWeekRank(uid: User["uid"] | undefined, weekId: string | undefined) {
-  return useQuery<LeaderboardEntry | null>({
-    queryKey: weeklyQuestionKeys.leaderboardEntry(uid ?? "signed-out", weekId ?? "none"),
-    queryFn: () => getLeaderboardEntry(weekId!, uid!),
+export function useMyWeekRank(
+  uid: User["uid"] | undefined,
+  weekId: string | undefined,
+  penaltyMinutes: number | undefined,
+) {
+  return useQuery<LeaderboardStanding[], Error, LeaderboardStanding | null>({
+    queryKey: weeklyQuestionKeys.leaderboard(weekId ?? "none", penaltyMinutes ?? 0),
+    queryFn: () => getLeaderboard(weekId!, penaltyMinutes!),
     enabled: Boolean(uid && weekId),
     staleTime: 60_000,
+    select: (standings) => standings.find((entry) => entry.uid === uid) ?? null,
   });
 }

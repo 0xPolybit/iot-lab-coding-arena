@@ -1,91 +1,278 @@
 import { useQuery } from "@tanstack/react-query";
-import { Medal, Trophy } from "lucide-react";
-import { Badge } from "../../components/ui/Badge";
+import { CalendarDays, ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
+import { useState } from "react";
+import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { PageHeading } from "../../components/PageHeading";
+import { Badge } from "../../components/ui/Badge";
+import { Button } from "../../components/ui/Button";
 import { getLeaderboard } from "../../firebase/leaderboard";
-import { useAuth } from "../../auth/useAuth";
-import { listPublishedWeeks } from "../../firebase/questions";
+import type { LeaderboardStanding, UserRole } from "../../types/models";
+import { useCompetitionWeeks, weeklyQuestionKeys } from "../questions/useWeeklyQuestions";
+import { getWeekLifecycle } from "../questions/weekSelection.js";
+import { filterLeaderboardStandings, selectLeaderboardWeek } from "./ranking.js";
+
+type RoleFilter = "all" | "member" | "guest";
+
+const roleLabel: Record<UserRole, string> = {
+  guest: "Guest",
+  member: "Member",
+  admin: "Admin",
+};
+
+function formatDuration(milliseconds: number): string {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  if (minutes > 0) return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
+  return `${seconds}s`;
+}
+
+function displayName(entry: LeaderboardStanding): string {
+  return entry.displayName || "KIIT student";
+}
+
+function RoleBadge({ role }: { role: UserRole | null }) {
+  if (!role) return <Badge tone="quiet">Unavailable</Badge>;
+  return <Badge tone={role === "admin" ? "signal" : "quiet"}>{roleLabel[role]}</Badge>;
+}
+
+function LeaderboardSkeleton() {
+  return (
+    <div className="leaderboard-loading" role="status" aria-label="Loading weekly standings">
+      <span className="context-signal" />
+      Loading attempts and participant profiles…
+    </div>
+  );
+}
+
+function ParticipantRow({
+  entry,
+  rank,
+  isCurrentUser,
+}: {
+  entry: LeaderboardStanding;
+  rank: number;
+  isCurrentUser: boolean;
+}) {
+  const topClass = rank <= 3 ? ` rank-top-${rank}` : "";
+  const solved = entry.solvedCount > 0;
+
+  return (
+    <div
+      className={`leaderboard-row${topClass}${isCurrentUser ? " current-user" : ""}`}
+      role="row"
+      aria-label={`Rank ${rank}, ${displayName(entry)}, ${entry.solvedCount} solved`}
+    >
+      <span className="leaderboard-rank-cell" role="cell">
+        <span className="rank-number">{String(rank).padStart(2, "0")}</span>
+        {rank <= 3 && <Medal size={14} aria-label={`Top ${rank}`} />}
+      </span>
+      <span className="leaderboard-user" role="cell">
+        {entry.photoURL ? (
+          <img src={entry.photoURL} alt="" loading="lazy" referrerPolicy="no-referrer" />
+        ) : (
+          <span className="leaderboard-avatar" aria-hidden="true">
+            {displayName(entry).slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <span className="leaderboard-user-copy">
+          <strong>
+            {displayName(entry)}
+            {isCurrentUser && <Badge tone="signal">You</Badge>}
+          </strong>
+          <small>{entry.role ? roleLabel[entry.role] : "Profile unavailable"}</small>
+        </span>
+      </span>
+      <span className="leaderboard-role-cell" role="cell">
+        <RoleBadge role={entry.role} />
+      </span>
+      <span className="leaderboard-solved" role="cell">
+        {entry.solvedCount}
+        <small>{entry.solvedCount === 1 ? "question" : "questions"}</small>
+      </span>
+      <span className="leaderboard-time" role="cell">
+        {solved ? formatDuration(entry.totalPenaltyMs) : "—"}
+        <small>
+          {solved ? `solve time ${formatDuration(entry.totalSolveTimeMs)}` : "No accepted solves"}
+        </small>
+      </span>
+    </div>
+  );
+}
 
 export function LeaderboardPage() {
   const { user } = useAuth();
-  const weeksQuery = useQuery({ queryKey: ["weeks"], queryFn: listPublishedWeeks });
-  const activeWeek = weeksQuery.data?.[0] ?? null;
+  const weeksQuery = useCompetitionWeeks();
+  const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? [];
+  const now = new Date();
+  const [weekId, setWeekId] = useState("");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+  const selectedWeek = selectLeaderboardWeek(weeks, weekId, now);
   const leaderboard = useQuery({
-    queryKey: ["leaderboard", activeWeek?.id],
-    queryFn: () => (activeWeek ? getLeaderboard(activeWeek.id) : Promise.resolve([])),
-    enabled: weeksQuery.isSuccess,
+    queryKey: weeklyQuestionKeys.leaderboard(
+      selectedWeek?.id ?? "none",
+      selectedWeek?.penaltyMinutes ?? 0,
+    ),
+    queryFn: () => getLeaderboard(selectedWeek!.id, selectedWeek!.penaltyMinutes),
+    enabled: Boolean(selectedWeek),
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
   });
 
+  const standings = leaderboard.data ?? [];
+  const counts = {
+    all: standings.length,
+    member: standings.filter((entry) => entry.role === "member").length,
+    guest: standings.filter((entry) => entry.role === "guest").length,
+  };
+  const visibleStandings = filterLeaderboardStandings(standings, roleFilter);
+  const lifecycle = selectedWeek ? getWeekLifecycle(selectedWeek, now) : null;
+
   return (
-    <div className="page-content">
+    <div className="page-content leaderboard-page">
       <PageHeading
         title="Leaderboard"
-        description={
-          activeWeek
-            ? `Standings for ${activeWeek.title}, published by IoT Lab administrators.`
-            : "Weekly standings published by IoT Lab administrators."
-        }
+        description="Weekly standings derived from saved attempts, with solve time and retry penalty shown together."
         actions={
-          <Badge tone="quiet">
-            <Medal size={13} /> Admin-managed
-          </Badge>
+          <>
+            {weeksQuery.hasNextPage && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={weeksQuery.isFetchingNextPage}
+                onClick={() => void weeksQuery.fetchNextPage()}
+              >
+                {weeksQuery.isFetchingNextPage ? "Loading archive…" : "Load older weeks"}
+              </Button>
+            )}
+            {selectedWeek && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={leaderboard.isFetching}
+                onClick={() => void leaderboard.refetch()}
+              >
+                <RefreshCw size={13} /> Refresh
+              </Button>
+            )}
+          </>
         }
       />
-      {leaderboard.isError && (
-        <ErrorState error={leaderboard.error} retry={() => void leaderboard.refetch()} />
+
+      {weeksQuery.isError && (
+        <ErrorState error={weeksQuery.error} retry={() => void weeksQuery.refetch()} />
       )}
-      {leaderboard.isPending && (
-        <div className="loading-row" role="status">
-          <span className="context-signal" /> Loading standings…
-        </div>
-      )}
-      {leaderboard.isSuccess && leaderboard.data.length === 0 && (
+      {weeksQuery.isPending && <LeaderboardSkeleton />}
+
+      {weeksQuery.isSuccess && weeks.length === 0 && (
         <EmptyState
-          icon={<Trophy size={20} />}
-          title="Standings will appear here"
-          description="There are no published leaderboard entries yet. The IoT Lab manages the verified standings."
+          icon={<CalendarDays size={20} />}
+          title="No competition weeks yet"
+          description="Standings will appear after an administrator publishes a weekly question set."
         />
       )}
-      {leaderboard.data && leaderboard.data.length > 0 && (
-        <div className="leaderboard-panel">
-          <div className="leaderboard-panel-heading">
-            <h2>Weekly standings</h2>
-            <span>Top {leaderboard.data.length}</span>
-          </div>
-          <div className="leaderboard-table" role="table" aria-label="Weekly leaderboard">
-            <div className="leaderboard-row leaderboard-header" role="row">
-              <span>Rank</span>
-              <span>Student</span>
-              <span>Questions solved</span>
-              <span>Score</span>
-            </div>
-            {leaderboard.data.map((entry) => (
-              <div
-                className={`leaderboard-row${entry.uid === user?.uid ? " current-user" : ""}`}
-                role="row"
-                key={entry.uid}
+
+      {selectedWeek && lifecycle && !weeksQuery.isPending && (
+        <>
+          <section className="leaderboard-controls" aria-label="Leaderboard controls">
+            <label className="leaderboard-week-select">
+              <span>Week</span>
+              <select
+                aria-label="Choose a leaderboard week"
+                value={selectedWeek.id}
+                onChange={(event) => setWeekId(event.target.value)}
               >
-                <span className="rank-number">{String(entry.rank).padStart(2, "0")}</span>
-                <span className="leaderboard-user">
-                  {entry.photoURL ? (
-                    <img src={entry.photoURL} alt="" referrerPolicy="no-referrer" />
-                  ) : (
-                    <span className="leaderboard-avatar">
-                      {entry.displayName.slice(0, 1).toUpperCase()}
-                    </span>
-                  )}
+                {weeks.map((week) => {
+                  const weekStatus = getWeekLifecycle(week, now);
+                  const statusLabel = weekStatus === "active" ? "current" : weekStatus;
+                  return (
+                    <option key={week.id} value={week.id}>
+                      W{String(week.number).padStart(2, "0")} · {week.company} · {statusLabel}
+                    </option>
+                  );
+                })}
+              </select>
+              <ChevronDown size={14} aria-hidden="true" />
+            </label>
+            <div className="leaderboard-filters" role="group" aria-label="Filter standings by role">
+              {(["all", "member", "guest"] as RoleFilter[]).map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  className={roleFilter === filter ? "selected" : ""}
+                  aria-pressed={roleFilter === filter}
+                  onClick={() => setRoleFilter(filter)}
+                >
+                  {filter === "all" ? "All" : filter === "member" ? "Members" : "Guests"}
+                  <span>{counts[filter]}</span>
+                </button>
+              ))}
+            </div>
+            <div className="leaderboard-week-context">
+              <strong>{selectedWeek.company}</strong>
+              <Badge tone={lifecycle === "active" ? "signal" : "quiet"}>{lifecycle}</Badge>
+            </div>
+          </section>
+
+          {leaderboard.isError && (
+            <ErrorState error={leaderboard.error} retry={() => void leaderboard.refetch()} />
+          )}
+          {leaderboard.isPending && <LeaderboardSkeleton />}
+
+          {leaderboard.isSuccess && standings.length === 0 && (
+            <EmptyState
+              icon={<Trophy size={20} />}
+              title="Standings are ready for attempts"
+              description="Students appear after opening a question. No attempts have been recorded for this week yet."
+            />
+          )}
+
+          {leaderboard.isSuccess && standings.length > 0 && visibleStandings.length === 0 && (
+            <EmptyState
+              icon={<Trophy size={20} />}
+              title={`No ${roleFilter === "member" ? "members" : "guests"} in this week yet`}
+              description="Choose another role filter to see the participants who have started a question."
+            />
+          )}
+
+          {visibleStandings.length > 0 && (
+            <section className="leaderboard-panel" aria-label={`${selectedWeek.title} standings`}>
+              <div className="leaderboard-panel-heading">
+                <div>
+                  <h2>{selectedWeek.title}</h2>
                   <span>
-                    {entry.displayName}
-                    {entry.uid === user?.uid && <Badge tone="signal">You</Badge>}
+                    W{String(selectedWeek.number).padStart(2, "0")} · {selectedWeek.company}
                   </span>
-                </span>
-                <span className="leaderboard-solved">{entry.solvedCount}</span>
-                <span className="leaderboard-score">{entry.score.toLocaleString("en-IN")}</span>
+                </div>
+                <span>{visibleStandings.length} participants</span>
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="leaderboard-table" role="table" aria-label="Weekly leaderboard">
+                <div className="leaderboard-row leaderboard-header" role="row">
+                  <span role="columnheader">Rank</span>
+                  <span role="columnheader">Student</span>
+                  <span role="columnheader">Role</span>
+                  <span role="columnheader">Solved</span>
+                  <span role="columnheader">Penalty / solve time</span>
+                </div>
+                {visibleStandings.map((entry, index) => (
+                  <ParticipantRow
+                    key={entry.uid}
+                    entry={entry}
+                    rank={index + 1}
+                    isCurrentUser={entry.uid === user?.uid}
+                  />
+                ))}
+              </div>
+              <p className="leaderboard-integrity-note">
+                Local judge results are reported by each desktop client. Standings are useful for
+                progress tracking, but they are not tamper-proof.
+              </p>
+            </section>
+          )}
+        </>
       )}
     </div>
   );

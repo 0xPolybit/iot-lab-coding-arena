@@ -7,6 +7,7 @@ import {
   bootstrapConverter,
   leaderboardEntryConverter,
   questionConverter,
+  publicProfileConverter,
   submissionConverter,
   testCaseConverter,
   userConverter,
@@ -15,6 +16,10 @@ import {
 
 export const usersCollection = () => collection(db, "users").withConverter(userConverter);
 export const userDocument = (uid: string) => doc(usersCollection(), uid);
+
+export const publicProfilesCollection = () =>
+  collection(db, "publicProfiles").withConverter(publicProfileConverter);
+export const publicProfileDocument = (uid: string) => doc(publicProfilesCollection(), uid);
 
 export const weeksCollection = () => collection(db, "weeks").withConverter(weekConverter);
 export const weekDocument = (weekId: string) => doc(weeksCollection(), weekId);

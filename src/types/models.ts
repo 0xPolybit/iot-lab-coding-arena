@@ -132,6 +132,28 @@ export interface LeaderboardEntry {
   updatedAt: FirestoreDate;
 }
 
+/** Public, non-sensitive identity fields used by the weekly standings. */
+export interface PublicProfile {
+  uid: string;
+  displayName: string;
+  photoURL: string | null;
+  role: UserRole;
+  updatedAt: FirestoreDate;
+}
+
+export interface LeaderboardStanding {
+  uid: string;
+  weekId: string;
+  displayName: string;
+  photoURL: string | null;
+  role: UserRole | null;
+  solvedCount: number;
+  totalPenaltyMs: number;
+  totalSolveTimeMs: number;
+  finalSolveAtMs: number | null;
+  rank: number;
+}
+
 export interface AppSettings {
   id: "settings";
   activeWeekId: string | null;

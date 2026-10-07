@@ -1,5 +1,10 @@
 import { doc, getDoc, runTransaction, serverTimestamp } from "firebase/firestore";
-import { auditLogsCollection, bootstrapDocument, userDocument } from "./collections";
+import {
+  auditLogsCollection,
+  bootstrapDocument,
+  publicProfileDocument,
+  userDocument,
+} from "./collections";
 import { auth, db } from "./client";
 import type { BootstrapDocument } from "../types/models";
 
@@ -43,6 +48,13 @@ export async function initializeFirstAdministrator(): Promise<void> {
     }
 
     transaction.update(profileRef, { role: "admin" });
+    transaction.set(publicProfileDocument(currentUser.uid), {
+      uid: currentUser.uid,
+      displayName: profileSnapshot.data().displayName,
+      photoURL: profileSnapshot.data().photoURL ?? null,
+      role: "admin",
+      updatedAt: serverTimestamp(),
+    });
     transaction.set(bootstrapRef, {
       id: "bootstrap",
       initialized: true,

@@ -11,6 +11,7 @@ import type {
   Attempt,
   BootstrapDocument,
   LeaderboardEntry,
+  PublicProfile,
   Question,
   Submission,
   TestCase,
@@ -44,6 +45,7 @@ export const testCaseConverter = documentConverter<TestCase>("id");
 export const attemptConverter = documentConverter<Attempt>("id");
 export const submissionConverter = documentConverter<Submission>("id");
 export const leaderboardEntryConverter = documentConverter<LeaderboardEntry>("uid", true);
+export const publicProfileConverter = documentConverter<PublicProfile>("uid", true);
 export const appSettingsConverter = documentConverter<AppSettings>("id");
 export const bootstrapConverter = documentConverter<BootstrapDocument>("id");
 export const auditLogConverter = documentConverter<AuditLog>("id");

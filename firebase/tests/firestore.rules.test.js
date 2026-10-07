@@ -68,7 +68,7 @@ function kiitContext(uid, email = `${uid}@kiit.ac.in`) {
 }
 
 async function seedProfile(firestore, uid, role, email = `${uid}@kiit.ac.in`) {
-  await setDoc(doc(firestore, "users", uid), {
+  const profile = {
     uid,
     email,
     displayName: uid,
@@ -76,13 +76,30 @@ async function seedProfile(firestore, uid, role, email = `${uid}@kiit.ac.in`) {
     role,
     createdAt: serverTimestamp(),
     lastLoginAt: serverTimestamp(),
+  };
+  const batch = writeBatch(firestore);
+  batch.set(doc(firestore, "users", uid), profile);
+  batch.set(doc(firestore, "publicProfiles", uid), {
+    uid,
+    displayName: uid,
+    photoURL: null,
+    role,
+    updatedAt: serverTimestamp(),
   });
+  await batch.commit();
 }
 
 function bootstrapBatch(firestore, uid = initialAdminUid, email = initialAdminEmail) {
   const auditRef = doc(collection(firestore, "auditLogs"));
   const batch = writeBatch(firestore);
   batch.update(doc(firestore, "users", uid), { role: "admin" });
+  batch.set(doc(firestore, "publicProfiles", uid), {
+    uid,
+    displayName: uid,
+    photoURL: null,
+    role: "admin",
+    updatedAt: serverTimestamp(),
+  });
   batch.set(doc(firestore, "system", "bootstrap"), {
     initialized: true,
     adminUid: uid,
@@ -124,6 +141,13 @@ beforeEach(async () => {
         displayName: "Legacy Student",
         photoURL: null,
         createdAt: new Date("2025-01-01T00:00:00.000Z"),
+        updatedAt: serverTimestamp(),
+      }),
+      setDoc(doc(firestore, "publicProfiles", "legacy"), {
+        uid: "legacy",
+        displayName: "Legacy Student",
+        photoURL: null,
+        role: "guest",
         updatedAt: serverTimestamp(),
       }),
     ]);
@@ -236,17 +260,30 @@ test("KIIT guests can read published challenges and create only a guest profile"
       .orderBy("startsAt", "desc")
       .get(),
   );
-  await assertSucceeds(
-    setDoc(doc(firestore, "users", "new-guest"), {
-      uid: "new-guest",
-      email: "new-guest@kiit.ac.in",
-      displayName: "New Guest",
-      photoURL: null,
-      role: "guest",
-      createdAt: serverTimestamp(),
-      lastLoginAt: serverTimestamp(),
-    }),
-  );
+  const profileBatch = writeBatch(firestore);
+  profileBatch.set(doc(firestore, "users", "new-guest"), {
+    uid: "new-guest",
+    email: "new-guest@kiit.ac.in",
+    displayName: "New Guest",
+    photoURL: null,
+    role: "guest",
+    createdAt: serverTimestamp(),
+    lastLoginAt: serverTimestamp(),
+  });
+  profileBatch.set(doc(firestore, "publicProfiles", "new-guest"), {
+    uid: "new-guest",
+    displayName: "New Guest",
+    photoURL: null,
+    role: "guest",
+    updatedAt: serverTimestamp(),
+  });
+  await assertSucceeds(profileBatch.commit());
+});
+
+test("KIIT users can read safe public profiles without listing private user profiles", async () => {
+  const firestore = kiitContext("guest").firestore();
+  await assertSucceeds(firestore.collection("publicProfiles").get());
+  await assertFails(firestore.collection("users").get());
 });
 
 test("KIIT members are authorized from their Firestore profile role", async () => {
@@ -329,13 +366,20 @@ test("users cannot edit another user's profile", async () => {
 test("a user can edit allowed profile fields without changing their role or identity", async () => {
   const firestore = kiitContext("guest").firestore();
   const profileRef = doc(firestore, "users", "guest");
-  await assertSucceeds(
-    updateDoc(profileRef, {
-      displayName: "Guest Student",
-      photoURL: "https://example.com/avatar.png",
-      lastLoginAt: serverTimestamp(),
-    }),
-  );
+  const updateBatch = writeBatch(firestore);
+  updateBatch.update(profileRef, {
+    displayName: "Guest Student",
+    photoURL: "https://example.com/avatar.png",
+    lastLoginAt: serverTimestamp(),
+  });
+  updateBatch.set(doc(firestore, "publicProfiles", "guest"), {
+    uid: "guest",
+    displayName: "Guest Student",
+    photoURL: "https://example.com/avatar.png",
+    role: "guest",
+    updatedAt: serverTimestamp(),
+  });
+  await assertSucceeds(updateBatch.commit());
   assert.equal((await getDoc(profileRef)).data()?.role, "guest");
   await assertFails(
     updateDoc(profileRef, { email: "new@kiit.ac.in", lastLoginAt: serverTimestamp() }),
@@ -347,17 +391,24 @@ test("a user can normalize a legacy profile as a guest without choosing a role",
   const firestore = kiitContext("legacy").firestore();
   const profileRef = doc(firestore, "users", "legacy");
   const original = (await getDoc(profileRef)).data();
-  await assertSucceeds(
-    setDoc(profileRef, {
-      uid: "legacy",
-      email: "legacy@kiit.ac.in",
-      displayName: "Legacy Student",
-      photoURL: null,
-      role: "guest",
-      createdAt: original.createdAt,
-      lastLoginAt: serverTimestamp(),
-    }),
-  );
+  const normalizeBatch = writeBatch(firestore);
+  normalizeBatch.set(profileRef, {
+    uid: "legacy",
+    email: "legacy@kiit.ac.in",
+    displayName: "Legacy Student",
+    photoURL: null,
+    role: "guest",
+    createdAt: original.createdAt,
+    lastLoginAt: serverTimestamp(),
+  });
+  normalizeBatch.set(doc(firestore, "publicProfiles", "legacy"), {
+    uid: "legacy",
+    displayName: "Legacy Student",
+    photoURL: null,
+    role: "guest",
+    updatedAt: serverTimestamp(),
+  });
+  await assertSucceeds(normalizeBatch.commit());
   assert.equal((await getDoc(profileRef)).data()?.role, "guest");
 });
 
@@ -532,6 +583,13 @@ test("an admin can assign a role and create its audit record atomically", async 
   const firestore = kiitContext("admin", "admin").firestore();
   const batch = writeBatch(firestore);
   batch.update(doc(firestore, "users", "target"), { role: "member" });
+  batch.set(doc(firestore, "publicProfiles", "target"), {
+    uid: "target",
+    displayName: "target",
+    photoURL: null,
+    role: "member",
+    updatedAt: serverTimestamp(),
+  });
   const logRef = doc(collection(firestore, "auditLogs"));
   batch.set(logRef, {
     actorUid: "admin",
@@ -543,6 +601,7 @@ test("an admin can assign a role and create its audit record atomically", async 
   });
   await assertSucceeds(batch.commit());
   assert.equal((await getDoc(doc(firestore, "users", "target"))).data()?.role, "member");
+  assert.equal((await getDoc(doc(firestore, "publicProfiles", "target"))).data()?.role, "member");
 });
 
 function deterministicAttemptId(uid, weekId, questionId) {
@@ -644,6 +703,24 @@ test("attempt identity and startedAt are immutable and heartbeat does not restar
     (await getDoc(attemptRef)).data().startedAt.toMillis(),
     original.startedAt.toMillis(),
   );
+});
+
+test("KIIT users can derive standings from visible-week attempts, not private draft attempts", async () => {
+  const owner = kiitContext("guest").firestore();
+  const reader = kiitContext("member").firestore();
+  const attemptRef = await openAttempt(owner);
+
+  await assertFails(getDoc(doc(reader, "attempts", attemptRef.id)));
+  await assertSucceeds(
+    reader
+      .collection("attempts")
+      .where("weekId", "==", "published")
+      .orderBy(firebase.firestore.FieldPath.documentId())
+      .limit(500)
+      .get(),
+  );
+  await assertFails(reader.collection("attempts").get());
+  await assertFails(reader.collection("attempts").limit(500).get());
 });
 
 test("a guest cannot create a second attempt under a non-deterministic ID", async () => {
