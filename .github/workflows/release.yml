@@ -1,0 +1,75 @@
+name: Release desktop application
+
+on:
+  push:
+    tags:
+      - v0.1
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build Windows installers
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v0.1
+          releaseName: IoT Lab Coding Arena v0.1
+          releaseBody: |
+            Initial v0.1 release of the IoT Lab Coding Arena desktop application.
+
+            Windows x64 installers and Linux x64 packages are provided below.
+
+            The application is unsigned. Windows may show a SmartScreen prompt when installing.
+          releaseDraft: false
+          prerelease: false
+
+  linux:
+    name: Build Linux packages
+    needs: windows
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential curl file libayatana-appindicator3-dev libssl-dev \
+            libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev patchelf
+      - run: pnpm install --frozen-lockfile
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v0.1
+          releaseName: IoT Lab Coding Arena v0.1
+          releaseBody: |
+            Initial v0.1 release of the IoT Lab Coding Arena desktop application.
+
+            Windows x64 installers and Linux x64 packages are provided below.
+
+            The application is unsigned. Windows may show a SmartScreen prompt when installing.
+          releaseDraft: false
+          prerelease: false
