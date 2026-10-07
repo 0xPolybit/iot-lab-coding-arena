@@ -241,7 +241,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'uid', 'weekId', 'questionId', 'startedAt', 'solvedAt', 'failedSubmissions',
-          'status', 'language'
+          'status', 'language', 'lastHeartbeatAt', 'lastSubmissionId'
         ])
         && data.uid is string
         && data.weekId is string
@@ -252,35 +252,122 @@ service cloud.firestore {
         && data.failedSubmissions >= 0
         && data.failedSubmissions <= 10000
         && data.status in ['in_progress', 'solved', 'abandoned']
-        && data.language in ['rust', 'cpp', 'python'];
+        && data.language in ['rust', 'cpp', 'python', 'java', 'javascript']
+        && (!data.keys().hasAny(['lastHeartbeatAt']) || data.lastHeartbeatAt is timestamp)
+        && (!data.keys().hasAny(['lastSubmissionId'])
+          || data.lastSubmissionId == null
+          || data.lastSubmissionId is string);
     }
 
     function validSubmission(data) {
       return data.keys().hasAll([
-          'uid', 'weekId', 'questionId', 'language', 'sourceCode', 'status', 'score',
-          'passedCount', 'totalCount', 'createdAt'
+          'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status', 'runtimeMs',
+          'failedTests', 'passedTests', 'totalTests', 'submittedAt'
         ])
         && data.keys().hasOnly([
-          'uid', 'weekId', 'questionId', 'language', 'sourceCode', 'status', 'score',
-          'passedCount', 'totalCount', 'createdAt'
+          'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status', 'runtimeMs',
+          'failedTests', 'passedTests', 'totalTests', 'submittedAt'
         ])
+        && data.attemptId is string
         && data.uid is string
         && data.weekId is string
         && data.questionId is string
-        && data.language in ['rust', 'cpp', 'python']
-        && data.sourceCode is string
-        && data.sourceCode.size() <= 200000
-        && data.status == 'local'
-        && data.score is int
-        && data.score >= 0
-        && data.score <= 100000
-        && data.passedCount is int
-        && data.passedCount >= 0
-        && data.totalCount is int
-        && data.totalCount > 0
-        && data.totalCount <= 100
-        && data.passedCount <= data.totalCount
-        && data.createdAt is timestamp;
+        && data.language in ['rust', 'cpp', 'python', 'java', 'javascript']
+        && data.status in [
+          'ACCEPTED', 'WRONG_ANSWER', 'COMPILE_ERROR', 'RUNTIME_ERROR',
+          'TIME_LIMIT_EXCEEDED', 'OUTPUT_LIMIT_EXCEEDED'
+        ]
+        && data.runtimeMs is int
+        && data.runtimeMs >= 0
+        && data.runtimeMs <= 600000
+        && data.failedTests is int
+        && data.failedTests >= 0
+        && data.passedTests is int
+        && data.passedTests >= 0
+        && data.totalTests is int
+        && data.totalTests > 0
+        && data.totalTests <= 50
+        && data.failedTests + data.passedTests <= data.totalTests
+        && (data.status == 'ACCEPTED'
+          ? data.failedTests == 0 && data.passedTests == data.totalTests
+          : (data.status == 'COMPILE_ERROR'
+            ? data.failedTests == 0 && data.passedTests == 0
+            : data.failedTests > 0))
+        && data.submittedAt is timestamp;
+    }
+
+    function attemptPath(attemptId) {
+      return /databases/$(database)/documents/attempts/$(attemptId);
+    }
+
+    function submissionPath(submissionId) {
+      return /databases/$(database)/documents/submissions/$(submissionId);
+    }
+
+    function matchesAttemptId(attemptId, data) {
+      return data.uid is string
+        && data.weekId is string
+        && data.questionId is string
+        && !data.uid.matches('.*~.*')
+        && !data.weekId.matches('.*~.*')
+        && !data.questionId.matches('.*~.*')
+        && attemptId == data.uid + '~' + data.weekId + '~' + data.questionId;
+    }
+
+    function submissionAndAttemptAreAtomic(submissionId, data) {
+      let before = get(attemptPath(data.attemptId)).data;
+      let after = getAfter(attemptPath(data.attemptId)).data;
+      return exists(attemptPath(data.attemptId))
+        && matchesAttemptId(data.attemptId, before)
+        && before.uid == data.uid
+        && before.weekId == data.weekId
+        && before.questionId == data.questionId
+        && after.uid == before.uid
+        && after.weekId == before.weekId
+        && after.questionId == before.questionId
+        && after.startedAt == before.startedAt
+        && after.lastSubmissionId == submissionId
+        && after.lastHeartbeatAt == before.lastHeartbeatAt
+        && (
+          (data.status == 'ACCEPTED'
+            && after.status == 'solved'
+            && after.solvedAt is timestamp
+            && after.failedSubmissions == before.failedSubmissions
+            && (before.status == 'solved'
+              ? after.solvedAt == before.solvedAt
+              : before.status == 'in_progress' && after.solvedAt == request.time))
+          || (data.status != 'ACCEPTED'
+            && before.status in ['in_progress', 'solved']
+            && after.status == before.status
+            && after.solvedAt == before.solvedAt
+            && after.failedSubmissions == before.failedSubmissions + 1)
+        );
+    }
+
+    function attemptUpdateIsAtomic(attemptId, data) {
+      let submission = getAfter(submissionPath(data.lastSubmissionId)).data;
+      return data.lastSubmissionId is string
+        && existsAfter(submissionPath(data.lastSubmissionId))
+        && submission.attemptId == attemptId
+        && submission.uid == data.uid
+        && submission.weekId == data.weekId
+        && submission.questionId == data.questionId
+        && submission.language == data.language
+        && submission.submittedAt == request.time
+        && (
+          (submission.status == 'ACCEPTED'
+            && data.status == 'solved'
+            && data.solvedAt is timestamp
+            && data.failedSubmissions == resource.data.failedSubmissions
+            && (resource.data.status == 'solved'
+              ? data.solvedAt == resource.data.solvedAt
+              : resource.data.status == 'in_progress' && data.solvedAt == request.time))
+          || (submission.status != 'ACCEPTED'
+            && resource.data.status in ['in_progress', 'solved']
+            && data.status == resource.data.status
+            && data.solvedAt == resource.data.solvedAt
+            && data.failedSubmissions == resource.data.failedSubmissions + 1)
+        );
     }
 
     function validLeaderboardEntry(data, weekId, uid) {
@@ -378,6 +465,7 @@ service cloud.firestore {
         || (isKiitUser() && resource.data.status in ['published', 'archived']);
 
       allow create: if isAdmin()
+        && !weekId.matches('.*~.*')
         && validWeek(request.resource.data)
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time
@@ -400,6 +488,7 @@ service cloud.firestore {
         );
 
         allow create: if isAdmin()
+          && !questionId.matches('.*~.*')
           && validQuestion(request.resource.data)
           && request.resource.data.weekId == weekId
           && request.resource.data.createdBy == request.auth.uid
@@ -416,7 +505,16 @@ service cloud.firestore {
         allow delete: if isAdmin();
 
         match /judgeTests/{testId} {
-          allow read: if isAdmin();
+          // The local judge needs these inputs on the student device. They are
+          // omitted from the normal UI, but are extractable from the client.
+          allow read: if isAdmin() || (
+            isKiitUser()
+            && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
+              in ['published', 'archived']
+            && get(/databases/$(database)/documents/weeks/$(weekId)/questions/$(questionId))
+              .data.published == true
+            && resource.data.isHidden == true
+          );
 
           allow create: if isAdmin()
             && validJudgeTest(request.resource.data)
@@ -438,37 +536,40 @@ service cloud.firestore {
     match /attempts/{attemptId} {
       allow create: if isOwner(request.resource.data.uid)
         && validAttempt(request.resource.data)
+        && matchesAttemptId(attemptId, request.resource.data)
         && request.resource.data.status == 'in_progress'
         && request.resource.data.startedAt == request.time
+        && request.resource.data.lastHeartbeatAt == request.time
+        && request.resource.data.lastSubmissionId == null
         && request.resource.data.solvedAt == null
-        && request.resource.data.failedSubmissions == 0;
+        && request.resource.data.failedSubmissions == 0
+        && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)).data.status
+          in ['published', 'archived']
+        && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)/questions/$(request.resource.data.questionId))
+          .data.published == true;
 
-      allow get, list: if isOwner(resource.data.uid) || isAdmin();
+      allow get: if isAdmin() || (
+        isKiitUser()
+        && (attemptId.matches('^' + request.auth.uid + '~.*$')
+          || isOwner(resource.data.uid))
+      );
+      allow list: if isOwner(resource.data.uid) || isAdmin();
 
       allow update: if isOwner(resource.data.uid)
         && validAttempt(request.resource.data)
+        && matchesAttemptId(attemptId, request.resource.data)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.weekId == resource.data.weekId
         && request.resource.data.questionId == resource.data.questionId
         && request.resource.data.startedAt == resource.data.startedAt
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'solvedAt', 'failedSubmissions', 'status', 'language'
-        ])
-        && request.resource.data.failedSubmissions in [
-          resource.data.failedSubmissions,
-          resource.data.failedSubmissions + 1
-        ]
         && (
-          (resource.data.status == 'in_progress'
-            && request.resource.data.status == 'in_progress'
-            && request.resource.data.solvedAt == null)
-          || (resource.data.status == 'in_progress'
-            && request.resource.data.status == 'solved'
-            && request.resource.data.solvedAt == request.time
-            && request.resource.data.failedSubmissions == resource.data.failedSubmissions)
-          || (resource.data.status == 'in_progress'
-            && request.resource.data.status == 'abandoned'
-            && request.resource.data.solvedAt == null)
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastHeartbeatAt'])
+            && request.resource.data.lastHeartbeatAt == request.time)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'solvedAt', 'failedSubmissions', 'status', 'language', 'lastSubmissionId'
+              ])
+            && request.resource.data.lastHeartbeatAt == resource.data.lastHeartbeatAt
+            && attemptUpdateIsAtomic(attemptId, request.resource.data))
         );
 
       allow delete: if false;
@@ -477,7 +578,8 @@ service cloud.firestore {
     match /submissions/{submissionId} {
       allow create: if isOwner(request.resource.data.uid)
         && validSubmission(request.resource.data)
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.submittedAt == request.time
+        && submissionAndAttemptAreAtomic(submissionId, request.resource.data);
 
       allow get, list: if isOwner(resource.data.uid) || isAdmin();
       allow update, delete: if false;

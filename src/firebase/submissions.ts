@@ -4,37 +4,96 @@ import {
   getDocs,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
-  setDoc,
   where,
 } from "firebase/firestore";
-import type { ProgrammingLanguage, Submission } from "../types/models";
-import { submissionDocument, submissionsCollection } from "./collections";
-import { auth } from "./client";
+import type {
+  Attempt,
+  JudgeSubmissionStatus,
+  ProgrammingLanguage,
+  Submission,
+} from "../types/models";
+import { attemptDocument, submissionDocument, submissionsCollection } from "./collections";
+import { auth, db } from "./client";
 
 export interface LocalSubmissionInput {
   uid: string;
+  attemptId: string;
   questionId: string;
   weekId: string;
   language: ProgrammingLanguage;
-  sourceCode: string;
-  score: number;
-  passedCount: number;
-  totalCount: number;
+  status: JudgeSubmissionStatus;
+  runtimeMs: number;
+  failedTests: number;
+  passedTests: number;
+  totalTests: number;
 }
 
-export async function saveLocalSubmission(input: LocalSubmissionInput): Promise<string> {
+/**
+ * Appends an immutable local-judge result and advances its attempt in one
+ * Firestore transaction. The client result remains user-reported data.
+ */
+export async function recordLocalSubmission(input: LocalSubmissionInput): Promise<string> {
   if (auth.currentUser?.uid !== input.uid) {
     throw new Error("You can only save a submission for your own account.");
   }
+  if (
+    input.totalTests < 1 ||
+    input.failedTests < 0 ||
+    input.passedTests < 0 ||
+    input.failedTests + input.passedTests > input.totalTests ||
+    (input.status === "ACCEPTED" &&
+      (input.failedTests !== 0 || input.passedTests !== input.totalTests)) ||
+    (input.status !== "ACCEPTED" && input.status !== "COMPILE_ERROR" && input.failedTests === 0)
+  ) {
+    throw new Error("The local judge returned invalid test totals.");
+  }
 
+  const attemptRef = attemptDocument(input.attemptId);
   const submissionRef = doc(submissionsCollection());
-  await setDoc(submissionRef, {
-    id: submissionRef.id,
-    ...input,
-    status: "local",
-    createdAt: serverTimestamp(),
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(attemptRef);
+    if (!snapshot.exists()) throw new Error("Start this question before submitting code.");
+    const attempt: Attempt = snapshot.data();
+    if (
+      attempt.uid !== input.uid ||
+      attempt.weekId !== input.weekId ||
+      attempt.questionId !== input.questionId
+    ) {
+      throw new Error("This submission does not match the active attempt.");
+    }
+    if (attempt.status === "abandoned") {
+      throw new Error("This attempt has been closed and cannot accept submissions.");
+    }
+
+    const accepted = input.status === "ACCEPTED";
+    const solvedAt = accepted ? (attempt.solvedAt ?? serverTimestamp()) : attempt.solvedAt;
+    const nextStatus = attempt.status === "solved" || accepted ? "solved" : "in_progress";
+
+    transaction.set(submissionRef, {
+      id: submissionRef.id,
+      attemptId: input.attemptId,
+      uid: input.uid,
+      weekId: input.weekId,
+      questionId: input.questionId,
+      language: input.language,
+      status: input.status,
+      runtimeMs: Math.max(0, Math.floor(input.runtimeMs)),
+      failedTests: input.failedTests,
+      passedTests: input.passedTests,
+      totalTests: input.totalTests,
+      submittedAt: serverTimestamp(),
+    });
+    transaction.update(attemptRef, {
+      status: nextStatus,
+      solvedAt,
+      failedSubmissions: attempt.failedSubmissions + (accepted ? 0 : 1),
+      language: input.language,
+      lastSubmissionId: submissionRef.id,
+    });
   });
+
   return submissionRef.id;
 }
 
@@ -43,10 +102,25 @@ export async function listMySubmissions(uid: string): Promise<Submission[]> {
     throw new Error("You can only view submissions for your own account.");
   }
 
-  const results = await getDocs(
-    query(submissionsCollection(), where("uid", "==", uid), orderBy("createdAt", "desc")),
-  );
-  return results.docs.map((snapshot) => snapshot.data());
+  const base = submissionsCollection();
+  const [results, legacyResults] = await Promise.all([
+    getDocs(query(base, where("uid", "==", uid), orderBy("submittedAt", "desc"))),
+    getDocs(query(base, where("uid", "==", uid), orderBy("createdAt", "desc"))),
+  ]);
+  const submissions = results.docs.map((snapshot) => snapshot.data());
+  const currentIds = new Set(submissions.map((submission) => submission.id));
+  for (const snapshot of legacyResults.docs) {
+    if (!currentIds.has(snapshot.id)) submissions.push(snapshot.data());
+  }
+  return submissions.sort((left, right) => {
+    const leftTime = left.submittedAt ?? left.createdAt;
+    const rightTime = right.submittedAt ?? right.createdAt;
+    if (!leftTime) return 1;
+    if (!rightTime) return -1;
+    const leftMillis = leftTime instanceof Date ? leftTime.getTime() : leftTime.toMillis();
+    const rightMillis = rightTime instanceof Date ? rightTime.getTime() : rightTime.toMillis();
+    return rightMillis - leftMillis;
+  });
 }
 
 export async function getSubmission(submissionId: string): Promise<Submission | null> {

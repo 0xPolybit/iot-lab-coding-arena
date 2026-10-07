@@ -86,23 +86,3 @@ export function subscribeToEditorPreferences(onChange: () => void): () => void {
     window.removeEventListener("storage", onChange);
   };
 }
-
-export function questionTimerKey(uid: string, weekId: string, questionId: string): string {
-  return ["coding-arena", "timer", uid, weekId, questionId]
-    .map((part) => encodeURIComponent(part))
-    .join(":");
-}
-
-export function getOrCreateTimerStart(key: string, now = Date.now()): number {
-  const stored = readStoredValue(key);
-  if (stored) {
-    const parsed = Number(stored);
-    if (Number.isFinite(parsed) && parsed > 0) return parsed;
-  }
-  try {
-    window.localStorage.setItem(key, String(now));
-  } catch {
-    // The timer falls back to this session if storage is unavailable.
-  }
-  return now;
-}

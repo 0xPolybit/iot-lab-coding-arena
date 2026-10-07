@@ -1,66 +1,109 @@
 import {
   doc,
+  getDocFromServer,
   getDocs,
-  increment,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
-  setDoc,
   updateDoc,
   where,
 } from "firebase/firestore";
-import type { Attempt, ProgrammingLanguage } from "../types/models";
-import { attemptsCollection, attemptDocument } from "./collections";
-import { auth } from "./client";
+import type { Attempt, FirestoreDate, ProgrammingLanguage } from "../types/models";
+import { attemptsCollection } from "./collections";
+import { auth, db } from "./client";
+import { estimateServerClockOffset } from "../features/editor/timerClock.js";
 
-export async function createAttempt(input: {
+export interface AttemptClockSync {
+  attempt: Attempt;
+  serverOffsetMs: number;
+}
+
+export function deterministicAttemptId(uid: string, weekId: string, questionId: string): string {
+  return `${uid}~${weekId}~${questionId}`;
+}
+
+function assertCurrentUser(uid: string): void {
+  if (auth.currentUser?.uid !== uid) {
+    throw new Error("You can only start an attempt for your own account.");
+  }
+}
+
+export async function getOrCreateAttempt(input: {
   uid: string;
   weekId: string;
   questionId: string;
   language: ProgrammingLanguage;
-}): Promise<string> {
-  if (auth.currentUser?.uid !== input.uid) {
-    throw new Error("You can only start an attempt for your own account.");
-  }
+}): Promise<AttemptClockSync> {
+  assertCurrentUser(input.uid);
+  const attemptId = deterministicAttemptId(input.uid, input.weekId, input.questionId);
+  const attemptRef = doc(attemptsCollection(), attemptId);
 
-  const attemptRef = doc(attemptsCollection());
-  await setDoc(attemptRef, {
-    id: attemptRef.id,
-    ...input,
-    startedAt: serverTimestamp(),
-    solvedAt: null,
-    failedSubmissions: 0,
-    status: "in_progress",
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(attemptRef);
+    if (snapshot.exists()) {
+      const attempt = snapshot.data();
+      if (
+        attempt.uid !== input.uid ||
+        attempt.weekId !== input.weekId ||
+        attempt.questionId !== input.questionId
+      ) {
+        throw new Error("The stored attempt identity does not match this question.");
+      }
+      return;
+    }
+
+    transaction.set(attemptRef, {
+      id: attemptId,
+      uid: input.uid,
+      weekId: input.weekId,
+      questionId: input.questionId,
+      startedAt: serverTimestamp(),
+      solvedAt: null,
+      failedSubmissions: 0,
+      status: "in_progress",
+      language: input.language,
+      lastHeartbeatAt: serverTimestamp(),
+      lastSubmissionId: null,
+    });
   });
-  return attemptRef.id;
+
+  return synchronizeAttemptClock(attemptId);
 }
 
-export async function updateAttempt(
-  attemptId: string,
-  input: {
-    status: Attempt["status"];
-    language: ProgrammingLanguage;
-    failed: boolean;
-  },
-): Promise<void> {
-  const attemptRef = attemptDocument(attemptId);
-  const update = {
-    status: input.status,
-    language: input.language,
-    solvedAt: input.status === "solved" ? serverTimestamp() : null,
-  };
-  if (input.failed) {
-    await updateDoc(attemptRef, { ...update, failedSubmissions: increment(1) });
-  } else {
-    await updateDoc(attemptRef, update);
+/**
+ * Writes a low-frequency server timestamp heartbeat and estimates the local
+ * clock offset from the request's round-trip midpoint. This never alters
+ * startedAt, so reopening the app cannot restart the competition timer.
+ */
+export async function synchronizeAttemptClock(attemptId: string): Promise<AttemptClockSync> {
+  const attemptRef = doc(attemptsCollection(), attemptId);
+  const requestStartedAt = Date.now();
+  await updateDoc(attemptRef, { lastHeartbeatAt: serverTimestamp() });
+  const writeAcknowledgedAt = Date.now();
+  const snapshot = await getDocFromServer(attemptRef);
+  if (!snapshot.exists()) throw new Error("The competition attempt could not be loaded.");
+
+  const attempt = snapshot.data();
+  if (!attempt.lastHeartbeatAt) {
+    throw new Error("The competition timer has no server timestamp yet.");
   }
+  return {
+    attempt,
+    serverOffsetMs: estimateServerClockOffset(
+      firestoreDateToMillis(attempt.lastHeartbeatAt),
+      requestStartedAt,
+      writeAcknowledgedAt,
+    ),
+  };
+}
+
+export function firestoreDateToMillis(value: FirestoreDate): number {
+  return value instanceof Date ? value.getTime() : value.toMillis();
 }
 
 export async function listMyAttempts(uid: string): Promise<Attempt[]> {
-  if (auth.currentUser?.uid !== uid) {
-    throw new Error("You can only view attempts for your own account.");
-  }
-
+  assertCurrentUser(uid);
   const results = await getDocs(
     query(attemptsCollection(), where("uid", "==", uid), orderBy("startedAt", "desc")),
   );
@@ -68,10 +111,7 @@ export async function listMyAttempts(uid: string): Promise<Attempt[]> {
 }
 
 export async function listMyAttemptsForWeek(uid: string, weekId: string): Promise<Attempt[]> {
-  if (auth.currentUser?.uid !== uid) {
-    throw new Error("You can only view attempts for your own account.");
-  }
-
+  assertCurrentUser(uid);
   const results = await getDocs(
     query(
       attemptsCollection(),

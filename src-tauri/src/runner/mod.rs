@@ -40,18 +40,6 @@ impl ExecutionStatus {
             Self::CompilerNotFound => "COMPILER_NOT_FOUND",
         }
     }
-
-    pub fn as_judge_str(self) -> &'static str {
-        match self {
-            Self::Success => "success",
-            Self::CompileError => "compile_error",
-            Self::RuntimeError => "runtime_error",
-            Self::TimeLimitExceeded => "time_limit_exceeded",
-            Self::OutputLimitExceeded => "output_limit_exceeded",
-            Self::Cancelled => "cancelled",
-            Self::CompilerNotFound => "compiler_not_found",
-        }
-    }
 }
 
 #[derive(Debug)]
@@ -285,6 +273,11 @@ fn adapter(language: ProgrammingLanguage) -> &'static dyn LanguageAdapter {
     }
 }
 
+#[cfg(test)]
+pub fn language_available(language: ProgrammingLanguage) -> bool {
+    adapter(language).detect().is_some()
+}
+
 fn adapters() -> [&'static dyn LanguageAdapter; 5] {
     [
         &RUST_ADAPTER,
@@ -308,6 +301,10 @@ impl CompiledProgram {
         workspace: &Path,
     ) -> Result<Self, CompileFailure> {
         Self::compile_cancellable(language, source_code, workspace, None)
+    }
+
+    pub fn compile_output(&self) -> &str {
+        &self.compile_output
     }
 
     fn compile_cancellable(
@@ -557,18 +554,19 @@ fn run_code_cancellable(
     })
 }
 
-pub fn run_program(
+pub fn run_program_with_limits(
     program: &CompiledProgram,
     input: &str,
     workspace: &Path,
     timeout_ms: u64,
+    output_limit_bytes: usize,
 ) -> ProcessResult {
     run_program_cancellable(
         program,
         input,
         workspace,
         timeout_ms,
-        MAX_OUTPUT_BYTES,
+        output_limit_bytes.min(MAX_OUTPUT_BYTES),
         None,
     )
 }
@@ -1236,7 +1234,7 @@ mod tests {
                 command: CommandSpec::new(path_arg(&executable), []),
                 compile_output: String::new(),
             };
-            let result = run_program(&program, "", workspace.path(), 3_000);
+            let result = run_program_with_limits(&program, "", workspace.path(), 3_000, 16_384);
             assert_eq!(
                 result.status,
                 ExecutionStatus::Success,

@@ -1,7 +1,7 @@
-use crate::judge::{judge, JudgeRequest, JudgeResponse};
+use crate::judge::{JudgeRequest, JudgeResponse, LocalJudge};
 use crate::runner::{
     detect_languages as detect, get_language_versions as versions, validate_source_and_input,
-    CompileFailure, RunManager, RunRequest, RunResponse, TemporaryWorkspace,
+    RunManager, RunRequest, RunResponse, TemporaryWorkspace,
 };
 use std::sync::Arc;
 use tauri::State;
@@ -45,29 +45,12 @@ pub fn judge_submission(request: JudgeRequest) -> Result<JudgeResponse, String> 
     }
 
     let timeout_ms = request.timeout_ms.unwrap_or(2_000).clamp(100, 10_000);
+    let output_limit_bytes = request.output_limit_bytes.unwrap_or(1024 * 1024);
     let workspace = TemporaryWorkspace::new()?;
-    judge(
+    Ok(LocalJudge::new(timeout_ms, output_limit_bytes).judge(
         request.language,
         &request.source_code,
         &request.test_cases,
         workspace.path(),
-        timeout_ms,
-    )
-    .map_err(compile_failure_message)
-}
-
-fn compile_failure_message(error: CompileFailure) -> String {
-    if let Some(message) = error.message {
-        return message;
-    }
-    let details = if error.stderr.trim().is_empty() {
-        error.stdout
-    } else {
-        error.stderr
-    };
-    if details.trim().is_empty() {
-        error.status.as_judge_str().to_string()
-    } else {
-        details
-    }
+    ))
 }

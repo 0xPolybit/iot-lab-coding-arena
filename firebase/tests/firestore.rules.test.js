@@ -255,8 +255,11 @@ test("KIIT members are authorized from their Firestore profile role", async () =
   await assertSucceeds(getDoc(doc(firestore, "weeks", "published")));
   await assertSucceeds(getDoc(doc(firestore, "weeks", "archived")));
   await assertSucceeds(getDoc(doc(firestore, "weeks", "published", "questions", "sample")));
-  await assertFails(
+  await assertSucceeds(
     getDoc(doc(firestore, "weeks", "published", "questions", "sample", "judgeTests", "hidden")),
+  );
+  await assertFails(
+    getDoc(doc(firestore, "weeks", "draft", "questions", "sample", "judgeTests", "hidden")),
   );
 });
 
@@ -268,16 +271,21 @@ test("KIIT guests and members have identical challenge and attempt access", asyn
     );
 
     await assertSucceeds(
-      setDoc(doc(firestore, "attempts", `${uid}-week-attempt`), {
-        uid,
-        weekId: "archived",
-        questionId: "archive-sample",
-        startedAt: serverTimestamp(),
-        solvedAt: null,
-        failedSubmissions: 0,
-        status: "in_progress",
-        language: "rust",
-      }),
+      setDoc(
+        doc(firestore, "attempts", deterministicAttemptId(uid, "archived", "archive-sample")),
+        {
+          uid,
+          weekId: "archived",
+          questionId: "archive-sample",
+          startedAt: serverTimestamp(),
+          solvedAt: null,
+          failedSubmissions: 0,
+          status: "in_progress",
+          language: "rust",
+          lastHeartbeatAt: serverTimestamp(),
+          lastSubmissionId: null,
+        },
+      ),
     );
     await assertSucceeds(
       firestore
@@ -290,7 +298,7 @@ test("KIIT guests and members have identical challenge and attempt access", asyn
   }
 });
 
-test("KIIT admins can read user profiles and hidden judge tests", async () => {
+test("KIIT admins can read user profiles and manage judge tests", async () => {
   const firestore = kiitContext("admin").firestore();
   await assertSucceeds(getDoc(doc(firestore, "users", "target")));
   await assertSucceeds(
@@ -537,12 +545,75 @@ test("an admin can assign a role and create its audit record atomically", async 
   assert.equal((await getDoc(doc(firestore, "users", "target"))).data()?.role, "member");
 });
 
-test("attempts can be created and updated only by their owner", async () => {
-  const owner = kiitContext("guest").firestore();
-  const otherUser = kiitContext("member").firestore();
-  const attemptRef = doc(owner, "attempts", "guest-attempt");
-  await assertSucceeds(
-    setDoc(attemptRef, {
+function deterministicAttemptId(uid, weekId, questionId) {
+  return `${uid}~${weekId}~${questionId}`;
+}
+
+async function openAttempt(firestore, uid = "guest", weekId = "published", questionId = "sample") {
+  const attemptId = deterministicAttemptId(uid, weekId, questionId);
+  const attemptRef = doc(firestore, "attempts", attemptId);
+  await firestore.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(attemptRef);
+    if (!snapshot.exists) {
+      transaction.set(attemptRef, {
+        uid,
+        weekId,
+        questionId,
+        startedAt: serverTimestamp(),
+        solvedAt: null,
+        failedSubmissions: 0,
+        status: "in_progress",
+        language: "python",
+        lastHeartbeatAt: serverTimestamp(),
+        lastSubmissionId: null,
+      });
+    }
+  });
+  return attemptRef;
+}
+
+async function saveJudgedSubmission(firestore, attemptRef, status = "ACCEPTED") {
+  const current = (await getDoc(attemptRef)).data();
+  const submissionRef = doc(collection(firestore, "submissions"));
+  const accepted = status === "ACCEPTED";
+  const totalTests = 2;
+  const passedTests = accepted ? totalTests : 0;
+  const failedTests = accepted || status === "COMPILE_ERROR" ? 0 : 1;
+  const batch = writeBatch(firestore);
+  batch.update(attemptRef, {
+    status: accepted ? "solved" : current.status,
+    solvedAt: accepted ? (current.solvedAt ?? serverTimestamp()) : current.solvedAt,
+    failedSubmissions: current.failedSubmissions + (accepted ? 0 : 1),
+    language: "python",
+    lastSubmissionId: submissionRef.id,
+  });
+  batch.set(submissionRef, {
+    attemptId: attemptRef.id,
+    uid: current.uid,
+    weekId: current.weekId,
+    questionId: current.questionId,
+    language: "python",
+    status,
+    runtimeMs: 15,
+    failedTests,
+    passedTests,
+    totalTests,
+    submittedAt: serverTimestamp(),
+  });
+  await batch.commit();
+  return submissionRef;
+}
+
+test("reopening a question reuses its deterministic attempt and original timer", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const firstOpen = await openAttempt(firestore);
+  const original = (await getDoc(firstOpen)).data().startedAt.toMillis();
+  const secondOpen = await openAttempt(firestore);
+  const reopened = (await getDoc(secondOpen)).data();
+  assert.equal(firstOpen.id, secondOpen.id);
+  assert.equal(reopened.startedAt.toMillis(), original);
+  await assertFails(
+    setDoc(firstOpen, {
       uid: "guest",
       weekId: "published",
       questionId: "sample",
@@ -550,10 +621,84 @@ test("attempts can be created and updated only by their owner", async () => {
       solvedAt: null,
       failedSubmissions: 0,
       status: "in_progress",
-      language: "rust",
+      language: "python",
+      lastHeartbeatAt: serverTimestamp(),
+      lastSubmissionId: null,
     }),
   );
-  await assertSucceeds(updateDoc(attemptRef, { failedSubmissions: 1 }));
-  await assertFails(getDoc(doc(otherUser, "attempts", "guest-attempt")));
-  await assertFails(updateDoc(doc(otherUser, "attempts", "guest-attempt"), { status: "solved" }));
+});
+
+test("attempt identity and startedAt are immutable and heartbeat does not restart time", async () => {
+  const owner = kiitContext("guest").firestore();
+  const otherUser = kiitContext("member").firestore();
+  const attemptRef = await openAttempt(owner);
+  const original = (await getDoc(attemptRef)).data();
+  await assertSucceeds(updateDoc(attemptRef, { lastHeartbeatAt: serverTimestamp() }));
+  await assertFails(updateDoc(attemptRef, { startedAt: serverTimestamp() }));
+  await assertFails(updateDoc(attemptRef, { uid: "member" }));
+  await assertFails(updateDoc(attemptRef, { weekId: "archived" }));
+  await assertFails(updateDoc(attemptRef, { questionId: "archive-sample" }));
+  await assertFails(getDoc(doc(otherUser, "attempts", attemptRef.id)));
+  await assertFails(updateDoc(doc(otherUser, "attempts", attemptRef.id), { status: "solved" }));
+  assert.equal(
+    (await getDoc(attemptRef)).data().startedAt.toMillis(),
+    original.startedAt.toMillis(),
+  );
+});
+
+test("a guest cannot create a second attempt under a non-deterministic ID", async () => {
+  const firestore = kiitContext("guest").firestore();
+  await assertFails(
+    setDoc(doc(firestore, "attempts", "second-timer"), {
+      uid: "guest",
+      weekId: "published",
+      questionId: "sample",
+      startedAt: serverTimestamp(),
+      solvedAt: null,
+      failedSubmissions: 0,
+      status: "in_progress",
+      language: "python",
+      lastHeartbeatAt: serverTimestamp(),
+      lastSubmissionId: null,
+    }),
+  );
+});
+
+test("a failed local judge submission is atomic and increments failedSubmissions", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const attemptRef = await openAttempt(firestore);
+  const submissionRef = await saveJudgedSubmission(firestore, attemptRef, "WRONG_ANSWER");
+  assert.equal((await getDoc(attemptRef)).data().failedSubmissions, 1);
+  assert.equal((await getDoc(submissionRef)).data().status, "WRONG_ANSWER");
+});
+
+test("compile failures and timeouts are recorded with their local judge statuses", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const attemptRef = await openAttempt(firestore);
+  const compileFailure = await saveJudgedSubmission(firestore, attemptRef, "COMPILE_ERROR");
+  const timeout = await saveJudgedSubmission(firestore, attemptRef, "TIME_LIMIT_EXCEEDED");
+  assert.equal((await getDoc(compileFailure)).data().failedTests, 0);
+  assert.equal((await getDoc(timeout)).data().status, "TIME_LIMIT_EXCEEDED");
+  assert.equal((await getDoc(attemptRef)).data().failedSubmissions, 2);
+});
+
+test("accepted submissions can repeat without counting a solve twice", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const attemptRef = await openAttempt(firestore);
+  const first = await saveJudgedSubmission(firestore, attemptRef, "ACCEPTED");
+  const solvedAt = (await getDoc(attemptRef)).data().solvedAt.toMillis();
+  const second = await saveJudgedSubmission(firestore, attemptRef, "ACCEPTED");
+  const attempt = (await getDoc(attemptRef)).data();
+  assert.equal(attempt.status, "solved");
+  assert.equal(attempt.solvedAt.toMillis(), solvedAt);
+  assert.equal(attempt.failedSubmissions, 0);
+  assert.equal((await getDoc(first)).data().status, "ACCEPTED");
+  assert.equal((await getDoc(second)).data().status, "ACCEPTED");
+});
+
+test("attempt updates without a matching submission are rejected", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const attemptRef = await openAttempt(firestore);
+  await assertFails(updateDoc(attemptRef, { failedSubmissions: 1 }));
+  await assertFails(updateDoc(attemptRef, { status: "solved", solvedAt: serverTimestamp() }));
 });

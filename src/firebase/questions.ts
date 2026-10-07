@@ -1,7 +1,8 @@
 import { getDoc, getDocs, limit, orderBy, query, startAfter, where } from "firebase/firestore";
 import type { QueryDocumentSnapshot } from "firebase/firestore";
-import type { Question, Week } from "../types/models";
+import type { Question, TestCase, Week } from "../types/models";
 import {
+  judgeTestsCollection,
   questionDocument,
   questionsCollection,
   weekDocument,
@@ -59,4 +60,13 @@ export async function listQuestionsForWeek(weekId: string): Promise<Question[]> 
 export async function getQuestion(weekId: string, questionId: string): Promise<Question | null> {
   const snapshot = await getDoc(questionDocument(weekId, questionId));
   return snapshot.exists() ? snapshot.data() : null;
+}
+
+/** Judge tests are fetched only for submission and are never shown in the UI. */
+export async function listJudgeTestsForQuestion(
+  weekId: string,
+  questionId: string,
+): Promise<TestCase[]> {
+  const result = await getDocs(judgeTestsCollection(weekId, questionId));
+  return result.docs.map((snapshot) => snapshot.data());
 }

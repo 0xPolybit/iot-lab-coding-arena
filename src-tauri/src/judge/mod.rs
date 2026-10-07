@@ -1,5 +1,5 @@
 use crate::languages::ProgrammingLanguage;
-use crate::runner::{run_program, CompileFailure, CompiledProgram, ExecutionStatus};
+use crate::runner::{run_program_with_limits, CompiledProgram, ExecutionStatus};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -17,6 +17,7 @@ pub struct JudgeRequest {
     pub source_code: String,
     pub test_cases: Vec<TestCaseInput>,
     pub timeout_ms: Option<u64>,
+    pub output_limit_bytes: Option<usize>,
 }
 
 #[derive(Debug, Serialize)]
@@ -29,64 +30,281 @@ pub struct CaseResult {
 }
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum JudgeStatus {
+    Accepted,
+    WrongAnswer,
+    CompileError,
+    RuntimeError,
+    TimeLimitExceeded,
+    OutputLimitExceeded,
+}
+
+#[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JudgeResponse {
-    pub status: String,
+    pub status: JudgeStatus,
     pub passed_count: usize,
+    pub failed_tests: usize,
     pub total_count: usize,
+    pub runtime_ms: u64,
+    pub compile_output: String,
     pub cases: Vec<CaseResult>,
     pub message: Option<String>,
 }
 
-pub fn judge(
-    language: ProgrammingLanguage,
-    source_code: &str,
-    test_cases: &[TestCaseInput],
-    workspace: &Path,
+/// Runs client-provided test definitions on the local machine. This is useful
+/// feedback for students, not a trusted or tamper-proof contest judge.
+pub struct LocalJudge {
     timeout_ms: u64,
-) -> Result<JudgeResponse, CompileFailure> {
-    let program = CompiledProgram::compile(language, source_code, workspace)?;
-    let mut results = Vec::with_capacity(test_cases.len());
+    output_limit_bytes: usize,
+}
 
-    for test_case in test_cases {
-        let result = run_program(&program, &test_case.input, workspace, timeout_ms);
-        let passed = result.status == ExecutionStatus::Success
-            && normalize_output(&result.stdout) == normalize_output(&test_case.expected_output);
-        let status = result.status;
-        let message = result.message;
-
-        results.push(CaseResult {
-            passed,
-            stdout: result.stdout,
-            stderr: result.stderr,
-            duration_ms: result.runtime_ms,
-        });
-
-        if status != ExecutionStatus::Success {
-            return Ok(JudgeResponse {
-                status: status.as_judge_str().to_string(),
-                passed_count: results.iter().filter(|case| case.passed).count(),
-                total_count: test_cases.len(),
-                cases: results,
-                message,
-            });
+impl LocalJudge {
+    pub fn new(timeout_ms: u64, output_limit_bytes: usize) -> Self {
+        Self {
+            timeout_ms: timeout_ms.clamp(100, 10_000),
+            output_limit_bytes: output_limit_bytes.clamp(1, 1024 * 1024),
         }
     }
 
-    let passed_count = results.iter().filter(|case| case.passed).count();
-    Ok(JudgeResponse {
-        status: if passed_count == test_cases.len() {
-            "accepted".into()
-        } else {
-            "wrong_answer".into()
-        },
-        passed_count,
-        total_count: test_cases.len(),
-        cases: results,
-        message: None,
-    })
+    pub fn judge(
+        &self,
+        language: ProgrammingLanguage,
+        source_code: &str,
+        test_cases: &[TestCaseInput],
+        workspace: &Path,
+    ) -> JudgeResponse {
+        let program = match CompiledProgram::compile(language, source_code, workspace) {
+            Ok(program) => program,
+            Err(error) => {
+                let status = match error.status {
+                    ExecutionStatus::TimeLimitExceeded => JudgeStatus::TimeLimitExceeded,
+                    ExecutionStatus::OutputLimitExceeded => JudgeStatus::OutputLimitExceeded,
+                    ExecutionStatus::RuntimeError | ExecutionStatus::Cancelled => {
+                        JudgeStatus::RuntimeError
+                    }
+                    ExecutionStatus::Success
+                    | ExecutionStatus::CompileError
+                    | ExecutionStatus::CompilerNotFound => JudgeStatus::CompileError,
+                };
+                return JudgeResponse {
+                    status,
+                    passed_count: 0,
+                    failed_tests: 0,
+                    total_count: test_cases.len(),
+                    runtime_ms: 0,
+                    compile_output: error.output(),
+                    cases: Vec::new(),
+                    message: error.message,
+                };
+            }
+        };
+
+        let mut results = Vec::with_capacity(test_cases.len());
+        let mut runtime_ms = 0;
+
+        for test_case in test_cases {
+            let result = run_program_with_limits(
+                &program,
+                &test_case.input,
+                workspace,
+                self.timeout_ms,
+                self.output_limit_bytes,
+            );
+            runtime_ms += result.runtime_ms;
+            let status = match result.status {
+                ExecutionStatus::Success => None,
+                ExecutionStatus::TimeLimitExceeded => Some(JudgeStatus::TimeLimitExceeded),
+                ExecutionStatus::OutputLimitExceeded => Some(JudgeStatus::OutputLimitExceeded),
+                ExecutionStatus::CompileError
+                | ExecutionStatus::RuntimeError
+                | ExecutionStatus::Cancelled
+                | ExecutionStatus::CompilerNotFound => Some(JudgeStatus::RuntimeError),
+            };
+            let passed = status.is_none()
+                && normalize_output(&result.stdout) == normalize_output(&test_case.expected_output);
+            let message = result.message;
+            results.push(CaseResult {
+                passed,
+                stdout: result.stdout,
+                stderr: result.stderr,
+                duration_ms: result.runtime_ms,
+            });
+
+            if let Some(status) = status {
+                return response(
+                    status,
+                    results,
+                    test_cases.len(),
+                    runtime_ms,
+                    program.compile_output().to_string(),
+                    message,
+                );
+            }
+            if !passed {
+                return response(
+                    JudgeStatus::WrongAnswer,
+                    results,
+                    test_cases.len(),
+                    runtime_ms,
+                    program.compile_output().to_string(),
+                    None,
+                );
+            }
+        }
+
+        response(
+            JudgeStatus::Accepted,
+            results,
+            test_cases.len(),
+            runtime_ms,
+            program.compile_output().to_string(),
+            None,
+        )
+    }
 }
 
+fn response(
+    status: JudgeStatus,
+    cases: Vec<CaseResult>,
+    total_count: usize,
+    runtime_ms: u64,
+    compile_output: String,
+    message: Option<String>,
+) -> JudgeResponse {
+    let passed_count = cases.iter().filter(|case| case.passed).count();
+    let failed_tests = cases.iter().filter(|case| !case.passed).count();
+    JudgeResponse {
+        status,
+        passed_count,
+        failed_tests,
+        total_count,
+        runtime_ms,
+        compile_output,
+        cases,
+        message,
+    }
+}
+
+/// Comparison rules: normalize CRLF and bare CR to LF, remove spaces/tabs at
+/// each line's end, and ignore final newlines. Internal whitespace is exact.
 pub fn normalize_output(output: &str) -> String {
-    output.split_whitespace().collect::<Vec<_>>().join(" ")
+    output
+        .replace("\r\n", "\n")
+        .replace('\r', "\n")
+        .split('\n')
+        .map(|line| line.trim_end_matches([' ', '\t']))
+        .collect::<Vec<_>>()
+        .join("\n")
+        .trim_end_matches('\n')
+        .to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runner::{language_available, TemporaryWorkspace};
+
+    fn test_case(expected_output: &str) -> Vec<TestCaseInput> {
+        vec![TestCaseInput {
+            input: "".into(),
+            expected_output: expected_output.into(),
+        }]
+    }
+
+    #[test]
+    fn normalization_only_ignores_line_endings_trailing_line_whitespace_and_final_newlines() {
+        assert_eq!(normalize_output("answer  \r\n\r\n"), "answer");
+        assert_eq!(normalize_output("two words\t \n"), "two words");
+        assert_ne!(
+            normalize_output("two  words"),
+            normalize_output("two words")
+        );
+    }
+
+    #[test]
+    fn local_judge_accepts_matching_output() {
+        if !language_available(ProgrammingLanguage::Python) {
+            return;
+        }
+        let workspace = TemporaryWorkspace::new().unwrap();
+        let result = LocalJudge::new(1_000, 16_384).judge(
+            ProgrammingLanguage::Python,
+            "print('answer')\n",
+            &test_case("answer  \r\n"),
+            workspace.path(),
+        );
+        assert!(matches!(result.status, JudgeStatus::Accepted));
+        assert_eq!(result.passed_count, 1);
+        assert_eq!(result.failed_tests, 0);
+    }
+
+    #[test]
+    fn local_judge_stops_at_the_first_wrong_answer() {
+        if !language_available(ProgrammingLanguage::Python) {
+            return;
+        }
+        let workspace = TemporaryWorkspace::new().unwrap();
+        let tests = vec![
+            TestCaseInput {
+                input: String::new(),
+                expected_output: "wrong".into(),
+            },
+            TestCaseInput {
+                input: String::new(),
+                expected_output: "answer".into(),
+            },
+        ];
+        let result = LocalJudge::new(1_000, 16_384).judge(
+            ProgrammingLanguage::Python,
+            "print('answer')\n",
+            &tests,
+            workspace.path(),
+        );
+        assert!(matches!(result.status, JudgeStatus::WrongAnswer));
+        assert_eq!(result.cases.len(), 1);
+        assert_eq!(result.failed_tests, 1);
+    }
+
+    #[test]
+    fn local_judge_reports_compile_failure_as_a_result() {
+        if !language_available(ProgrammingLanguage::Cpp) {
+            return;
+        }
+        let workspace = TemporaryWorkspace::new().unwrap();
+        let result = LocalJudge::new(1_000, 16_384).judge(
+            ProgrammingLanguage::Cpp,
+            "not valid C++",
+            &test_case(""),
+            workspace.path(),
+        );
+        assert!(matches!(result.status, JudgeStatus::CompileError));
+        assert_eq!(result.failed_tests, 0);
+        assert!(!result.compile_output.is_empty());
+    }
+
+    #[test]
+    fn local_judge_enforces_per_test_timeout_and_output_limit() {
+        if !language_available(ProgrammingLanguage::Python) {
+            return;
+        }
+        let timeout_workspace = TemporaryWorkspace::new().unwrap();
+        let timeout = LocalJudge::new(100, 16_384).judge(
+            ProgrammingLanguage::Python,
+            "while True: pass\n",
+            &test_case(""),
+            timeout_workspace.path(),
+        );
+        assert!(matches!(timeout.status, JudgeStatus::TimeLimitExceeded));
+
+        let output_workspace = TemporaryWorkspace::new().unwrap();
+        let output = LocalJudge::new(1_000, 4096).judge(
+            ProgrammingLanguage::Python,
+            "while True: print('x' * 8192)\n",
+            &test_case(""),
+            output_workspace.path(),
+        );
+        assert!(matches!(output.status, JudgeStatus::OutputLimitExceeded));
+    }
 }

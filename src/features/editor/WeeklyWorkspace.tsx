@@ -30,8 +30,13 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { PageHeading } from "../../components/PageHeading";
-import { createAttempt, updateAttempt } from "../../firebase/attempts";
-import { saveLocalSubmission } from "../../firebase/submissions";
+import {
+  firestoreDateToMillis,
+  getOrCreateAttempt,
+  synchronizeAttemptClock,
+} from "../../firebase/attempts";
+import { listJudgeTestsForQuestion } from "../../firebase/questions";
+import { recordLocalSubmission } from "../../firebase/submissions";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import {
   useAccessibleWeek,
@@ -45,13 +50,8 @@ import { ExecutionPanel } from "./ExecutionPanel";
 import type { ProgrammingLanguage, Question, Week } from "../../types/models";
 import type { JudgeResponse, RunResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
-import {
-  draftStorageKey,
-  getOrCreateTimerStart,
-  loadDraft,
-  questionTimerKey,
-  saveDraft,
-} from "./workspaceStorage";
+import { draftStorageKey, loadDraft, saveDraft } from "./workspaceStorage";
+import { elapsedCompetitionSeconds } from "./timerClock.js";
 
 const CodeEditor = lazy(() =>
   import("./CodeEditor").then((module) => ({ default: module.CodeEditor })),
@@ -137,6 +137,8 @@ export function WeeklyWorkspace() {
     "starter" | "saving" | "saved" | "unavailable"
   >("starter");
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
+  const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null);
+  const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
   const [stdin, setStdin] = useState("");
   const [selectedSample, setSelectedSample] = useState<number | null>(0);
   const [result, setResult] = useState<ExecutionResult>(null);
@@ -174,6 +176,9 @@ export function WeeklyWorkspace() {
   const activeQuestion = routeQuestionId
     ? (questions.find((question) => question.id === routeQuestionId) ?? null)
     : selectedQuestion(questions, requestedQuestionId);
+  const attemptUserId = user?.uid ?? null;
+  const attemptWeekId = activeQuestion?.weekId ?? null;
+  const attemptQuestionId = activeQuestion?.id ?? null;
   const compilerQuery = useCompilerAvailability();
   const selectedCompiler = compilerQuery.data?.find((item) => item.language === language);
   const draftKey =
@@ -184,12 +189,10 @@ export function WeeklyWorkspace() {
   const firstSampleInput = activeQuestion?.examples[0]?.input;
   const draftLoaded = Boolean(draftKey && draft?.key === draftKey);
   const sourceCode = draftLoaded ? draft!.code : starter;
-  const timerKey =
-    user && activeQuestion
-      ? questionTimerKey(user.uid, activeQuestion.weekId, activeQuestion.id)
-      : null;
-  const timerStart = timerKey ? getOrCreateTimerStart(timerKey) : timerNow;
-  const elapsedSeconds = Math.max(0, Math.floor((timerNow - timerStart) / 1000));
+  const elapsedSeconds =
+    timerStartedAt === null
+      ? 0
+      : elapsedCompetitionSeconds(timerStartedAt, timerNow, serverClockOffsetMs);
   const configuredLanguages = activeQuestion
     ? activeQuestion.allowedLanguages.filter(
         (allowedLanguage) =>
@@ -279,7 +282,40 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     setActiveAttemptId(null);
+    setTimerStartedAt(null);
+    setServerClockOffsetMs(0);
   }, [activeWeek?.id, activeQuestion?.id, user?.uid]);
+
+  useEffect(() => {
+    if (!attemptUserId || !attemptWeekId || !attemptQuestionId) return;
+    let disposed = false;
+    setTimerStartedAt(null);
+    setActiveAttemptId(null);
+    getOrCreateAttempt({
+      uid: attemptUserId,
+      weekId: attemptWeekId,
+      questionId: attemptQuestionId,
+      language,
+    })
+      .then(({ attempt, serverOffsetMs }) => {
+        if (disposed) return;
+        setActiveAttemptId(attempt.id);
+        setTimerStartedAt(firestoreDateToMillis(attempt.startedAt));
+        setServerClockOffsetMs(serverOffsetMs);
+        setTimerNow(Date.now());
+      })
+      .catch((error: unknown) => {
+        if (disposed) return;
+        setRunError(
+          error instanceof Error
+            ? `The competition timer could not be started: ${error.message}`
+            : "The competition timer could not be started.",
+        );
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [attemptQuestionId, attemptWeekId, attemptUserId, language]);
 
   useEffect(() => {
     try {
@@ -298,12 +334,32 @@ export function WeeklyWorkspace() {
   }, [executionPanelHeight]);
 
   useEffect(() => {
-    if (!timerKey) return;
-    getOrCreateTimerStart(timerKey);
+    if (timerStartedAt === null) return;
     setTimerNow(Date.now());
     const interval = window.setInterval(() => setTimerNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
-  }, [timerKey]);
+  }, [timerStartedAt]);
+
+  useEffect(() => {
+    if (!activeAttemptId) return;
+    let disposed = false;
+    const syncClock = async () => {
+      try {
+        const sync = await synchronizeAttemptClock(activeAttemptId);
+        if (!disposed) {
+          setServerClockOffsetMs(sync.serverOffsetMs);
+          setTimerStartedAt(firestoreDateToMillis(sync.attempt.startedAt));
+        }
+      } catch {
+        // Keep the last server offset while offline; startedAt remains Firestore-backed.
+      }
+    };
+    const interval = window.setInterval(() => void syncClock(), 5 * 60 * 1000);
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+    };
+  }, [activeAttemptId]);
 
   function updateSourceCode(code: string) {
     if (draftKey) setDraft({ key: draftKey, code, dirty: true });
@@ -383,61 +439,56 @@ export function WeeklyWorkspace() {
           setActiveRunId(null);
         }
       }
-      if (activeQuestion.examples.length === 0) {
-        throw new Error("This question has no published sample cases to judge locally.");
+      const judgeTests = await listJudgeTestsForQuestion(activeQuestion.weekId, activeQuestion.id);
+      if (judgeTests.length === 0) {
+        throw new Error("No judge tests are configured for this question yet.");
       }
       const response = await invoke<JudgeResponse>("judge_submission", {
         request: {
           language,
           sourceCode,
-          testCases: activeQuestion.examples.map(({ input, expectedOutput }) => ({
+          testCases: judgeTests.map(({ input, expectedOutput }) => ({
             input,
             expectedOutput,
           })),
           timeoutMs: activeQuestion.timeLimitMs,
+          outputLimitBytes: activeQuestion.outputLimitBytes,
         },
       });
       if (user) {
-        const accepted = response.status === "accepted";
-        const score = accepted
-          ? activeQuestion.points
-          : Math.floor(
-              (activeQuestion.points * response.passedCount) / Math.max(response.totalCount, 1),
-            );
         try {
           const attemptId =
             activeAttemptId ??
-            (await createAttempt({
-              uid: user.uid,
-              weekId: activeQuestion.weekId,
-              questionId: activeQuestion.id,
-              language,
-            }));
-          setActiveAttemptId(accepted ? null : attemptId);
-          await updateAttempt(attemptId, {
-            status: accepted ? "solved" : "in_progress",
+            (
+              await getOrCreateAttempt({
+                uid: user.uid,
+                weekId: activeQuestion.weekId,
+                questionId: activeQuestion.id,
+                language,
+              })
+            ).attempt.id;
+          setActiveAttemptId(attemptId);
+          await recordLocalSubmission({
+            uid: user.uid,
+            attemptId,
+            questionId: activeQuestion.id,
+            weekId: activeQuestion.weekId,
             language,
-            failed: !accepted,
+            status: response.status,
+            runtimeMs: response.runtimeMs,
+            failedTests: response.failedTests,
+            passedTests: response.passedCount,
+            totalTests: response.totalCount,
           });
           await queryClient.invalidateQueries({
             queryKey: weeklyQuestionKeys.attempts(user.uid, activeQuestion.weekId),
           });
-        } catch {
-          // The local judge result remains available while progress sync is unavailable.
-        }
-        try {
-          await saveLocalSubmission({
-            uid: user.uid,
-            questionId: activeQuestion.id,
-            weekId: activeQuestion.weekId,
-            language,
-            sourceCode,
-            score,
-            passedCount: response.passedCount,
-            totalCount: response.totalCount,
-          });
-        } catch {
-          // A local result is still useful when Firestore is temporarily unavailable.
+        } catch (error) {
+          setRunError(
+            error instanceof Error
+              ? `The local judge finished, but this submission could not be saved: ${error.message}`
+              : "The local judge finished, but this submission could not be saved.",
+          );
         }
       }
       return { kind: "judge" as const, value: response };
@@ -1056,10 +1107,10 @@ export function WeeklyWorkspace() {
                 <span className={`status-dot${executeMutation.isPending ? " is-running" : ""}`} />
                 {executeMutation.isPending
                   ? executeMutation.variables === "judge"
-                    ? "Checking sample cases"
+                    ? "Running judge tests"
                     : "Running locally"
                   : result?.kind === "judge"
-                    ? `${result.value.passedCount}/${result.value.totalCount} samples checked`
+                    ? `${result.value.passedCount}/${result.value.totalCount} judge tests checked`
                     : runError
                       ? "See compile output"
                       : "Ready to run locally"}
@@ -1069,9 +1120,9 @@ export function WeeklyWorkspace() {
               </span>
               <span>{Math.min(Math.max(activeQuestion.timeLimitMs, 100), 10_000)} ms limit</span>
               <span>{activeQuestion.outputLimitBytes.toLocaleString("en-IN")} byte output cap</span>
-              {result?.kind === "judge" && result.value.status === "accepted" && (
+              {result?.kind === "judge" && result.value.status === "ACCEPTED" && (
                 <span className="accepted-label">
-                  <Check size={12} /> Samples passed
+                  <Check size={12} /> Judge accepted
                 </span>
               )}
             </div>

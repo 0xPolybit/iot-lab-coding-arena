@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, Clock3, Terminal, X } from "lucide-react";
+import { Check, CircleAlert, Clock3, Terminal } from "lucide-react";
 import type { QuestionExample } from "../../types/models";
 import type { JudgeResponse, RunResponse } from "../../types/native";
 
@@ -33,7 +33,7 @@ export function ExecutionPanel({
   const runResult = result?.kind === "run" ? result.value : null;
   const judgeResult = result?.kind === "judge" ? result.value : null;
   const status = judgeResult?.status ?? runResult?.status;
-  const passed = status === "accepted" || status === "SUCCESS";
+  const passed = status === "ACCEPTED" || status === "SUCCESS";
 
   useEffect(() => {
     if (judgeResult) setTab("results");
@@ -140,55 +140,34 @@ export function ExecutionPanel({
           <div className="judge-results">
             {running ? (
               <div className="output-pending">
-                <span className="context-signal" /> Checking visible sample cases…
+                <span className="context-signal" /> Running local judge tests…
               </div>
             ) : judgeResult ? (
               <>
                 <div
-                  className={`judge-summary${judgeResult.status === "accepted" ? " accepted" : " rejected"}`}
+                  className={`judge-summary${judgeResult.status === "ACCEPTED" ? " accepted" : " rejected"}`}
                 >
-                  {judgeResult.status === "accepted" ? (
+                  {judgeResult.status === "ACCEPTED" ? (
                     <Check size={15} />
                   ) : (
                     <CircleAlert size={15} />
                   )}
                   <strong>{judgeResult.status.replaceAll("_", " ")}</strong>
                   <span>
-                    {judgeResult.passedCount} of {judgeResult.totalCount} sample cases passed
+                    {judgeResult.passedCount} of {judgeResult.totalCount} judge checks passed
                   </span>
                 </div>
                 {judgeResult.message && (
                   <pre className="output-pre error-pre">{judgeResult.message}</pre>
                 )}
-                <div className="case-result-list">
-                  {judgeResult.cases.map((item, index) => (
-                    <div className="case-result-row" key={`${index}-${item.durationMs}`}>
-                      <span className={`case-result-icon${item.passed ? " pass" : " fail"}`}>
-                        {item.passed ? <Check size={12} /> : <X size={12} />}
-                      </span>
-                      <span>Sample {String(index + 1).padStart(2, "0")}</span>
-                      <span className="mono-small">{item.durationMs} ms</span>
-                      {!item.passed && (
-                        <pre className="case-result-error">
-                          {item.stdout || "No output returned"}
-                        </pre>
-                      )}
-                      {!item.passed && item.stderr && (
-                        <pre className="case-result-error">{item.stderr}</pre>
-                      )}
-                    </div>
-                  ))}
-                </div>
               </>
             ) : runResult ? (
               <div className="output-placeholder">
                 Run completed with status {runResult.status.toLowerCase().replaceAll("_", " ")}.
-                Submit to compare against the published sample cases.
+                Submit to compare against the configured judge tests.
               </div>
             ) : (
-              <div className="output-placeholder">
-                Submit to see the result for each sample case.
-              </div>
+              <div className="output-placeholder">Submit to see the aggregate judge result.</div>
             )}
           </div>
         )}
@@ -212,25 +191,12 @@ export function ExecutionPanel({
                 {runResult?.message && (
                   <pre className="output-pre error-pre">{runResult.message}</pre>
                 )}
-                {judgeResult?.cases.map((item, index) => (
-                  <pre className="output-pre" key={`${index}-${item.durationMs}`}>
-                    Sample {index + 1}
-                    {item.stdout ? `\n${item.stdout}` : " · no output"}
-                  </pre>
-                ))}
                 {result.kind === "run" && result.value.stderr && (
                   <pre className="output-pre error-pre">{result.value.stderr}</pre>
                 )}
-                {judgeResult?.cases.some((item) => item.stderr) &&
-                  judgeResult.cases.map(
-                    (item, index) =>
-                      item.stderr && (
-                        <pre className="output-pre error-pre" key={`${index}-stderr`}>
-                          Sample {index + 1} stderr{"\n"}
-                          {item.stderr}
-                        </pre>
-                      ),
-                  )}
+                {judgeResult?.compileOutput && (
+                  <pre className="output-pre error-pre">{judgeResult.compileOutput}</pre>
+                )}
                 {!runResult?.stdout && !runResult?.stderr && !judgeResult?.cases.length && (
                   <div className="output-placeholder">
                     <Terminal size={15} /> Program finished with no output.
@@ -251,6 +217,8 @@ export function ExecutionPanel({
               <div className="output-pending">
                 <span className="context-signal" /> Compiling with the local toolchain…
               </div>
+            ) : judgeResult?.compileOutput ? (
+              <pre className="output-pre error-pre">{judgeResult.compileOutput}</pre>
             ) : runResult?.compileOutput ? (
               <pre className="output-pre error-pre">{runResult.compileOutput}</pre>
             ) : runResult?.message ? (

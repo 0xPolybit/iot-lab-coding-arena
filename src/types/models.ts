@@ -88,20 +88,37 @@ export interface Attempt {
   failedSubmissions: number;
   status: AttemptStatus;
   language: ProgrammingLanguage;
+  lastHeartbeatAt: FirestoreDate | null;
+  lastSubmissionId: string | null;
 }
+
+export type JudgeSubmissionStatus =
+  | "ACCEPTED"
+  | "WRONG_ANSWER"
+  | "COMPILE_ERROR"
+  | "RUNTIME_ERROR"
+  | "TIME_LIMIT_EXCEEDED"
+  | "OUTPUT_LIMIT_EXCEEDED";
 
 export interface Submission {
   id: string;
+  attemptId?: string;
   uid: string;
   weekId: string;
   questionId: string;
   language: ProgrammingLanguage;
-  sourceCode: string;
-  status: "local";
-  score: number;
-  passedCount: number;
-  totalCount: number;
-  createdAt: FirestoreDate;
+  status: JudgeSubmissionStatus | "local";
+  runtimeMs?: number;
+  failedTests?: number;
+  passedTests?: number;
+  totalTests?: number;
+  submittedAt?: FirestoreDate;
+  /** Legacy fields from pre-judge-result submissions. */
+  sourceCode?: string;
+  score?: number;
+  passedCount?: number;
+  totalCount?: number;
+  createdAt?: FirestoreDate;
 }
 
 export interface LeaderboardEntry {
