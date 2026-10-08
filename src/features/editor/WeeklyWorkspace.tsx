@@ -855,24 +855,6 @@ export function WeeklyWorkspace() {
                   </ul>
                 </section>
               )}
-              {activeQuestion.examples.length > 0 && (
-                <section className="problem-section sample-section">
-                  <h3>Sample cases</h3>
-                  {activeQuestion.examples.map((testCase, index) => (
-                    <div className="sample-card" key={`${index}-${testCase.input.slice(0, 16)}`}>
-                      <div className="sample-card-header">
-                        <span>Sample {String(index + 1).padStart(2, "0")}</span>
-                      </div>
-                      <pre>{testCase.input || "(empty input)"}</pre>
-                      <div className="sample-output">
-                        <strong>Expected output</strong>
-                        <pre>{testCase.expectedOutput || "(empty output)"}</pre>
-                      </div>
-                      {testCase.explanation && <p>{testCase.explanation}</p>}
-                    </div>
-                  ))}
-                </section>
-              )}
             </div>
           </aside>
 

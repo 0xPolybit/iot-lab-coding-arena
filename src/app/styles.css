@@ -2338,37 +2338,6 @@ textarea:focus-visible {
   padding-left: 17px;
 }
 
-.sample-card {
-  margin-top: 8px;
-  overflow: hidden;
-  border: 1px solid var(--ui-edge-2e3a41);
-  border-radius: 5px;
-  background: var(--ui-bg-11171b);
-}
-
-.sample-card-header {
-  display: flex;
-  min-height: 31px;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--ui-edge-283239);
-  padding: 0 9px;
-  color: var(--ui-fg-a1adb2);
-  font-size: 9px;
-}
-
-.sample-card pre {
-  overflow: auto;
-  max-height: 120px;
-  margin: 0;
-  padding: 9px;
-  color: var(--ui-fg-bdceca);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-}
-
 .editor-column {
   display: flex;
   min-width: 0;
@@ -3607,31 +3576,6 @@ textarea:focus-visible {
 .problem-company-line span:first-of-type {
   color: var(--ui-fg-dce6e7);
   font-weight: 500;
-}
-
-.sample-output {
-  margin-top: 9px;
-  border-top: 1px solid var(--ui-edge-263139);
-  padding-top: 8px;
-}
-
-.sample-output strong {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--ui-fg-a1adb2);
-  font-size: 9px;
-  font-weight: 500;
-}
-
-.sample-card .sample-output pre {
-  margin: 0;
-}
-
-.sample-card > p {
-  margin: 8px 0 0;
-  color: var(--ui-fg-a1adb2);
-  font-size: 10px;
-  line-height: 1.55;
 }
 
 .editor-toolbar {
