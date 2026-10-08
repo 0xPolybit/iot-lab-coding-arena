@@ -4258,6 +4258,10 @@ textarea:focus-visible {
   gap: 10px;
 }
 
+.starter-code-dialog.has-java-templates[open] {
+  grid-template-rows: auto auto auto minmax(180px, 1fr) auto;
+}
+
 .starter-code-dialog::backdrop {
   background: rgb(var(--app-background-rgb) / 78%);
   backdrop-filter: blur(5px);
@@ -4287,6 +4291,19 @@ textarea:focus-visible {
 }
 
 .starter-code-dialog-label {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.starter-code-template-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.starter-code-template-controls > span {
+  margin-right: 3px;
   color: var(--muted);
   font-size: 10px;
 }

@@ -29,7 +29,7 @@ import type {
   TestCase,
   Week,
 } from "../../types/models";
-import { starterCode } from "../../lib/starterCode";
+import { javaStarterCode, starterCode, type JavaStarterTemplate } from "../../lib/starterCode";
 import { MarkdownEditor } from "./MarkdownEditor";
 
 const languageOptions: { value: ProgrammingLanguage; label: string }[] = [
@@ -581,6 +581,19 @@ function QuestionEditor({
     );
   }
 
+  function applyJavaStarterTemplate(template: JavaStarterTemplate) {
+    const currentCode = draft.starterCode.java ?? "";
+    const builtInTemplates = [javaStarterCode("scanner"), javaStarterCode("fastIo")];
+    if (
+      currentCode.trim() &&
+      !builtInTemplates.includes(currentCode) &&
+      !window.confirm("Replace the current Java starter code with this template?")
+    ) {
+      return;
+    }
+    update("starterCode", { ...draft.starterCode, java: javaStarterCode(template) });
+  }
+
   function updateExample(index: number, changes: Partial<QuestionExample>) {
     update(
       "examples",
@@ -945,7 +958,7 @@ function QuestionEditor({
       {starterCodeLanguage && (
         <dialog
           ref={starterCodeDialogRef}
-          className="starter-code-dialog"
+          className={`starter-code-dialog${starterCodeLanguage === "java" ? " has-java-templates" : ""}`}
           aria-labelledby="starter-code-dialog-title"
           aria-describedby="starter-code-dialog-description"
           onCancel={(event) => {
@@ -971,6 +984,31 @@ function QuestionEditor({
               Close
             </Button>
           </div>
+          {starterCodeLanguage === "java" && (
+            <div
+              className="starter-code-template-controls"
+              role="group"
+              aria-label="Java templates"
+            >
+              <span>Start from a template</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => applyJavaStarterTemplate("scanner")}
+              >
+                Scanner + System.out.println
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => applyJavaStarterTemplate("fastIo")}
+              >
+                Fast I/O
+              </Button>
+            </div>
+          )}
           <label className="starter-code-dialog-label" htmlFor="starter-code-editor">
             Code template
           </label>

@@ -1,46 +1,57 @@
 import type { ProgrammingLanguage } from "../types/models";
 
-/** Runnable stdin/stdout scaffolds shared by the admin editor and solver. */
+export type JavaStarterTemplate = "scanner" | "fastIo";
+
+export function javaStarterCode(template: JavaStarterTemplate = "scanner"): string {
+  if (template === "fastIo") {
+    return `import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.io.IOException;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter output = new PrintWriter(System.out);
+
+        // Read input and write the answer with output.println(...).
+        output.flush();
+    }
+}
+`;
+  }
+
+  return `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        // Read input and print the answer with System.out.println(...).
+    }
+}
+`;
+}
+
+/** Small runnable entry-point templates shared by the admin editor and solver. */
 export function starterCode(language: ProgrammingLanguage): string {
   switch (language) {
     case "rust":
       return `use std::io::{self, Read};
 
-fn solve(tokens: &[&str]) {
-    if tokens.is_empty() {
-        return;
-    }
-
-    // TODO: Parse the input tokens and print the answer.
-    let _ = tokens;
-}
-
 fn main() {
     let mut input = String::new();
-    io::stdin().read_to_string(&mut input).expect("Failed to read stdin");
-    let tokens: Vec<&str> = input.split_whitespace().collect();
-    solve(&tokens);
+    io::stdin().read_to_string(&mut input).unwrap();
+
+    // Read input and print the answer.
 }
 `;
     case "cpp":
       return `#include <iostream>
-#include <string>
-#include <vector>
 using namespace std;
 
-void solve(const vector<string>& tokens) {
-    if (tokens.empty()) return;
-
-    // TODO: Parse the input tokens and print the answer.
-}
-
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
-    vector<string> tokens;
-    for (string token; cin >> token;) tokens.push_back(token);
-    solve(tokens);
+    // Read input and print the answer.
     return 0;
 }
 `;
@@ -48,54 +59,25 @@ int main() {
       return `import sys
 
 
-def solve(tokens):
-    if not tokens:
-        return
-
-    # TODO: Parse the input tokens and print the answer.
+def main():
+    input_data = sys.stdin.read()
+    # Read input_data and print the answer.
 
 
 if __name__ == "__main__":
-    solve(sys.stdin.read().split())
+    main()
 `;
     case "java":
-      return `import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.IOException;
-
-public class Main {
-    private static void solve(String[] tokens) {
-        if (tokens.length == 0) return;
-
-        // TODO: Parse the input tokens and print the answer.
-    }
-
-    public static void main(String[] args) throws IOException {
-        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        StringBuilder input = new StringBuilder();
-        String line;
-        while ((line = reader.readLine()) != null) {
-            input.append(line).append('\\n');
-        }
-
-        String trimmed = input.toString().trim();
-        String[] tokens = trimmed.isEmpty() ? new String[0] : trimmed.split("\\\\s+");
-        solve(tokens);
-    }
-}
-`;
+      return javaStarterCode();
     case "javascript":
       return `const fs = require("node:fs");
 
-function solve(tokens) {
-  if (tokens.length === 0) return;
-
-  // TODO: Parse the input tokens and write the answer to stdout.
+function main() {
+  const input = fs.readFileSync(0, "utf8");
+  // Read input and write the answer to stdout.
 }
 
-const input = fs.readFileSync(0, "utf8").trim();
-const tokens = input.length === 0 ? [] : input.split(/\\s+/);
-solve(tokens);
+main();
 `;
   }
 }
