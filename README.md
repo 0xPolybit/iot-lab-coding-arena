@@ -1,6 +1,6 @@
 # IoT Lab Coding Arena
 
-IoT Lab Coding Arena is a Tauri desktop app for KIIT students to solve weekly company-themed programming challenges. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and derived weekly standings. This repository is preparing a v0.1 release candidate.
+IoT Lab Coding Arena is a Tauri desktop app for KIIT students to solve weekly company-themed programming challenges. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and derived weekly standings. The current release is v0.1.1.
 
 ## 1. What the application does
 
@@ -177,7 +177,7 @@ Build on Windows using the MSVC Rust target, Microsoft C++ Build Tools, and WebV
 
 The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
 
-The installers and executable generated for this v0.1 release candidate are retained locally in artifacts/v0.1.0-rc.1/. That directory is ignored by Git.
+The v0.1.1 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
 
 ## 19. Role management
 

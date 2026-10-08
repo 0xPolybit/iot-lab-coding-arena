@@ -3,7 +3,7 @@ name: Release desktop application
 on:
   push:
     tags:
-      - v0.1
+      - "v0.1.*"
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
               await github.rest.repos.getReleaseByTag({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                tag: 'v0.1',
+                tag: context.ref.replace('refs/tags/', ''),
               });
               core.setOutput('exists', 'true');
             } catch (error) {
@@ -36,6 +36,13 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.release_exists != 'true'
     runs-on: windows-latest
+    env:
+      VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -51,12 +58,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v0.1
-          releaseName: IoT Lab Coding Arena v0.1
+          tagName: ${{ github.ref_name }}
+          releaseName: IoT Lab Coding Arena ${{ github.ref_name }}
           releaseBody: |
-            Initial v0.1 release of the IoT Lab Coding Arena desktop application.
+            IoT Lab Coding Arena ${{ github.ref_name }} desktop release.
 
-            Windows x64 installers and Linux x64 packages are provided below.
+            Includes updated contest starter templates, sample and judge-case scoring, and workspace refinements.
+
+            Windows x64 installers and Linux x64 packages are attached when their platform builds complete.
 
             The application is unsigned. Windows may show a SmartScreen prompt when installing.
           releaseDraft: false
@@ -67,6 +76,13 @@ jobs:
     needs: [prepare, windows]
     if: always() && (needs.prepare.outputs.release_exists == 'true' || needs.windows.result == 'success')
     runs-on: ubuntu-24.04
+    env:
+      VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -92,12 +108,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v0.1
-          releaseName: IoT Lab Coding Arena v0.1
+          tagName: ${{ github.ref_name }}
+          releaseName: IoT Lab Coding Arena ${{ github.ref_name }}
           releaseBody: |
-            Initial v0.1 release of the IoT Lab Coding Arena desktop application.
+            IoT Lab Coding Arena ${{ github.ref_name }} desktop release.
 
-            Windows x64 installers and Linux x64 packages are provided below.
+            Includes updated contest starter templates, sample and judge-case scoring, and workspace refinements.
+
+            Windows x64 installers and Linux x64 packages are attached when their platform builds complete.
 
             The application is unsigned. Windows may show a SmartScreen prompt when installing.
           releaseDraft: false
