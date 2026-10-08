@@ -676,7 +676,7 @@ fn capture_pipe<R: Read + Send + 'static>(
             }
             let reserved = capture
                 .total_bytes
-                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+                .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                     Some(current.saturating_add(read).min(capture.max_bytes))
                 })
                 .unwrap_or(capture.max_bytes);
