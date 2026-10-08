@@ -1,4 +1,4 @@
-import { getDoc, getDocs, orderBy, query, where } from "firebase/firestore";
+import { getDoc, getDocs, query, where } from "firebase/firestore";
 import type { Question, TestCase, Week } from "../types/models";
 import {
   judgeTestsCollection,
@@ -48,9 +48,13 @@ export async function getAccessibleWeek(weekId: string): Promise<Week | null> {
 
 export async function listQuestionsForWeek(weekId: string): Promise<Question[]> {
   const result = await getDocs(
-    query(questionsCollection(weekId), where("published", "==", true), orderBy("order", "asc")),
+    // Keep this to a single-field query so the app works before optional
+    // composite indexes are deployed; a weekly question set is small enough to sort locally.
+    query(questionsCollection(weekId), where("published", "==", true)),
   );
-  return result.docs.map((snapshot) => snapshot.data());
+  return result.docs
+    .map((snapshot) => snapshot.data())
+    .sort((left, right) => left.order - right.order || left.id.localeCompare(right.id));
 }
 
 export async function getQuestion(weekId: string, questionId: string): Promise<Question | null> {

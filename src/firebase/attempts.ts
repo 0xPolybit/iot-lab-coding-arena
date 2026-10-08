@@ -113,12 +113,15 @@ export async function listMyAttempts(uid: string): Promise<Attempt[]> {
 export async function listMyAttemptsForWeek(uid: string, weekId: string): Promise<Attempt[]> {
   assertCurrentUser(uid);
   const results = await getDocs(
-    query(
-      attemptsCollection(),
-      where("uid", "==", uid),
-      where("weekId", "==", weekId),
-      orderBy("startedAt", "desc"),
-    ),
+    // Query only by owner to use Firestore's single-field index. Filtering by
+    // week locally avoids requiring an undeployed uid + weekId composite index.
+    query(attemptsCollection(), where("uid", "==", uid)),
   );
-  return results.docs.map((snapshot) => snapshot.data());
+  return results.docs
+    .map((snapshot) => snapshot.data())
+    .filter((attempt) => attempt.weekId === weekId)
+    .sort(
+      (left, right) =>
+        firestoreDateToMillis(right.startedAt) - firestoreDateToMillis(left.startedAt),
+    );
 }

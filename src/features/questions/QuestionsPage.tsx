@@ -372,8 +372,8 @@ export function QuestionsPage() {
           ) : weekQuestions.isError ? null : questions.length === 0 ? (
             <EmptyState
               icon={<Target size={20} />}
-              title="No questions in this week yet"
-              description="This company set is scheduled, but its published questions have not been added yet."
+              title="No published questions in this week yet"
+              description="Only published questions appear here. If you just created a question, check its Published status in Admin → Questions."
             />
           ) : (
             <section className="weekly-question-panel">

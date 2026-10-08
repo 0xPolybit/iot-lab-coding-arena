@@ -675,7 +675,7 @@ export function WeeklyWorkspace() {
           <EmptyState
             icon={<BookOpenText size={21} />}
             title="No questions published in this week"
-            description="The IoT Lab has not added any questions to this challenge set yet."
+            description="Only published questions are available to solve. Check the question’s Published status in Admin → Questions."
           />
         </div>
       )}
