@@ -2748,15 +2748,30 @@ textarea:focus-visible {
 }
 
 .admin-page {
-  max-width: 1110px;
+  max-width: none;
+}
+
+.admin-layout {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.admin-nav-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
 }
 
 .admin-tabs {
   display: flex;
+  min-width: 0;
+  flex: 1;
   gap: 5px;
   overflow: auto;
   border-bottom: 1px solid var(--ui-edge-2b363d);
-  margin-bottom: 23px;
 }
 
 .admin-tab {
@@ -3928,59 +3943,17 @@ textarea:focus-visible {
 }
 
 /* Administrator competition management */
-.admin-layout {
-  display: grid;
-  grid-template-columns: 174px minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-}
-
-.admin-section-nav {
-  position: sticky;
-  top: 72px;
-  display: grid;
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface-sidebar);
-}
-
-.admin-section-link {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  color: var(--muted);
-  background: transparent;
-  text-align: left;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.admin-section-link:hover,
-.admin-section-link:focus-visible {
-  color: var(--copy);
-  background: var(--surface-hover);
-}
-
-.admin-section-link.active {
-  color: var(--nav-active-text);
-  background: var(--nav-active);
-  border-color: rgb(124 224 183 / 12%);
-}
-
 .admin-nav-note {
-  margin: 8px 5px 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+  flex: 0 0 auto;
+  margin: 0;
   color: var(--faint);
   font-size: 10px;
   line-height: 1.5;
+  text-align: right;
+}
+
+.admin-section-content {
+  min-width: 0;
 }
 
 .admin-management {
@@ -4556,13 +4529,6 @@ textarea:focus-visible {
 }
 
 @media (max-width: 980px) {
-  .admin-layout {
-    grid-template-columns: 1fr;
-  }
-  .admin-section-nav {
-    position: static;
-    display: flex;
-  }
   .admin-nav-note {
     display: none;
   }
@@ -4573,11 +4539,13 @@ textarea:focus-visible {
 }
 
 @media (max-width: 700px) {
-  .admin-section-nav {
-    overflow-x: auto;
+  .admin-nav-row {
+    margin-bottom: 16px;
   }
-  .admin-section-link {
+  .admin-tab {
     flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 10px;
   }
   .admin-split-view,
   .admin-question-split {

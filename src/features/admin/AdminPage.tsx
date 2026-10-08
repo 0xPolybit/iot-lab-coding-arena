@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { CalendarRange, FileText, ShieldCheck, UsersRound } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { PageHeading } from "../../components/PageHeading";
@@ -16,6 +16,24 @@ const sections: { id: AdminSection; label: string; icon: typeof CalendarRange }[
 
 export function AdminPage() {
   const [section, setSection] = useState<AdminSection>("weeks");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const nextIndex =
+      event.key === "ArrowRight"
+        ? (index + 1) % sections.length
+        : event.key === "ArrowLeft"
+          ? (index - 1 + sections.length) % sections.length
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? sections.length - 1
+              : null;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    setSection(sections[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  }
 
   return (
     <div className="page-content admin-page">
@@ -29,24 +47,41 @@ export function AdminPage() {
         }
       />
       <div className="admin-layout">
-        <nav className="admin-section-nav" aria-label="Admin sections">
-          {sections.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              className={`admin-section-link${section === id ? " active" : ""}`}
-              aria-current={section === id ? "page" : undefined}
-              onClick={() => setSection(id)}
-            >
-              <Icon size={15} />
-              <span>{label}</span>
-            </button>
-          ))}
+        <div className="admin-nav-row">
+          <nav className="admin-tabs" role="tablist" aria-label="Admin sections">
+            {sections.map(({ id, label, icon: Icon }, index) => (
+              <button
+                key={id}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
+                id={`admin-tab-${id}`}
+                type="button"
+                role="tab"
+                className={`admin-tab${section === id ? " active" : ""}`}
+                aria-selected={section === id}
+                aria-controls="admin-section-panel"
+                tabIndex={section === id ? 0 : -1}
+                onClick={() => setSection(id)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+              >
+                <Icon size={15} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
           <p className="admin-nav-note">
-            Changes are written to Firestore and checked by Security Rules.
+            Administrative writes are protected by Firestore Security Rules.
           </p>
-        </nav>
-        <div className="admin-section-content" key={section}>
+        </div>
+        <div
+          className="admin-section-content"
+          id="admin-section-panel"
+          role="tabpanel"
+          aria-labelledby={`admin-tab-${section}`}
+          tabIndex={0}
+          key={section}
+        >
           {section === "weeks" && <WeeksManagement />}
           {section === "questions" && <QuestionManagement />}
           {section === "users" && <UsersManagement />}
