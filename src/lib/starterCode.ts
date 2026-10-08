@@ -4,30 +4,26 @@ export type JavaStarterTemplate = "scanner" | "fastIo";
 
 export function javaStarterCode(template: JavaStarterTemplate = "scanner"): string {
   if (template === "fastIo") {
-    return `import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.io.IOException;
+    return `import java.io.*;
 
 public class Main {
-    public static void main(String[] args) throws IOException {
-        BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
-        PrintWriter output = new PrintWriter(System.out);
-
-        // Read input and write the answer with output.println(...).
-        output.flush();
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter out = new PrintWriter(System.out);
+        // TODO
+        out.flush();
     }
 }
 `;
   }
 
-  return `import java.util.Scanner;
+  return `import java.util.*;
 
 public class Main {
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-
-        // Read input and print the answer with System.out.println(...).
+    public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        // TODO
+        sc.close();
     }
 }
 `;
@@ -42,8 +38,7 @@ export function starterCode(language: ProgrammingLanguage): string {
 fn main() {
     let mut input = String::new();
     io::stdin().read_to_string(&mut input).unwrap();
-
-    // Read input and print the answer.
+    // TODO
 }
 `;
     case "cpp":
@@ -51,7 +46,9 @@ fn main() {
 using namespace std;
 
 int main() {
-    // Read input and print the answer.
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    // TODO
     return 0;
 }
 `;
@@ -60,8 +57,8 @@ int main() {
 
 
 def main():
-    input_data = sys.stdin.read()
-    # Read input_data and print the answer.
+    input = sys.stdin.readline
+    # TODO
 
 
 if __name__ == "__main__":
@@ -74,7 +71,7 @@ if __name__ == "__main__":
 
 function main() {
   const input = fs.readFileSync(0, "utf8");
-  // Read input and write the answer to stdout.
+  // TODO
 }
 
 main();
