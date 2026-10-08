@@ -213,6 +213,8 @@ function AppShell() {
   const { theme, setTheme } = useTheme();
   const { pushToast } = useToast();
   const location = useLocation();
+  const isWorkspaceRoute =
+    location.pathname === "/arena" || /^\/week\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
   const [collapsed, setCollapsed] = useState(readSidebarPreference);
 
   useEffect(() => {
@@ -430,7 +432,7 @@ function AppShell() {
             </label>
           </div>
         </header>
-        <main className="page-scroll">
+        <main className={`page-scroll${isWorkspaceRoute ? " page-scroll-workspace" : ""}`}>
           <Outlet />
         </main>
       </div>
