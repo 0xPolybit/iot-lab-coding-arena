@@ -2,25 +2,35 @@
 name: IoT Lab Coding Arena
 description: A dark, editor-first workspace for local weekly challenge solving.
 colors:
-  primary: "#7ce0b7"
-  primary-strong: "#a0efcf"
+  primary: "#2460da"
+  primary-strong: "#6f99ff"
+  secondary: "#4cc6e7"
+  success: "#6ccf9f"
   warning: "#f3bf75"
   danger: "#ff8585"
-  neutral-bg: "#101317"
-  surface-sidebar: "#12171b"
-  surface-editor: "#141a1f"
-  surface-button: "#161c21"
-  surface-control: "#171e23"
-  surface-hover: "#1a2227"
-  surface-raised: "#1d252b"
-  nav-active: "#1a2722"
-  nav-active-text: "#c4f3df"
-  line: "#2b363d"
-  line-strong: "#3a4a52"
-  copy: "#e5edee"
-  muted: "#a1adb2"
-  faint: "#849198"
-  ink: "#111a18"
+  neutral-bg: "#080e20"
+  surface-sidebar: "#0e162a"
+  surface-editor: "#10192e"
+  surface-button: "#131d34"
+  surface-control: "#141f36"
+  surface-hover: "#18243c"
+  surface-raised: "#1c2942"
+  nav-active: "#13203b"
+  nav-active-text: "#c8d9ff"
+  line: "#243450"
+  line-strong: "#35486a"
+  copy: "#edf2ff"
+  muted: "#a5b4cf"
+  faint: "#7f92b0"
+  ink: "#ffffff"
+  light-canvas: "#f7f6f2"
+  light-surface: "#ffffff"
+  light-raised: "#edf1f8"
+  light-copy: "#101c38"
+  light-muted: "#4e5f7f"
+  light-line: "#d8e0ef"
+  light-primary-strong: "#1e4fb3"
+  light-success: "#147853"
 typography:
   display:
     fontFamily: "Inter, sans-serif"
@@ -91,7 +101,7 @@ components:
     padding: "8px 12px"
     height: "32px"
   badge-signal:
-    backgroundColor: "rgb(124 224 183 / 10%)"
+    backgroundColor: "rgb(36 96 218 / 10%)"
     textColor: "{colors.primary}"
     rounded: "{rounded.full}"
     padding: "4px 10px"
@@ -118,44 +128,44 @@ components:
 
 **Creative North Star: "Instrument Bench"**
 
-The interface treats local execution as the shared signal across questions, code, and results. Graphite and charcoal surfaces form a quiet working instrument; fine dividers, compact labels, and restrained mint accents make the active state legible without turning the workspace into decoration.
+The interface treats local execution as the shared signal across questions, code, and results. Deep navy surfaces form a quiet working instrument; fine dividers, compact labels, and IoT Lab royal blue make actions and active states legible without turning the workspace into decoration. The light theme uses the website's warm-white canvas and navy lettering.
 
 Inter is the intentionally selected face for navigation, controls, and readable problem prose. IBM Plex Mono is reserved for code and information that benefits from stable alignment: identifiers, compiler commands, timings, and input or output. Execution states pair color with plain-language labels or icons, and motion stays brief and respects reduced-motion preferences.
 
 **Key Characteristics:**
 
-- Dark, low-glare surfaces distinguished by tonal steps and hairline borders.
-- A single mint signal for primary action and ready/progress states; amber and red carry warning and failure.
+- A composed dark navy theme and a warm-white light theme, each with clear tonal steps and hairline borders.
+- IoT Lab royal blue for primary action, focus, and selection; cyan for secondary information; green, amber, and red retain success, warning, and error meaning.
 - Inter UI typography paired with IBM Plex Mono for code and measured data.
 - Compact, persistent work regions with explicit text labels and visible focus.
 
 ## Colors
 
-The palette is graphite-led. A controlled mint signal carries primary action and ready/progress; amber and red are reserved for status. Neutral surface steps separate the shell, editor, controls, and hover states.
+The palette follows the public [IoT Lab website](https://www.iotkiit.in/): royal blue `#2460DA`, navy `#060D29`, and cyan accents. The application keeps that blue concentrated on actions, focus, and selection so the code and problem content remain easy to scan.
 
 ### Primary
 
-- **Lab Signal Mint**: Primary action, active navigation details, and ready/progress indicators. The stronger mint is reserved for hover and high-contrast emphasis.
+- **Lab Royal Blue**: Primary action and active navigation. `#2460DA` is the shared action fill; brighter blue is used for dark-theme focus and text accents.
 
 ### Secondary
 
+- **Signal Cyan**: Secondary informational highlights and the attempted-state accent.
+- **Solve Green**: Accepted solutions, solved counts, and healthy connectivity; never used for primary actions.
 - **Instrument Amber**: Waiting, warning, and caution states.
 - **Instrument Red**: Failed or destructive states; keep it out of decorative use.
 
 ### Neutral
 
-- **Graphite Canvas**: The application canvas behind all working regions.
-- **Charcoal Sidebar**: Navigation and shell regions.
-- **Editor Graphite**: Editor and panel surfaces.
-- **Control Slate**: Selects and form fields.
-- **Lifted Slate**: Hover and raised controls.
-- **Cool Copy**: Main text and readable headings.
-- **Muted Steel**: Supporting labels and secondary copy.
-- **Quiet Steel**: Captions, metadata, and low-priority detail.
-- **Hairline Slate**: Panel boundaries, table rows, and section dividers.
-- **Strong Slate**: Hovered control borders and stronger separation.
-- **Deep Ink**: Text on the mint primary action.
-- **Active Forest**: Muted green backing for selected navigation, paired with pale mint text.
+- **Midnight Canvas**: Dark application canvas (`#080E20`) behind the working regions.
+- **Navy Sidebar**: Navigation and shell (`#0E162A`).
+- **Editor Navy**: Editor and panel surface (`#10192E`).
+- **Control Navy**: Selects and form fields (`#141F36`).
+- **Raised Navy**: Hover and raised controls (`#18243C` to `#1C2942`).
+- **Warm Canvas**: Light theme page surface (`#F7F6F2`) with white panels.
+- **Navy Copy**: Primary light-theme text (`#101C38`) and readable headings.
+- **Steel Blue**: Supporting labels, quiet metadata, and hairline separators.
+- **Active Blue Wash**: Pale blue in light mode and a deep blue wash in dark mode for selected navigation.
+- **White Ink**: High-contrast text on the royal-blue primary action.
 
 **The Named-State Rule.** Every state color is paired with a plain-language label, icon, or both; color never carries the meaning alone.
 
@@ -188,7 +198,7 @@ Use a compact 4/8/12/16/24px rhythm for controls and panel interiors; larger pag
 
 ## Elevation & Depth
 
-The system is flat by default. Tonal surface changes and 1px borders define depth; broad card shadows are not part of the observed system. The only recurring halo is a subtle mint ring around small ready/running indicators.
+The system is flat by default. Tonal surface changes and 1px borders define depth; broad card shadows are not part of the observed system. The only recurring halo is a subtle blue ring around small active/running indicators.
 
 **The Flat-By-Default Rule.** Keep panels flat at rest. Use the existing small status halo for state emphasis; do not add ambient shadows to ordinary containers.
 
@@ -203,11 +213,11 @@ The form language is softly squared and restrained: 5–7px corners for controls
 Buttons are compact, direct, and text-led.
 
 - **Shape:** Softly rounded corners (6px).
-- **Primary:** Mint fill with dark ink; the small workspace action is 32px high with 12px horizontal padding.
+- **Primary:** Royal-blue fill with white text; the small workspace action is 32px high with 12px horizontal padding.
 - **Secondary:** Panel fill with a quiet border; hover strengthens the border and lifts the background.
 - **Ghost:** Transparent at rest; the muted label gains a raised background on hover.
 - **Danger:** Isolated red text and border; hover adds a restrained red wash.
-- **Focus / Disabled:** Keep the visible mint focus ring with a 2px offset. Disabled buttons fade and do not respond to pointer input. The default medium button is 40px high; compact workspace actions are 32px.
+- **Focus / Disabled:** Keep the visible blue focus ring with a 2px offset. Disabled buttons fade and do not respond to pointer input. The default medium button is 40px high; compact workspace actions are 32px.
 
 ### Chips
 
@@ -215,25 +225,26 @@ Status badges use a full pill shape, 1px semantic border, subtle tinted backing,
 
 ### Cards / Containers
 
-Panels use an editor-charcoal fill, a fine slate border, and softly squared corners (typically 6–7px). Table and list rows are separated by hairlines rather than shadows. Use surface changes to distinguish active rows.
+Panels use an editor-navy fill, a fine blue-gray border, and softly squared corners (typically 6–7px). Table and list rows are separated by hairlines rather than shadows. Use surface changes to distinguish active rows.
 
 ### Inputs / Fields
 
-Selects and form fields use a dark control fill, 1px slate border, and 5px corners. A typical single-line field is 34px high. Focus uses the shared 2px mint outline with a 2px offset; multiline code-like fields use IBM Plex Mono.
+Selects and form fields use a navy control fill in dark mode and a cool-white fill in light mode, with a 1px blue-gray border and 5px corners. Native option lists inherit the active theme's surface and text colors; selection uses the royal-blue action color. A typical single-line field is 34px high. Focus uses the shared 2px blue outline with a 2px offset; multiline code-like fields use IBM Plex Mono.
 
 ### Navigation
 
-Desktop navigation is a 236px column, contracting at narrower widths and becoming a 64px icon rail at 720px and below. Links are 37px high with a muted default, a subtle raised hover surface, and a green-tinted active row. Preserve the active marker and accessible focus treatment.
+Desktop navigation is a 236px column, contracting at narrower widths and becoming a 64px icon rail at 720px and below. Links are 37px high with a muted default, a subtle raised hover surface, and a blue-tinted active row. Preserve the active marker and accessible focus treatment.
 
 ### Local Execution State
 
-The results panel has a distinct top divider and a 40px tab strip; the active tab is marked by a 2px mint underline. Running, ready, accepted, and failed states keep text or icon labels beside their signal. The output area remains directly adjacent to run state and result readings.
+The results panel has a distinct top divider and a 40px tab strip; the active tab is marked by a 2px blue underline. Running, ready, accepted, and failed states keep text or icon labels beside their signal. The output area remains directly adjacent to run state and result readings. Accepted states use green, separate from blue actions.
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** pair every status color with explicit text or an icon.
+- **Do** keep royal blue for actions and selection, cyan for secondary information, and green for solved/healthy states.
 - **Do** reserve IBM Plex Mono for code, identifiers, commands, timings, and aligned measurements.
 - **Do** separate regions with tonal shifts and fine borders; keep neutral panels flat.
 - **Do** preserve visible focus treatment and reduced-motion behavior.

@@ -1,157 +1,158 @@
 :root {
-  --app-background-rgb: 16 19 23;
-  --app-panel-rgb: 22 28 33;
-  --app-raised-rgb: 29 37 43;
-  --app-line-rgb: 43 54 61;
-  --app-line-strong-rgb: 58 74 82;
-  --app-copy-rgb: 229 237 238;
-  --app-muted-rgb: 161 173 178;
-  --app-faint-rgb: 132 145 152;
-  --app-ink-rgb: 17 26 24;
-  --app-signal-rgb: 124 224 183;
-  --app-signal-fill-rgb: 124 224 183;
-  --app-signal-strong-rgb: 160 239 207;
-  --app-signal-fill-strong-rgb: 160 239 207;
+  --app-background-rgb: 8 14 32;
+  --app-panel-rgb: 14 22 42;
+  --app-raised-rgb: 21 32 56;
+  --app-line-rgb: 36 52 80;
+  --app-line-strong-rgb: 53 72 106;
+  --app-copy-rgb: 237 242 255;
+  --app-muted-rgb: 165 180 207;
+  --app-faint-rgb: 127 146 176;
+  --app-ink-rgb: 255 255 255;
+  --app-signal-rgb: 116 158 255;
+  --app-signal-fill-rgb: 36 96 218;
+  --app-signal-strong-rgb: 83 132 235;
+  --app-signal-fill-strong-rgb: 50 109 224;
+  --app-success-rgb: 108 207 159;
   --app-amber-rgb: 243 191 117;
   --app-danger-rgb: 255 133 133;
-  --app-blue-rgb: 131 186 255;
+  --app-blue-rgb: 76 198 231;
   --density-settings-row-height: 59px;
   --density-compiler-row-height: 49px;
   --density-question-row-height: 58px;
   --density-weekly-row-height: 65px;
   --density-leaderboard-row-height: 61px;
-  --ui-fg-e5edee: #e5edee;
-  --ui-bg-101317: #101317;
-  --ui-edge-7ce0b7: #7ce0b7;
-  --ui-fg-101a16: #101a16;
-  --ui-bg-7ce0b7: #7ce0b7;
-  --ui-edge-3b484e: #3b484e;
-  --ui-bg-161c21: #161c21;
-  --ui-edge-161c21: #161c21;
-  --ui-bg-3b484e: #3b484e;
-  --ui-edge-2b363d: #2b363d;
-  --ui-bg-12171b: #12171b;
-  --ui-fg-a0efcf: #a0efcf;
-  --ui-bg-1c2c27: #1c2c27;
-  --ui-edge-2d4a3f: #2d4a3f;
-  --ui-fg-849198: #849198;
-  --ui-edge-273239: #273239;
-  --ui-fg-a1adb2: #a1adb2;
-  --ui-bg-1a2227: #1a2227;
-  --ui-edge-2b4038: #2b4038;
-  --ui-fg-c4f3df: #c4f3df;
-  --ui-bg-1a2722: #1a2722;
-  --ui-fg-8ce8c4: #8ce8c4;
-  --ui-edge-30413a: #30413a;
-  --ui-bg-18231f: #18231f;
-  --ui-fg-dfe8e9: #dfe8e9;
-  --ui-edge-415149: #415149;
-  --ui-bg-24352e: #24352e;
-  --ui-fg-68777e: #68777e;
-  --ui-fg-d7e0e2: #d7e0e2;
-  --ui-edge-34423e: #34423e;
-  --ui-fg-aabbb5: #aabbb5;
+  --ui-fg-e5edee: #edf2ff;
+  --ui-bg-101317: #080e20;
+  --ui-edge-7ce0b7: #6f99ff;
+  --ui-fg-101a16: #ffffff;
+  --ui-bg-7ce0b7: #2460da;
+  --ui-edge-3b484e: #313d58;
+  --ui-bg-161c21: #131d34;
+  --ui-edge-161c21: #141823;
+  --ui-bg-3b484e: #303c59;
+  --ui-edge-2b363d: #252e43;
+  --ui-bg-12171b: #0e162a;
+  --ui-fg-a0efcf: #85aaff;
+  --ui-bg-1c2c27: #162951;
+  --ui-edge-2d4a3f: #36559a;
+  --ui-fg-849198: #6f82ad;
+  --ui-edge-273239: #232b3d;
+  --ui-fg-a1adb2: #92a0c1;
+  --ui-bg-1a2227: #18243c;
+  --ui-edge-2b4038: #314469;
+  --ui-fg-c4f3df: #c8d9ff;
+  --ui-bg-1a2722: #13203b;
+  --ui-fg-8ce8c4: #92b3ff;
+  --ui-edge-30413a: #344b7b;
+  --ui-bg-18231f: #151a26;
+  --ui-fg-dfe8e9: #dde1eb;
+  --ui-edge-415149: #35415d;
+  --ui-bg-24352e: #1f273a;
+  --ui-fg-68777e: #546792;
+  --ui-fg-d7e0e2: #d3d9e6;
+  --ui-edge-34423e: #2a344c;
+  --ui-fg-aabbb5: #9eaac7;
   --ui-edge-69434a: #69434a;
   --ui-fg-ffb1b1: #ffb1b1;
   --ui-bg-281b20: #281b20;
-  --ui-fg-e7eeee: #e7eeee;
-  --ui-fg-b0bdc0: #b0bdc0;
+  --ui-fg-e7eeee: #e5e8f0;
+  --ui-fg-b0bdc0: #a5b0cb;
   --ui-fg-6ca78f: #6ca78f;
-  --ui-edge-30463d: #30463d;
-  --ui-fg-d6e3e2: #d6e3e2;
-  --ui-edge-38444b: #38444b;
-  --ui-fg-e3eaeb: #e3eaeb;
-  --ui-bg-171e23: #171e23;
-  --ui-edge-51616a: #51616a;
-  --ui-bg-1d262c: #1d262c;
-  --ui-fg-20262a: #20262a;
-  --ui-bg-ecf1f0: #ecf1f0;
-  --ui-bg-2b363d: #2b363d;
-  --ui-bg-141a1f: #141a1f;
-  --ui-edge-384640: #384640;
+  --ui-edge-30463d: #2a344c;
+  --ui-fg-d6e3e2: #d3d9e6;
+  --ui-edge-38444b: #2f3a54;
+  --ui-fg-e3eaeb: #e1e4ed;
+  --ui-bg-171e23: #141f36;
+  --ui-edge-51616a: #435378;
+  --ui-bg-1d262c: #1a202f;
+  --ui-fg-20262a: #1b212f;
+  --ui-bg-ecf1f0: #eaedf3;
+  --ui-bg-2b363d: #242e44;
+  --ui-bg-141a1f: #10192e;
+  --ui-edge-384640: #2d3851;
   --ui-fg-9cdbbf: #9cdbbf;
-  --ui-bg-1c2823: #1c2823;
-  --ui-fg-b4c0c3: #b4c0c3;
-  --ui-edge-33443d: #33443d;
-  --ui-bg-17211d: #17211d;
-  --ui-fg-dce7e8: #dce7e8;
+  --ui-bg-1c2823: #181e2c;
+  --ui-fg-b4c0c3: #a9b4ce;
+  --ui-edge-33443d: #2b354c;
+  --ui-bg-17211d: #141924;
+  --ui-fg-dce7e8: #dadfea;
   --ui-fg-9de6c6: #9de6c6;
   --ui-fg-c1f3dd: #c1f3dd;
   --ui-edge-60434a: #60434a;
   --ui-bg-241a1e: #241a1e;
   --ui-fg-ffc0c0: #ffc0c0;
-  --ui-fg-d0a5aa: #d0a5aa;
-  --ui-edge-374640: #374640;
+  --ui-fg-d0a5aa: #a8b3cd;
+  --ui-edge-374640: #2d3850;
   --ui-fg-a5e9cb: #a5e9cb;
-  --ui-bg-18221e: #18221e;
-  --ui-fg-dce6e7: #dce6e7;
-  --ui-fg-9ca9ad: #9ca9ad;
-  --ui-edge-253038: #253038;
-  --ui-bg-1a2328: #1a2328;
-  --ui-fg-dbe5e6: #dbe5e6;
-  --ui-fg-c7d3d4: #c7d3d4;
-  --ui-fg-819098: #819098;
-  --ui-edge-3d4c46: #3d4c46;
+  --ui-bg-18221e: #141a26;
+  --ui-fg-dce6e7: #dadee9;
+  --ui-fg-9ca9ad: #8c9bbd;
+  --ui-edge-253038: #21293c;
+  --ui-bg-1a2328: #171d2b;
+  --ui-fg-dbe5e6: #d8dde9;
+  --ui-fg-c7d3d4: #c0c8db;
+  --ui-fg-819098: #6e80ab;
+  --ui-edge-3d4c46: #313d58;
   --ui-fg-b5ebd0: #b5ebd0;
-  --ui-bg-203029: #203029;
-  --ui-bg-19241f: #19241f;
-  --ui-edge-39464d: #39464d;
-  --ui-edge-344149: #344149;
-  --ui-fg-b5c1c4: #b5c1c4;
-  --ui-edge-52626a: #52626a;
-  --ui-bg-89969b: #89969b;
+  --ui-bg-203029: #1c2334;
+  --ui-bg-19241f: #151b28;
+  --ui-edge-39464d: #303b56;
+  --ui-edge-344149: #2d3750;
+  --ui-fg-b5c1c4: #abb5ce;
+  --ui-edge-52626a: #445378;
+  --ui-bg-89969b: #7185b3;
   --ui-fg-ffaaaa: #ffaaaa;
-  --ui-bg-151b20: #151b20;
+  --ui-bg-151b20: #10192d;
   --ui-bg-8ce8c4: #8ce8c4;
-  --ui-fg-9ba9ad: #9ba9ad;
-  --ui-edge-37464d: #37464d;
-  --ui-bg-20282e: #20282e;
-  --ui-bg-1d252b: #1d252b;
-  --ui-edge-354740: #354740;
-  --ui-fg-e0ebe9: #e0ebe9;
-  --ui-bg-1b2722: #1b2722;
-  --ui-fg-87969b: #87969b;
-  --ui-fg-d8e2e3: #d8e2e3;
-  --ui-fg-9aa8ad: #9aa8ad;
+  --ui-fg-9ba9ad: #8b9abd;
+  --ui-edge-37464d: #303b54;
+  --ui-bg-20282e: #1b2233;
+  --ui-bg-1d252b: #1c2942;
+  --ui-edge-354740: #2d374f;
+  --ui-fg-e0ebe9: #dfe3ec;
+  --ui-bg-1b2722: #171d2b;
+  --ui-fg-87969b: #7385af;
+  --ui-fg-d8e2e3: #d4dae7;
+  --ui-fg-9aa8ad: #8b9abc;
   --ui-bg-82e1b8: #82e1b8;
-  --ui-fg-e1eaea: #e1eaea;
-  --ui-edge-36434a: #36434a;
-  --ui-fg-c0ccce: #c0ccce;
-  --ui-fg-cbd7d8: #cbd7d8;
-  --ui-fg-aebbbd: #aebbbd;
-  --ui-edge-2e3a41: #2e3a41;
-  --ui-bg-11171b: #11171b;
-  --ui-edge-283239: #283239;
-  --ui-fg-bdceca: #bdceca;
-  --ui-bg-161d22: #161d22;
-  --ui-fg-bbc8ca: #bbc8ca;
-  --ui-edge-33413f: #33413f;
-  --ui-bg-1c2924: #1c2924;
+  --ui-fg-e1eaea: #dfe3ec;
+  --ui-edge-36434a: #2e3952;
+  --ui-fg-c0ccce: #b8c1d6;
+  --ui-fg-cbd7d8: #c5cdde;
+  --ui-fg-aebbbd: #a2aec9;
+  --ui-edge-2e3a41: #283147;
+  --ui-bg-11171b: #0f131d;
+  --ui-edge-283239: #232b3e;
+  --ui-fg-bdceca: #b6bfd5;
+  --ui-bg-161d22: #141924;
+  --ui-fg-bbc8ca: #b2bcd3;
+  --ui-edge-33413f: #2a344a;
+  --ui-bg-1c2924: #181e2d;
   --ui-bg-e7bd75: #e7bd75;
   --ui-fg-efc27c: #efc27c;
   --ui-edge-665139: #665139;
   --ui-fg-e9c688: #e9c688;
   --ui-bg-282219: #282219;
   --ui-fg-f2d7a8: #f2d7a8;
-  --ui-bg-12181c: #12181c;
-  --ui-edge-263139: #263139;
+  --ui-bg-12181c: #10141e;
+  --ui-edge-263139: #222a3d;
   --ui-bg-79dcb2: #79dcb2;
   --ui-bg-ff8585: #ff8585;
   --ui-fg-ace8cd: #ace8cd;
   --ui-fg-b0d9c4: #b0d9c4;
-  --ui-fg-c4ced0: #c4ced0;
-  --ui-bg-24382f: #24382f;
+  --ui-fg-c4ced0: #bcc4d8;
+  --ui-bg-24382f: #20283c;
   --ui-bg-39262b: #39262b;
-  --ui-fg-d3dfdf: #d3dfdf;
+  --ui-fg-d3dfdf: #cfd5e3;
   --ui-fg-ffb3b3: #ffb3b3;
   --ui-fg-e7c784: #e7c784;
-  --ui-fg-d2dfdf: #d2dfdf;
-  --ui-bg-151c21: #151c21;
-  --ui-fg-98a7aa: #98a7aa;
+  --ui-fg-d2dfdf: #ced4e3;
+  --ui-bg-151c21: #131823;
+  --ui-fg-98a7aa: #8897ba;
   --ui-fg-a9ebce: #a9ebce;
-  --ui-fg-c1cdcf: #c1cdcf;
-  --ui-fg-b3c0c2: #b3c0c2;
-  --ui-misc-7ce0b7: #7ce0b7;
+  --ui-fg-c1cdcf: #b9c2d7;
+  --ui-fg-b3c0c2: #a8b3cd;
+  --ui-misc-7ce0b7: #2460da;
   --ui-edge-64523b: #64523b;
   --ui-fg-eacb91: #eacb91;
   --ui-bg-241f17: #241f17;
@@ -167,171 +168,172 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --app-background-rgb: 245 248 249;
+  --app-background-rgb: 247 246 242;
   --app-panel-rgb: 255 255 255;
-  --app-raised-rgb: 234 240 242;
-  --app-line-rgb: 215 225 228;
-  --app-line-strong-rgb: 183 199 203;
-  --app-copy-rgb: 25 39 44;
-  --app-muted-rgb: 76 94 101;
-  --app-faint-rgb: 91 108 114;
-  --app-ink-rgb: 17 32 25;
-  --app-signal-rgb: 19 120 83;
-  --app-signal-fill-rgb: 101 222 171;
-  --app-signal-strong-rgb: 20 136 93;
-  --app-signal-fill-strong-rgb: 121 231 183;
+  --app-raised-rgb: 237 241 248;
+  --app-line-rgb: 216 224 239;
+  --app-line-strong-rgb: 187 199 221;
+  --app-copy-rgb: 16 28 56;
+  --app-muted-rgb: 78 95 127;
+  --app-faint-rgb: 100 116 143;
+  --app-ink-rgb: 255 255 255;
+  --app-signal-rgb: 30 79 179;
+  --app-signal-fill-rgb: 36 96 218;
+  --app-signal-strong-rgb: 24 72 177;
+  --app-signal-fill-strong-rgb: 28 79 190;
+  --app-success-rgb: 20 120 83;
   --app-amber-rgb: 143 89 12;
   --app-danger-rgb: 169 45 53;
-  --app-blue-rgb: 35 102 161;
-  --ui-fg-e5edee: #2c4144;
-  --ui-bg-101317: #fbfbfb;
-  --ui-edge-7ce0b7: #98cdb7;
-  --ui-fg-101a16: #101a16;
-  --ui-bg-7ce0b7: #7ce0b7;
-  --ui-edge-3b484e: #c5cbce;
-  --ui-bg-161c21: #f5f6f7;
-  --ui-edge-161c21: #c3cacf;
-  --ui-bg-3b484e: #d9dcdd;
-  --ui-edge-2b363d: #c4cbcf;
-  --ui-bg-12171b: #fbfbfb;
-  --ui-fg-a0efcf: #17875a;
-  --ui-bg-1c2c27: #eef1f0;
-  --ui-edge-2d4a3f: #c2d1cb;
-  --ui-fg-849198: #485156;
-  --ui-edge-273239: #c4cbcf;
-  --ui-fg-a1adb2: #475257;
-  --ui-bg-1a2227: #eef0f1;
-  --ui-edge-2b4038: #c4cfcb;
-  --ui-fg-c4f3df: #135d3e;
-  --ui-bg-1a2722: #eef1f0;
-  --ui-fg-8ce8c4: #1a845b;
-  --ui-edge-30413a: #c5ceca;
-  --ui-bg-18231f: #f5f7f6;
-  --ui-fg-dfe8e9: #2e4042;
-  --ui-edge-415149: #c6cdc9;
-  --ui-bg-24352e: #e6eae8;
-  --ui-fg-68777e: #475257;
-  --ui-fg-d7e0e2: #2f3e41;
-  --ui-edge-34423e: #c6cdcb;
-  --ui-fg-aabbb5: #465852;
+  --app-blue-rgb: 0 129 176;
+  --ui-fg-e5edee: #101c38;
+  --ui-bg-101317: #f7f6f2;
+  --ui-edge-7ce0b7: #2460da;
+  --ui-fg-101a16: #ffffff;
+  --ui-bg-7ce0b7: #2460da;
+  --ui-edge-3b484e: #bec5d5;
+  --ui-bg-161c21: #f2f4f8;
+  --ui-edge-161c21: #bdc4d5;
+  --ui-bg-3b484e: #d5d8e1;
+  --ui-edge-2b363d: #bec5d5;
+  --ui-bg-12171b: #ffffff;
+  --ui-fg-a0efcf: #1e4fb3;
+  --ui-bg-1c2c27: #e9efff;
+  --ui-edge-2d4a3f: #c1d1f7;
+  --ui-fg-849198: #33446b;
+  --ui-edge-273239: #bec5d5;
+  --ui-fg-a1adb2: #33446b;
+  --ui-bg-1a2227: #edf1f8;
+  --ui-edge-2b4038: #c6d4f1;
+  --ui-fg-c4f3df: #183d8d;
+  --ui-bg-1a2722: #e6edff;
+  --ui-fg-8ce8c4: #2758b7;
+  --ui-edge-30413a: #c3d1f3;
+  --ui-bg-18231f: #f4f5f8;
+  --ui-fg-dfe8e9: #24304c;
+  --ui-edge-415149: #bec5d5;
+  --ui-bg-24352e: #e4e6ec;
+  --ui-fg-68777e: #33446b;
+  --ui-fg-d7e0e2: #24304c;
+  --ui-edge-34423e: #bec5d5;
+  --ui-fg-aabbb5: #33446b;
   --ui-edge-69434a: #d0c3c5;
   --ui-fg-ffb1b1: #700000;
   --ui-bg-281b20: #f1eeef;
-  --ui-fg-e7eeee: #2f4242;
-  --ui-fg-b0bdc0: #465558;
+  --ui-fg-e7eeee: #24304d;
+  --ui-fg-b0bdc0: #33446b;
   --ui-fg-6ca78f: #3b6353;
-  --ui-edge-30463d: #c4cfca;
-  --ui-fg-d6e3e2: #2e4341;
-  --ui-edge-38444b: #c5cbce;
-  --ui-fg-e3eaeb: #2f3f41;
-  --ui-bg-171e23: #f5f6f7;
-  --ui-edge-51616a: #c5cbcd;
-  --ui-bg-1d262c: #eef0f1;
-  --ui-fg-20262a: #20262a;
-  --ui-bg-ecf1f0: #eaf0ef;
-  --ui-bg-2b363d: #e6e8ea;
-  --ui-bg-141a1f: #f5f6f7;
-  --ui-edge-384640: #c6cdca;
+  --ui-edge-30463d: #bec5d5;
+  --ui-fg-d6e3e2: #24304d;
+  --ui-edge-38444b: #bec5d5;
+  --ui-fg-e3eaeb: #24304c;
+  --ui-bg-171e23: #f2f4f9;
+  --ui-edge-51616a: #bdc4d5;
+  --ui-bg-1d262c: #edeef2;
+  --ui-fg-20262a: #182032;
+  --ui-bg-ecf1f0: #eaecf0;
+  --ui-bg-2b363d: #e4e6ec;
+  --ui-bg-141a1f: #ffffff;
+  --ui-edge-384640: #bec5d5;
   --ui-fg-9cdbbf: #2a7453;
-  --ui-bg-1c2823: #eff1f0;
-  --ui-fg-b4c0c3: #465458;
-  --ui-edge-33443d: #c5ceca;
-  --ui-bg-17211d: #f5f7f6;
-  --ui-fg-dce7e8: #2c4244;
+  --ui-bg-1c2823: #edeff3;
+  --ui-fg-b4c0c3: #33446b;
+  --ui-edge-33443d: #bec5d5;
+  --ui-bg-17211d: #f4f5f8;
+  --ui-fg-dce7e8: #24304c;
   --ui-fg-9de6c6: #207e55;
   --ui-fg-c1f3dd: #125e3d;
   --ui-edge-60434a: #cfc4c7;
   --ui-bg-241a1e: #f1efef;
   --ui-fg-ffc0c0: #700000;
-  --ui-fg-d0a5aa: #68363c;
-  --ui-edge-374640: #c6cdca;
+  --ui-fg-d0a5aa: #33446b;
+  --ui-edge-374640: #bec5d5;
   --ui-fg-a5e9cb: #1f7f55;
-  --ui-bg-18221e: #f5f7f6;
-  --ui-fg-dce6e7: #2e4143;
-  --ui-fg-9ca9ad: #485356;
-  --ui-edge-253038: #c3cad0;
-  --ui-bg-1a2328: #eef0f1;
-  --ui-fg-dbe5e6: #2e4042;
-  --ui-fg-c7d3d4: #455859;
-  --ui-fg-819098: #475157;
-  --ui-edge-3d4c46: #c6cdca;
+  --ui-bg-18221e: #f4f5f8;
+  --ui-fg-dce6e7: #24304d;
+  --ui-fg-9ca9ad: #33446b;
+  --ui-edge-253038: #bec5d5;
+  --ui-bg-1a2328: #edeef2;
+  --ui-fg-dbe5e6: #24304c;
+  --ui-fg-c7d3d4: #33446b;
+  --ui-fg-819098: #33446b;
+  --ui-edge-3d4c46: #bec5d5;
   --ui-fg-b5ebd0: #227c4f;
-  --ui-bg-203029: #eef1f0;
-  --ui-bg-19241f: #f5f7f6;
-  --ui-edge-39464d: #c5cbce;
-  --ui-edge-344149: #c4cbce;
-  --ui-fg-b5c1c4: #465458;
-  --ui-edge-52626a: #c6cbcd;
-  --ui-bg-89969b: #89969b;
+  --ui-bg-203029: #edeef2;
+  --ui-bg-19241f: #f4f5f8;
+  --ui-edge-39464d: #bec5d5;
+  --ui-edge-344149: #bdc4d5;
+  --ui-fg-b5c1c4: #33446b;
+  --ui-edge-52626a: #bec5d5;
+  --ui-bg-89969b: #7e8aa6;
   --ui-fg-ffaaaa: #700000;
-  --ui-bg-151b20: #f5f6f7;
+  --ui-bg-151b20: #f4f6fa;
   --ui-bg-8ce8c4: #ccf5e5;
-  --ui-fg-9ba9ad: #475357;
-  --ui-edge-37464d: #c4cbce;
-  --ui-bg-20282e: #eff0f1;
-  --ui-bg-1d252b: #eef0f1;
-  --ui-edge-354740: #c5ceca;
-  --ui-fg-e0ebe9: #2c4440;
-  --ui-bg-1b2722: #eff1f0;
-  --ui-fg-87969b: #485356;
-  --ui-fg-d8e2e3: #2f4041;
-  --ui-fg-9aa8ad: #475357;
+  --ui-fg-9ba9ad: #33446b;
+  --ui-edge-37464d: #bdc4d5;
+  --ui-bg-20282e: #edeff3;
+  --ui-bg-1d252b: #e9eef7;
+  --ui-edge-354740: #bec5d5;
+  --ui-fg-e0ebe9: #24304c;
+  --ui-bg-1b2722: #edeff3;
+  --ui-fg-87969b: #33446b;
+  --ui-fg-d8e2e3: #24304c;
+  --ui-fg-9aa8ad: #33446b;
   --ui-bg-82e1b8: #82e1b8;
-  --ui-fg-e1eaea: #2e4242;
-  --ui-edge-36434a: #c5cbce;
-  --ui-fg-c0ccce: #455659;
-  --ui-fg-cbd7d8: #303f40;
-  --ui-fg-aebbbd: #475557;
-  --ui-edge-2e3a41: #c4cbcf;
+  --ui-fg-e1eaea: #24304c;
+  --ui-edge-36434a: #bec5d5;
+  --ui-fg-c0ccce: #33446b;
+  --ui-fg-cbd7d8: #24304c;
+  --ui-fg-aebbbd: #33446b;
+  --ui-edge-2e3a41: #bec5d5;
   --ui-bg-11171b: #fbfbfc;
-  --ui-edge-283239: #c4cacf;
-  --ui-fg-bdceca: #435b55;
-  --ui-bg-161d22: #f5f6f7;
-  --ui-fg-bbc8ca: #455659;
-  --ui-edge-33413f: #c6cdcc;
-  --ui-bg-1c2924: #eef1f0;
+  --ui-edge-283239: #bec5d5;
+  --ui-fg-bdceca: #33446b;
+  --ui-bg-161d22: #f4f5f8;
+  --ui-fg-bbc8ca: #33446b;
+  --ui-edge-33413f: #bec5d5;
+  --ui-bg-1c2924: #edeef2;
   --ui-bg-e7bd75: #e7bd75;
   --ui-fg-efc27c: #8d5c11;
   --ui-edge-665139: #d2cac1;
   --ui-fg-e9c688: #855e19;
   --ui-bg-282219: #f1f0ee;
   --ui-fg-f2d7a8: #8a5f15;
-  --ui-bg-12181c: #f5f6f7;
-  --ui-edge-263139: #c3cacf;
+  --ui-bg-12181c: #f4f5f8;
+  --ui-edge-263139: #bdc4d5;
   --ui-bg-79dcb2: #79dcb2;
   --ui-bg-ff8585: #ffc2c2;
   --ui-fg-ace8cd: #227c54;
-  --ui-fg-b0d9c4: #336b4e;
-  --ui-fg-c4ced0: #465558;
-  --ui-bg-24382f: #e6eae8;
+  --ui-fg-b0d9c4: #33446b;
+  --ui-fg-c4ced0: #33446b;
+  --ui-bg-24382f: #e4e6ec;
   --ui-bg-39262b: #eae6e7;
-  --ui-fg-d3dfdf: #2f4141;
+  --ui-fg-d3dfdf: #24304c;
   --ui-fg-ffb3b3: #700000;
   --ui-fg-e7c784: #84621a;
-  --ui-fg-d2dfdf: #2f4242;
-  --ui-bg-151c21: #f5f6f7;
-  --ui-fg-98a7aa: #475457;
+  --ui-fg-d2dfdf: #24304d;
+  --ui-bg-151c21: #f4f5f8;
+  --ui-fg-98a7aa: #33446b;
   --ui-fg-a9ebce: #1e8055;
-  --ui-fg-c1cdcf: #455659;
-  --ui-fg-b3c0c2: #465558;
-  --ui-misc-7ce0b7: #1e8058;
+  --ui-fg-c1cdcf: #33446b;
+  --ui-fg-b3c0c2: #33446b;
+  --ui-misc-7ce0b7: #2460da;
   --ui-edge-64523b: #d1cac2;
   --ui-fg-eacb91: #855f19;
   --ui-bg-241f17: #f7f6f5;
-  --ui-bg-101317: #f3f6f7;
+  --ui-bg-101317: #f7f6f2;
   --ui-bg-12171b: #ffffff;
-  --ui-bg-141a1f: #fafbfb;
-  --ui-bg-151b20: #f7f9fa;
-  --ui-bg-151c21: #f7f9fa;
-  --ui-bg-161c21: #f0f3f4;
-  --ui-bg-161d22: #f0f3f4;
-  --ui-bg-171e23: #f1f4f5;
-  --ui-bg-1d252b: #e7edef;
-  --ui-bg-1a2227: #eaf0f1;
-  --ui-bg-1a2722: #e6f1eb;
-  --ui-bg-1b2722: #eaf1ed;
-  --ui-bg-1c2823: #e8f0eb;
-  --ui-bg-1c2924: #e8f0eb;
+  --ui-bg-141a1f: #ffffff;
+  --ui-bg-151b20: #f4f6fa;
+  --ui-bg-151c21: #f7f8fa;
+  --ui-bg-161c21: #f2f4f8;
+  --ui-bg-161d22: #f0f1f4;
+  --ui-bg-171e23: #f2f4f9;
+  --ui-bg-1d252b: #e9eef7;
+  --ui-bg-1a2227: #edf1f8;
+  --ui-bg-1a2722: #e6edff;
+  --ui-bg-1b2722: #eaecf1;
+  --ui-bg-1c2823: #e9ebef;
+  --ui-bg-1c2924: #e9ebef;
 }
 @tailwind base;
 @tailwind components;
@@ -377,6 +379,31 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+select {
+  color-scheme: inherit;
+}
+
+select option,
+select optgroup {
+  color: var(--ui-fg-e5edee);
+  background-color: var(--ui-bg-12171b);
+}
+
+select optgroup {
+  color: var(--ui-fg-a1adb2);
+  font-weight: 600;
+}
+
+select option:checked,
+select option:hover {
+  color: var(--ui-fg-101a16);
+  background-color: var(--ui-bg-7ce0b7);
+}
+
+select option:disabled {
+  color: var(--ui-fg-849198);
 }
 
 button,
@@ -512,7 +539,7 @@ textarea:focus-visible {
   flex: 0 0 auto;
   border-radius: 50%;
   background: var(--ui-bg-7ce0b7);
-  box-shadow: 0 0 0 3px rgb(124 224 183 / 11%);
+  box-shadow: 0 0 0 3px rgb(var(--app-signal-rgb) / 11%);
 }
 
 .nav-group {
@@ -1507,7 +1534,7 @@ textarea:focus-visible {
 }
 
 .leaderboard-row.rank-top-1 {
-  background: rgb(124 224 183 / 3%);
+  background: rgb(var(--app-signal-rgb) / 3%);
 }
 
 .leaderboard-row.rank-top-2,
@@ -1770,8 +1797,8 @@ textarea:focus-visible {
 }
 
 .compiler-indicator.available {
-  background: var(--ui-bg-7ce0b7);
-  box-shadow: 0 0 0 3px rgb(124 224 183 / 10%);
+  background: rgb(var(--app-success-rgb));
+  box-shadow: 0 0 0 3px rgb(var(--app-success-rgb) / 10%);
 }
 
 .compiler-command {
@@ -1883,11 +1910,11 @@ textarea:focus-visible {
 }
 
 .settings-connectivity.is-online {
-  color: rgb(var(--app-signal-rgb));
+  color: rgb(var(--app-success-rgb));
 }
 
 .settings-connectivity.is-online > span {
-  background: rgb(var(--app-signal-rgb));
+  background: rgb(var(--app-success-rgb));
 }
 
 .compiler-status-cell {
@@ -4165,7 +4192,7 @@ textarea:focus-visible {
 .admin-case-fields textarea:focus-visible,
 .markdown-input-label textarea:focus-visible,
 .admin-week-picker select:focus-visible {
-  outline: 2px solid rgb(124 224 183 / 70%);
+  outline: 2px solid rgb(var(--app-signal-rgb) / 70%);
   outline-offset: 2px;
 }
 
@@ -5555,9 +5582,9 @@ textarea:focus-visible {
 }
 
 .metric-solved {
-  border-color: rgb(var(--app-signal-rgb) / 0.24);
-  color: rgb(var(--app-signal-rgb));
-  background: rgb(var(--app-signal-rgb) / 0.08);
+  border-color: rgb(var(--app-success-rgb) / 0.24);
+  color: rgb(var(--app-success-rgb));
+  background: rgb(var(--app-success-rgb) / 0.08);
 }
 
 .metric-attempted {
@@ -5701,7 +5728,7 @@ textarea:focus-visible {
 }
 
 .weekly-question-status.state-solved {
-  color: rgb(var(--app-signal-rgb));
+  color: rgb(var(--app-success-rgb));
 }
 
 .weekly-question-status.state-attempted {
@@ -6108,7 +6135,7 @@ textarea:focus-visible {
 }
 
 .toast-success .toast-icon {
-  color: rgb(var(--app-signal-rgb));
+  color: rgb(var(--app-success-rgb));
 }
 
 .toast-error .toast-icon {

@@ -24,7 +24,7 @@ At desktop width, persistent navigation leads to weeks, questions, the leaderboa
 
 ### System grammar
 
-- **Material:** graphite and charcoal surfaces with hairline dividers. A restrained mint signal marks progress and success; amber and red identify waiting or failed states. Color never carries state alone.
+- **Material:** deep navy surfaces with hairline blue-gray dividers in dark mode; warm white and clean white surfaces in light mode. IoT Lab royal blue (`#2460DA`) marks primary actions, focus, and selection, with cyan for secondary information. Green marks solved/healthy states, amber warnings, and red failures. Color never carries state alone.
 - **Typography:** Inter for UI copy; IBM Plex Mono for code, question IDs, and measurements. Keep prose readable and reserve monospace for actual code or data.
 - **Topology:** stable regions tile the desktop surface. Route changes replace region contents without hiding the editor when it remains relevant.
 - **Controls:** explicit verbs (Run, Submit, Open question). The primary action gets one signal accent; dangerous actions remain visually isolated.
