@@ -33,6 +33,7 @@ const languages: { value: ProgrammingLanguage; label: string }[] = [
   { value: "java", label: "Java" },
   { value: "javascript", label: "JavaScript (Node.js)" },
 ];
+const emptyWeeks: Week[] = [];
 
 const roleTone: Record<UserRole, "quiet" | "signal" | "warning"> = {
   guest: "quiet",
@@ -114,11 +115,8 @@ export function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const compilerQuery = useCompilerAvailability();
   const weeksQuery = useCompetitionWeeks();
-  const weekPages = weeksQuery.data?.pages;
-  const currentWeek = useMemo(
-    () => selectFeaturedWeek(weekPages?.flatMap((page) => page.weeks) ?? []),
-    [weekPages],
-  );
+  const weeks = weeksQuery.data ?? emptyWeeks;
+  const currentWeek = useMemo(() => selectFeaturedWeek(weeks), [weeks]);
 
   const connectivityQuery = useQuery({
     queryKey: ["firebase-connectivity", user?.uid],

@@ -1,18 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
-import { useState } from "react";
+import { CalendarClock, CalendarDays, ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { PageHeading } from "../../components/PageHeading";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { getLeaderboard } from "../../firebase/leaderboard";
-import type { LeaderboardStanding, UserRole } from "../../types/models";
+import type { FirestoreDate, LeaderboardStanding, UserRole } from "../../types/models";
 import { useCompetitionWeeks, weeklyQuestionKeys } from "../questions/useWeeklyQuestions";
 import { getWeekLifecycle } from "../questions/weekSelection.js";
 import { filterLeaderboardStandings, selectLeaderboardWeek } from "./ranking.js";
 
 type RoleFilter = "all" | "member" | "guest";
+
+function useCompetitionClock(): number {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return now;
+}
 
 const roleLabel: Record<UserRole, string> = {
   guest: "Guest",
@@ -28,6 +39,14 @@ function formatDuration(milliseconds: number): string {
   if (hours > 0) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
   if (minutes > 0) return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
   return `${seconds}s`;
+}
+
+function formatDateTime(value: FirestoreDate): string {
+  const date = value instanceof Date ? value : value.toDate();
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
 }
 
 function displayName(entry: LeaderboardStanding): string {
@@ -106,18 +125,19 @@ function ParticipantRow({
 export function LeaderboardPage() {
   const { user } = useAuth();
   const weeksQuery = useCompetitionWeeks();
-  const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? [];
-  const now = new Date();
+  const weeks = weeksQuery.data ?? [];
+  const now = new Date(useCompetitionClock());
   const [weekId, setWeekId] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const selectedWeek = selectLeaderboardWeek(weeks, weekId, now);
+  const lifecycle = selectedWeek ? getWeekLifecycle(selectedWeek, now) : null;
   const leaderboard = useQuery({
     queryKey: weeklyQuestionKeys.leaderboard(
       selectedWeek?.id ?? "none",
       selectedWeek?.penaltyMinutes ?? 0,
     ),
     queryFn: () => getLeaderboard(selectedWeek!.id, selectedWeek!.penaltyMinutes),
-    enabled: Boolean(selectedWeek),
+    enabled: Boolean(selectedWeek && lifecycle !== "upcoming"),
     staleTime: 60_000,
     gcTime: 10 * 60_000,
   });
@@ -129,7 +149,6 @@ export function LeaderboardPage() {
     guest: standings.filter((entry) => entry.role === "guest").length,
   };
   const visibleStandings = filterLeaderboardStandings(standings, roleFilter);
-  const lifecycle = selectedWeek ? getWeekLifecycle(selectedWeek, now) : null;
 
   return (
     <div className="page-content leaderboard-page">
@@ -138,17 +157,7 @@ export function LeaderboardPage() {
         description="Weekly standings derived from saved attempts, with solve time and retry penalty shown together."
         actions={
           <>
-            {weeksQuery.hasNextPage && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={weeksQuery.isFetchingNextPage}
-                onClick={() => void weeksQuery.fetchNextPage()}
-              >
-                {weeksQuery.isFetchingNextPage ? "Loading archive…" : "Load older weeks"}
-              </Button>
-            )}
-            {selectedWeek && (
+            {selectedWeek && lifecycle !== "upcoming" && (
               <Button
                 variant="secondary"
                 size="sm"
@@ -217,12 +226,22 @@ export function LeaderboardPage() {
             </div>
           </section>
 
-          {leaderboard.isError && (
+          {lifecycle === "upcoming" && (
+            <div className="week-not-active-warning" role="status">
+              <CalendarClock size={16} aria-hidden="true" />
+              <span>
+                This week isn&apos;t active yet, so no standings data is available. It opens on{" "}
+                {formatDateTime(selectedWeek.startsAt)}.
+              </span>
+            </div>
+          )}
+
+          {lifecycle !== "upcoming" && leaderboard.isError && (
             <ErrorState error={leaderboard.error} retry={() => void leaderboard.refetch()} />
           )}
-          {leaderboard.isPending && <LeaderboardSkeleton />}
+          {lifecycle !== "upcoming" && leaderboard.isPending && <LeaderboardSkeleton />}
 
-          {leaderboard.isSuccess && standings.length === 0 && (
+          {lifecycle !== "upcoming" && leaderboard.isSuccess && standings.length === 0 && (
             <EmptyState
               icon={<Trophy size={20} />}
               title="Standings are ready for attempts"
@@ -230,15 +249,18 @@ export function LeaderboardPage() {
             />
           )}
 
-          {leaderboard.isSuccess && standings.length > 0 && visibleStandings.length === 0 && (
-            <EmptyState
-              icon={<Trophy size={20} />}
-              title={`No ${roleFilter === "member" ? "members" : "guests"} in this week yet`}
-              description="Choose another role filter to see the participants who have started a question."
-            />
-          )}
+          {lifecycle !== "upcoming" &&
+            leaderboard.isSuccess &&
+            standings.length > 0 &&
+            visibleStandings.length === 0 && (
+              <EmptyState
+                icon={<Trophy size={20} />}
+                title={`No ${roleFilter === "member" ? "members" : "guests"} in this week yet`}
+                description="Choose another role filter to see the participants who have started a question."
+              />
+            )}
 
-          {visibleStandings.length > 0 && (
+          {lifecycle !== "upcoming" && visibleStandings.length > 0 && (
             <section className="leaderboard-panel" aria-label={`${selectedWeek.title} standings`}>
               <div className="leaderboard-panel-heading">
                 <div>

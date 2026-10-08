@@ -1,5 +1,4 @@
-import { getDoc, getDocs, limit, orderBy, query, startAfter, where } from "firebase/firestore";
-import type { QueryDocumentSnapshot } from "firebase/firestore";
+import { getDoc, getDocs, orderBy, query, where } from "firebase/firestore";
 import type { Question, TestCase, Week } from "../types/models";
 import {
   judgeTestsCollection,
@@ -9,12 +8,8 @@ import {
   weeksCollection,
 } from "./collections";
 
-const competitionWeekPageSize = 52;
-
-export interface CompetitionWeeksPage {
-  weeks: Week[];
-  cursor: QueryDocumentSnapshot<Week> | null;
-  hasMore: boolean;
+function timestampMillis(value: Week["startsAt"]): number {
+  return value instanceof Date ? value.getTime() : value.toMillis();
 }
 
 export async function listPublishedWeeks(): Promise<Week[]> {
@@ -22,28 +17,28 @@ export async function listPublishedWeeks(): Promise<Week[]> {
     query(
       weeksCollection(),
       where("status", "in", ["published", "scheduled", "active", "completed"]),
-      orderBy("number", "desc"),
     ),
   );
-  return result.docs.map((snapshot) => snapshot.data());
+  return result.docs
+    .map((snapshot) => snapshot.data())
+    .sort((left, right) => right.number - left.number || left.id.localeCompare(right.id));
 }
 
-export async function listCompetitionWeeks(
-  cursor: QueryDocumentSnapshot<Week> | null = null,
-): Promise<CompetitionWeeksPage> {
-  let weeksQuery = query(
-    weeksCollection(),
-    where("status", "in", ["published", "scheduled", "active", "completed", "archived"]),
-    orderBy("startsAt", "desc"),
+export async function listCompetitionWeeks(): Promise<Week[]> {
+  // Fetch the small week catalog using only a single-field filter. Keeping ordering
+  // client-side avoids requiring a composite index for status + startsAt.
+  const result = await getDocs(
+    query(
+      weeksCollection(),
+      where("status", "in", ["published", "scheduled", "active", "completed", "archived"]),
+    ),
   );
-  if (cursor) weeksQuery = query(weeksQuery, startAfter(cursor));
-  const result = await getDocs(query(weeksQuery, limit(competitionWeekPageSize)));
-  const lastDocument = result.docs.at(-1) ?? null;
-  return {
-    weeks: result.docs.map((snapshot) => snapshot.data()),
-    cursor: lastDocument,
-    hasMore: result.docs.length === competitionWeekPageSize,
-  };
+  const weeks = result.docs.map((snapshot) => snapshot.data());
+  weeks.sort((left, right) => {
+    const startsAtDifference = timestampMillis(right.startsAt) - timestampMillis(left.startsAt);
+    return startsAtDifference || right.number - left.number || left.id.localeCompare(right.id);
+  });
+  return weeks;
 }
 
 export async function getAccessibleWeek(weekId: string): Promise<Week | null> {

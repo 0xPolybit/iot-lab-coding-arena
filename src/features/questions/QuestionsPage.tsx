@@ -158,14 +158,20 @@ export function QuestionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const now = useCompetitionClock();
   const weeksQuery = useCompetitionWeeks();
-  const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? emptyWeeks;
+  const weeks = weeksQuery.data ?? emptyWeeks;
   const featuredWeek = useMemo(() => selectFeaturedWeek(weeks, new Date(now)), [weeks, now]);
   const requestedWeekId = searchParams.get("week");
   const selectedWeek = weeks.find((week) => week.id === requestedWeekId) ?? featuredWeek ?? null;
   const lifecycle = selectedWeek ? getWeekLifecycle(selectedWeek, new Date(now)) : null;
-  const weekQuestions = useWeekQuestions(selectedWeek?.id);
-  const weekAttempts = useMyWeekAttempts(user?.uid, selectedWeek?.id);
-  const leaderboardEntry = useMyWeekRank(user?.uid, selectedWeek?.id, selectedWeek?.penaltyMinutes);
+  const weekIsUpcoming = lifecycle === "upcoming";
+  const weekQuestions = useWeekQuestions(selectedWeek?.id, !weekIsUpcoming);
+  const weekAttempts = useMyWeekAttempts(user?.uid, selectedWeek?.id, !weekIsUpcoming);
+  const leaderboardEntry = useMyWeekRank(
+    user?.uid,
+    selectedWeek?.id,
+    selectedWeek?.penaltyMinutes,
+    !weekIsUpcoming,
+  );
   const questions = weekQuestions.data ?? emptyQuestions;
   const attempts = weekAttempts.data ?? emptyAttempts;
 
@@ -191,7 +197,7 @@ export function QuestionsPage() {
 
   async function refresh() {
     await weeksQuery.refetch();
-    if (selectedWeek) {
+    if (selectedWeek && !weekIsUpcoming) {
       await Promise.all([
         weekQuestions.refetch(),
         weekAttempts.refetch(),
@@ -228,17 +234,6 @@ export function QuestionsPage() {
                 </select>
                 <ChevronDown size={14} aria-hidden="true" />
               </label>
-            )}
-            {weeksQuery.hasNextPage && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={weeksQuery.isFetchingNextPage}
-                onClick={() => void weeksQuery.fetchNextPage()}
-              >
-                <ChevronDown size={14} />
-                {weeksQuery.isFetchingNextPage ? "Loading archive…" : "Load older weeks"}
-              </Button>
             )}
             <Button variant="secondary" size="sm" onClick={() => void refresh()}>
               <RefreshCw size={14} /> Refresh
@@ -301,7 +296,9 @@ export function QuestionsPage() {
                 </span>
                 <span>
                   <strong>
-                    {weekAttempts.isPending || weekAttempts.isError ? "—" : solvedCount}
+                    {weekIsUpcoming || weekAttempts.isPending || weekAttempts.isError
+                      ? "—"
+                      : solvedCount}
                   </strong>
                   <small>Solved</small>
                 </span>
@@ -312,7 +309,9 @@ export function QuestionsPage() {
                 </span>
                 <span>
                   <strong>
-                    {weekAttempts.isPending || weekAttempts.isError ? "—" : attemptedCount}
+                    {weekIsUpcoming || weekAttempts.isPending || weekAttempts.isError
+                      ? "—"
+                      : attemptedCount}
                   </strong>
                   <small>Attempted</small>
                 </span>
@@ -322,7 +321,9 @@ export function QuestionsPage() {
                   <CircleDot size={15} />
                 </span>
                 <span>
-                  <strong>{weekQuestions.isPending ? "—" : questions.length}</strong>
+                  <strong>
+                    {weekIsUpcoming || weekQuestions.isPending ? "—" : questions.length}
+                  </strong>
                   <small>Questions</small>
                 </span>
               </div>
@@ -332,7 +333,9 @@ export function QuestionsPage() {
                 </span>
                 <span>
                   <strong>
-                    {leaderboardEntry.isPending ? "—" : (leaderboardEntry.data?.rank ?? "—")}
+                    {weekIsUpcoming || leaderboardEntry.isPending
+                      ? "—"
+                      : (leaderboardEntry.data?.rank ?? "—")}
                   </strong>
                   <small>Current rank</small>
                 </span>
@@ -340,21 +343,29 @@ export function QuestionsPage() {
             </div>
           </section>
 
-          {weekAttempts.isError && (
+          {weekIsUpcoming ? (
+            <div className="week-not-active-warning" role="status">
+              <CalendarClock size={16} aria-hidden="true" />
+              <span>
+                This week isn&apos;t active yet, so no challenge data is available. It opens on{" "}
+                {formatDateTime(selectedWeek.startsAt)}.
+              </span>
+            </div>
+          ) : weekAttempts.isError ? (
             <div className="weekly-inline-error" role="status">
               Progress could not be loaded. Questions are still available.
               <button type="button" onClick={() => void weekAttempts.refetch()}>
                 Retry
               </button>
             </div>
-          )}
+          ) : null}
           {leaderboardEntry.isError && (
             <div className="weekly-inline-note" role="status">
               Current rank could not be loaded. Your challenge progress is unaffected.
             </div>
           )}
 
-          {weekQuestions.isPending ? (
+          {weekIsUpcoming ? null : weekQuestions.isPending ? (
             <div className="weekly-questions-loading" role="status">
               <span className="context-signal" /> Loading questions for {selectedWeek.company}…
             </div>

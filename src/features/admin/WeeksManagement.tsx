@@ -120,7 +120,7 @@ export function WeeksManagement() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["admin-weeks"] }),
       queryClient.invalidateQueries({ queryKey: ["weeks"] }),
-      queryClient.invalidateQueries({ queryKey: ["competition-weeks"] }),
+      queryClient.invalidateQueries({ queryKey: ["competition-weeks-catalog"] }),
     ]);
   };
   const createMutation = useMutation({

@@ -12,6 +12,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   BookOpenText,
+  CalendarClock,
   Check,
   ChevronDown,
   CircleAlert,
@@ -51,7 +52,7 @@ import {
   useWeekQuestions,
   weeklyQuestionKeys,
 } from "../questions/useWeeklyQuestions";
-import { selectFeaturedWeek } from "../questions/weekSelection.js";
+import { getWeekLifecycle, selectFeaturedWeek } from "../questions/weekSelection.js";
 import { starterCode } from "./starterCode";
 import { ExecutionPanel } from "./ExecutionPanel";
 import type { ProgrammingLanguage, Question, Week } from "../../types/models";
@@ -155,7 +156,7 @@ export function WeeklyWorkspace() {
   const { preferences: editorPreferences, updatePreferences: updateEditorPreferences } =
     useEditorPreferences();
   const weeksQuery = useCompetitionWeeks();
-  const weeks = weeksQuery.data?.pages.flatMap((page) => page.weeks) ?? emptyWeeks;
+  const weeks = weeksQuery.data ?? emptyWeeks;
   const requestedWeekId = routeWeekId ?? searchParams.get("weekId");
   const accessibleWeekQuery = useAccessibleWeek(
     requestedWeekId ?? undefined,
@@ -167,8 +168,10 @@ export function WeeklyWorkspace() {
     }
     return selectFeaturedWeek(weeks, new Date());
   }, [accessibleWeekQuery.data, weeks, requestedWeekId]);
-  const questionsQuery = useWeekQuestions(activeWeek?.id);
-  const questions = questionsQuery.data ?? emptyQuestions;
+  const weekLifecycle = activeWeek ? getWeekLifecycle(activeWeek, new Date(timerNow)) : null;
+  const weekIsUpcoming = weekLifecycle === "upcoming";
+  const questionsQuery = useWeekQuestions(activeWeek?.id, !weekIsUpcoming);
+  const questions = weekIsUpcoming ? emptyQuestions : (questionsQuery.data ?? emptyQuestions);
   const requestedQuestionId = routeQuestionId ?? searchParams.get("questionId");
   const activeQuestion = routeQuestionId
     ? (questions.find((question) => question.id === routeQuestionId) ?? null)
@@ -284,7 +287,7 @@ export function WeeklyWorkspace() {
   }, [activeWeek?.id, activeQuestion?.id, user?.uid]);
 
   useEffect(() => {
-    if (!attemptUserId || !attemptWeekId || !attemptQuestionId) return;
+    if (weekIsUpcoming || !attemptUserId || !attemptWeekId || !attemptQuestionId) return;
     let disposed = false;
     setTimerStartedAt(null);
     setActiveAttemptId(null);
@@ -312,7 +315,7 @@ export function WeeklyWorkspace() {
     return () => {
       disposed = true;
     };
-  }, [attemptQuestionId, attemptWeekId, attemptUserId, language]);
+  }, [attemptQuestionId, attemptWeekId, attemptUserId, language, weekIsUpcoming]);
 
   useEffect(() => {
     saveDefaultLanguage(language);
@@ -536,7 +539,8 @@ export function WeeklyWorkspace() {
     saveDefaultLanguage(nextLanguage);
   }
 
-  const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
+  const queryError =
+    weeksQuery.error ?? (weekIsUpcoming ? null : questionsQuery.error) ?? accessibleWeekQuery.error;
 
   return (
     <div className="workspace-page">
@@ -599,6 +603,23 @@ export function WeeklyWorkspace() {
           <span className="context-signal" /> Loading this challenge week…
         </div>
       )}
+      {activeWeek && weekIsUpcoming && (
+        <div className="week-not-active-warning" role="status">
+          <CalendarClock size={16} aria-hidden="true" />
+          <span>
+            This week isn&apos;t active yet, so no challenge data is available. It opens on{" "}
+            {new Intl.DateTimeFormat("en-IN", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }).format(
+              activeWeek.startsAt instanceof Date
+                ? activeWeek.startsAt
+                : activeWeek.startsAt.toDate(),
+            )}
+            .
+          </span>
+        </div>
+      )}
       {weeksQuery.isSuccess && weeks.length === 0 && (
         <div className="workspace-empty-wrap">
           <EmptyState
@@ -613,7 +634,7 @@ export function WeeklyWorkspace() {
           />
         </div>
       )}
-      {activeWeek && questionsQuery.isPending && (
+      {activeWeek && !weekIsUpcoming && questionsQuery.isPending && (
         <div className="workspace-loading">
           <span className="context-signal" /> Loading this week’s questions…
         </div>
@@ -658,7 +679,7 @@ export function WeeklyWorkspace() {
           />
         </div>
       )}
-      {activeQuestion && activeWeek && (
+      {activeQuestion && activeWeek && !weekIsUpcoming && (
         <div
           className="editor-workspace"
           style={

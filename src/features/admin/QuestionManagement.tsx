@@ -29,6 +29,7 @@ import type {
   TestCase,
   Week,
 } from "../../types/models";
+import { starterCode } from "../../lib/starterCode";
 import { MarkdownEditor } from "./MarkdownEditor";
 
 const languageOptions: { value: ProgrammingLanguage; label: string }[] = [
@@ -66,6 +67,17 @@ function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
+function starterCodeWithDefaults(
+  existing: Partial<Record<ProgrammingLanguage, string>> = {},
+): Partial<Record<ProgrammingLanguage, string>> {
+  return Object.fromEntries(
+    languageOptions.map(({ value }) => [
+      value,
+      existing[value]?.trim() ? existing[value] : starterCode(value),
+    ]),
+  ) as Partial<Record<ProgrammingLanguage, string>>;
+}
+
 function draftFrom(question: Question | null): QuestionDraft {
   return {
     title: question?.title ?? "",
@@ -77,7 +89,7 @@ function draftFrom(question: Question | null): QuestionDraft {
     outputFormat: question?.outputFormat ?? "",
     constraints: question?.constraints.join("\n") ?? "",
     examples: question?.examples.map((example) => ({ ...example })) ?? [],
-    starterCode: { ...(question?.starterCode ?? {}) },
+    starterCode: starterCodeWithDefaults(question?.starterCode),
     allowedLanguages: [...(question?.allowedLanguages ?? ["python"])],
     order: String(question?.order ?? 1),
     points: String(question?.points ?? 100),
@@ -221,7 +233,7 @@ export function QuestionManagement() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["admin-questions", weekId] }),
       queryClient.invalidateQueries({ queryKey: ["questions"] }),
-      queryClient.invalidateQueries({ queryKey: ["competition-weeks"] }),
+      queryClient.invalidateQueries({ queryKey: ["competition-weeks-catalog"] }),
       queryClient.invalidateQueries({ queryKey: ["weeks"] }),
     ]);
   };
@@ -545,6 +557,9 @@ function QuestionEditor({
 
   function toggleLanguage(language: ProgrammingLanguage) {
     const selected = draft.allowedLanguages.includes(language);
+    if (!selected && !draft.starterCode[language]?.trim()) {
+      update("starterCode", { ...draft.starterCode, [language]: starterCode(language) });
+    }
     update(
       "allowedLanguages",
       selected

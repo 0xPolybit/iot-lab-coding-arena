@@ -5803,6 +5803,25 @@ textarea:focus-visible {
   padding: 0;
 }
 
+.week-not-active-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 12px;
+  border: 1px solid rgb(var(--app-amber-rgb) / 0.25);
+  border-radius: 7px;
+  padding: 11px 13px;
+  color: rgb(var(--app-amber-rgb));
+  background: rgb(var(--app-amber-rgb) / 0.07);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.week-not-active-warning svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
 .weekly-questions-loading {
   display: flex;
   min-height: 88px;
