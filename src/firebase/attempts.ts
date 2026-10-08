@@ -13,6 +13,7 @@ import type { Attempt, FirestoreDate, ProgrammingLanguage } from "../types/model
 import { attemptsCollection } from "./collections";
 import { auth, db } from "./client";
 import { estimateServerClockOffset } from "../features/editor/timerClock.js";
+import { withFirestoreTimeout } from "../lib/async";
 
 export interface AttemptClockSync {
   attempt: Attempt;
@@ -38,39 +39,53 @@ export async function getOrCreateAttempt(input: {
   assertCurrentUser(input.uid);
   const attemptId = deterministicAttemptId(input.uid, input.weekId, input.questionId);
   const attemptRef = doc(attemptsCollection(), attemptId);
+  const transactionStartedAt = Date.now();
 
-  await runTransaction(db, async (transaction) => {
-    const snapshot = await transaction.get(attemptRef);
-    if (snapshot.exists()) {
-      const attempt = snapshot.data();
-      if (
-        attempt.uid !== input.uid ||
-        attempt.weekId !== input.weekId ||
-        attempt.questionId !== input.questionId
-      ) {
-        throw new Error("The stored attempt identity does not match this question.");
-      }
-      return;
-    }
+  const openingAttempt = async () => {
+    const created = await withFirestoreTimeout(
+      runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(attemptRef);
+        if (snapshot.exists()) {
+          const attempt = snapshot.data();
+          if (
+            attempt.uid !== input.uid ||
+            attempt.weekId !== input.weekId ||
+            attempt.questionId !== input.questionId
+          ) {
+            throw new Error("The stored attempt identity does not match this question.");
+          }
+          return false;
+        }
 
-    transaction.set(attemptRef, {
-      id: attemptId,
-      uid: input.uid,
-      weekId: input.weekId,
-      questionId: input.questionId,
-      startedAt: serverTimestamp(),
-      solvedAt: null,
-      failedSubmissions: 0,
-      score: 0,
-      scoreAt: null,
-      status: "in_progress",
-      language: input.language,
-      lastHeartbeatAt: serverTimestamp(),
-      lastSubmissionId: null,
-    });
-  });
+        transaction.set(attemptRef, {
+          id: attemptId,
+          uid: input.uid,
+          weekId: input.weekId,
+          questionId: input.questionId,
+          startedAt: serverTimestamp(),
+          solvedAt: null,
+          failedSubmissions: 0,
+          score: 0,
+          scoreAt: null,
+          status: "in_progress",
+          language: input.language,
+          lastHeartbeatAt: serverTimestamp(),
+          lastSubmissionId: null,
+        });
+        return true;
+      }),
+      "Starting the question timer",
+    );
+    const transactionAcknowledgedAt = Date.now();
 
-  return synchronizeAttemptClock(attemptId);
+    // A new attempt already received a server heartbeat in its atomic create.
+    // Read it once instead of immediately writing a second heartbeat.
+    return created
+      ? readAttemptClock(attemptId, transactionStartedAt, transactionAcknowledgedAt)
+      : synchronizeAttemptClock(attemptId);
+  };
+
+  return withFirestoreTimeout(openingAttempt(), "Opening this question", 30_000);
 }
 
 /**
@@ -81,9 +96,25 @@ export async function getOrCreateAttempt(input: {
 export async function synchronizeAttemptClock(attemptId: string): Promise<AttemptClockSync> {
   const attemptRef = doc(attemptsCollection(), attemptId);
   const requestStartedAt = Date.now();
-  await updateDoc(attemptRef, { lastHeartbeatAt: serverTimestamp() });
+  await withFirestoreTimeout(
+    updateDoc(attemptRef, { lastHeartbeatAt: serverTimestamp() }),
+    "Synchronizing the question timer",
+  );
   const writeAcknowledgedAt = Date.now();
-  const snapshot = await getDocFromServer(attemptRef);
+  return readAttemptClock(attemptId, requestStartedAt, writeAcknowledgedAt);
+}
+
+async function readAttemptClock(
+  attemptId: string,
+  requestStartedAt = Date.now(),
+  timestampAcknowledgedAt?: number,
+): Promise<AttemptClockSync> {
+  const attemptRef = doc(attemptsCollection(), attemptId);
+  const snapshot = await withFirestoreTimeout(
+    getDocFromServer(attemptRef),
+    "Loading the question timer",
+  );
+  const responseReceivedAt = timestampAcknowledgedAt ?? Date.now();
   if (!snapshot.exists()) throw new Error("The competition attempt could not be loaded.");
 
   const attempt = snapshot.data();
@@ -95,7 +126,7 @@ export async function synchronizeAttemptClock(attemptId: string): Promise<Attemp
     serverOffsetMs: estimateServerClockOffset(
       firestoreDateToMillis(attempt.lastHeartbeatAt),
       requestStartedAt,
-      writeAcknowledgedAt,
+      responseReceivedAt,
     ),
   };
 }
