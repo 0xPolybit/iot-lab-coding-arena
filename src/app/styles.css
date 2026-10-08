@@ -858,7 +858,7 @@ textarea:focus-visible {
   place-items: center;
   margin-bottom: 24px;
   border: 1px solid var(--ui-edge-30463d);
-  border-radius: 9px;
+  border-radius: 8px;
 }
 
 .signin-panel h2 {
@@ -6539,6 +6539,88 @@ textarea:focus-visible {
   min-height: 0;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+
+.attempt-warning-backdrop {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgb(var(--app-background-rgb) / 78%);
+  backdrop-filter: blur(5px);
+}
+
+.attempt-warning-dialog {
+  display: grid;
+  width: min(470px, 100%);
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 14px;
+  border: 1px solid var(--ui-edge-415149);
+  border-radius: 9px;
+  padding: 22px;
+  color: rgb(var(--app-copy-rgb));
+  background: var(--ui-bg-151b20);
+  box-shadow: 0 24px 80px rgb(var(--app-background-rgb) / 45%);
+}
+
+.attempt-warning-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgb(var(--app-amber-rgb) / 26%);
+  border-radius: 8px;
+  color: rgb(var(--app-amber-rgb));
+  background: rgb(var(--app-amber-rgb) / 8%);
+}
+
+.attempt-warning-icon.is-error {
+  border-color: rgb(var(--app-danger-rgb) / 26%);
+  color: rgb(var(--app-danger-rgb));
+  background: rgb(var(--app-danger-rgb) / 8%);
+}
+
+.attempt-warning-copy h2 {
+  margin: 1px 0 7px;
+  color: var(--ui-fg-e5edee);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.attempt-warning-copy p {
+  margin: 0;
+  color: rgb(var(--app-muted-rgb));
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.attempt-warning-copy p + p {
+  margin-top: 8px;
+}
+
+.attempt-warning-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 520px) {
+  .attempt-warning-dialog {
+    gap: 11px;
+    padding: 17px;
+  }
+
+  .attempt-warning-actions {
+    flex-direction: column-reverse;
+  }
+
+  .attempt-warning-actions .button {
+    width: 100%;
+  }
 }
 
 @media (max-width: 720px) {

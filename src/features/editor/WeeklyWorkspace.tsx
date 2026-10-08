@@ -67,6 +67,11 @@ const CodeEditor = lazy(() =>
 
 type ExecutionResult =
   { kind: "run"; value: RunResponse } | { kind: "judge"; value: JudgeResponse } | null;
+type AttemptLaunchStatus = "confirmation" | "starting" | "ready" | "error";
+type AttemptLaunch = {
+  key: string;
+  status: AttemptLaunchStatus;
+};
 
 const emptyWeeks: Week[] = [];
 const emptyQuestions: Question[] = [];
@@ -136,6 +141,8 @@ export function WeeklyWorkspace() {
   >("starter");
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null);
+  const [attemptLaunch, setAttemptLaunch] = useState<AttemptLaunch | null>(null);
+  const [attemptLaunchError, setAttemptLaunchError] = useState<string | null>(null);
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
   const [stdin, setStdin] = useState("");
   const [selectedSample, setSelectedSample] = useState<number | null>(0);
@@ -151,6 +158,7 @@ export function WeeklyWorkspace() {
   const [timerNow, setTimerNow] = useState(Date.now());
   const problemPanelRef = useRef<HTMLElement>(null);
   const editorColumnRef = useRef<HTMLElement>(null);
+  const attemptCancelButtonRef = useRef<HTMLButtonElement>(null);
   const problemResizeRef = useRef(false);
   const executionResizeRef = useRef<{ pointerY: number; height: number } | null>(null);
   const { preferences: editorPreferences, updatePreferences: updateEditorPreferences } =
@@ -179,6 +187,15 @@ export function WeeklyWorkspace() {
   const attemptUserId = user?.uid ?? null;
   const attemptWeekId = activeQuestion?.weekId ?? null;
   const attemptQuestionId = activeQuestion?.id ?? null;
+  const attemptKey =
+    attemptUserId && attemptWeekId && attemptQuestionId
+      ? `${attemptUserId}~${attemptWeekId}~${attemptQuestionId}`
+      : null;
+  const currentAttemptLaunch = attemptLaunch?.key === attemptKey ? attemptLaunch : null;
+  const attemptLaunchStatus = attemptKey ? (currentAttemptLaunch?.status ?? "confirmation") : null;
+  const attemptReady = attemptLaunchStatus === "ready";
+  const attemptDialogVisible =
+    Boolean(activeQuestion && activeWeek && !weekIsUpcoming && attemptKey) && !attemptReady;
   const compilerQuery = useCompilerAvailability();
   const selectedCompiler = compilerQuery.data?.find((item) => item.language === language);
   const draftKey =
@@ -284,38 +301,18 @@ export function WeeklyWorkspace() {
     setActiveAttemptId(null);
     setTimerStartedAt(null);
     setServerClockOffsetMs(0);
-  }, [activeWeek?.id, activeQuestion?.id, user?.uid]);
+    setAttemptLaunchError(null);
+    if (weekIsUpcoming || !attemptKey) {
+      setAttemptLaunch(null);
+      return;
+    }
+    setAttemptLaunch({ key: attemptKey, status: "confirmation" });
+  }, [attemptKey, weekIsUpcoming]);
 
   useEffect(() => {
-    if (weekIsUpcoming || !attemptUserId || !attemptWeekId || !attemptQuestionId) return;
-    let disposed = false;
-    setTimerStartedAt(null);
-    setActiveAttemptId(null);
-    getOrCreateAttempt({
-      uid: attemptUserId,
-      weekId: attemptWeekId,
-      questionId: attemptQuestionId,
-      language,
-    })
-      .then(({ attempt, serverOffsetMs }) => {
-        if (disposed) return;
-        setActiveAttemptId(attempt.id);
-        setTimerStartedAt(firestoreDateToMillis(attempt.startedAt));
-        setServerClockOffsetMs(serverOffsetMs);
-        setTimerNow(Date.now());
-      })
-      .catch((error: unknown) => {
-        if (disposed) return;
-        setRunError(
-          error instanceof Error
-            ? `The competition timer could not be started: ${error.message}`
-            : "The competition timer could not be started.",
-        );
-      });
-    return () => {
-      disposed = true;
-    };
-  }, [attemptQuestionId, attemptWeekId, attemptUserId, language, weekIsUpcoming]);
+    if (!attemptDialogVisible) return;
+    attemptCancelButtonRef.current?.focus();
+  }, [attemptDialogVisible, attemptLaunchStatus]);
 
   useEffect(() => {
     saveDefaultLanguage(language);
@@ -421,6 +418,9 @@ export function WeeklyWorkspace() {
 
   const executeMutation = useMutation({
     mutationFn: async (mode: "run" | "judge") => {
+      if (!attemptReady) {
+        throw new Error("Confirm that you want to start this question before running code.");
+      }
       if (!isTauri()) throw new Error("Run and judging are available in the Tauri desktop app.");
       if (!activeQuestion) throw new Error("Choose a published question first.");
       if (mode === "run") {
@@ -520,6 +520,71 @@ export function WeeklyWorkspace() {
     if (activeWeek) params.set("weekId", activeWeek.id);
     params.set("questionId", questionId);
     setSearchParams(params);
+  }
+
+  function leaveQuestion() {
+    const weekId = activeWeek?.id ?? routeWeekId;
+    navigate(weekId ? `/questions?week=${encodeURIComponent(weekId)}` : "/questions", {
+      replace: true,
+    });
+  }
+
+  async function confirmQuestionOpen(retry = false) {
+    if (
+      !attemptKey ||
+      !attemptUserId ||
+      !attemptWeekId ||
+      !attemptQuestionId ||
+      (attemptLaunchStatus !== "confirmation" && !(retry && attemptLaunchStatus === "error"))
+    ) {
+      return;
+    }
+
+    setAttemptLaunchError(null);
+    setAttemptLaunch({ key: attemptKey, status: "starting" });
+    try {
+      const { attempt, serverOffsetMs } = await getOrCreateAttempt({
+        uid: attemptUserId,
+        weekId: attemptWeekId,
+        questionId: attemptQuestionId,
+        language,
+      });
+      setActiveAttemptId(attempt.id);
+      setTimerStartedAt(firestoreDateToMillis(attempt.startedAt));
+      setServerClockOffsetMs(serverOffsetMs);
+      setTimerNow(Date.now());
+      setAttemptLaunch({ key: attemptKey, status: "ready" });
+    } catch (error) {
+      setAttemptLaunchError(
+        error instanceof Error
+          ? `The timer could not be started: ${error.message}`
+          : "The timer could not be started.",
+      );
+      setAttemptLaunch({ key: attemptKey, status: "error" });
+    }
+  }
+
+  function handleAttemptDialogKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    event.stopPropagation();
+    if (event.key === "Escape" && attemptLaunchStatus !== "starting") {
+      event.preventDefault();
+      leaveQuestion();
+      return;
+    }
+    if (event.key !== "Tab") return;
+
+    const buttons =
+      event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])");
+    const first = buttons.item(0);
+    const last = buttons.item(buttons.length - 1);
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function chooseWeek(weekId: string) {
@@ -679,7 +744,7 @@ export function WeeklyWorkspace() {
           />
         </div>
       )}
-      {activeQuestion && activeWeek && !weekIsUpcoming && (
+      {activeQuestion && activeWeek && !weekIsUpcoming && attemptReady && (
         <div
           className="editor-workspace"
           style={
@@ -963,6 +1028,7 @@ export function WeeklyWorkspace() {
                   size="sm"
                   disabled={
                     executeMutation.isPending ||
+                    !attemptReady ||
                     !isTauri() ||
                     !selectedCompiler?.available ||
                     !draftLoaded
@@ -977,6 +1043,7 @@ export function WeeklyWorkspace() {
                   size="sm"
                   disabled={
                     executeMutation.isPending ||
+                    !attemptReady ||
                     !isTauri() ||
                     !selectedCompiler?.available ||
                     !draftLoaded ||
@@ -1045,12 +1112,17 @@ export function WeeklyWorkspace() {
                     onChange={updateSourceCode}
                     preferences={editorPreferences}
                     onRun={() => {
-                      if (!executeMutation.isPending && selectedCompiler?.available) {
+                      if (
+                        attemptReady &&
+                        !executeMutation.isPending &&
+                        selectedCompiler?.available
+                      ) {
                         executeMutation.mutate("run");
                       }
                     }}
                     onSubmit={() => {
                       if (
+                        attemptReady &&
                         !executeMutation.isPending &&
                         selectedCompiler?.available &&
                         activeQuestion.examples.length > 0
@@ -1149,6 +1221,68 @@ export function WeeklyWorkspace() {
                   <Check size={12} /> Judge accepted
                 </span>
               )}
+            </div>
+          </section>
+        </div>
+      )}
+      {attemptDialogVisible && (
+        <div className="attempt-warning-backdrop">
+          <section
+            className="attempt-warning-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-busy={attemptLaunchStatus === "starting"}
+            aria-labelledby="attempt-warning-title"
+            aria-describedby="attempt-warning-description"
+            onKeyDown={handleAttemptDialogKeyDown}
+          >
+            <div
+              className={`attempt-warning-icon${attemptLaunchStatus === "error" ? " is-error" : ""}`}
+              aria-hidden="true"
+            >
+              {attemptLaunchStatus === "error" ? <CircleAlert size={19} /> : <Clock3 size={19} />}
+            </div>
+            <div className="attempt-warning-copy">
+              <h2 id="attempt-warning-title">
+                {attemptLaunchStatus === "starting"
+                  ? "Starting your timer"
+                  : attemptLaunchStatus === "error"
+                    ? "Timer unavailable"
+                    : "Start this question?"}
+              </h2>
+              <p id="attempt-warning-description">
+                {attemptLaunchStatus === "starting"
+                  ? "Preparing your question workspace and syncing the timer."
+                  : attemptLaunchStatus === "error"
+                    ? (attemptLaunchError ?? "The question timer could not be started.")
+                    : "Opening this question starts your timer if you have not started it before. Once started, it continues running if you close the question or app. Elapsed time counts toward leaderboard scoring."}
+              </p>
+              {attemptLaunchStatus === "error" && (
+                <p>Please check your connection and try again.</p>
+              )}
+            </div>
+            <div className="attempt-warning-actions">
+              <Button
+                ref={attemptCancelButtonRef}
+                type="button"
+                variant="ghost"
+                disabled={attemptLaunchStatus === "starting"}
+                onClick={leaveQuestion}
+              >
+                Back to questions
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                disabled={attemptLaunchStatus === "starting"}
+                onClick={() => void confirmQuestionOpen(attemptLaunchStatus === "error")}
+              >
+                {attemptLaunchStatus === "starting"
+                  ? "Starting timer…"
+                  : attemptLaunchStatus === "error"
+                    ? "Try again"
+                    : "Start timer & open"}
+              </Button>
             </div>
           </section>
         </div>
