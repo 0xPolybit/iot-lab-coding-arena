@@ -61,6 +61,8 @@ export async function getOrCreateAttempt(input: {
       startedAt: serverTimestamp(),
       solvedAt: null,
       failedSubmissions: 0,
+      score: 0,
+      scoreAt: null,
       status: "in_progress",
       language: input.language,
       lastHeartbeatAt: serverTimestamp(),

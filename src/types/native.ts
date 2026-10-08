@@ -45,15 +45,23 @@ export interface RunResponse {
 }
 
 export interface JudgeRequest {
+  runId: string;
   language: ProgrammingLanguage;
   sourceCode: string;
-  testCases: Pick<TestCase, "input" | "expectedOutput">[];
+  testCases: Pick<TestCase, "input" | "expectedOutput" | "timeLimitMs">[];
   timeoutMs?: number;
   outputLimitBytes?: number;
 }
 
 export interface CaseResult {
   passed: boolean;
+  status:
+    | "ACCEPTED"
+    | "WRONG_ANSWER"
+    | "RUNTIME_ERROR"
+    | "TIME_LIMIT_EXCEEDED"
+    | "OUTPUT_LIMIT_EXCEEDED"
+    | "CANCELLED";
   stdout: string;
   stderr: string;
   durationMs: number;
@@ -66,7 +74,8 @@ export interface JudgeResponse {
     | "COMPILE_ERROR"
     | "RUNTIME_ERROR"
     | "TIME_LIMIT_EXCEEDED"
-    | "OUTPUT_LIMIT_EXCEEDED";
+    | "OUTPUT_LIMIT_EXCEEDED"
+    | "CANCELLED";
   passedCount: number;
   failedTests: number;
   totalCount: number;

@@ -94,8 +94,8 @@ Typed models and converters are in src/types/models.ts and src/firebase/converte
 | weeks/{weekId}                                            | Company, schedule, status, penalty, creator, and timestamps                                                           |
 | weeks/{weekId}/questions/{questionId}                     | Statement, constraints, embedded visible sample tests, starter code, languages, limits, points, and publication state |
 | weeks/{weekId}/questions/{questionId}/judgeTests/{testId} | Separate test input/output and optional time limit for local judging                                                  |
-| attempts/{uid~weekId~questionId}                          | Deterministic owner-scoped question timer and solve/progress metadata                                                 |
-| submissions/{submissionId}                                | Append-only local judge result and test counts, linked atomically to the attempt                                      |
+| attempts/{uid~weekId~questionId}                          | Deterministic owner-scoped timer, progress, best question score, and score timestamp                                  |
+| submissions/{submissionId}                                | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt                      |
 | leaderboards/{weekId}/entries/{uid}                       | Legacy snapshots retained for compatibility; current standings do not trust them                                      |
 | auditLogs/{logId}                                         | Append-only administrative actions and role changes                                                                   |
 | system/bootstrap                                          | Immutable record of the one-time initial admin setup                                                                  |
@@ -115,9 +115,11 @@ Compiler detection is diagnostic: it does not guarantee a compatible SDK or stan
 
 ## 13. Local judging
 
-Run executes visible sample or custom input. Submit retrieves judge tests, invokes Rust LocalJudge, compiles once, enforces per-test timeout/output caps, stops on the first failed case, normalizes line endings and trailing whitespace, and records an aggregate result. Test input/output is not rendered in the problem statement or result pane.
+Run compiles once and checks every public sample case against its expected output. Submit compiles once and checks the public samples plus all configured judge cases in one local judging pass, continuing through the cases so the result includes a complete pass ratio. The judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Test input/output is not rendered in the problem statement or result pane; hidden case output is not shown in results.
 
-This is **local judging**, not a trusted cloud judge. Judge data reaches the user’s computer and a determined user can inspect tests, modify the app, or manipulate locally reported outcomes. The leaderboard derives standings from attempts and client-reported results; it is progress feedback, not authoritative contest scoring. See [SECURITY.md](SECURITY.md).
+Each submission earns `floor(question points × passed cases / total cases)`; a user’s best score per question contributes to their weekly total. Equal total scores are ordered by elapsed time from opening each scored question to reaching that best score. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the local result is honest.
+
+This is **local judging**, not a trusted cloud judge. Judge data reaches the user’s computer and a determined user can inspect tests, modify the app, or manipulate locally reported outcomes. The leaderboard is progress feedback, not authoritative contest scoring. See [SECURITY.md](SECURITY.md).
 
 ## 14. Running development mode
 

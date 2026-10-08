@@ -1,7 +1,8 @@
 use crate::languages::ProgrammingLanguage;
-use crate::runner::{run_program_with_limits, CompiledProgram, ExecutionStatus};
+use crate::runner::{run_program_cancellable, CompiledProgram, ExecutionStatus};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 
 const MAX_JUDGE_OUTPUT_BYTES: usize = 1024 * 1024;
 
@@ -16,6 +17,7 @@ pub struct TestCaseInput {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JudgeRequest {
+    pub run_id: String,
     pub language: ProgrammingLanguage,
     pub source_code: String,
     pub test_cases: Vec<TestCaseInput>,
@@ -27,12 +29,13 @@ pub struct JudgeRequest {
 #[serde(rename_all = "camelCase")]
 pub struct CaseResult {
     pub passed: bool,
+    pub status: JudgeStatus,
     pub stdout: String,
     pub stderr: String,
     pub duration_ms: u64,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum JudgeStatus {
     Accepted,
@@ -41,6 +44,7 @@ pub enum JudgeStatus {
     RuntimeError,
     TimeLimitExceeded,
     OutputLimitExceeded,
+    Cancelled,
 }
 
 #[derive(Debug, Serialize)]
@@ -71,6 +75,7 @@ impl LocalJudge {
         }
     }
 
+    #[cfg(test)]
     pub fn judge(
         &self,
         language: ProgrammingLanguage,
@@ -78,15 +83,30 @@ impl LocalJudge {
         test_cases: &[TestCaseInput],
         workspace: &Path,
     ) -> JudgeResponse {
-        let program = match CompiledProgram::compile(language, source_code, workspace) {
+        self.judge_cancellable(language, source_code, test_cases, workspace, None)
+    }
+
+    pub fn judge_cancellable(
+        &self,
+        language: ProgrammingLanguage,
+        source_code: &str,
+        test_cases: &[TestCaseInput],
+        workspace: &Path,
+        cancellation: Option<&AtomicBool>,
+    ) -> JudgeResponse {
+        let program = match CompiledProgram::compile_cancellable(
+            language,
+            source_code,
+            workspace,
+            cancellation,
+        ) {
             Ok(program) => program,
             Err(error) => {
                 let status = match error.status {
                     ExecutionStatus::TimeLimitExceeded => JudgeStatus::TimeLimitExceeded,
                     ExecutionStatus::OutputLimitExceeded => JudgeStatus::OutputLimitExceeded,
-                    ExecutionStatus::RuntimeError | ExecutionStatus::Cancelled => {
-                        JudgeStatus::RuntimeError
-                    }
+                    ExecutionStatus::Cancelled => JudgeStatus::Cancelled,
+                    ExecutionStatus::RuntimeError => JudgeStatus::RuntimeError,
                     ExecutionStatus::Success
                     | ExecutionStatus::CompileError
                     | ExecutionStatus::CompilerNotFound => JudgeStatus::CompileError,
@@ -94,7 +114,11 @@ impl LocalJudge {
                 return JudgeResponse {
                     status,
                     passed_count: 0,
-                    failed_tests: 0,
+                    failed_tests: if status == JudgeStatus::CompileError {
+                        0
+                    } else {
+                        test_cases.len()
+                    },
                     total_count: test_cases.len(),
                     runtime_ms: 0,
                     compile_output: error.output(),
@@ -105,12 +129,14 @@ impl LocalJudge {
         };
 
         let mut results = Vec::with_capacity(test_cases.len());
-        let mut runtime_ms = 0;
+        let mut runtime_ms = 0_u64;
         let mut captured_output_bytes = 0_usize;
+        let mut overall_status = None;
+        let mut message = None;
 
         for test_case in test_cases {
             let remaining_output = MAX_JUDGE_OUTPUT_BYTES.saturating_sub(captured_output_bytes);
-            let result = run_program_with_limits(
+            let result = run_program_cancellable(
                 &program,
                 &test_case.input,
                 workspace,
@@ -119,63 +145,75 @@ impl LocalJudge {
                     .unwrap_or(self.timeout_ms)
                     .clamp(100, 10_000),
                 self.output_limit_bytes.min(remaining_output),
+                cancellation,
             );
-            runtime_ms += result.runtime_ms;
+            runtime_ms = runtime_ms.saturating_add(result.runtime_ms);
             let case_output_bytes = result.stdout.len().saturating_add(result.stderr.len());
             captured_output_bytes = captured_output_bytes.saturating_add(case_output_bytes);
-            let status = if case_output_bytes > remaining_output {
-                Some(JudgeStatus::OutputLimitExceeded)
+            let case_status = if case_output_bytes > remaining_output {
+                JudgeStatus::OutputLimitExceeded
             } else {
                 match result.status {
-                    ExecutionStatus::Success => None,
-                    ExecutionStatus::TimeLimitExceeded => Some(JudgeStatus::TimeLimitExceeded),
-                    ExecutionStatus::OutputLimitExceeded => Some(JudgeStatus::OutputLimitExceeded),
+                    ExecutionStatus::Success => {
+                        if normalize_output(&result.stdout)
+                            == normalize_output(&test_case.expected_output)
+                        {
+                            JudgeStatus::Accepted
+                        } else {
+                            JudgeStatus::WrongAnswer
+                        }
+                    }
+                    ExecutionStatus::TimeLimitExceeded => JudgeStatus::TimeLimitExceeded,
+                    ExecutionStatus::OutputLimitExceeded => JudgeStatus::OutputLimitExceeded,
+                    ExecutionStatus::Cancelled => JudgeStatus::Cancelled,
                     ExecutionStatus::CompileError
                     | ExecutionStatus::RuntimeError
-                    | ExecutionStatus::Cancelled
-                    | ExecutionStatus::CompilerNotFound => Some(JudgeStatus::RuntimeError),
+                    | ExecutionStatus::CompilerNotFound => JudgeStatus::RuntimeError,
                 }
             };
-            let passed = status.is_none()
-                && normalize_output(&result.stdout) == normalize_output(&test_case.expected_output);
-            let message = result.message;
+            let passed = case_status == JudgeStatus::Accepted;
+            if !passed
+                && overall_status.is_none_or(|status| {
+                    judge_status_priority(case_status) > judge_status_priority(status)
+                })
+            {
+                overall_status = Some(case_status);
+                message = result.message.clone();
+            }
+            let cancelled = case_status == JudgeStatus::Cancelled;
             results.push(CaseResult {
                 passed,
+                status: case_status,
                 stdout: result.stdout,
                 stderr: result.stderr,
                 duration_ms: result.runtime_ms,
             });
 
-            if let Some(status) = status {
-                return response(
-                    status,
-                    results,
-                    test_cases.len(),
-                    runtime_ms,
-                    program.compile_output().to_string(),
-                    message,
-                );
-            }
-            if !passed {
-                return response(
-                    JudgeStatus::WrongAnswer,
-                    results,
-                    test_cases.len(),
-                    runtime_ms,
-                    program.compile_output().to_string(),
-                    None,
-                );
+            if cancelled {
+                break;
             }
         }
 
         response(
-            JudgeStatus::Accepted,
+            overall_status.unwrap_or(JudgeStatus::Accepted),
             results,
             test_cases.len(),
             runtime_ms,
             program.compile_output().to_string(),
-            None,
+            message,
         )
+    }
+}
+
+fn judge_status_priority(status: JudgeStatus) -> u8 {
+    match status {
+        JudgeStatus::Accepted => 0,
+        JudgeStatus::WrongAnswer => 1,
+        JudgeStatus::RuntimeError => 2,
+        JudgeStatus::TimeLimitExceeded => 3,
+        JudgeStatus::OutputLimitExceeded => 4,
+        JudgeStatus::Cancelled => 5,
+        JudgeStatus::CompileError => 6,
     }
 }
 
@@ -256,7 +294,7 @@ mod tests {
     }
 
     #[test]
-    fn local_judge_stops_at_the_first_wrong_answer() {
+    fn local_judge_runs_every_test_after_a_wrong_answer() {
         if !language_available(ProgrammingLanguage::Python) {
             return;
         }
@@ -280,7 +318,8 @@ mod tests {
             workspace.path(),
         );
         assert!(matches!(result.status, JudgeStatus::WrongAnswer));
-        assert_eq!(result.cases.len(), 1);
+        assert_eq!(result.cases.len(), 2);
+        assert_eq!(result.passed_count, 1);
         assert_eq!(result.failed_tests, 1);
     }
 

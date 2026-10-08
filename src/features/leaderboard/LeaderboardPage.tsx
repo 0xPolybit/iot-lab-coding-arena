@@ -77,13 +77,13 @@ function ParticipantRow({
   isCurrentUser: boolean;
 }) {
   const topClass = rank <= 3 ? ` rank-top-${rank}` : "";
-  const solved = entry.solvedCount > 0;
+  const hasElapsed = entry.totalElapsedMs > 0 || entry.solvedCount > 0;
 
   return (
     <div
       className={`leaderboard-row${topClass}${isCurrentUser ? " current-user" : ""}`}
       role="row"
-      aria-label={`Rank ${rank}, ${displayName(entry)}, ${entry.solvedCount} solved`}
+      aria-label={`Rank ${rank}, ${displayName(entry)}, ${entry.score} points, ${entry.solvedCount} solved`}
     >
       <span className="leaderboard-rank-cell" role="cell">
         <span className="rank-number">{String(rank).padStart(2, "0")}</span>
@@ -108,15 +108,17 @@ function ParticipantRow({
       <span className="leaderboard-role-cell" role="cell">
         <RoleBadge role={entry.role} />
       </span>
+      <span className="leaderboard-score" role="cell">
+        {entry.score.toLocaleString("en-IN")}
+        <small>points</small>
+      </span>
       <span className="leaderboard-solved" role="cell">
         {entry.solvedCount}
         <small>{entry.solvedCount === 1 ? "question" : "questions"}</small>
       </span>
       <span className="leaderboard-time" role="cell">
-        {solved ? formatDuration(entry.totalPenaltyMs) : "—"}
-        <small>
-          {solved ? `solve time ${formatDuration(entry.totalSolveTimeMs)}` : "No accepted solves"}
-        </small>
+        {hasElapsed ? formatDuration(entry.totalElapsedMs) : "—"}
+        <small>time to best score</small>
       </span>
     </div>
   );
@@ -154,7 +156,7 @@ export function LeaderboardPage() {
     <div className="page-content leaderboard-page">
       <PageHeading
         title="Leaderboard"
-        description="Weekly standings derived from saved attempts, with solve time and retry penalty shown together."
+        description="Weekly points come from the share of cases passed. Equal scores are ranked by elapsed time to the best score."
         actions={
           <>
             {selectedWeek && lifecycle !== "upcoming" && (
@@ -276,8 +278,9 @@ export function LeaderboardPage() {
                   <span role="columnheader">Rank</span>
                   <span role="columnheader">Student</span>
                   <span role="columnheader">Role</span>
+                  <span role="columnheader">Score</span>
                   <span role="columnheader">Solved</span>
-                  <span role="columnheader">Penalty / solve time</span>
+                  <span role="columnheader">Elapsed time</span>
                 </div>
                 {visibleStandings.map((entry, index) => (
                   <ParticipantRow

@@ -67,17 +67,21 @@ pub async fn judge_submission(
     }
 
     let manager = Arc::clone(&manager);
+    let run_id = request.run_id.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        manager.with_execution_slot(|| {
+        manager.with_cancellation(&run_id, |cancellation| {
             let timeout_ms = request.timeout_ms.unwrap_or(2_000).clamp(100, 10_000);
             let output_limit_bytes = request.output_limit_bytes.unwrap_or(1024 * 1024);
             let workspace = TemporaryWorkspace::new()?;
-            Ok(LocalJudge::new(timeout_ms, output_limit_bytes).judge(
-                request.language,
-                &request.source_code,
-                &request.test_cases,
-                workspace.path(),
-            ))
+            Ok(
+                LocalJudge::new(timeout_ms, output_limit_bytes).judge_cancellable(
+                    request.language,
+                    &request.source_code,
+                    &request.test_cases,
+                    workspace.path(),
+                    Some(cancellation),
+                ),
+            )
         })?
     })
     .await

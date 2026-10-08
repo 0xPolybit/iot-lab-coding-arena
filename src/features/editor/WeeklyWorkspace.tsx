@@ -56,7 +56,7 @@ import { getWeekLifecycle, selectFeaturedWeek } from "../questions/weekSelection
 import { starterCode } from "./starterCode";
 import { ExecutionPanel } from "./ExecutionPanel";
 import type { ProgrammingLanguage, Question, Week } from "../../types/models";
-import type { JudgeResponse, RunResponse } from "../../types/native";
+import type { JudgeRequest, JudgeResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
 import { draftStorageKey, loadDraft, saveDraft } from "./workspaceStorage";
 import { elapsedCompetitionSeconds } from "./timerClock.js";
@@ -65,8 +65,13 @@ const CodeEditor = lazy(() =>
   import("./CodeEditor").then((module) => ({ default: module.CodeEditor })),
 );
 
-type ExecutionResult =
-  { kind: "run"; value: RunResponse } | { kind: "judge"; value: JudgeResponse } | null;
+type ExecutionMode = "run" | "submit";
+type ExecutionResult = {
+  kind: "judge";
+  scope: "samples" | "submission";
+  sampleCount: number;
+  value: JudgeResponse;
+} | null;
 type AttemptLaunchStatus = "confirmation" | "starting" | "ready" | "error";
 type AttemptLaunch = {
   key: string;
@@ -144,8 +149,6 @@ export function WeeklyWorkspace() {
   const [attemptLaunch, setAttemptLaunch] = useState<AttemptLaunch | null>(null);
   const [attemptLaunchError, setAttemptLaunchError] = useState<string | null>(null);
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
-  const [stdin, setStdin] = useState("");
-  const [selectedSample, setSelectedSample] = useState<number | null>(0);
   const [result, setResult] = useState<ExecutionResult>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
@@ -203,7 +206,6 @@ export function WeeklyWorkspace() {
       ? draftStorageKey(user.uid, activeQuestion.weekId, activeQuestion.id, language)
       : null;
   const starter = activeQuestion?.starterCode[language] ?? starterCode(language);
-  const firstSampleInput = activeQuestion?.examples[0]?.input;
   const draftLoaded = Boolean(draftKey && draft?.key === draftKey);
   const sourceCode = draftLoaded ? draft!.code : starter;
   const elapsedSeconds =
@@ -287,11 +289,6 @@ export function WeeklyWorkspace() {
   }, [language, activeQuestion?.id]);
 
   useEffect(() => {
-    setStdin(firstSampleInput ?? "");
-    setSelectedSample(firstSampleInput !== undefined ? 0 : null);
-  }, [activeQuestion?.id, firstSampleInput]);
-
-  useEffect(() => {
     if (activeQuestion && !activeQuestion.allowedLanguages.includes(language)) {
       setLanguage(activeQuestion.allowedLanguages[0] ?? "python");
     }
@@ -367,20 +364,6 @@ export function WeeklyWorkspace() {
     if (draftKey) setDraft({ key: draftKey, code, dirty: true });
   }
 
-  function chooseSample(index: number) {
-    const sample = activeQuestion?.examples[index];
-    if (!sample) return;
-    setSelectedSample(index);
-    setStdin(sample.input);
-    setRunError(null);
-  }
-
-  function changeStdin(value: string) {
-    setStdin(value);
-    const matchingIndex = activeQuestion?.examples.findIndex((sample) => sample.input === value);
-    setSelectedSample(matchingIndex !== undefined && matchingIndex >= 0 ? matchingIndex : null);
-  }
-
   function updateProblemWidth(clientX: number) {
     const bounds = problemPanelRef.current?.parentElement?.getBoundingClientRect();
     if (!bounds) return;
@@ -417,53 +400,63 @@ export function WeeklyWorkspace() {
   }
 
   const executeMutation = useMutation({
-    mutationFn: async (mode: "run" | "judge") => {
+    mutationFn: async (mode: ExecutionMode) => {
       if (!attemptReady) {
         throw new Error("Confirm that you want to start this question before running code.");
       }
       if (!isTauri()) throw new Error("Run and judging are available in the Tauri desktop app.");
       if (!activeQuestion) throw new Error("Choose a published question first.");
+      const sampleCases: JudgeRequest["testCases"] = activeQuestion.examples.map(
+        ({ input, expectedOutput, timeLimitMs }) => ({
+          input,
+          expectedOutput,
+          timeLimitMs: timeLimitMs ?? null,
+        }),
+      );
+      let testCases = sampleCases;
       if (mode === "run") {
-        const runId = crypto.randomUUID();
-        const selectedExample =
-          selectedSample === null ? undefined : activeQuestion.examples[selectedSample];
-        setActiveRunId(runId);
-        try {
-          return {
-            kind: "run" as const,
-            value: await invoke<RunResponse>("run_code", {
-              request: {
-                runId,
-                language,
-                sourceCode,
-                stdin,
-                timeoutMs: selectedExample?.timeLimitMs ?? activeQuestion.timeLimitMs,
-                outputLimitBytes: activeQuestion.outputLimitBytes,
-              },
-            }),
-          };
-        } finally {
-          setActiveRunId(null);
-        }
-      }
-      const judgeTests = await listJudgeTestsForQuestion(activeQuestion.weekId, activeQuestion.id);
-      if (judgeTests.length === 0) {
-        throw new Error("No judge tests are configured for this question yet.");
-      }
-      const response = await invoke<JudgeResponse>("judge_submission", {
-        request: {
-          language,
-          sourceCode,
-          testCases: judgeTests.map(({ input, expectedOutput, timeLimitMs }) => ({
+        if (sampleCases.length === 0) throw new Error("No sample cases are configured to run.");
+      } else {
+        const judgeTests = await listJudgeTestsForQuestion(
+          activeQuestion.weekId,
+          activeQuestion.id,
+        );
+        testCases = [
+          ...sampleCases,
+          ...judgeTests.map(({ input, expectedOutput, timeLimitMs }) => ({
             input,
             expectedOutput,
             timeLimitMs: timeLimitMs ?? null,
           })),
-          timeoutMs: activeQuestion.timeLimitMs,
-          outputLimitBytes: activeQuestion.outputLimitBytes,
-        },
-      });
-      if (user) {
+        ];
+        if (testCases.length === 0) {
+          throw new Error("No sample or judge tests are configured for this question yet.");
+        }
+      }
+      if (testCases.length > 50) {
+        throw new Error(
+          "This question has more than 50 total test cases; reduce the case count before running.",
+        );
+      }
+
+      const runId = crypto.randomUUID();
+      setActiveRunId(runId);
+      let response: JudgeResponse;
+      try {
+        response = await invoke<JudgeResponse>("judge_submission", {
+          request: {
+            runId,
+            language,
+            sourceCode,
+            testCases,
+            timeoutMs: activeQuestion.timeLimitMs,
+            outputLimitBytes: activeQuestion.outputLimitBytes,
+          },
+        });
+      } finally {
+        setActiveRunId(null);
+      }
+      if (mode === "submit" && user && response.status !== "CANCELLED") {
         try {
           const attemptId =
             activeAttemptId ??
@@ -484,6 +477,9 @@ export function WeeklyWorkspace() {
             language,
             status: response.status,
             runtimeMs: response.runtimeMs,
+            score: Math.floor(
+              (activeQuestion.points * response.passedCount) / Math.max(1, response.totalCount),
+            ),
             failedTests: response.failedTests,
             passedTests: response.passedCount,
             totalTests: response.totalCount,
@@ -499,7 +495,12 @@ export function WeeklyWorkspace() {
           );
         }
       }
-      return { kind: "judge" as const, value: response };
+      return {
+        kind: "judge" as const,
+        scope: mode === "run" ? ("samples" as const) : ("submission" as const),
+        sampleCount: sampleCases.length,
+        value: response,
+      };
     },
     onMutate: () => {
       setRunError(null);
@@ -861,14 +862,6 @@ export function WeeklyWorkspace() {
                     <div className="sample-card" key={`${index}-${testCase.input.slice(0, 16)}`}>
                       <div className="sample-card-header">
                         <span>Sample {String(index + 1).padStart(2, "0")}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            chooseSample(index);
-                          }}
-                        >
-                          Use input
-                        </button>
                       </div>
                       <pre>{testCase.input || "(empty input)"}</pre>
                       <div className="sample-output">
@@ -1031,7 +1024,8 @@ export function WeeklyWorkspace() {
                     !attemptReady ||
                     !isTauri() ||
                     !selectedCompiler?.available ||
-                    !draftLoaded
+                    !draftLoaded ||
+                    activeQuestion.examples.length === 0
                   }
                   onClick={() => executeMutation.mutate("run")}
                   title="Run (Ctrl/Cmd + Enter)"
@@ -1046,10 +1040,9 @@ export function WeeklyWorkspace() {
                     !attemptReady ||
                     !isTauri() ||
                     !selectedCompiler?.available ||
-                    !draftLoaded ||
-                    activeQuestion.examples.length === 0
+                    !draftLoaded
                   }
-                  onClick={() => executeMutation.mutate("judge")}
+                  onClick={() => executeMutation.mutate("submit")}
                   title="Submit (Ctrl/Cmd + Shift + Enter)"
                 >
                   <Send size={14} /> Submit
@@ -1124,10 +1117,9 @@ export function WeeklyWorkspace() {
                       if (
                         attemptReady &&
                         !executeMutation.isPending &&
-                        selectedCompiler?.available &&
-                        activeQuestion.examples.length > 0
+                        selectedCompiler?.available
                       ) {
-                        executeMutation.mutate("judge");
+                        executeMutation.mutate("submit");
                       }
                     }}
                   />
@@ -1166,9 +1158,8 @@ export function WeeklyWorkspace() {
             />
             <ExecutionPanel
               result={result}
-              stdin={stdin}
-              onStdinChange={changeStdin}
               running={executeMutation.isPending}
+              executionMode={executeMutation.isPending ? (executeMutation.variables ?? null) : null}
               onCancel={
                 activeRunId
                   ? () => {
@@ -1181,34 +1172,29 @@ export function WeeklyWorkspace() {
                   : undefined
               }
               samples={activeQuestion.examples}
-              selectedSample={selectedSample}
-              onSelectSample={chooseSample}
+              points={activeQuestion.points}
               error={runError}
             />
             <div className="editor-statusbar">
               <div className="execution-pipeline" aria-label="Compile, run, and judge">
                 <span className={executeMutation.isPending ? "pipeline-active" : ""}>Compile</span>
                 <ChevronDown size={11} className="pipeline-arrow" aria-hidden="true" />
-                <span
-                  className={
-                    result?.kind === "run" || result?.kind === "judge" ? "pipeline-active" : ""
-                  }
-                >
-                  Run
-                </span>
+                <span className={result?.kind === "judge" ? "pipeline-active" : ""}>Run</span>
                 <ChevronDown size={11} className="pipeline-arrow" aria-hidden="true" />
-                <span className={result?.kind === "judge" ? "pipeline-active" : ""}>Judge</span>
+                <span className={result?.scope === "submission" ? "pipeline-active" : ""}>
+                  Judge
+                </span>
               </div>
               <span className="execution-state-label" role="status" aria-live="polite">
                 <span className={`status-dot${executeMutation.isPending ? " is-running" : ""}`} />
                 {executeMutation.isPending
-                  ? executeMutation.variables === "judge"
-                    ? "Running judge tests"
-                    : "Running locally"
+                  ? executeMutation.variables === "submit"
+                    ? "Running all test cases"
+                    : "Running sample cases"
                   : result?.kind === "judge"
-                    ? `${result.value.passedCount}/${result.value.totalCount} judge tests checked`
+                    ? `${result.value.passedCount}/${result.value.totalCount} ${result.scope === "samples" ? "sample" : "total"} cases passed`
                     : runError
-                      ? "See compile output"
+                      ? "See test results"
                       : "Ready to run locally"}
               </span>
               <span title="Elapsed time on this question">
@@ -1216,7 +1202,7 @@ export function WeeklyWorkspace() {
               </span>
               <span>{Math.min(Math.max(activeQuestion.timeLimitMs, 100), 10_000)} ms limit</span>
               <span>{activeQuestion.outputLimitBytes.toLocaleString("en-IN")} byte output cap</span>
-              {result?.kind === "judge" && result.value.status === "ACCEPTED" && (
+              {result?.scope === "submission" && result.value.status === "ACCEPTED" && (
                 <span className="accepted-label">
                   <Check size={12} /> Judge accepted
                 </span>

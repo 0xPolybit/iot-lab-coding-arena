@@ -1,57 +1,59 @@
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, Clock3, Terminal } from "lucide-react";
+import { Check, CircleAlert, Clock3 } from "lucide-react";
 import type { QuestionExample } from "../../types/models";
-import type { JudgeResponse, RunResponse } from "../../types/native";
+import type { JudgeResponse } from "../../types/native";
 
-type ExecutionResult =
-  { kind: "run"; value: RunResponse } | { kind: "judge"; value: JudgeResponse } | null;
+type ExecutionResult = {
+  kind: "judge";
+  scope: "samples" | "submission";
+  sampleCount: number;
+  value: JudgeResponse;
+} | null;
 
-type ExecutionTab = "cases" | "results" | "console" | "compile";
+type ExecutionTab = "cases" | "results";
+
+function formatStatus(status: string): string {
+  return status.toLowerCase().replaceAll("_", " ");
+}
 
 export function ExecutionPanel({
   result,
-  stdin,
-  onStdinChange,
   running,
+  executionMode,
   onCancel,
   samples,
-  selectedSample,
-  onSelectSample,
+  points,
   error,
 }: {
   result: ExecutionResult;
-  stdin: string;
-  onStdinChange: (value: string) => void;
   running: boolean;
+  executionMode: "run" | "submit" | null;
   onCancel?: () => void;
   samples: QuestionExample[];
-  selectedSample: number | null;
-  onSelectSample: (index: number) => void;
+  points: number;
   error: string | null;
 }) {
   const [tab, setTab] = useState<ExecutionTab>("cases");
-  const runResult = result?.kind === "run" ? result.value : null;
-  const judgeResult = result?.kind === "judge" ? result.value : null;
-  const status = judgeResult?.status ?? runResult?.status;
-  const passed = status === "ACCEPTED" || status === "SUCCESS";
+  const judgeResult = result?.value ?? null;
+  const status = judgeResult?.status;
+  const passed = status === "ACCEPTED";
+  const score =
+    judgeResult && judgeResult.totalCount > 0
+      ? Math.floor((points * judgeResult.passedCount) / judgeResult.totalCount)
+      : 0;
 
   useEffect(() => {
-    if (judgeResult) setTab("results");
-    else if (runResult?.status === "COMPILE_ERROR") setTab("compile");
-    else if (runResult) setTab("console");
-    else if (error) setTab("compile");
-  }, [error, judgeResult, runResult]);
+    if (running || result || error) setTab("results");
+  }, [error, result, running]);
 
   const tabs: { id: ExecutionTab; label: string }[] = [
     { id: "cases", label: "Test Cases" },
     { id: "results", label: "Test Results" },
-    { id: "console", label: "Console" },
-    { id: "compile", label: "Compile Output" },
   ];
 
   return (
-    <section className="execution-panel" aria-label="Test cases and execution output">
-      <div className="execution-tabs" role="tablist" aria-label="Execution output">
+    <section className="execution-panel" aria-label="Test cases and results">
+      <div className="execution-tabs" role="tablist" aria-label="Test workspace">
         {tabs.map((item) => (
           <button
             type="button"
@@ -72,7 +74,8 @@ export function ExecutionPanel({
         <div className="execution-panel-tools">
           {running && (
             <span className="running-label" role="status">
-              <span className="context-signal" /> Running locally
+              <span className="context-signal" />
+              {executionMode === "run" ? "Running samples" : "Running all cases"}
             </span>
           )}
           {running && onCancel && (
@@ -82,12 +85,7 @@ export function ExecutionPanel({
           )}
           {judgeResult && (
             <span className="mono-small">
-              {judgeResult.passedCount}/{judgeResult.totalCount} passed
-            </span>
-          )}
-          {runResult && (
-            <span className="mono-small">
-              <Clock3 size={12} /> {runResult.runtimeMs} ms
+              <Clock3 size={12} /> {judgeResult.runtimeMs} ms
             </span>
           )}
         </div>
@@ -101,132 +99,95 @@ export function ExecutionPanel({
         aria-live="polite"
       >
         {tab === "cases" && (
-          <div className="test-cases-view">
-            <div className="test-case-list" aria-label="Published sample cases">
-              {samples.length === 0 ? (
-                <p className="output-placeholder">No public sample cases are configured.</p>
-              ) : (
-                samples.map((sample, index) => (
-                  <button
-                    className={`test-case-option${selectedSample === index ? " selected" : ""}`}
-                    type="button"
-                    key={`${index}-${sample.input.slice(0, 24)}`}
-                    aria-pressed={selectedSample === index}
-                    onClick={() => onSelectSample(index)}
-                  >
-                    <span>Sample {String(index + 1).padStart(2, "0")}</span>
-                    <code>{sample.input.trim() || "Empty input"}</code>
-                    <span className="test-case-check">
-                      {selectedSample === index ? "Selected" : "Use"}
-                    </span>
-                  </button>
-                ))
-              )}
-            </div>
-            <label className="test-input-editor" htmlFor="program-stdin">
-              <span>Input for Run</span>
-              <textarea
-                id="program-stdin"
-                value={stdin}
-                onChange={(event) => onStdinChange(event.target.value)}
-                placeholder="Choose a sample or enter custom input"
-                spellCheck={false}
-              />
-            </label>
+          <div className="test-case-list" aria-label="Published sample cases">
+            {samples.length === 0 ? (
+              <p className="output-placeholder">No public sample cases are configured.</p>
+            ) : (
+              samples.map((sample, index) => (
+                <article className="test-case-card" key={`sample-${index}`}>
+                  <h3>Sample {String(index + 1).padStart(2, "0")}</h3>
+                  <div className="test-case-io">
+                    <div>
+                      <span>Input</span>
+                      <pre>{sample.input || "(empty)"}</pre>
+                    </div>
+                    <div>
+                      <span>Expected output</span>
+                      <pre>{sample.expectedOutput || "(empty)"}</pre>
+                    </div>
+                  </div>
+                  {sample.explanation && <p>{sample.explanation}</p>}
+                </article>
+              ))
+            )}
           </div>
         )}
 
         {tab === "results" && (
           <div className="judge-results">
             {running ? (
-              <div className="output-pending">
-                <span className="context-signal" /> Running local judge tests…
+              <div className="output-pending" role="status">
+                <span className="context-signal" />
+                {executionMode === "run"
+                  ? "Compiling and checking every sample case…"
+                  : "Compiling and checking every test case…"}
               </div>
-            ) : judgeResult ? (
-              <>
-                <div
-                  className={`judge-summary${judgeResult.status === "ACCEPTED" ? " accepted" : " rejected"}`}
-                >
-                  {judgeResult.status === "ACCEPTED" ? (
-                    <Check size={15} />
-                  ) : (
-                    <CircleAlert size={15} />
-                  )}
-                  <strong>{judgeResult.status.replaceAll("_", " ")}</strong>
-                  <span>
-                    {judgeResult.passedCount} of {judgeResult.totalCount} judge checks passed
-                  </span>
-                </div>
-                {judgeResult.message && (
-                  <pre className="output-pre error-pre">{judgeResult.message}</pre>
-                )}
-              </>
-            ) : runResult ? (
-              <div className="output-placeholder">
-                Run completed with status {runResult.status.toLowerCase().replaceAll("_", " ")}.
-                Submit to compare against the configured judge tests.
-              </div>
-            ) : (
-              <div className="output-placeholder">Submit to see the aggregate judge result.</div>
-            )}
-          </div>
-        )}
-
-        {tab === "console" && (
-          <div className="console-output">
-            {running ? (
-              <div className="output-pending">
-                <span className="context-signal" /> Preparing the local run…
-              </div>
-            ) : result ? (
+            ) : error ? (
+              <pre className="output-pre error-pre">{error}</pre>
+            ) : judgeResult && result ? (
               <>
                 <div className={`judge-summary${passed ? " accepted" : " rejected"}`}>
                   {passed ? <Check size={15} /> : <CircleAlert size={15} />}
-                  <strong>{status?.toLowerCase().replaceAll("_", " ")}</strong>
-                  {runResult?.exitCode !== null && runResult?.exitCode !== undefined && (
-                    <span>exit {runResult.exitCode}</span>
-                  )}
+                  <strong>{formatStatus(judgeResult.status)}</strong>
+                  <span>
+                    {Math.floor(
+                      (judgeResult.passedCount / Math.max(1, judgeResult.totalCount)) * 100,
+                    )}
+                    % · {judgeResult.passedCount} of {judgeResult.totalCount} cases passed
+                  </span>
+                  <span>
+                    {score} / {points} points
+                  </span>
                 </div>
-                {runResult?.stdout && <pre className="output-pre">{runResult.stdout}</pre>}
-                {runResult?.message && (
-                  <pre className="output-pre error-pre">{runResult.message}</pre>
-                )}
-                {result.kind === "run" && result.value.stderr && (
-                  <pre className="output-pre error-pre">{result.value.stderr}</pre>
-                )}
-                {judgeResult?.compileOutput && (
+                {judgeResult.compileOutput && (
                   <pre className="output-pre error-pre">{judgeResult.compileOutput}</pre>
                 )}
-                {!runResult?.stdout && !runResult?.stderr && !judgeResult?.cases.length && (
-                  <div className="output-placeholder">
-                    <Terminal size={15} /> Program finished with no output.
-                  </div>
+                {judgeResult.message && (
+                  <pre className="output-pre error-pre">{judgeResult.message}</pre>
+                )}
+                {judgeResult.cases.map((testCase, index) => {
+                  const isSample = index < result.sampleCount;
+                  return (
+                    <article className="judge-case-result" key={`result-${index}`}>
+                      <div>
+                        <strong>
+                          {isSample
+                            ? `Sample ${index + 1}`
+                            : `Judge case ${index - result.sampleCount + 1}`}
+                        </strong>
+                        <span className={testCase.passed ? "case-pass" : "case-fail"}>
+                          {testCase.passed ? <Check size={12} /> : <CircleAlert size={12} />}
+                          {formatStatus(testCase.status)}
+                        </span>
+                        <small>{testCase.durationMs} ms</small>
+                      </div>
+                      {isSample && testCase.stdout && (
+                        <pre className="output-pre">{testCase.stdout}</pre>
+                      )}
+                      {isSample && testCase.stderr && (
+                        <pre className="output-pre error-pre">{testCase.stderr}</pre>
+                      )}
+                    </article>
+                  );
+                })}
+                {judgeResult.status === "CANCELLED" && (
+                  <p className="output-placeholder">Execution stopped before all cases finished.</p>
                 )}
               </>
             ) : (
               <div className="output-placeholder">
-                <Terminal size={15} /> Run your solution to inspect stdout and stderr.
+                Run to check all sample cases, or Submit to check samples and judge cases together.
               </div>
-            )}
-          </div>
-        )}
-
-        {tab === "compile" && (
-          <div className="compile-output">
-            {running ? (
-              <div className="output-pending">
-                <span className="context-signal" /> Compiling with the local toolchain…
-              </div>
-            ) : judgeResult?.compileOutput ? (
-              <pre className="output-pre error-pre">{judgeResult.compileOutput}</pre>
-            ) : runResult?.compileOutput ? (
-              <pre className="output-pre error-pre">{runResult.compileOutput}</pre>
-            ) : runResult?.message ? (
-              <pre className="output-pre error-pre">{runResult.message}</pre>
-            ) : error ? (
-              <pre className="output-pre error-pre">{error}</pre>
-            ) : (
-              <div className="output-placeholder">Compiler diagnostics will appear here.</div>
             )}
           </div>
         )}

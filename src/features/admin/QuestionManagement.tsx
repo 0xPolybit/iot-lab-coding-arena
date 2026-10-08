@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArrowDown, ArrowUp, Copy, FilePlus2, Plus, Save, Trash2 } from "lucide-react";
 import { useAuth } from "../../auth/useAuth";
@@ -506,6 +506,19 @@ function QuestionEditor({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [starterCodeLanguage, setStarterCodeLanguage] = useState<ProgrammingLanguage | null>(null);
+  const starterCodeDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = starterCodeDialogRef.current;
+    if (starterCodeLanguage && dialog && !dialog.open) dialog.showModal();
+  }, [starterCodeLanguage]);
+
+  function closeStarterCodeDialog() {
+    const dialog = starterCodeDialogRef.current;
+    if (dialog?.open) dialog.close();
+    setStarterCodeLanguage(null);
+  }
 
   function update<K extends keyof QuestionDraft>(key: K, value: QuestionDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -698,23 +711,45 @@ function QuestionEditor({
             ))}
           </div>
         </fieldset>
-        {draft.allowedLanguages.map((language) => (
-          <label className="admin-field-span" key={language}>
-            <span>
-              {languageOptions.find((option) => option.value === language)?.label} starter code
-            </span>
-            <textarea
-              className="admin-code-field"
-              rows={5}
-              value={draft.starterCode[language] ?? ""}
-              onChange={(event) =>
-                update("starterCode", { ...draft.starterCode, [language]: event.target.value })
-              }
-              spellCheck={false}
-              placeholder={`// Starter code for ${language}`}
-            />
-          </label>
-        ))}
+        <section
+          className="admin-field-span admin-starter-code-section"
+          aria-labelledby="starter-code-title"
+        >
+          <div className="admin-starter-code-heading">
+            <div>
+              <h4 id="starter-code-title">Starter code</h4>
+              <p>
+                Choose a language to edit the code students receive when they open this question.
+              </p>
+            </div>
+          </div>
+          <div className="admin-starter-code-list">
+            {draft.allowedLanguages.map((language) => {
+              const languageLabel =
+                languageOptions.find((option) => option.value === language)?.label ?? language;
+              const hasStarterCode = Boolean(draft.starterCode[language]?.trim());
+              return (
+                <div className="admin-starter-code-row" key={language}>
+                  <div>
+                    <strong>{languageLabel}</strong>
+                    <span>
+                      {hasStarterCode ? "Starter code configured" : "No starter code configured"}
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    aria-label={`Edit ${languageLabel} starter code`}
+                    onClick={() => setStarterCodeLanguage(language)}
+                  >
+                    Edit code
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
         <label>
           <span>Points</span>
           <input
@@ -907,6 +942,62 @@ function QuestionEditor({
           </Button>
         </div>
       </div>
+      {starterCodeLanguage && (
+        <dialog
+          ref={starterCodeDialogRef}
+          className="starter-code-dialog"
+          aria-labelledby="starter-code-dialog-title"
+          aria-describedby="starter-code-dialog-description"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeStarterCodeDialog();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeStarterCodeDialog();
+          }}
+        >
+          <div className="starter-code-dialog-heading">
+            <div>
+              <h2 id="starter-code-dialog-title">
+                {languageOptions.find((option) => option.value === starterCodeLanguage)?.label ??
+                  starterCodeLanguage}{" "}
+                starter code
+              </h2>
+              <p id="starter-code-dialog-description">
+                This code is loaded into the editor when a student selects this language.
+              </p>
+            </div>
+            <Button type="button" size="sm" variant="ghost" onClick={closeStarterCodeDialog}>
+              Close
+            </Button>
+          </div>
+          <label className="starter-code-dialog-label" htmlFor="starter-code-editor">
+            Code template
+          </label>
+          <textarea
+            id="starter-code-editor"
+            className="admin-code-field starter-code-dialog-editor"
+            value={draft.starterCode[starterCodeLanguage] ?? ""}
+            onChange={(event) =>
+              update("starterCode", {
+                ...draft.starterCode,
+                [starterCodeLanguage]: event.target.value,
+              })
+            }
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            autoFocus
+            placeholder={`Starter code for ${starterCodeLanguage}`}
+          />
+          <div className="starter-code-dialog-footer">
+            <span>Changes are included when you save the question.</span>
+            <Button type="button" size="sm" variant="primary" onClick={closeStarterCodeDialog}>
+              Done
+            </Button>
+          </div>
+        </dialog>
+      )}
     </form>
   );
 }

@@ -1484,7 +1484,7 @@ textarea:focus-visible {
 .leaderboard-row {
   display: grid;
   min-height: var(--density-leaderboard-row-height);
-  grid-template-columns: 66px minmax(180px, 1fr) 105px 95px minmax(155px, 190px);
+  grid-template-columns: 66px minmax(180px, 1fr) 105px 100px 85px minmax(135px, 160px);
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--ui-edge-253038);
@@ -1602,6 +1602,7 @@ textarea:focus-visible {
   font-size: 10px;
 }
 
+.leaderboard-score,
 .leaderboard-solved,
 .leaderboard-time {
   color: var(--ui-fg-c7d3d4);
@@ -1611,6 +1612,7 @@ textarea:focus-visible {
   text-align: right;
 }
 
+.leaderboard-score small,
 .leaderboard-solved small,
 .leaderboard-time small {
   display: block;
@@ -2355,21 +2357,6 @@ textarea:focus-visible {
   font-size: 9px;
 }
 
-.sample-card-header button {
-  border: 0;
-  padding: 3px 0;
-  color: var(--ui-fg-9de6c6);
-  background: transparent;
-  cursor: pointer;
-  font-size: 9px;
-}
-
-.sample-card-header button:hover {
-  color: var(--ui-fg-c1f3dd);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .sample-card pre {
   overflow: auto;
   max-height: 120px;
@@ -2579,11 +2566,10 @@ textarea:focus-visible {
   height: 5px;
 }
 
-.execution-output,
-.stdin-area {
+.execution-output {
   min-height: 0;
   flex: 1;
-  overflow: auto;
+  overflow: hidden;
   padding: 12px 14px;
 }
 
@@ -2707,31 +2693,6 @@ textarea:focus-visible {
   color: var(--ui-fg-ffaaaa);
   font-size: 10px;
   line-height: 1.6;
-}
-
-.stdin-area {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.stdin-area label {
-  color: var(--ui-fg-a1adb2);
-  font-size: 9px;
-}
-
-.stdin-area textarea {
-  min-height: 75px;
-  flex: 1;
-  resize: none;
-  border: 1px solid var(--ui-edge-344149);
-  border-radius: 5px;
-  padding: 9px;
-  color: var(--ui-fg-d2dfdf);
-  background: var(--ui-bg-151c21);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  line-height: 1.5;
 }
 
 .editor-statusbar {
@@ -3333,7 +3294,7 @@ textarea:focus-visible {
 
   .leaderboard-row {
     min-height: 58px;
-    grid-template-columns: 38px minmax(90px, 1fr) 50px minmax(91px, 112px);
+    grid-template-columns: 38px minmax(90px, 1fr) minmax(56px, 68px) 42px minmax(82px, 100px);
     gap: 6px;
     padding: 0 9px;
   }
@@ -3356,6 +3317,7 @@ textarea:focus-visible {
   }
 
   .leaderboard-user-copy small,
+  .leaderboard-score small,
   .leaderboard-solved small,
   .leaderboard-user .badge:not(.badge-signal) {
     display: none;
@@ -3370,7 +3332,7 @@ textarea:focus-visible {
   }
 
   .leaderboard-time small {
-    font-size: 8px;
+    display: none;
   }
 
   .leaderboard-user img,
@@ -3827,85 +3789,120 @@ textarea:focus-visible {
   padding: 9px 12px 12px;
 }
 
-.test-cases-view {
-  display: grid;
-  min-height: 100%;
-  grid-template-columns: minmax(190px, 0.8fr) minmax(220px, 1.2fr);
-  gap: 12px;
-}
-
 .test-case-list {
   display: flex;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
   flex-direction: column;
   gap: 5px;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
-.test-case-option {
-  display: grid;
-  min-height: 40px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  border: 1px solid transparent;
-  border-bottom-color: var(--ui-edge-263139);
-  padding: 6px 7px;
-  color: var(--ui-fg-a1adb2);
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  font-size: 9px;
+.test-case-card,
+.judge-case-result {
+  min-width: 0;
+  border: 1px solid var(--ui-edge-263139);
+  border-radius: 5px;
+  padding: 8px 9px;
+  background: var(--ui-bg-151c21);
 }
 
-.test-case-option:hover,
-.test-case-option.selected {
-  border-color: var(--ui-edge-33443d);
-  border-radius: 4px;
+.test-case-card h3 {
+  margin: 0 0 7px;
   color: var(--ui-fg-dce6e7);
-  background: rgb(var(--app-signal-rgb) / 5%);
+  font-size: 10px;
+  font-weight: 550;
 }
 
-.test-case-option code {
-  overflow: hidden;
+.test-case-io {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.test-case-io > div {
+  min-width: 0;
+}
+
+.test-case-io span {
   color: var(--ui-fg-98a7aa);
-  font-family: "IBM Plex Mono", monospace;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.test-case-check {
-  color: var(--ui-fg-9de6c6);
   font-size: 8px;
 }
 
-.test-input-editor {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--ui-fg-a1adb2);
+.test-case-io pre,
+.judge-case-result .output-pre {
+  max-height: 90px;
+  margin: 4px 0 0;
+  overflow: auto;
+  border: 1px solid var(--ui-edge-263139);
+  border-radius: 4px;
+  padding: 6px;
+  color: var(--ui-fg-d2dfdf);
+  background: var(--ui-bg-101317);
+  font-family: "IBM Plex Mono", monospace;
   font-size: 9px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.test-input-editor textarea {
-  min-height: 72px;
-  flex: 1;
-  resize: none;
-  border: 1px solid var(--ui-edge-344149);
-  border-radius: 4px;
-  padding: 8px;
-  color: var(--ui-fg-d2dfdf);
-  background: var(--ui-bg-151c21);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
+.test-case-card > p {
+  margin: 7px 0 0;
+  color: var(--ui-fg-9ba9ad);
+  font-size: 9px;
   line-height: 1.5;
 }
 
-.test-input-editor textarea:focus-visible,
+.judge-results {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  align-content: start;
+  gap: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.judge-case-result > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.judge-case-result strong {
+  color: var(--ui-fg-dce6e7);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.judge-case-result small {
+  margin-left: auto;
+  color: var(--ui-fg-849198);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+}
+
+.judge-case-result .case-pass,
+.judge-case-result .case-fail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  text-transform: capitalize;
+}
+
+.judge-case-result .case-pass {
+  color: var(--ui-fg-9de6c6);
+}
+
+.judge-case-result .case-fail {
+  color: var(--ui-fg-ffaaaa);
+}
+
 .editor-options select:focus-visible,
 .editor-options summary:focus-visible,
-.test-case-option:focus-visible,
 .execution-stop:focus-visible {
   outline: 2px solid var(--ui-edge-7ce0b7);
   outline-offset: 2px;
@@ -4239,6 +4236,166 @@ textarea:focus-visible {
   font-family: "IBM Plex Mono", monospace !important;
   font-size: 10px !important;
   tab-size: 2;
+}
+
+.admin-starter-code-section {
+  display: grid;
+  gap: 9px;
+}
+
+.admin-starter-code-heading h4 {
+  margin: 0;
+  color: var(--copy);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-starter-code-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.admin-starter-code-list {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-starter-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-raised);
+}
+
+.admin-starter-code-row > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.admin-starter-code-row strong {
+  overflow: hidden;
+  color: var(--copy);
+  font-size: 11px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-starter-code-row span {
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.starter-code-dialog {
+  width: min(820px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88dvh, 820px);
+  margin: auto;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--copy);
+  background: var(--surface-editor);
+  box-shadow: 0 24px 80px rgb(var(--app-background-rgb) / 50%);
+}
+
+.starter-code-dialog[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(180px, 1fr) auto;
+  gap: 10px;
+}
+
+.starter-code-dialog::backdrop {
+  background: rgb(var(--app-background-rgb) / 78%);
+  backdrop-filter: blur(5px);
+}
+
+.starter-code-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.starter-code-dialog-heading h2 {
+  margin: 0;
+  color: var(--copy);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.starter-code-dialog-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.starter-code-dialog-label {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.starter-code-dialog-editor {
+  width: 100%;
+  min-height: 220px;
+  height: min(54dvh, 520px);
+  max-height: 58dvh;
+  resize: vertical;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 12px;
+  color: var(--copy);
+  background: var(--surface-control);
+  font-size: 12px !important;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.starter-code-dialog-editor:focus-visible {
+  outline: 2px solid rgb(var(--app-signal-rgb) / 70%);
+  outline-offset: 2px;
+}
+
+.starter-code-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 3px;
+}
+
+.starter-code-dialog-footer > span {
+  color: var(--faint);
+  font-size: 9px;
+}
+
+@media (max-width: 520px) {
+  .starter-code-dialog {
+    width: calc(100vw - 20px);
+    max-height: 92dvh;
+    padding: 12px;
+  }
+
+  .starter-code-dialog-editor {
+    height: 48dvh;
+    min-height: 180px;
+  }
+
+  .starter-code-dialog-footer {
+    align-items: flex-end;
+  }
 }
 
 .markdown-editor {
@@ -4705,18 +4862,6 @@ textarea:focus-visible {
   .execution-panel-tools {
     gap: 6px;
     padding-right: 3px;
-  }
-
-  .test-cases-view {
-    grid-template-columns: 1fr;
-  }
-
-  .test-case-list {
-    max-height: 84px;
-  }
-
-  .test-input-editor textarea {
-    min-height: 58px;
   }
 }
 
@@ -6516,18 +6661,9 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
-.page-scroll-workspace .execution-output,
-.page-scroll-workspace .test-cases-view {
+.page-scroll-workspace .execution-output {
   min-height: 0;
   overflow: hidden;
-}
-
-.page-scroll-workspace .test-cases-view {
-  height: 100%;
-}
-
-.page-scroll-workspace .test-input-editor textarea {
-  min-height: 0;
 }
 
 .page-scroll-workspace .test-case-list {
@@ -6663,17 +6799,7 @@ textarea:focus-visible {
     max-height: 50%;
   }
 
-  .page-scroll-workspace .test-cases-view {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  }
-
   .page-scroll-workspace .test-case-list {
     max-height: none;
-  }
-
-  .page-scroll-workspace .test-input-editor textarea {
-    min-height: 0;
-    overflow: auto;
   }
 }

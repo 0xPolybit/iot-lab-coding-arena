@@ -338,7 +338,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'uid', 'weekId', 'questionId', 'startedAt', 'solvedAt', 'failedSubmissions',
-          'status', 'language', 'lastHeartbeatAt', 'lastSubmissionId'
+          'status', 'language', 'lastHeartbeatAt', 'lastSubmissionId', 'score', 'scoreAt'
         ])
         && data.uid is string
         && data.weekId is string
@@ -353,18 +353,28 @@ service cloud.firestore {
         && (!data.keys().hasAny(['lastHeartbeatAt']) || data.lastHeartbeatAt is timestamp)
         && (!data.keys().hasAny(['lastSubmissionId'])
           || data.lastSubmissionId == null
-          || data.lastSubmissionId is string);
+          || data.lastSubmissionId is string)
+        && (!data.keys().hasAny(['score', 'scoreAt'])
+          || (data.keys().hasAll(['score', 'scoreAt'])
+            && data.score is int
+            && data.score >= 0
+            && data.score <= 100000
+            && (data.scoreAt == null || data.scoreAt is timestamp)
+            && (data.score == 0 || data.scoreAt is timestamp)));
     }
 
     function validSubmission(data) {
+      let question = get(/databases/$(database)/documents/weeks/$(data.weekId)/questions/$(data.questionId));
       return data.keys().hasAll([
           'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status', 'runtimeMs',
-          'failedTests', 'passedTests', 'totalTests', 'submittedAt'
+          'failedTests', 'passedTests', 'totalTests', 'score', 'submittedAt'
         ])
         && data.keys().hasOnly([
           'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status', 'runtimeMs',
-          'failedTests', 'passedTests', 'totalTests', 'submittedAt'
+          'failedTests', 'passedTests', 'totalTests', 'score', 'submittedAt'
         ])
+        && exists(/databases/$(database)/documents/weeks/$(data.weekId)/questions/$(data.questionId))
+        && question.data.published == true
         && data.attemptId is string
         && data.uid is string
         && data.weekId is string
@@ -384,12 +394,17 @@ service cloud.firestore {
         && data.totalTests is int
         && data.totalTests > 0
         && data.totalTests <= 50
+        && data.score is int
+        && data.score >= 0
+        && data.score <= question.data.points
+        && data.score * data.totalTests <= question.data.points * data.passedTests
+        && (data.score + 1) * data.totalTests > question.data.points * data.passedTests
         && data.failedTests + data.passedTests <= data.totalTests
         && (data.status == 'ACCEPTED'
           ? data.failedTests == 0 && data.passedTests == data.totalTests
           : (data.status == 'COMPILE_ERROR'
-            ? data.failedTests == 0 && data.passedTests == 0
-            : data.failedTests > 0))
+            ? data.failedTests == 0 && data.passedTests == 0 && data.score == 0
+            : data.failedTests > 0 && data.failedTests + data.passedTests == data.totalTests))
         && data.submittedAt is timestamp;
     }
 
@@ -444,6 +459,12 @@ service cloud.firestore {
 
     function attemptUpdateIsAtomic(attemptId, data) {
       let submission = getAfter(submissionPath(data.lastSubmissionId)).data;
+      let previousScore = resource.data.keys().hasAny(['score']) ? resource.data.score : 0;
+      let previousScoreAt = resource.data.keys().hasAny(['scoreAt'])
+        ? resource.data.scoreAt : null;
+      let scoreImproved = submission.score > previousScore;
+      let scoreTimestampSet = scoreImproved
+        || (previousScoreAt == null && submission.status == 'ACCEPTED');
       return data.lastSubmissionId is string
         && existsAfter(submissionPath(data.lastSubmissionId))
         && submission.attemptId == attemptId
@@ -452,6 +473,8 @@ service cloud.firestore {
         && submission.questionId == data.questionId
         && submission.language == data.language
         && submission.submittedAt == request.time
+        && data.score == (scoreImproved ? submission.score : previousScore)
+        && data.scoreAt == (scoreTimestampSet ? request.time : previousScoreAt)
         && (
           (submission.status == 'ACCEPTED'
             && data.status == 'solved'
@@ -667,6 +690,7 @@ service cloud.firestore {
     match /attempts/{attemptId} {
       allow create: if isOwner(request.resource.data.uid)
         && validAttempt(request.resource.data)
+        && request.resource.data.keys().hasAll(['score', 'scoreAt'])
         && matchesAttemptId(attemptId, request.resource.data)
         && request.resource.data.status == 'in_progress'
         && request.resource.data.startedAt == request.time
@@ -674,6 +698,8 @@ service cloud.firestore {
         && request.resource.data.lastSubmissionId == null
         && request.resource.data.solvedAt == null
         && request.resource.data.failedSubmissions == 0
+        && request.resource.data.score == 0
+        && request.resource.data.scoreAt == null
         && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)).data.status
           in ['published', 'scheduled', 'active', 'completed', 'archived']
         && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)/questions/$(request.resource.data.questionId))
@@ -702,7 +728,8 @@ service cloud.firestore {
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastHeartbeatAt'])
             && request.resource.data.lastHeartbeatAt == request.time)
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                'solvedAt', 'failedSubmissions', 'status', 'language', 'lastSubmissionId'
+                'solvedAt', 'failedSubmissions', 'status', 'language', 'lastSubmissionId',
+                'score', 'scoreAt'
               ])
             && request.resource.data.lastHeartbeatAt == resource.data.lastHeartbeatAt
             && attemptUpdateIsAtomic(attemptId, request.resource.data))

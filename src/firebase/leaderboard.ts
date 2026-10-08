@@ -2,6 +2,7 @@ import { documentId, getDocs, limit, orderBy, query, startAfter, where } from "f
 import type { Attempt, LeaderboardStanding } from "../types/models";
 import type { QueryDocumentSnapshot } from "firebase/firestore";
 import { attemptsCollection, publicProfilesCollection } from "./collections";
+import { listQuestionsForWeek } from "./questions";
 import { rankLeaderboardAttempts } from "../features/leaderboard/ranking.js";
 
 const attemptPageSize = 500;
@@ -57,7 +58,23 @@ export async function getLeaderboard(
   weekId: string,
   penaltyMinutes: number,
 ): Promise<LeaderboardStanding[]> {
-  const attempts = await listWeekAttempts(weekId);
-  const profiles = await getPublicProfiles(attempts.map(({ uid }) => uid));
+  const storedAttempts = await listWeekAttempts(weekId);
+  const hasLegacySolvedAttempts = storedAttempts.some(
+    (attempt) => attempt.status === "solved" && attempt.score === undefined,
+  );
+  const [profiles, legacyQuestions] = await Promise.all([
+    getPublicProfiles(storedAttempts.map(({ uid }) => uid)),
+    hasLegacySolvedAttempts ? listQuestionsForWeek(weekId) : Promise.resolve([]),
+  ]);
+  const questionPoints = new Map(legacyQuestions.map((question) => [question.id, question.points]));
+  const attempts = storedAttempts.map((attempt) =>
+    attempt.status === "solved" && attempt.score === undefined
+      ? {
+          ...attempt,
+          score: questionPoints.get(attempt.questionId) ?? 0,
+          scoreAt: attempt.solvedAt,
+        }
+      : attempt,
+  );
   return rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinutes);
 }

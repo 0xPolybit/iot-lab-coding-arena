@@ -12,10 +12,11 @@ function toMillis(value) {
  * @param {import("../../types/models").Attempt[]} attempts
  * @param {Map<string, import("../../types/models").PublicProfile>} profiles
  * @param {string} weekId
- * @param {number} penaltyMinutes
+ * @param {number} penaltyMinutes Legacy parameter retained for callers; score ranking uses elapsed time only.
  * @returns {import("../../types/models").LeaderboardStanding[]}
  */
 export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinutes) {
+  void penaltyMinutes;
   /** @type {Map<string, Map<string, import("../../types/models").Attempt>>} */
   const attemptsByUser = new Map();
 
@@ -30,34 +31,43 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
     const current = questions.get(attempt.questionId);
     const attemptIsSolved = attempt.status === "solved" && attempt.solvedAt !== null;
     const currentIsSolved = current?.status === "solved" && current.solvedAt !== null;
-    if (!current || (attemptIsSolved && !currentIsSolved)) {
-      questions.set(attempt.questionId, attempt);
-    } else if (
-      attemptIsSolved &&
-      currentIsSolved &&
-      toMillis(attempt.solvedAt) < toMillis(current.solvedAt)
+    const attemptScore = Math.max(0, Math.floor(attempt.score ?? 0));
+    const currentScore = Math.max(0, Math.floor(current?.score ?? 0));
+    const attemptScoredAt = attempt.scoreAt ?? (attemptIsSolved ? attempt.solvedAt : null);
+    const currentScoredAt = current?.scoreAt ?? (currentIsSolved ? current.solvedAt : null);
+    const attemptElapsed = attemptScoredAt
+      ? Math.max(0, toMillis(attemptScoredAt) - toMillis(attempt.startedAt))
+      : Number.POSITIVE_INFINITY;
+    const currentElapsed = currentScoredAt
+      ? Math.max(0, toMillis(currentScoredAt) - toMillis(current.startedAt))
+      : Number.POSITIVE_INFINITY;
+    if (
+      !current ||
+      attemptScore > currentScore ||
+      (attemptScore === currentScore && attemptElapsed < currentElapsed) ||
+      (attemptScore === currentScore &&
+        attemptElapsed === currentElapsed &&
+        attemptIsSolved &&
+        !currentIsSolved)
     ) {
       questions.set(attempt.questionId, attempt);
     }
   }
 
-  const penaltyMs = Math.max(0, penaltyMinutes) * 60_000;
   const standings = [...attemptsByUser].map(([uid, questions]) => {
     const profile = profiles.get(uid);
     const solvedAttempts = [...questions.values()].filter(
       (attempt) => attempt.status === "solved" && attempt.solvedAt !== null,
     );
-    let totalSolveTimeMs = 0;
-    let totalPenaltyMs = 0;
-    let finalSolveAtMs = null;
+    let score = 0;
+    let totalElapsedMs = 0;
 
-    for (const attempt of solvedAttempts) {
+    for (const attempt of questions.values()) {
       const startedAtMs = toMillis(attempt.startedAt);
-      const solvedAtMs = toMillis(attempt.solvedAt);
-      const elapsedMs = Math.max(0, solvedAtMs - startedAtMs);
-      totalSolveTimeMs += elapsedMs;
-      totalPenaltyMs += elapsedMs + Math.max(0, attempt.failedSubmissions) * penaltyMs;
-      finalSolveAtMs = Math.max(finalSolveAtMs ?? solvedAtMs, solvedAtMs);
+      score += Math.max(0, Math.floor(attempt.score ?? 0));
+      const scoringTime =
+        attempt.scoreAt ?? (attempt.status === "solved" ? attempt.solvedAt : null);
+      if (scoringTime) totalElapsedMs += Math.max(0, toMillis(scoringTime) - startedAtMs);
     }
 
     return {
@@ -66,19 +76,15 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
       displayName: profile?.displayName || "KIIT student",
       photoURL: profile?.photoURL ?? null,
       role: profile?.role ?? null,
+      score,
       solvedCount: solvedAttempts.length,
-      totalPenaltyMs,
-      totalSolveTimeMs,
-      finalSolveAtMs,
+      totalElapsedMs,
     };
   });
 
   standings.sort((a, b) => {
-    if (a.solvedCount !== b.solvedCount) return b.solvedCount - a.solvedCount;
-    if (a.totalPenaltyMs !== b.totalPenaltyMs) return a.totalPenaltyMs - b.totalPenaltyMs;
-    const aFinalSolve = a.finalSolveAtMs ?? Number.POSITIVE_INFINITY;
-    const bFinalSolve = b.finalSolveAtMs ?? Number.POSITIVE_INFINITY;
-    if (aFinalSolve !== bFinalSolve) return aFinalSolve - bFinalSolve;
+    if (a.score !== b.score) return b.score - a.score;
+    if (a.totalElapsedMs !== b.totalElapsedMs) return a.totalElapsedMs - b.totalElapsedMs;
     const byName = a.displayName.localeCompare(b.displayName, "en", { sensitivity: "base" });
     return byName || a.uid.localeCompare(b.uid);
   });

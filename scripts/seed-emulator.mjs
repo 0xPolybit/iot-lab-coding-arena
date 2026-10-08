@@ -231,13 +231,17 @@ try {
     for (const spec of attemptSpecs) {
       const { uid, questionId, elapsed, failures } = spec;
       const attemptId = `${uid}~dev-week-4~${questionId}`;
+      const questionPoints = questions.find((question) => question.id === questionId)?.points ?? 0;
       const startedAt = new Date(now - 2 * 60 * 60 * 1000);
       const solvedAt = elapsed === null ? null : new Date(startedAt.getTime() + elapsed * 60_000);
       let lastSubmissionId = null;
+      let score = 0;
+      let scoreAt = null;
 
       for (let index = 0; index < failures; index++) {
         const submissionId = `seed-${uid}-${questionId}-wrong-${index + 1}`;
         const submittedAt = new Date(startedAt.getTime() + (index + 1) * 60_000);
+        const failureScore = Math.floor(questionPoints / 2);
         batch.set(firestore.doc(`submissions/${submissionId}`), {
           id: submissionId,
           attemptId,
@@ -250,8 +254,13 @@ try {
           failedTests: 1,
           passedTests: 1,
           totalTests: 2,
+          score: failureScore,
           submittedAt,
         });
+        if (failureScore > score) {
+          score = failureScore;
+          scoreAt = submittedAt;
+        }
         submissionCount += 1;
         lastSubmissionId = submissionId;
       }
@@ -270,8 +279,11 @@ try {
           failedTests: 0,
           passedTests: 2,
           totalTests: 2,
+          score: questionPoints,
           submittedAt: solvedAt,
         });
+        score = questionPoints;
+        scoreAt = solvedAt;
         submissionCount += 1;
         lastSubmissionId = submissionId;
       }
@@ -284,6 +296,8 @@ try {
         startedAt,
         solvedAt,
         failedSubmissions: failures,
+        score,
+        scoreAt,
         status: solvedAt ? "solved" : "in_progress",
         language: "python",
         lastHeartbeatAt: new Date(now - 30_000),

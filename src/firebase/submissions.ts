@@ -25,6 +25,7 @@ export interface LocalSubmissionInput {
   language: ProgrammingLanguage;
   status: JudgeSubmissionStatus;
   runtimeMs: number;
+  score: number;
   failedTests: number;
   passedTests: number;
   totalTests: number;
@@ -40,9 +41,13 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
   }
   if (
     input.totalTests < 1 ||
+    !Number.isInteger(input.score) ||
+    input.score < 0 ||
     input.failedTests < 0 ||
     input.passedTests < 0 ||
-    input.failedTests + input.passedTests > input.totalTests ||
+    (input.status === "COMPILE_ERROR"
+      ? input.failedTests !== 0 || input.passedTests !== 0 || input.score !== 0
+      : input.failedTests + input.passedTests !== input.totalTests) ||
     (input.status === "ACCEPTED" &&
       (input.failedTests !== 0 || input.passedTests !== input.totalTests)) ||
     (input.status !== "ACCEPTED" && input.status !== "COMPILE_ERROR" && input.failedTests === 0)
@@ -71,6 +76,11 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
     }
 
     const accepted = input.status === "ACCEPTED";
+    const currentScore = attempt.score ?? 0;
+    const scoreAt =
+      input.score > currentScore || (accepted && !attempt.scoreAt)
+        ? serverTimestamp()
+        : (attempt.scoreAt ?? null);
     const solvedAt = accepted ? (attempt.solvedAt ?? serverTimestamp()) : attempt.solvedAt;
     const nextStatus = attempt.status === "solved" || accepted ? "solved" : "in_progress";
 
@@ -83,6 +93,7 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
       language: input.language,
       status: input.status,
       runtimeMs: Math.max(0, Math.floor(input.runtimeMs)),
+      score: input.score,
       failedTests: input.failedTests,
       passedTests: input.passedTests,
       totalTests: input.totalTests,
@@ -92,6 +103,8 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
       status: nextStatus,
       solvedAt,
       failedSubmissions: attempt.failedSubmissions + (accepted ? 0 : 1),
+      score: Math.max(currentScore, input.score),
+      scoreAt,
       language: input.language,
       lastSubmissionId: submissionRef.id,
     });

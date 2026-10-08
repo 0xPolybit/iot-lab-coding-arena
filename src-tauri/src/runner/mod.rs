@@ -302,19 +302,11 @@ pub struct CompiledProgram {
 }
 
 impl CompiledProgram {
-    pub fn compile(
-        language: ProgrammingLanguage,
-        source_code: &str,
-        workspace: &Path,
-    ) -> Result<Self, CompileFailure> {
-        Self::compile_cancellable(language, source_code, workspace, None)
-    }
-
     pub fn compile_output(&self) -> &str {
         &self.compile_output
     }
 
-    fn compile_cancellable(
+    pub(crate) fn compile_cancellable(
         language: ProgrammingLanguage,
         source_code: &str,
         workspace: &Path,
@@ -480,6 +472,7 @@ impl RunManager {
             .unwrap_or(false)
     }
 
+    #[cfg(test)]
     pub fn with_execution_slot<T>(&self, operation: impl FnOnce() -> T) -> Result<T, String> {
         let mut random = [0_u8; 16];
         getrandom::fill(&mut random)
@@ -494,6 +487,17 @@ impl RunManager {
         let cancellation = Arc::new(AtomicBool::new(false));
         let _lease = self.register(&run_id, cancellation)?;
         Ok(operation())
+    }
+
+    pub fn with_cancellation<T>(
+        &self,
+        run_id: &str,
+        operation: impl FnOnce(&AtomicBool) -> T,
+    ) -> Result<T, String> {
+        validate_run_id(run_id)?;
+        let cancellation = Arc::new(AtomicBool::new(false));
+        let _lease = self.register(run_id, Arc::clone(&cancellation))?;
+        Ok(operation(&cancellation))
     }
 
     fn register<'a>(
@@ -611,6 +615,7 @@ fn run_code_cancellable(
     })
 }
 
+#[cfg(test)]
 pub fn run_program_with_limits(
     program: &CompiledProgram,
     input: &str,
@@ -628,7 +633,7 @@ pub fn run_program_with_limits(
     )
 }
 
-fn run_program_cancellable(
+pub(crate) fn run_program_cancellable(
     program: &CompiledProgram,
     input: &str,
     workspace: &Path,

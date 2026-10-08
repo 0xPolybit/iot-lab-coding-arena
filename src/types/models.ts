@@ -93,6 +93,10 @@ export interface Attempt {
   startedAt: FirestoreDate;
   solvedAt: FirestoreDate | null;
   failedSubmissions: number;
+  /** Best client-reported points awarded for this question, bounded by its point value in Rules. */
+  score?: number;
+  /** Server time when the best score was first reached; used for leaderboard elapsed-time ties. */
+  scoreAt?: FirestoreDate | null;
   status: AttemptStatus;
   language: ProgrammingLanguage;
   lastHeartbeatAt: FirestoreDate | null;
@@ -116,13 +120,13 @@ export interface Submission {
   language: ProgrammingLanguage;
   status: JudgeSubmissionStatus | "local";
   runtimeMs?: number;
+  score?: number;
   failedTests?: number;
   passedTests?: number;
   totalTests?: number;
   submittedAt?: FirestoreDate;
   /** Legacy fields from pre-judge-result submissions. */
   sourceCode?: string;
-  score?: number;
   passedCount?: number;
   totalCount?: number;
   createdAt?: FirestoreDate;
@@ -154,10 +158,9 @@ export interface LeaderboardStanding {
   displayName: string;
   photoURL: string | null;
   role: UserRole | null;
+  score: number;
   solvedCount: number;
-  totalPenaltyMs: number;
-  totalSolveTimeMs: number;
-  finalSolveAtMs: number | null;
+  totalElapsedMs: number;
   rank: number;
 }
 

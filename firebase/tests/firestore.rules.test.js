@@ -317,6 +317,8 @@ test("KIIT guests and members have identical challenge and attempt access", asyn
           startedAt: serverTimestamp(),
           solvedAt: null,
           failedSubmissions: 0,
+          score: 0,
+          scoreAt: null,
           status: "in_progress",
           language: "rust",
           lastHeartbeatAt: serverTimestamp(),
@@ -743,6 +745,8 @@ async function openAttempt(firestore, uid = "guest", weekId = "published", quest
         startedAt: serverTimestamp(),
         solvedAt: null,
         failedSubmissions: 0,
+        score: 0,
+        scoreAt: null,
         status: "in_progress",
         language: "python",
         lastHeartbeatAt: serverTimestamp(),
@@ -758,13 +762,20 @@ async function saveJudgedSubmission(firestore, attemptRef, status = "ACCEPTED") 
   const submissionRef = doc(collection(firestore, "submissions"));
   const accepted = status === "ACCEPTED";
   const totalTests = 2;
-  const passedTests = accepted ? totalTests : 0;
-  const failedTests = accepted || status === "COMPILE_ERROR" ? 0 : 1;
+  const passedTests = accepted ? totalTests : status === "WRONG_ANSWER" ? 1 : 0;
+  const failedTests = status === "COMPILE_ERROR" ? 0 : totalTests - passedTests;
+  const score = Math.floor((100 * passedTests) / totalTests);
+  const scoreAt =
+    score > (current.score ?? 0) || (accepted && !current.scoreAt)
+      ? serverTimestamp()
+      : (current.scoreAt ?? null);
   const batch = writeBatch(firestore);
   batch.update(attemptRef, {
     status: accepted ? "solved" : current.status,
     solvedAt: accepted ? (current.solvedAt ?? serverTimestamp()) : current.solvedAt,
     failedSubmissions: current.failedSubmissions + (accepted ? 0 : 1),
+    score: Math.max(current.score ?? 0, score),
+    scoreAt,
     language: "python",
     lastSubmissionId: submissionRef.id,
   });
@@ -779,6 +790,7 @@ async function saveJudgedSubmission(firestore, attemptRef, status = "ACCEPTED") 
     failedTests,
     passedTests,
     totalTests,
+    score,
     submittedAt: serverTimestamp(),
   });
   await batch.commit();
@@ -801,6 +813,8 @@ test("reopening a question reuses its deterministic attempt and original timer",
       startedAt: serverTimestamp(),
       solvedAt: null,
       failedSubmissions: 0,
+      score: 0,
+      scoreAt: null,
       status: "in_progress",
       language: "python",
       lastHeartbeatAt: serverTimestamp(),
@@ -855,6 +869,8 @@ test("a guest cannot create a second attempt under a non-deterministic ID", asyn
       startedAt: serverTimestamp(),
       solvedAt: null,
       failedSubmissions: 0,
+      score: 0,
+      scoreAt: null,
       status: "in_progress",
       language: "python",
       lastHeartbeatAt: serverTimestamp(),
@@ -868,7 +884,9 @@ test("a failed local judge submission is atomic and increments failedSubmissions
   const attemptRef = await openAttempt(firestore);
   const submissionRef = await saveJudgedSubmission(firestore, attemptRef, "WRONG_ANSWER");
   assert.equal((await getDoc(attemptRef)).data().failedSubmissions, 1);
+  assert.equal((await getDoc(attemptRef)).data().score, 50);
   assert.equal((await getDoc(submissionRef)).data().status, "WRONG_ANSWER");
+  assert.equal((await getDoc(submissionRef)).data().score, 50);
 });
 
 test("compile failures and timeouts are recorded with their local judge statuses", async () => {
@@ -889,6 +907,7 @@ test("accepted submissions can repeat without counting a solve twice", async () 
   const second = await saveJudgedSubmission(firestore, attemptRef, "ACCEPTED");
   const attempt = (await getDoc(attemptRef)).data();
   assert.equal(attempt.status, "solved");
+  assert.equal(attempt.score, 100);
   assert.equal(attempt.solvedAt.toMillis(), solvedAt);
   assert.equal(attempt.failedSubmissions, 0);
   assert.equal((await getDoc(first)).data().status, "ACCEPTED");
@@ -906,6 +925,8 @@ test("a solved timestamp cannot be overwritten or accrue failed submissions", as
     status: "solved",
     solvedAt: new Date(original.solvedAt.toMillis() + 60_000),
     failedSubmissions: original.failedSubmissions,
+    score: original.score,
+    scoreAt: original.scoreAt,
     language: original.language,
     lastSubmissionId: forgedSubmission.id,
   });
@@ -920,6 +941,7 @@ test("a solved timestamp cannot be overwritten or accrue failed submissions", as
     failedTests: 0,
     passedTests: 2,
     totalTests: 2,
+    score: 100,
     submittedAt: serverTimestamp(),
   });
   await assertFails(overwriteBatch.commit());

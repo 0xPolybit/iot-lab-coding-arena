@@ -9,12 +9,16 @@ import {
 const startedAt = new Date("2026-10-01T10:00:00.000Z");
 
 function attempt(uid, questionId, elapsedMinutes, failedSubmissions = 0, status = "solved") {
+  const solvedAt =
+    status === "solved" ? new Date(startedAt.getTime() + elapsedMinutes * 60_000) : null;
   return {
     uid,
     weekId: "week-1",
     questionId,
     startedAt,
-    solvedAt: status === "solved" ? new Date(startedAt.getTime() + elapsedMinutes * 60_000) : null,
+    solvedAt,
+    score: status === "solved" ? 100 : 0,
+    scoreAt: solvedAt,
     failedSubmissions,
     status,
     language: "python",
@@ -25,7 +29,7 @@ function profile(uid, displayName, role = "guest") {
   return { uid, displayName, photoURL: null, role, updatedAt: startedAt };
 }
 
-test("ranks solved count before penalty, then lower penalty before final solve time", () => {
+test("ranks total points first, then shorter elapsed time", () => {
   const attempts = [
     attempt("more-solved", "a", 1),
     attempt("more-solved", "b", 1),
@@ -51,10 +55,11 @@ test("ranks solved count before penalty, then lower penalty before final solve t
     ["more-solved", "early-final", "late-final", "low-penalty", "high-penalty"],
   );
   assert.equal(standings[0].solvedCount, 2);
-  assert.equal(standings[3].totalPenaltyMs, 8 * 60_000);
+  assert.equal(standings[0].score, 200);
+  assert.equal(standings[3].totalElapsedMs, 8 * 60_000);
 });
 
-test("equal solve counts and penalties use earlier final solve, then stable identity", () => {
+test("equal scores and elapsed times use stable identity ordering", () => {
   const attempts = [
     attempt("later", "a", 20),
     attempt("earlier-z", "a", 20),
