@@ -64,10 +64,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: IoT Lab Coding Arena ${{ github.ref_name }}
+          tagName: ${{ inputs.release_tag || github.ref_name }}
+          releaseName: IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }}
           releaseBody: |
-            IoT Lab Coding Arena ${{ github.ref_name }} desktop release.
+            IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }} desktop release.
 
             Fixes indefinite loading when opening the coding workspace and bounds Firestore request waits.
 
