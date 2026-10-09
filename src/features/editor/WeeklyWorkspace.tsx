@@ -57,6 +57,7 @@ import {
 } from "../questions/useWeeklyQuestions";
 import { getWeekLifecycle, selectFeaturedWeek } from "../questions/weekSelection.js";
 import { starterCode } from "./starterCode";
+import { validateLocalJudgeCases } from "../../lib/judgeLimits";
 import { ExecutionPanel } from "./ExecutionPanel";
 import type { ProgrammingLanguage, Question, Week } from "../../types/models";
 import type { JudgeRequest, JudgeResponse } from "../../types/native";
@@ -549,11 +550,8 @@ export function WeeklyWorkspace() {
           throw new Error("No sample or judge tests are configured for this question yet.");
         }
       }
-      if (testCases.length > 50) {
-        throw new Error(
-          "This question has more than 50 total test cases; reduce the case count before running.",
-        );
-      }
+      const caseLimitErrors = validateLocalJudgeCases(testCases);
+      if (caseLimitErrors.length) throw new Error(caseLimitErrors[0]);
 
       const runId = crypto.randomUUID();
       setActiveRunId(runId);

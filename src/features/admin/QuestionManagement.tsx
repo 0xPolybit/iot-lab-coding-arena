@@ -29,6 +29,7 @@ import type {
   TestCase,
   Week,
 } from "../../types/models";
+import { validateLocalJudgeCases } from "../../lib/judgeLimits";
 import { javaStarterCode, starterCode, type JavaStarterTemplate } from "../../lib/starterCode";
 import { MarkdownEditor } from "./MarkdownEditor";
 
@@ -137,6 +138,7 @@ function validateQuestion(draft: QuestionDraft, judgeTests: TestCase[]): string[
   if (!draft.description.trim()) errors.push("Add a problem statement.");
   if (!draft.allowedLanguages.length) errors.push("Choose at least one language.");
   if (!judgeTests.length) errors.push("Add at least one judge test.");
+  errors.push(...validateLocalJudgeCases([...draft.examples, ...judgeTests]));
   const missing = draft.allowedLanguages.filter((language) => !draft.starterCode[language]?.trim());
   if (missing.length)
     errors.push(
@@ -1053,6 +1055,17 @@ function JudgeTestsManager({ weekId, question }: { weekId: string; question: Que
   const invalidate = () => queryClient.invalidateQueries({ queryKey: testsKey });
   const saveMutation = useMutation({
     mutationFn: async ({ id, input }: { id: string | null; input: AdminTestInput }) => {
+      const currentTests = testsQuery.data;
+      if (!currentTests) throw new Error("Load the judge tests before editing them.");
+      const nextTests = id
+        ? currentTests.map((test) => (test.id === id ? { ...test, ...input } : test))
+        : [...currentTests, input];
+      const caseLimitErrors = validateLocalJudgeCases([...question.examples, ...nextTests]);
+      if (question.published && caseLimitErrors.length) {
+        throw new Error(
+          `This change would exceed the local judge limits: ${caseLimitErrors[0]} Remove other test data before saving.`,
+        );
+      }
       if (id) return updateJudgeTest(weekId, question.id, id, input, user!.uid);
       return createJudgeTest(weekId, question.id, input, user!.uid);
     },
@@ -1089,7 +1102,13 @@ function JudgeTestsManager({ weekId, question }: { weekId: string; question: Que
             student workspace, but client-side data is technically extractable.
           </p>
         </div>
-        <Button type="button" size="sm" variant="secondary" onClick={() => setEditingId("new")}>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          disabled={!testsQuery.isSuccess}
+          onClick={() => setEditingId("new")}
+        >
           <FilePlus2 size={13} /> Add judge test
         </Button>
       </div>
