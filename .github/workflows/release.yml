@@ -69,7 +69,7 @@ jobs:
           releaseBody: |
             IoT Lab Coding Arena ${{ github.ref_name }} desktop release.
 
-            Includes updated contest starter templates, sample and judge-case scoring, and workspace refinements.
+            Fixes indefinite loading when opening the coding workspace and bounds Firestore request waits.
 
             Windows x64 installers and Linux x64 packages are attached when their platform builds complete.
 
