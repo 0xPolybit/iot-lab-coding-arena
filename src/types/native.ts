@@ -7,6 +7,7 @@ export interface CompilerStatus {
   available: boolean;
   command: string | null;
   version: string | null;
+  diagnostic: string | null;
 }
 
 export type ExecutionStatus =

@@ -254,6 +254,10 @@ export function WeeklyWorkspace() {
       return isTauri() && compilerQuery.isSuccess && compiler?.available === false;
     })
     .map(languageLabel);
+  const missingCompilerDiagnostics = configuredLanguages
+    .map((allowedLanguage) => compilerQuery.data?.find((item) => item.language === allowedLanguage))
+    .filter((compiler) => compiler?.available === false && compiler.diagnostic)
+    .map((compiler) => compiler!.diagnostic!);
 
   useEffect(() => {
     if (!activeWeek || routeWeekId) return;
@@ -1102,7 +1106,7 @@ export function WeeklyWorkspace() {
                             disabled={unavailable}
                           >
                             {languageLabel(allowedLanguage)}
-                            {unavailable ? " · not installed" : ""}
+                            {unavailable ? " · unavailable" : ""}
                           </option>
                         );
                       })
@@ -1217,8 +1221,10 @@ export function WeeklyWorkspace() {
             {compilerQuery.isSuccess && isTauri() && missingCompilerLabels.length > 0 && (
               <div className="compiler-warning">
                 <CircleAlert size={14} /> Unavailable toolchains: {missingCompilerLabels.join(", ")}
-                . Install a compiler and add it to PATH, then check{" "}
-                <Link to="/settings">Settings</Link>.
+                {missingCompilerDiagnostics.length > 0
+                  ? ` ${missingCompilerDiagnostics.join(" ")}`
+                  : ". Install the compiler and add it to PATH."}{" "}
+                Check compiler detection in <Link to="/settings">Settings</Link>.
               </div>
             )}
             {!isTauri() && (

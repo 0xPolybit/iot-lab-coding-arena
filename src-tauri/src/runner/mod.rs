@@ -15,6 +15,7 @@ const MAX_SOURCE_BYTES: usize = 256 * 1024;
 const MAX_INPUT_BYTES: usize = 1024 * 1024;
 const MAX_OUTPUT_BYTES: usize = 1024 * 1024;
 const COMPILE_TIMEOUT_MS: u64 = 20_000;
+const CPP_DETECTION_TIMEOUT_MS: u64 = 10_000;
 const DEFAULT_TIMEOUT_MS: u64 = 2_000;
 const COMMAND_PROBE_TIMEOUT_MS: u64 = 2_000;
 const COMMAND_PROBE_OUTPUT_BYTES: usize = 16 * 1024;
@@ -106,7 +107,7 @@ pub trait LanguageAdapter: Send + Sync {
     }
     fn detect(&self) -> Option<&'static str>;
     fn version(&self, executable: &str) -> Option<String>;
-    fn compile(&self, source: &Path, workspace: &Path) -> Option<CommandSpec>;
+    fn compile(&self, executable: &str, source: &Path, workspace: &Path) -> Option<CommandSpec>;
     fn execute(&self, executable: &str, source: &Path, workspace: &Path) -> CommandSpec;
 }
 
@@ -132,7 +133,7 @@ impl LanguageAdapter for RustAdapter {
     fn version(&self, executable: &str) -> Option<String> {
         command_version(executable, &["--version"])
     }
-    fn compile(&self, source: &Path, workspace: &Path) -> Option<CommandSpec> {
+    fn compile(&self, _executable: &str, source: &Path, workspace: &Path) -> Option<CommandSpec> {
         Some(CommandSpec::strings(
             "rustc",
             [
@@ -161,14 +162,14 @@ impl LanguageAdapter for CppAdapter {
     fn detect(&self) -> Option<&'static str> {
         ["g++", "clang++"]
             .into_iter()
-            .find(|executable| command_available(executable))
+            .find(|executable| command_available(executable) && cpp_toolchain_works(executable))
     }
     fn version(&self, executable: &str) -> Option<String> {
         command_version(executable, &["--version"])
     }
-    fn compile(&self, source: &Path, workspace: &Path) -> Option<CommandSpec> {
+    fn compile(&self, executable: &str, source: &Path, workspace: &Path) -> Option<CommandSpec> {
         Some(CommandSpec::strings(
-            self.detect()?,
+            executable,
             [
                 "-std=c++20".into(),
                 "-O2".into(),
@@ -202,7 +203,7 @@ impl LanguageAdapter for PythonAdapter {
     fn version(&self, executable: &str) -> Option<String> {
         command_version(executable, &["--version"])
     }
-    fn compile(&self, _source: &Path, _workspace: &Path) -> Option<CommandSpec> {
+    fn compile(&self, _executable: &str, _source: &Path, _workspace: &Path) -> Option<CommandSpec> {
         None
     }
     fn execute(&self, executable: &str, source: &Path, _workspace: &Path) -> CommandSpec {
@@ -229,7 +230,7 @@ impl LanguageAdapter for JavaAdapter {
     fn version(&self, executable: &str) -> Option<String> {
         command_version(executable, &["-version"])
     }
-    fn compile(&self, source: &Path, _workspace: &Path) -> Option<CommandSpec> {
+    fn compile(&self, _executable: &str, source: &Path, _workspace: &Path) -> Option<CommandSpec> {
         Some(CommandSpec::strings(
             "javac",
             ["-encoding".into(), "UTF-8".into(), path_arg(source)],
@@ -256,7 +257,7 @@ impl LanguageAdapter for JavaScriptAdapter {
     fn version(&self, executable: &str) -> Option<String> {
         command_version(executable, &["--version"])
     }
-    fn compile(&self, _source: &Path, _workspace: &Path) -> Option<CommandSpec> {
+    fn compile(&self, _executable: &str, _source: &Path, _workspace: &Path) -> Option<CommandSpec> {
         None
     }
     fn execute(&self, executable: &str, source: &Path, _workspace: &Path) -> CommandSpec {
@@ -334,31 +335,32 @@ impl CompiledProgram {
             message: Some(format!("Could not write the source file: {error}")),
         })?;
 
-        let compile_output = if let Some(spec) = language_adapter.compile(&source, workspace) {
-            let result = run_command(
-                &spec,
-                None,
-                workspace,
-                COMPILE_TIMEOUT_MS,
-                MAX_OUTPUT_BYTES,
-                cancellation,
-            );
-            if result.status != ExecutionStatus::Success {
-                return Err(CompileFailure {
-                    status: if result.status == ExecutionStatus::RuntimeError {
-                        ExecutionStatus::CompileError
-                    } else {
-                        result.status
-                    },
-                    stdout: result.stdout,
-                    stderr: result.stderr,
-                    message: result.message,
-                });
-            }
-            combine_output(&result.stdout, &result.stderr)
-        } else {
-            String::new()
-        };
+        let compile_output =
+            if let Some(spec) = language_adapter.compile(executable, &source, workspace) {
+                let result = run_command(
+                    &spec,
+                    None,
+                    workspace,
+                    COMPILE_TIMEOUT_MS,
+                    MAX_OUTPUT_BYTES,
+                    cancellation,
+                );
+                if result.status != ExecutionStatus::Success {
+                    return Err(CompileFailure {
+                        status: if result.status == ExecutionStatus::RuntimeError {
+                            ExecutionStatus::CompileError
+                        } else {
+                            result.status
+                        },
+                        stdout: result.stdout,
+                        stderr: result.stderr,
+                        message: result.message,
+                    });
+                }
+                combine_output(&result.stdout, &result.stderr)
+            } else {
+                String::new()
+            };
 
         Ok(Self {
             command: language_adapter.execute(executable, &source, workspace),
@@ -1094,6 +1096,42 @@ fn command_version(executable: &str, arguments: &[&str]) -> Option<String> {
     probe_command(executable, arguments)
 }
 
+fn cpp_toolchain_works(executable: &str) -> bool {
+    let Ok(workspace) = TemporaryWorkspace::new() else {
+        return false;
+    };
+    let source = workspace.path().join("compiler-probe.cpp");
+    if fs::write(
+        &source,
+        "#include <iostream>\nint main() { std::cout << \"ok\\n\"; return 0; }\n",
+    )
+    .is_err()
+    {
+        return false;
+    }
+
+    let spec = CommandSpec::strings(
+        executable,
+        [
+            "-std=c++20".into(),
+            "-O2".into(),
+            path_arg(&source),
+            "-o".into(),
+            path_arg(&binary_path(workspace.path())),
+        ],
+    );
+    run_command(
+        &spec,
+        None,
+        workspace.path(),
+        CPP_DETECTION_TIMEOUT_MS,
+        COMMAND_PROBE_OUTPUT_BYTES,
+        None,
+    )
+    .status
+        == ExecutionStatus::Success
+}
+
 fn probe_command(executable: &str, arguments: &[&str]) -> Option<String> {
     let mut command = Command::new(executable);
     command
@@ -1203,6 +1241,7 @@ pub struct CompilerStatus {
     pub available: bool,
     pub command: Option<String>,
     pub version: Option<String>,
+    pub diagnostic: Option<String>,
 }
 
 pub fn detect_languages() -> Vec<CompilerStatus> {
@@ -1217,6 +1256,11 @@ pub fn detect_languages() -> Vec<CompilerStatus> {
                 available: detected.is_some(),
                 command: detected.map(str::to_string),
                 version: detected.and_then(|command| language_adapter.version(command)),
+                diagnostic: (language_adapter.id() == ProgrammingLanguage::Cpp
+                    && detected.is_none())
+                .then(|| {
+                    "A compatible C++20 compiler and standard library could not be confirmed. Install g++ or a compatible clang++ toolchain with its C++ headers and library on PATH.".into()
+                }),
             }
         })
         .collect()

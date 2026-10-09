@@ -370,9 +370,12 @@ export function SettingsPage() {
                 </div>
                 <span
                   className="compiler-command"
-                  title={compiler.command ?? "No executable found"}
+                  title={compiler.diagnostic ?? compiler.command ?? "No executable found"}
                 >
-                  {compiler.command ?? "Compiler or interpreter not found on PATH"}
+                  {compiler.command ??
+                    (compiler.language === "cpp"
+                      ? "No compatible C++ toolchain found"
+                      : "Compiler or interpreter not found on PATH")}
                 </span>
                 <div className="compiler-status-cell">
                   <span className="compiler-version">
@@ -382,13 +385,16 @@ export function SettingsPage() {
                     {compiler.available ? "Available" : "Unavailable"}
                   </Badge>
                 </div>
+                {compiler.diagnostic && (
+                  <small className="compiler-diagnostic">{compiler.diagnostic}</small>
+                )}
               </div>
             ))}
           </div>
         )}
         <p className="settings-footnote">
-          Detection confirms a version command responds; it does not verify every SDK or library
-          needed to compile.
+          Detection checks that a small program can compile; it does not verify every library a
+          challenge may need.
         </p>
       </section>
 
