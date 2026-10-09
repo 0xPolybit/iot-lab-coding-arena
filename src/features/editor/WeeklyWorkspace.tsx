@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   BookOpenText,
   CalendarClock,
@@ -33,9 +34,11 @@ import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { MarkdownPreview } from "../../components/MarkdownPreview";
 import { PageHeading } from "../../components/PageHeading";
 import {
-  firestoreDateToMillis,
-  getOrCreateAttempt,
-  synchronizeAttemptClock,
+  deterministicAttemptId,
+  elapsedMsForAttempt,
+  getAttempt,
+  maxAttemptElapsedMs,
+  saveAttemptElapsed,
 } from "../../firebase/attempts";
 import { listJudgeTestsForQuestion } from "../../firebase/questions";
 import { recordLocalSubmission } from "../../firebase/submissions";
@@ -59,7 +62,7 @@ import type { ProgrammingLanguage, Question, Week } from "../../types/models";
 import type { JudgeRequest, JudgeResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
 import { draftStorageKey, loadDraft, saveDraft } from "./workspaceStorage";
-import { elapsedCompetitionSeconds } from "./timerClock.js";
+import { elapsedActiveSeconds } from "./timerClock.js";
 
 const CodeEditor = lazy(() =>
   import("./CodeEditor").then((module) => ({ default: module.CodeEditor })),
@@ -77,6 +80,31 @@ type AttemptLaunch = {
   key: string;
   status: AttemptLaunchStatus;
 };
+type TimerSession = {
+  key: string;
+  uid: string;
+  weekId: string;
+  questionId: string;
+  attemptId: string;
+  accumulatedMs: number;
+  startedAtMs: number | null;
+  language: ProgrammingLanguage;
+};
+
+function sessionElapsedMs(session: TimerSession, now = Date.now()): number {
+  const sessionMs = session.startedAtMs === null ? 0 : Math.max(0, now - session.startedAtMs);
+  return Math.min(maxAttemptElapsedMs, Math.max(0, Math.floor(session.accumulatedMs + sessionMs)));
+}
+
+function persistTimerSession(session: TimerSession, elapsedMs: number): Promise<void> {
+  return saveAttemptElapsed({
+    uid: session.uid,
+    weekId: session.weekId,
+    questionId: session.questionId,
+    language: session.language,
+    elapsedMs,
+  });
+}
 
 const emptyWeeks: Week[] = [];
 const emptyQuestions: Question[] = [];
@@ -145,10 +173,13 @@ export function WeeklyWorkspace() {
     "starter" | "saving" | "saved" | "unavailable"
   >("starter");
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
+  const [elapsedBaseMs, setElapsedBaseMs] = useState(0);
   const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null);
+  const timerSessionRef = useRef<TimerSession | null>(null);
+  const flushActiveSessionRef = useRef<() => Promise<void>>(async () => undefined);
+  const allowWindowCloseRef = useRef(false);
   const [attemptLaunch, setAttemptLaunch] = useState<AttemptLaunch | null>(null);
   const [attemptLaunchError, setAttemptLaunchError] = useState<string | null>(null);
-  const [serverClockOffsetMs, setServerClockOffsetMs] = useState(0);
   const [result, setResult] = useState<ExecutionResult>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
@@ -208,10 +239,7 @@ export function WeeklyWorkspace() {
   const starter = activeQuestion?.starterCode[language] ?? starterCode(language);
   const draftLoaded = Boolean(draftKey && draft?.key === draftKey);
   const sourceCode = draftLoaded ? draft!.code : starter;
-  const elapsedSeconds =
-    timerStartedAt === null
-      ? 0
-      : elapsedCompetitionSeconds(timerStartedAt, timerNow, serverClockOffsetMs);
+  const elapsedSeconds = elapsedActiveSeconds(elapsedBaseMs, timerStartedAt, timerNow);
   const configuredLanguages = activeQuestion
     ? activeQuestion.allowedLanguages.filter(
         (allowedLanguage) =>
@@ -295,9 +323,29 @@ export function WeeklyWorkspace() {
   }, [activeQuestion, language]);
 
   useEffect(() => {
+    const session = timerSessionRef.current;
+    if (
+      session &&
+      session.weekId === activeQuestion?.weekId &&
+      session.questionId === activeQuestion.id
+    ) {
+      timerSessionRef.current = { ...session, language };
+    }
+  }, [activeQuestion?.id, activeQuestion?.weekId, language]);
+
+  useEffect(() => {
+    const previousSession = timerSessionRef.current;
+    if (previousSession && previousSession.key !== attemptKey) {
+      if (previousSession.startedAtMs !== null) {
+        void persistTimerSession(previousSession, sessionElapsedMs(previousSession)).catch(() => {
+          // The user may have navigated away; the workspace displays a retry on explicit close.
+        });
+      }
+      timerSessionRef.current = null;
+    }
     setActiveAttemptId(null);
+    setElapsedBaseMs(0);
     setTimerStartedAt(null);
-    setServerClockOffsetMs(0);
     setAttemptLaunchError(null);
     if (weekIsUpcoming || !attemptKey) {
       setAttemptLaunch(null);
@@ -340,25 +388,59 @@ export function WeeklyWorkspace() {
   }, [timerStartedAt]);
 
   useEffect(() => {
-    if (!activeAttemptId) return;
-    let disposed = false;
-    const syncClock = async () => {
-      try {
-        const sync = await synchronizeAttemptClock(activeAttemptId);
-        if (!disposed) {
-          setServerClockOffsetMs(sync.serverOffsetMs);
-          setTimerStartedAt(firestoreDateToMillis(sync.attempt.startedAt));
-        }
-      } catch {
-        // Keep the last server offset while offline; startedAt remains Firestore-backed.
-      }
+    return () => {
+      const session = timerSessionRef.current;
+      if (!session || session.startedAtMs === null) return;
+      const elapsedMs = sessionElapsedMs(session);
+      timerSessionRef.current = { ...session, accumulatedMs: elapsedMs, startedAtMs: null };
+      void persistTimerSession(session, elapsedMs)
+        .then(() =>
+          Promise.all([
+            queryClient.invalidateQueries({
+              queryKey: weeklyQuestionKeys.attempts(session.uid, session.weekId),
+            }),
+            queryClient.invalidateQueries({ queryKey: ["leaderboard", session.weekId] }),
+          ]),
+        )
+        .catch(() => {
+          // An unmount cannot hold the route; the normal close path reports save errors.
+        });
     };
-    const interval = window.setInterval(() => void syncClock(), 5 * 60 * 1000);
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    const appWindow = getCurrentWindow();
+    let unlisten: (() => void) | undefined;
+    let disposed = false;
+    void appWindow
+      .onCloseRequested(async (event) => {
+        if (allowWindowCloseRef.current) return;
+        event.preventDefault();
+        try {
+          await flushActiveSessionRef.current();
+          allowWindowCloseRef.current = true;
+          await appWindow.close();
+        } catch (error) {
+          setRunError(
+            error instanceof Error
+              ? `The question timer could not be saved, so the app stayed open: ${error.message}`
+              : "The question timer could not be saved, so the app stayed open.",
+          );
+        }
+      })
+      .then((stopListening) => {
+        if (disposed) stopListening();
+        else unlisten = stopListening;
+      })
+      .catch(() => {
+        // Closing the app remains available if the platform does not expose this event.
+      });
     return () => {
       disposed = true;
-      window.clearInterval(interval);
+      unlisten?.();
     };
-  }, [activeAttemptId]);
+  }, []);
 
   function updateSourceCode(code: string) {
     if (draftKey) setDraft({ key: draftKey, code, dirty: true });
@@ -379,6 +461,36 @@ export function WeeklyWorkspace() {
       Math.min(Math.max(resize.height + resize.pointerY - clientY, 150), bounds.height * 0.62),
     );
     setExecutionPanelHeight(next);
+  }
+
+  async function flushActiveSession(): Promise<void> {
+    const session = timerSessionRef.current;
+    if (!session || session.startedAtMs === null) return;
+
+    const elapsedMs = sessionElapsedMs(session);
+    timerSessionRef.current = { ...session, accumulatedMs: elapsedMs, startedAtMs: null };
+    setElapsedBaseMs(elapsedMs);
+    setTimerStartedAt(null);
+    try {
+      await persistTimerSession(session, elapsedMs);
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: weeklyQuestionKeys.attempts(session.uid, session.weekId),
+        }),
+        queryClient.invalidateQueries({ queryKey: ["leaderboard", session.weekId] }),
+      ]);
+    } catch (error) {
+      timerSessionRef.current = session;
+      setElapsedBaseMs(session.accumulatedMs);
+      setTimerStartedAt(session.startedAtMs);
+      throw error;
+    }
+  }
+  flushActiveSessionRef.current = flushActiveSession;
+
+  function currentSessionElapsedMs(): number {
+    const session = timerSessionRef.current;
+    return session ? sessionElapsedMs(session) : elapsedBaseMs;
   }
 
   function handleProblemResizeKey(event: ReactKeyboardEvent<HTMLButtonElement>) {
@@ -460,14 +572,8 @@ export function WeeklyWorkspace() {
         try {
           const attemptId =
             activeAttemptId ??
-            (
-              await getOrCreateAttempt({
-                uid: user.uid,
-                weekId: activeQuestion.weekId,
-                questionId: activeQuestion.id,
-                language,
-              })
-            ).attempt.id;
+            deterministicAttemptId(user.uid, activeQuestion.weekId, activeQuestion.id);
+          const elapsedMs = currentSessionElapsedMs();
           setActiveAttemptId(attemptId);
           await recordLocalSubmission({
             uid: user.uid,
@@ -477,6 +583,7 @@ export function WeeklyWorkspace() {
             language,
             status: response.status,
             runtimeMs: response.runtimeMs,
+            elapsedMs,
             score: Math.floor(
               (activeQuestion.points * response.passedCount) / Math.max(1, response.totalCount),
             ),
@@ -484,8 +591,32 @@ export function WeeklyWorkspace() {
             passedTests: response.passedCount,
             totalTests: response.totalCount,
           });
+          const session = timerSessionRef.current ?? {
+            key: `${user.uid}~${activeQuestion.weekId}~${activeQuestion.id}`,
+            uid: user.uid,
+            weekId: activeQuestion.weekId,
+            questionId: activeQuestion.id,
+            attemptId,
+            accumulatedMs: elapsedMs,
+            startedAtMs: null,
+            language,
+          };
+          const continuedElapsedMs = Math.max(elapsedMs, sessionElapsedMs(session));
+          const accepted = response.status === "ACCEPTED";
+          const nextStartedAt = accepted ? null : Date.now();
+          timerSessionRef.current = {
+            ...session,
+            accumulatedMs: accepted ? elapsedMs : continuedElapsedMs,
+            startedAtMs: nextStartedAt,
+            language,
+          };
+          setElapsedBaseMs(accepted ? elapsedMs : continuedElapsedMs);
+          setTimerStartedAt(nextStartedAt);
           await queryClient.invalidateQueries({
             queryKey: weeklyQuestionKeys.attempts(user.uid, activeQuestion.weekId),
+          });
+          await queryClient.invalidateQueries({
+            queryKey: ["leaderboard", activeQuestion.weekId],
           });
         } catch (error) {
           setRunError(
@@ -510,7 +641,14 @@ export function WeeklyWorkspace() {
     onError: (error: Error) => setRunError(error.message),
   });
 
-  function chooseQuestion(questionId: string) {
+  async function chooseQuestion(questionId: string) {
+    if (questionId === activeQuestion?.id) return;
+    try {
+      await flushActiveSession();
+    } catch (error) {
+      setRunError(error instanceof Error ? error.message : "Could not save question time.");
+      return;
+    }
     if (routeWeekId) {
       navigate(
         `/week/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questionId)}`,
@@ -523,7 +661,13 @@ export function WeeklyWorkspace() {
     setSearchParams(params);
   }
 
-  function leaveQuestion() {
+  async function leaveQuestion() {
+    try {
+      await flushActiveSession();
+    } catch (error) {
+      setRunError(error instanceof Error ? error.message : "Could not save question time.");
+      return;
+    }
     const weekId = activeWeek?.id ?? routeWeekId;
     navigate(weekId ? `/questions?week=${encodeURIComponent(weekId)}` : "/questions", {
       replace: true,
@@ -544,22 +688,34 @@ export function WeeklyWorkspace() {
     setAttemptLaunchError(null);
     setAttemptLaunch({ key: attemptKey, status: "starting" });
     try {
-      const { attempt, serverOffsetMs } = await getOrCreateAttempt({
+      const attempt = await getAttempt({
         uid: attemptUserId,
         weekId: attemptWeekId,
         questionId: attemptQuestionId,
-        language,
       });
-      setActiveAttemptId(attempt.id);
-      setTimerStartedAt(firestoreDateToMillis(attempt.startedAt));
-      setServerClockOffsetMs(serverOffsetMs);
+      const attemptId = deterministicAttemptId(attemptUserId, attemptWeekId, attemptQuestionId);
+      const accumulatedMs = elapsedMsForAttempt(attempt);
+      const startedAtMs = attempt?.status === "solved" ? null : Date.now();
+      timerSessionRef.current = {
+        key: attemptKey,
+        uid: attemptUserId,
+        weekId: attemptWeekId,
+        questionId: attemptQuestionId,
+        attemptId,
+        accumulatedMs,
+        startedAtMs,
+        language,
+      };
+      setActiveAttemptId(attemptId);
+      setElapsedBaseMs(accumulatedMs);
+      setTimerStartedAt(startedAtMs);
       setTimerNow(Date.now());
       setAttemptLaunch({ key: attemptKey, status: "ready" });
     } catch (error) {
       setAttemptLaunchError(
         error instanceof Error
           ? `The timer could not be started: ${error.message}`
-          : "The timer could not be started.",
+          : "Question progress could not be loaded.",
       );
       setAttemptLaunch({ key: attemptKey, status: "error" });
     }
@@ -1220,10 +1376,10 @@ export function WeeklyWorkspace() {
               </h2>
               <p id="attempt-warning-description">
                 {attemptLaunchStatus === "starting"
-                  ? "Preparing your question workspace and syncing the timer."
+                  ? "Loading your saved question time."
                   : attemptLaunchStatus === "error"
                     ? (attemptLaunchError ?? "The question timer could not be started.")
-                    : "Opening this question starts your timer if you have not started it before. Once started, it continues running if you close the question or app. Elapsed time counts toward leaderboard scoring."}
+                    : "Time is counted only while this question workspace is open. It pauses when you leave, and the accumulated time is saved when you close or submit. Elapsed time counts toward leaderboard scoring."}
               </p>
               {attemptLaunchStatus === "error" && (
                 <p>Please check your connection and try again.</p>

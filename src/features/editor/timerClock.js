@@ -16,3 +16,9 @@ export function estimateServerClockOffset(
 export function elapsedCompetitionSeconds(startedAtMs, localNowMs, serverOffsetMs = 0) {
   return Math.max(0, Math.floor((localNowMs + serverOffsetMs - startedAtMs) / 1000));
 }
+
+/** @param {number} accumulatedMs @param {number | null} sessionStartedAtMs @param {number} localNowMs */
+export function elapsedActiveSeconds(accumulatedMs, sessionStartedAtMs, localNowMs) {
+  const sessionMs = sessionStartedAtMs === null ? 0 : Math.max(0, localNowMs - sessionStartedAtMs);
+  return Math.max(0, Math.floor((accumulatedMs + sessionMs) / 1000));
+}

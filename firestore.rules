@@ -333,17 +333,20 @@ service cloud.firestore {
 
     function validAttempt(data) {
       return data.keys().hasAll([
-          'uid', 'weekId', 'questionId', 'startedAt', 'solvedAt', 'failedSubmissions',
-          'status', 'language'
+          'uid', 'weekId', 'questionId', 'solvedAt', 'failedSubmissions', 'status', 'language'
         ])
         && data.keys().hasOnly([
-          'uid', 'weekId', 'questionId', 'startedAt', 'solvedAt', 'failedSubmissions',
-          'status', 'language', 'lastHeartbeatAt', 'lastSubmissionId', 'score', 'scoreAt'
+          'uid', 'weekId', 'questionId', 'elapsedMs', 'startedAt', 'solvedAt',
+          'failedSubmissions', 'status', 'language', 'lastHeartbeatAt', 'lastSubmissionId',
+          'score', 'scoreAt', 'updatedAt'
         ])
         && data.uid is string
         && data.weekId is string
         && data.questionId is string
-        && data.startedAt is timestamp
+        && (data.keys().hasAny(['elapsedMs'])
+          ? (data.elapsedMs is int && data.elapsedMs >= 0 && data.elapsedMs <= 31536000000)
+          : (data.keys().hasAny(['startedAt']) && data.startedAt is timestamp))
+        && (!data.keys().hasAny(['startedAt']) || data.startedAt is timestamp)
         && (data.solvedAt == null || data.solvedAt is timestamp)
         && data.failedSubmissions is int
         && data.failedSubmissions >= 0
@@ -351,6 +354,7 @@ service cloud.firestore {
         && data.status in ['in_progress', 'solved', 'abandoned']
         && data.language in ['rust', 'cpp', 'python', 'java', 'javascript']
         && (!data.keys().hasAny(['lastHeartbeatAt']) || data.lastHeartbeatAt is timestamp)
+        && (!data.keys().hasAny(['updatedAt']) || data.updatedAt is timestamp)
         && (!data.keys().hasAny(['lastSubmissionId'])
           || data.lastSubmissionId == null
           || data.lastSubmissionId is string)
@@ -371,7 +375,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status', 'runtimeMs',
-          'failedTests', 'passedTests', 'totalTests', 'score', 'submittedAt'
+          'elapsedMs', 'failedTests', 'passedTests', 'totalTests', 'score', 'submittedAt'
         ])
         && exists(/databases/$(database)/documents/weeks/$(data.weekId)/questions/$(data.questionId))
         && question.data.published == true
@@ -387,6 +391,8 @@ service cloud.firestore {
         && data.runtimeMs is int
         && data.runtimeMs >= 0
         && data.runtimeMs <= 600000
+        && (!data.keys().hasAny(['elapsedMs'])
+          || (data.elapsedMs is int && data.elapsedMs >= 0 && data.elapsedMs <= 31536000000))
         && data.failedTests is int
         && data.failedTests >= 0
         && data.passedTests is int
@@ -427,33 +433,52 @@ service cloud.firestore {
     }
 
     function submissionAndAttemptAreAtomic(submissionId, data) {
-      let before = get(attemptPath(data.attemptId)).data;
+      let beforeExists = exists(attemptPath(data.attemptId));
+      let before = beforeExists ? get(attemptPath(data.attemptId)).data : null;
       let after = getAfter(attemptPath(data.attemptId)).data;
-      return exists(attemptPath(data.attemptId))
-        && matchesAttemptId(data.attemptId, before)
-        && before.uid == data.uid
-        && before.weekId == data.weekId
-        && before.questionId == data.questionId
-        && after.uid == before.uid
-        && after.weekId == before.weekId
-        && after.questionId == before.questionId
-        && after.startedAt == before.startedAt
+      return existsAfter(attemptPath(data.attemptId))
+        && matchesAttemptId(data.attemptId, after)
+        && after.uid == data.uid
+        && after.weekId == data.weekId
+        && after.questionId == data.questionId
         && after.lastSubmissionId == submissionId
-        && after.lastHeartbeatAt == before.lastHeartbeatAt
+        && (data.keys().hasAny(['elapsedMs'])
+          ? after.elapsedMs == data.elapsedMs
+            && after.updatedAt == request.time
+            && (!beforeExists
+              || !before.keys().hasAny(['elapsedMs'])
+              || after.elapsedMs >= before.elapsedMs)
+          : (!after.keys().hasAny(['elapsedMs'])
+            || (beforeExists
+              && before.keys().hasAny(['elapsedMs'])
+              && after.elapsedMs == before.elapsedMs)))
+        && (!after.keys().hasAny(['startedAt'])
+          || (beforeExists && after.startedAt == before.startedAt))
+        && (!after.keys().hasAny(['lastHeartbeatAt'])
+          || (beforeExists && after.lastHeartbeatAt == before.lastHeartbeatAt))
         && (
-          (data.status == 'ACCEPTED'
-            && after.status == 'solved'
-            && after.solvedAt is timestamp
-            && after.failedSubmissions == before.failedSubmissions
-            && (before.status == 'solved'
-              ? after.solvedAt == before.solvedAt
-              : before.status == 'in_progress' && after.solvedAt == request.time))
-          || (data.status != 'ACCEPTED'
-            && before.status == 'in_progress'
-            && before.solvedAt == null
-            && after.status == 'in_progress'
-            && after.solvedAt == null
-            && after.failedSubmissions == before.failedSubmissions + 1)
+          (beforeExists
+            ? ((data.status == 'ACCEPTED'
+              && after.status == 'solved'
+              && after.solvedAt is timestamp
+              && after.failedSubmissions == before.failedSubmissions
+              && (before.status == 'solved'
+                ? after.solvedAt == before.solvedAt
+                : before.status == 'in_progress' && after.solvedAt == request.time))
+              || (data.status != 'ACCEPTED'
+                && before.status == 'in_progress'
+                && before.solvedAt == null
+                && after.status == 'in_progress'
+                && after.solvedAt == null
+                && after.failedSubmissions == before.failedSubmissions + 1))
+            : ((data.status == 'ACCEPTED'
+              && after.status == 'solved'
+              && after.solvedAt == request.time
+              && after.failedSubmissions == 0)
+              || (data.status != 'ACCEPTED'
+                && after.status == 'in_progress'
+                && after.solvedAt == null
+                && after.failedSubmissions == 1)))
         );
     }
 
@@ -473,6 +498,13 @@ service cloud.firestore {
         && submission.questionId == data.questionId
         && submission.language == data.language
         && submission.submittedAt == request.time
+        && (submission.keys().hasAny(['elapsedMs'])
+          ? data.elapsedMs == submission.elapsedMs
+            && data.updatedAt == request.time
+            && data.elapsedMs >= previousElapsedMs(resource.data)
+          : (!data.keys().hasAny(['elapsedMs'])
+            || (resource.data.keys().hasAny(['elapsedMs'])
+              && data.elapsedMs == resource.data.elapsedMs)))
         && data.score == (scoreImproved ? submission.score : previousScore)
         && data.scoreAt == (scoreTimestampSet ? request.time : previousScoreAt)
         && (
@@ -490,6 +522,36 @@ service cloud.firestore {
             && data.solvedAt == null
             && data.failedSubmissions == resource.data.failedSubmissions + 1)
         );
+    }
+
+    function previousElapsedMs(data) {
+      return data.keys().hasAny(['elapsedMs']) ? data.elapsedMs : 0;
+    }
+
+    function attemptCreateIsAtomic(attemptId, data) {
+      let submission = getAfter(submissionPath(data.lastSubmissionId)).data;
+      return data.lastSubmissionId is string
+        && !data.keys().hasAny(['startedAt', 'lastHeartbeatAt'])
+        && existsAfter(submissionPath(data.lastSubmissionId))
+        && submission.attemptId == attemptId
+        && submission.uid == data.uid
+        && submission.weekId == data.weekId
+        && submission.questionId == data.questionId
+        && submission.language == data.language
+        && submission.elapsedMs == data.elapsedMs
+        && submission.submittedAt == request.time
+        && data.updatedAt == request.time
+        && data.score == submission.score
+        && data.scoreAt == (submission.score > 0 || submission.status == 'ACCEPTED'
+          ? request.time : null)
+        && ((submission.status == 'ACCEPTED'
+          && data.status == 'solved'
+          && data.solvedAt == request.time
+          && data.failedSubmissions == 0)
+          || (submission.status != 'ACCEPTED'
+            && data.status == 'in_progress'
+            && data.solvedAt == null
+            && data.failedSubmissions == 1));
     }
 
     function validLeaderboardEntry(data, weekId, uid) {
@@ -692,18 +754,31 @@ service cloud.firestore {
         && validAttempt(request.resource.data)
         && request.resource.data.keys().hasAll(['score', 'scoreAt'])
         && matchesAttemptId(attemptId, request.resource.data)
-        && request.resource.data.status == 'in_progress'
-        && request.resource.data.startedAt == request.time
-        && request.resource.data.lastHeartbeatAt == request.time
-        && request.resource.data.lastSubmissionId == null
-        && request.resource.data.solvedAt == null
-        && request.resource.data.failedSubmissions == 0
-        && request.resource.data.score == 0
-        && request.resource.data.scoreAt == null
         && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)).data.status
           in ['published', 'scheduled', 'active', 'completed', 'archived']
         && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)/questions/$(request.resource.data.questionId))
-          .data.published == true;
+          .data.published == true
+        && (
+          (request.resource.data.keys().hasAny(['elapsedMs'])
+            && request.resource.data.updatedAt == request.time
+            && !request.resource.data.keys().hasAny(['startedAt', 'lastHeartbeatAt'])
+            && request.resource.data.status == 'in_progress'
+            && request.resource.data.lastSubmissionId == null
+            && request.resource.data.solvedAt == null
+            && request.resource.data.failedSubmissions == 0
+            && request.resource.data.score == 0
+            && request.resource.data.scoreAt == null)
+          || (request.resource.data.keys().hasAny(['startedAt'])
+            && request.resource.data.startedAt == request.time
+            && request.resource.data.lastHeartbeatAt == request.time
+            && request.resource.data.lastSubmissionId == null
+            && request.resource.data.status == 'in_progress'
+            && request.resource.data.solvedAt == null
+            && request.resource.data.failedSubmissions == 0
+            && request.resource.data.score == 0
+            && request.resource.data.scoreAt == null)
+          || attemptCreateIsAtomic(attemptId, request.resource.data)
+        );
 
       allow get: if isAdmin() || (
         isKiitUser()
@@ -723,15 +798,29 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.weekId == resource.data.weekId
         && request.resource.data.questionId == resource.data.questionId
-        && request.resource.data.startedAt == resource.data.startedAt
+        && (!resource.data.keys().hasAny(['startedAt'])
+          || request.resource.data.startedAt == resource.data.startedAt)
+        && (!resource.data.keys().hasAny(['lastHeartbeatAt'])
+          || request.resource.data.lastHeartbeatAt == resource.data.lastHeartbeatAt
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastHeartbeatAt'])
+            && request.resource.data.lastHeartbeatAt == request.time))
         && (
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastHeartbeatAt'])
             && request.resource.data.lastHeartbeatAt == request.time)
+          || (resource.data.status == 'in_progress'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'elapsedMs', 'updatedAt', 'language'
+            ])
+            && request.resource.data.elapsedMs is int
+            && request.resource.data.elapsedMs >= previousElapsedMs(resource.data)
+            && request.resource.data.updatedAt == request.time)
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                 'solvedAt', 'failedSubmissions', 'status', 'language', 'lastSubmissionId',
-                'score', 'scoreAt'
+                'score', 'scoreAt', 'elapsedMs', 'updatedAt'
               ])
-            && request.resource.data.lastHeartbeatAt == resource.data.lastHeartbeatAt
+            && (!request.resource.data.keys().hasAny(['elapsedMs'])
+              || (request.resource.data.updatedAt == request.time
+                && request.resource.data.elapsedMs >= previousElapsedMs(resource.data)))
             && attemptUpdateIsAtomic(attemptId, request.resource.data))
         );
 

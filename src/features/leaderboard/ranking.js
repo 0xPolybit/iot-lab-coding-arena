@@ -5,6 +5,17 @@ function toMillis(value) {
   return value instanceof Date ? value.getTime() : value.toMillis();
 }
 
+/** @param {import("../../types/models").Attempt} attempt */
+function accumulatedElapsedMs(attempt) {
+  if (typeof attempt.elapsedMs === "number" && Number.isFinite(attempt.elapsedMs)) {
+    return Math.max(0, attempt.elapsedMs);
+  }
+  const scoredAt = attempt.scoreAt ?? (attempt.status === "solved" ? attempt.solvedAt : null);
+  return attempt.startedAt && scoredAt
+    ? Math.max(0, toMillis(scoredAt) - toMillis(attempt.startedAt))
+    : 0;
+}
+
 /**
  * Derive standings from the per-question attempts. Attempts are client-reported
  * local-judge results; this function is a display calculation, not verification.
@@ -35,12 +46,18 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
     const currentScore = Math.max(0, Math.floor(current?.score ?? 0));
     const attemptScoredAt = attempt.scoreAt ?? (attemptIsSolved ? attempt.solvedAt : null);
     const currentScoredAt = current?.scoreAt ?? (currentIsSolved ? current.solvedAt : null);
-    const attemptElapsed = attemptScoredAt
-      ? Math.max(0, toMillis(attemptScoredAt) - toMillis(attempt.startedAt))
-      : Number.POSITIVE_INFINITY;
-    const currentElapsed = currentScoredAt
-      ? Math.max(0, toMillis(currentScoredAt) - toMillis(current.startedAt))
-      : Number.POSITIVE_INFINITY;
+    const attemptElapsed =
+      attempt.elapsedMs !== undefined
+        ? accumulatedElapsedMs(attempt)
+        : attemptScoredAt && attempt.startedAt
+          ? Math.max(0, toMillis(attemptScoredAt) - toMillis(attempt.startedAt))
+          : Number.POSITIVE_INFINITY;
+    const currentElapsed =
+      current?.elapsedMs !== undefined
+        ? accumulatedElapsedMs(current)
+        : currentScoredAt && current?.startedAt
+          ? Math.max(0, toMillis(currentScoredAt) - toMillis(current.startedAt))
+          : Number.POSITIVE_INFINITY;
     if (
       !current ||
       attemptScore > currentScore ||
@@ -63,11 +80,8 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
     let totalElapsedMs = 0;
 
     for (const attempt of questions.values()) {
-      const startedAtMs = toMillis(attempt.startedAt);
       score += Math.max(0, Math.floor(attempt.score ?? 0));
-      const scoringTime =
-        attempt.scoreAt ?? (attempt.status === "solved" ? attempt.solvedAt : null);
-      if (scoringTime) totalElapsedMs += Math.max(0, toMillis(scoringTime) - startedAtMs);
+      totalElapsedMs += accumulatedElapsedMs(attempt);
     }
 
     return {

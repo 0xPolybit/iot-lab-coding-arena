@@ -107,16 +107,24 @@ function questionState(questionId: string, attempts: Attempt[], now: number) {
   const inProgress = matching.find((attempt) => attempt.status === "in_progress");
 
   if (solved) {
-    const duration = solved.solvedAt
-      ? Math.max(0, toMillis(solved.solvedAt) - toMillis(solved.startedAt))
-      : null;
+    const duration =
+      typeof solved.elapsedMs === "number"
+        ? solved.elapsedMs
+        : solved.solvedAt && solved.startedAt
+          ? Math.max(0, toMillis(solved.solvedAt) - toMillis(solved.startedAt))
+          : null;
     return { status: "solved" as const, elapsedMs: duration };
   }
   if (matching.length === 0) return { status: "not_started" as const, elapsedMs: null };
   if (inProgress) {
     return {
       status: "attempted" as const,
-      elapsedMs: Math.max(0, now - toMillis(inProgress.startedAt)),
+      elapsedMs:
+        typeof inProgress.elapsedMs === "number"
+          ? inProgress.elapsedMs
+          : inProgress.startedAt
+            ? Math.max(0, now - toMillis(inProgress.startedAt))
+            : null,
     };
   }
   return { status: "attempted" as const, elapsedMs: null };

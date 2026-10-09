@@ -90,7 +90,10 @@ export interface Attempt {
   uid: string;
   weekId: string;
   questionId: string;
-  startedAt: FirestoreDate;
+  /** Active time accumulated across question sessions, in milliseconds. */
+  elapsedMs?: number;
+  /** Legacy field retained for reading attempts created by older app versions. */
+  startedAt?: FirestoreDate;
   solvedAt: FirestoreDate | null;
   failedSubmissions: number;
   /** Best client-reported points awarded for this question, bounded by its point value in Rules. */
@@ -99,8 +102,10 @@ export interface Attempt {
   scoreAt?: FirestoreDate | null;
   status: AttemptStatus;
   language: ProgrammingLanguage;
-  lastHeartbeatAt: FirestoreDate | null;
-  lastSubmissionId: string | null;
+  /** Legacy field retained for reading attempts created by older app versions. */
+  lastHeartbeatAt?: FirestoreDate | null;
+  lastSubmissionId?: string | null;
+  updatedAt?: FirestoreDate;
 }
 
 export type JudgeSubmissionStatus =
@@ -120,6 +125,7 @@ export interface Submission {
   language: ProgrammingLanguage;
   status: JudgeSubmissionStatus | "local";
   runtimeMs?: number;
+  elapsedMs?: number;
   score?: number;
   failedTests?: number;
   passedTests?: number;

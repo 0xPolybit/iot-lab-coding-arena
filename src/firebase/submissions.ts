@@ -14,6 +14,7 @@ import type {
   ProgrammingLanguage,
   Submission,
 } from "../types/models";
+import { elapsedMsForAttempt, maxAttemptElapsedMs } from "./attempts";
 import { attemptDocument, submissionDocument, submissionsCollection } from "./collections";
 import { auth, db } from "./client";
 
@@ -25,6 +26,7 @@ export interface LocalSubmissionInput {
   language: ProgrammingLanguage;
   status: JudgeSubmissionStatus;
   runtimeMs: number;
+  elapsedMs: number;
   score: number;
   failedTests: number;
   passedTests: number;
@@ -41,6 +43,9 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
   }
   if (
     input.totalTests < 1 ||
+    !Number.isSafeInteger(input.elapsedMs) ||
+    input.elapsedMs < 0 ||
+    input.elapsedMs > maxAttemptElapsedMs ||
     !Number.isInteger(input.score) ||
     input.score < 0 ||
     input.failedTests < 0 ||
@@ -59,8 +64,22 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
   const submissionRef = doc(submissionsCollection());
   await runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(attemptRef);
-    if (!snapshot.exists()) throw new Error("Start this question before submitting code.");
-    const attempt: Attempt = snapshot.data();
+    const attempt: Attempt = snapshot.exists()
+      ? snapshot.data()
+      : {
+          id: input.attemptId,
+          uid: input.uid,
+          weekId: input.weekId,
+          questionId: input.questionId,
+          elapsedMs: 0,
+          solvedAt: null,
+          failedSubmissions: 0,
+          score: 0,
+          scoreAt: null,
+          status: "in_progress",
+          language: input.language,
+          lastSubmissionId: null,
+        };
     if (
       attempt.uid !== input.uid ||
       attempt.weekId !== input.weekId ||
@@ -82,7 +101,12 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
         ? serverTimestamp()
         : (attempt.scoreAt ?? null);
     const solvedAt = accepted ? (attempt.solvedAt ?? serverTimestamp()) : attempt.solvedAt;
-    const nextStatus = attempt.status === "solved" || accepted ? "solved" : "in_progress";
+    const nextStatus: Attempt["status"] =
+      attempt.status === "solved" || accepted ? "solved" : "in_progress";
+    const elapsedMs = Math.max(
+      elapsedMsForAttempt(snapshot.exists() ? attempt : null),
+      input.elapsedMs,
+    );
 
     transaction.set(submissionRef, {
       id: submissionRef.id,
@@ -93,13 +117,16 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
       language: input.language,
       status: input.status,
       runtimeMs: Math.max(0, Math.floor(input.runtimeMs)),
+      elapsedMs,
       score: input.score,
       failedTests: input.failedTests,
       passedTests: input.passedTests,
       totalTests: input.totalTests,
       submittedAt: serverTimestamp(),
     });
-    transaction.update(attemptRef, {
+    const nextAttempt = {
+      elapsedMs,
+      updatedAt: serverTimestamp(),
       status: nextStatus,
       solvedAt,
       failedSubmissions: attempt.failedSubmissions + (accepted ? 0 : 1),
@@ -107,7 +134,14 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
       scoreAt,
       language: input.language,
       lastSubmissionId: submissionRef.id,
-    });
+    };
+    if (snapshot.exists()) transaction.update(attemptRef, nextAttempt);
+    else {
+      transaction.set(attemptRef, {
+        ...attempt,
+        ...nextAttempt,
+      });
+    }
   });
 
   return submissionRef.id;

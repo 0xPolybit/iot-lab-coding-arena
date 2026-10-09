@@ -9,3 +9,8 @@ export function elapsedCompetitionSeconds(
   localNowMs: number,
   serverOffsetMs?: number,
 ): number;
+export function elapsedActiveSeconds(
+  accumulatedMs: number,
+  sessionStartedAtMs: number | null,
+  localNowMs: number,
+): number;

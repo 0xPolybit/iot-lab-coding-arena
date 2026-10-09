@@ -94,14 +94,14 @@ Typed models and converters are in src/types/models.ts and src/firebase/converte
 | weeks/{weekId}                                            | Company, schedule, status, penalty, creator, and timestamps                                                           |
 | weeks/{weekId}/questions/{questionId}                     | Statement, constraints, embedded visible sample tests, starter code, languages, limits, points, and publication state |
 | weeks/{weekId}/questions/{questionId}/judgeTests/{testId} | Separate test input/output and optional time limit for local judging                                                  |
-| attempts/{uid~weekId~questionId}                          | Deterministic owner-scoped timer, progress, best question score, and score timestamp                                  |
+| attempts/{uid~weekId~questionId}                          | Deterministic owner-scoped elapsed-time total, progress, best question score, and score timestamp                     |
 | submissions/{submissionId}                                | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt                      |
 | leaderboards/{weekId}/entries/{uid}                       | Legacy snapshots retained for compatibility; current standings do not trust them                                      |
 | auditLogs/{logId}                                         | Append-only administrative actions and role changes                                                                   |
 | system/bootstrap                                          | Immutable record of the one-time initial admin setup                                                                  |
 | system/settings                                           | Shared administrative settings                                                                                        |
 
-Weeks use Firestore timestamps. Questions store sample cases in examples; judge cases live in the separate judgeTests subcollection. Attempts use server timestamps and retain their original startedAt when the app closes or reopens.
+Weeks use Firestore timestamps. Questions store sample cases in examples; judge cases live in the separate judgeTests subcollection. Attempt elapsed time is accumulated locally only while a question workspace is open. Opening a question reads the existing attempt without writing; leaving the question or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
 
 ## 11. Firestore Security Rules
 
@@ -117,7 +117,7 @@ Compiler detection is diagnostic: it does not guarantee a compatible SDK or stan
 
 Run compiles once and checks every public sample case against its expected output. Submit compiles once and checks the public samples plus all configured judge cases in one local judging pass, continuing through the cases so the result includes a complete pass ratio. The judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Test input/output is not rendered in the problem statement or result pane; hidden case output is not shown in results.
 
-Each submission earns `floor(question points × passed cases / total cases)`; a user’s best score per question contributes to their weekly total. Equal total scores are ordered by elapsed time from opening each scored question to reaching that best score. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the local result is honest.
+Each submission earns `floor(question points × passed cases / total cases)`; a user’s best score per question contributes to their weekly total. Equal total scores are ordered by the sum of saved active elapsed time across that user’s question attempts. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
 
 This is **local judging**, not a trusted cloud judge. Judge data reaches the user’s computer and a determined user can inspect tests, modify the app, or manipulate locally reported outcomes. The leaderboard is progress feedback, not authoritative contest scoring. See [SECURITY.md](SECURITY.md).
 
