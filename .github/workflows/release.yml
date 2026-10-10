@@ -43,6 +43,7 @@ jobs:
     if: needs.prepare.outputs.release_exists != 'true'
     runs-on: windows-latest
     env:
+      NODE_OPTIONS: --max-old-space-size=4096
       VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
       VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
@@ -83,6 +84,7 @@ jobs:
     if: always() && (needs.prepare.outputs.release_exists == 'true' || needs.windows.result == 'success')
     runs-on: ubuntu-24.04
     env:
+      NODE_OPTIONS: --max-old-space-size=4096
       VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
       VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
