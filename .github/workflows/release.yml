@@ -69,7 +69,7 @@ jobs:
           releaseBody: |
             IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }} desktop release.
 
-            Fixes indefinite loading when opening the coding workspace and bounds Firestore request waits.
+            This patch verifies C++20 compiler and standard-library compatibility and prevents challenge publication when test cases exceed local judge limits.
 
             Windows x64 installers and Linux x64 packages are attached when their platform builds complete.
 
@@ -119,7 +119,7 @@ jobs:
           releaseBody: |
             IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }} desktop release.
 
-            Includes updated contest starter templates, sample and judge-case scoring, and workspace refinements.
+            This patch verifies C++20 compiler and standard-library compatibility and prevents challenge publication when test cases exceed local judge limits.
 
             Windows x64 installers and Linux x64 packages are attached when their platform builds complete.
 

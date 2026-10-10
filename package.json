@@ -1,7 +1,7 @@
 {
   "name": "iot-lab-coding-arena",
   "private": true,
-  "version": "0.1.1-patch1",
+  "version": "0.1.1-patch2",
   "type": "module",
   "packageManager": "pnpm@10.17.1",
   "scripts": {

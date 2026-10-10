@@ -1,6 +1,6 @@
 # IoT Lab Coding Arena
 
-IoT Lab Coding Arena is a Tauri desktop app for KIIT students to solve weekly company-themed programming challenges. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and derived weekly standings. The current release is v0.1.1-patch1.
+IoT Lab Coding Arena is a Tauri desktop app for KIIT students to solve weekly company-themed programming challenges. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and derived weekly standings. The current release is v0.1.1-patch2.
 
 ## 1. What the application does
 
@@ -175,9 +175,9 @@ Build on Windows using the MSVC Rust target, Microsoft C++ Build Tools, and WebV
     pnpm install --frozen-lockfile
     pnpm tauri:build
 
-The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.1.1-patch1 WiX/MSI package uses the numeric Windows installer version 0.1.1.1 while the application and release tag use 0.1.1-patch1. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
+The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.1.1-patch2 WiX/MSI package uses the numeric Windows installer version 0.1.1.2 while the application and release tag use 0.1.1-patch2. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
 
-The v0.1.1-patch1 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It fixes indefinite loading when opening a coding workspace by bounding Firestore requests and reducing first-open timer round trips. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
+The v0.1.1-patch2 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It verifies that a detected C++ toolchain can compile a C++20 standard-library program, and prevents publishing or running test suites that exceed the local runner's case and input limits. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
 
 ## 19. Role management
 
