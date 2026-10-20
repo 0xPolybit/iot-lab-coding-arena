@@ -1,9 +1,16 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as prettier from "prettier";
 
 const root = fileURLToPath(new URL("../questions/", import.meta.url));
 const output = new URL("../src/data/companyQuestionPacks.json", import.meta.url);
+const rulesPath = fileURLToPath(new URL("../firestore.rules", import.meta.url));
+const generatedRulesStart = "    // BEGIN GENERATED COMPANY CATALOG RULES";
+const generatedRulesEnd = "    // END GENERATED COMPANY CATALOG RULES";
+const rawRepositoryRoot = "https://raw.githubusercontent.com/0xPolybit/iot-lab-coding-arena/main";
+const generatedQuestionEntries = () =>
+  packs.flatMap((pack) => pack.questions.map((question) => ({ pack, question })));
 const starterCode = {
   rust: `use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n`,
   cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n`,
@@ -167,14 +174,55 @@ for (const companyFolder of companyFolders) {
     id: `company-${slugify(company)}`,
     title: `${company} Interview Questions`,
     company,
-    companyLogoUrl: null,
+    companyLogoUrl: companyFiles.includes("logo.png")
+      ? `${rawRepositoryRoot}/questions/${encodeURIComponent(company)}/logo.png`
+      : null,
     description: `Company interview practice questions for ${company}.`,
     questions,
   });
 }
 
 await mkdir(fileURLToPath(new URL("../src/data/", import.meta.url)), { recursive: true });
-await writeFile(output, `${JSON.stringify(packs, null, 2)}\n`);
+const catalogPrettierConfig = (await prettier.resolveConfig(fileURLToPath(output))) ?? {};
+const formattedCatalog = await prettier.format(JSON.stringify(packs, null, 2), {
+  ...catalogPrettierConfig,
+  parser: "json",
+});
+await writeFile(output, formattedCatalog);
+const rules = await readFile(rulesPath, "utf8");
+const questionEntries = generatedQuestionEntries();
+const generatedRules = [
+  generatedRulesStart,
+  "    function isGitHubCompanySheet(weekId) {",
+  `      return weekId is string && weekId in [${packs.map(({ id }) => `'${id}'`).join(", ")}];`,
+  "    }",
+  "",
+  "    function isGitHubCompanyQuestion(weekId, questionId) {",
+  "      return weekId is string && questionId is string",
+  "        && (weekId + '/' + questionId) in [",
+  questionEntries.map(({ pack, question }) => `          '${pack.id}/${question.id}'`).join(",\n"),
+  "        ];",
+  "    }",
+  "",
+  "    function githubQuestionPoints(weekId, questionId) {",
+  "      let questionKey = weekId + '/' + questionId;",
+  questionEntries
+    .map(
+      ({ pack, question }, index) =>
+        `${index === 0 ? "      return " : "        : "}questionKey == '${pack.id}/${question.id}' ? ${question.points}`,
+    )
+    .join("\n") + (questionEntries.length > 0 ? "\n        : 0;" : "      return 0;"),
+  "    }",
+  generatedRulesEnd,
+].join("\n");
+const start = rules.indexOf(generatedRulesStart);
+const end = rules.indexOf(generatedRulesEnd);
+if (start < 0 || end < start) {
+  throw new Error("Firestore rules are missing the generated company catalog markers.");
+}
+const updatedRules =
+  rules.slice(0, start) + generatedRules + rules.slice(end + generatedRulesEnd.length);
+if (updatedRules !== rules) await writeFile(rulesPath, updatedRules);
 console.log(
   `Generated ${packs.reduce((total, pack) => total + pack.questions.length, 0)} questions across ${packs.length} company sheets.`,
 );

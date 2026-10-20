@@ -3,7 +3,7 @@
     "id": "company-activision",
     "title": "Activision Interview Questions",
     "company": "Activision",
-    "companyLogoUrl": null,
+    "companyLogoUrl": "https://raw.githubusercontent.com/0xPolybit/iot-lab-coding-arena/main/questions/Activision/logo.png",
     "description": "Company interview practice questions for Activision.",
     "questions": [
       {
@@ -207,7 +207,7 @@
     "id": "company-riot-games",
     "title": "Riot Games Interview Questions",
     "company": "Riot Games",
-    "companyLogoUrl": null,
+    "companyLogoUrl": "https://raw.githubusercontent.com/0xPolybit/iot-lab-coding-arena/main/questions/Riot%20Games/logo.png",
     "description": "Company interview practice questions for Riot Games.",
     "questions": [
       {

@@ -27,10 +27,6 @@ const environment = await initializeTestEnvironment({
   },
 });
 
-const companyQuestionPacks = JSON.parse(
-  await readFile(new URL("../src/data/companyQuestionPacks.json", import.meta.url), "utf8"),
-);
-
 const now = Date.now();
 const createdAt = new Date(now - 14 * 24 * 60 * 60 * 1000);
 const uidAdmin = "seed-admin";
@@ -158,45 +154,6 @@ try {
       companyLogoUrl: null,
       status: "archived",
     });
-
-    for (const pack of companyQuestionPacks) {
-      const sheetPath = `weeks/${pack.id}`;
-      batch.set(firestore.doc(sheetPath), {
-        title: pack.title,
-        company: pack.company,
-        companyLogoUrl: pack.companyLogoUrl,
-        description: pack.description,
-        status: "published",
-        createdBy: uidAdmin,
-        createdAt,
-        updatedAt: new Date(now - 30 * 60 * 1000),
-      });
-
-      for (const question of pack.questions) {
-        const { id, judgeTests, ...fields } = question;
-        const questionPath = `${sheetPath}/questions/${id}`;
-        batch.set(firestore.doc(questionPath), {
-          weekId: pack.id,
-          ...fields,
-          published: true,
-          archived: false,
-          createdBy: uidAdmin,
-          createdAt,
-          updatedAt: new Date(now - 30 * 60 * 1000),
-        });
-        judgeTests.forEach(({ id: testId, ...test }, index) => {
-          batch.set(firestore.doc(`${questionPath}/judgeTests/${testId}`), {
-            ...test,
-            isHidden: true,
-            order: index,
-            timeLimitMs: question.timeLimitMs,
-            createdBy: uidAdmin,
-            createdAt,
-            updatedAt: createdAt,
-          });
-        });
-      }
-    }
 
     for (const profile of profiles.map(toProfile)) {
       batch.set(firestore.doc(`users/${profile.uid}`), profile);
@@ -341,7 +298,7 @@ try {
 
     await batch.commit();
     console.log(
-      `Seeded ${profiles.length} users, ${2 + companyQuestionPacks.length} company sheets, ${questions.length + companyQuestionPacks.reduce((total, pack) => total + pack.questions.length, 0)} questions, sample and judge tests, ${attemptSpecs.length} attempts, ${submissionCount} submissions, and ${new Set(attemptSpecs.map(({ uid }) => uid)).size} leaderboard participants into the local emulator.`,
+      `Seeded ${profiles.length} users, 2 development company sheets, ${questions.length} questions, sample and judge tests, ${attemptSpecs.length} attempts, ${submissionCount} submissions, and ${new Set(attemptSpecs.map(({ uid }) => uid)).size} leaderboard participants into the local emulator.`,
     );
   });
 } finally {

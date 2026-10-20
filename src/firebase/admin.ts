@@ -2,6 +2,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  type DocumentReference,
   limit,
   orderBy,
   query,
@@ -10,8 +11,8 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { auth } from "./client";
-import { companyQuestionPacks, companyQuestionPacksRevision } from "../data/companyQuestionPacks";
+import { auth, db } from "./client";
+import { companyQuestionPacks } from "../data/companyQuestionPacks";
 import {
   auditLogsCollection,
   attemptsCollection,
@@ -474,147 +475,73 @@ export async function listAdminCompanySheets(): Promise<CompanySheet[]> {
     );
 }
 
-export interface CompanyQuestionPackImportResult {
-  sheetsCreated: number;
-  questionsAdded: number;
-  judgeTestsAdded: number;
-}
-
-export { companyQuestionPacksRevision };
-
-const companyPackImportsInFlight = new Map<string, Promise<CompanyQuestionPackImportResult>>();
-
-/**
- * Adds every bundled company folder to Firestore. Stable document IDs make
- * repeat imports safe; existing sheets and questions remain administrator-owned.
- */
-export function importBundledCompanyQuestionPacks(
-  createdBy = requireCurrentUser(),
-): Promise<CompanyQuestionPackImportResult> {
-  const existingImport = companyPackImportsInFlight.get(createdBy);
-  if (existingImport) return existingImport;
-
-  const pendingImport = runBundledCompanyQuestionPackImport(createdBy);
-  companyPackImportsInFlight.set(createdBy, pendingImport);
-  void pendingImport.then(
-    () => companyPackImportsInFlight.delete(createdBy),
-    () => companyPackImportsInFlight.delete(createdBy),
-  );
-  return pendingImport;
-}
-
-async function runBundledCompanyQuestionPackImport(
-  createdBy: string,
-): Promise<CompanyQuestionPackImportResult> {
-  const result: CompanyQuestionPackImportResult = {
-    sheetsCreated: 0,
-    questionsAdded: 0,
-    judgeTestsAdded: 0,
-  };
+/** Removes question content copied by the previous auto-import while retaining all user progress. */
+export async function removeLegacyCompanyQuestionData(): Promise<number> {
+  const actorUid = requireCurrentUser();
+  await ensureCompanyCatalogRulesReady(actorUid);
+  const firestore = companySheetsCollection().firestore;
+  let deletedCount = 0;
 
   for (const pack of companyQuestionPacks) {
     const sheetRef = companySheetDocument(pack.id);
     const sheetSnapshot = await getDoc(sheetRef);
-    if (sheetSnapshot.exists() && sheetSnapshot.data().company !== pack.company) {
-      throw new Error(
-        `The company sheet ID “${pack.id}” is already used by ${sheetSnapshot.data().company}.`,
+    if (sheetSnapshot.exists() && sheetSnapshot.data().company !== pack.company) continue;
+
+    const questionSnapshots = await getDocs(questionsCollection(pack.id));
+    const referencesToDelete: DocumentReference[] = [];
+    for (const questionSnapshot of questionSnapshots.docs) {
+      const judgeTests = await getDocs(judgeTestsCollection(pack.id, questionSnapshot.id));
+      referencesToDelete.push(
+        ...judgeTests.docs.map((testSnapshot) => doc(firestore, testSnapshot.ref.path)),
       );
+      referencesToDelete.push(doc(firestore, questionSnapshot.ref.path));
     }
+    if (sheetSnapshot.exists()) referencesToDelete.push(doc(firestore, sheetRef.path));
 
-    const existingQuestions = sheetSnapshot.exists()
-      ? await getDocs(questionsCollection(pack.id))
-      : null;
-    const existingQuestionIds = new Set(
-      existingQuestions?.docs.map((snapshot) => snapshot.id) ?? [],
-    );
-    const batch = writeBatch(sheetRef.firestore);
-    let writeCount = 0;
-    if (!sheetSnapshot.exists()) {
-      batch.set(sheetRef, {
-        id: pack.id,
-        title: pack.title,
-        company: pack.company,
-        companyLogoUrl: pack.companyLogoUrl,
-        description: pack.description,
-        status: "published",
-        createdBy,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      writeAudit(batch, createdBy, "week.created", sheetRef.path, pack.id, {
-        company: pack.company,
-        title: pack.title,
-        source: "bundled_question_pack",
-      });
-      result.sheetsCreated += 1;
-      writeCount += 2;
-    }
-
-    for (const question of pack.questions) {
-      if (existingQuestionIds.has(question.id)) continue;
-      const questionRef = questionDocument(pack.id, question.id);
-      batch.set(questionRef, {
-        id: question.id,
-        weekId: pack.id,
-        title: question.title,
-        slug: question.slug,
-        description: question.description,
-        inputFormat: question.inputFormat,
-        outputFormat: question.outputFormat,
-        difficulty: question.difficulty,
-        topics: question.topics,
-        constraints: question.constraints,
-        examples: question.examples,
-        starterCode: question.starterCode,
-        allowedLanguages: question.allowedLanguages,
-        order: question.order,
-        points: question.points,
-        timeLimitMs: question.timeLimitMs,
-        outputLimitBytes: question.outputLimitBytes,
-        published: true,
-        archived: false,
-        createdBy,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      writeAudit(batch, createdBy, "question.created", questionRef.path, question.id, {
-        title: question.title,
-        weekId: pack.id,
-        source: "bundled_question_pack",
-      });
-      result.questionsAdded += 1;
-      writeCount += 2;
-
-      for (const test of question.judgeTests) {
-        const testRef = doc(judgeTestsCollection(pack.id, question.id), test.id);
-        batch.set(testRef, {
-          id: test.id,
-          input: test.input,
-          expectedOutput: test.expectedOutput,
-          isHidden: true,
-          order: Number(test.id.slice("judge-".length)) - 1,
-          timeLimitMs: question.timeLimitMs,
-          createdBy,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-        writeAudit(batch, createdBy, "judge_test.created", testRef.path, test.id, {
-          questionId: question.id,
-          weekId: pack.id,
-          source: "bundled_question_pack",
-        });
-        result.judgeTestsAdded += 1;
-        writeCount += 2;
+    for (let offset = 0; offset < referencesToDelete.length; offset += 450) {
+      const batch = writeBatch(firestore);
+      for (const reference of referencesToDelete.slice(offset, offset + 450)) {
+        batch.delete(reference);
       }
+      await batch.commit();
+      deletedCount += Math.min(450, referencesToDelete.length - offset);
     }
-
-    if (writeCount > 450) {
-      throw new Error(`The ${pack.company} import exceeds the safe Firestore batch size.`);
-    }
-    if (writeCount > 0) await batch.commit();
   }
 
-  return result;
+  return deletedCount;
+}
+
+async function ensureCompanyCatalogRulesReady(actorUid: string): Promise<void> {
+  const marker = doc(db, "system", "companyCatalog");
+  try {
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(marker);
+      if (snapshot.exists()) {
+        if (snapshot.data().schemaVersion !== 1) {
+          throw new Error("The Firestore company catalog migration version is not supported.");
+        }
+        return;
+      }
+
+      transaction.set(marker, {
+        schemaVersion: 1,
+        createdBy: actorUid,
+        createdAt: serverTimestamp(),
+      });
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "permission-denied"
+    ) {
+      throw new Error(
+        "Deploy the updated firestore.rules before removing the old company question copies. No Firestore data was removed.",
+      );
+    }
+    throw error;
+  }
 }
 
 /** Compatibility exports for releases that called these documents weeks. */

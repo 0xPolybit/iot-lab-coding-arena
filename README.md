@@ -17,7 +17,9 @@ Students sign in with a verified Google account ending in @kiit.ac.in, search co
 
 The authenticated shell provides Company Sheets, Leaderboard, and Settings. The sheet browser searches company and sheet titles. Leaderboards can show the overall standings or a single company sheet. Admin routes add Company Sheets, Questions, and Users. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
 
-The repository includes company question folders under `questions/<Company>/<question>/`. On an administrator’s first launch after sign-in, the app automatically adds every bundled company folder to Firestore as a published sheet; new questions are added when the bundled content changes. Stable IDs and a local revision marker prevent repeat writes, and existing sheet/question edits remain administrator-owned. Sample cases are stored on each question and judge cases remain in the `judgeTests` subcollection. The generator discovers every company folder containing question subfolders with `problem.md` and follows the order in each company README where available. Development, production builds, and emulator seeding regenerate the bundled data automatically. You can run `pnpm generate:company-packs` to regenerate it manually.
+The repository includes company question folders under `questions/<Company>/<question>/`. At runtime, company folder sheets and their questions, sample cases, starter code, and judge cases load from the public GitHub raw catalog at `src/data/companyQuestionPacks.json`; the app keeps a packaged copy for offline use. This catalog is public, including judge tests. Administrators can still create and manage custom sheets in Firestore. The generator discovers each company folder containing question subfolders with `problem.md`, follows the order in each company README, and updates the Firestore Rules allowlist used to validate submissions for repository questions. Development and production builds regenerate the catalog and allowlist; run `pnpm generate:company-packs` to regenerate them manually.
+
+After the updated Firestore Rules are deployed, the first administrator launch removes the previous auto-imported repository question documents and their `weeks/{sheetId}` records from Firestore. It preserves user attempts, submissions, leaderboard snapshots, and audit history. An immutable `system/companyCatalog` marker confirms that the new Rules are active before deletion begins; on older Rules, the app leaves data untouched and tells the administrator to deploy them. The cleanup is idempotent and runs once per administrator profile on that installation. New repository questions are never written to Firestore.
 
 ## 3. Spark-only Firebase design
 
@@ -56,7 +58,7 @@ The local .env.local file is ignored by Git. Never replace the developer’s exi
 
 The developer has already created the Firebase project, kept it on Spark, created Firestore, enabled Google Authentication, registered the Firebase Web App, configured its web values, and authorized localhost. The project alias in .firebaserc is iotlab-coding-arena-b0c9c; the emulator uses the isolated demo-iotlab-coding-arena project ID.
 
-The browser sign-in requires the existing Firebase Web App configuration. Firestore rules and indexes are deployed separately with the Firebase CLI:
+The browser sign-in requires the existing Firebase Web App configuration. Firestore rules and indexes are deployed separately with the Firebase CLI. Deploy Rules before installing this update so the company-catalog cleanup can safely remove the old question copies:
 
     firebase deploy --only firestore:rules,firestore:indexes
 
@@ -89,21 +91,21 @@ After bootstrap, administrators assign roles through Admin → Users. The UI dis
 
 Typed models and converters are in src/types/models.ts and src/firebase/converters.ts; collection paths and feature services are in src/firebase.
 
-| Path                                                       | Purpose                                                                                                               |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| users/{uid}                                                | Private identity profile, role, creation time, last login, and linked role audit ID                                   |
-| publicProfiles/{uid}                                       | Safe display name, avatar, and role projection; no email                                                              |
-| weeks/{sheetId}                                            | Company sheet title, company, logo, description, availability status, creator, and timestamps                         |
-| weeks/{sheetId}/questions/{questionId}                     | Statement, constraints, embedded visible sample tests, starter code, languages, limits, points, and publication state |
-| weeks/{sheetId}/questions/{questionId}/judgeTests/{testId} | Separate test input/output and optional per-test runtime limit for local judging                                      |
-| attempts/{uid~sheetId~questionId}                          | Deterministic owner-scoped elapsed-time total, progress, best question score, and score timestamp                     |
-| submissions/{submissionId}                                 | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt                      |
-| leaderboards/{sheetId}/entries/{uid}                       | Legacy snapshots retained for compatibility; current standings do not trust them                                      |
-| auditLogs/{logId}                                          | Append-only administrative actions and role changes                                                                   |
-| system/bootstrap                                           | Immutable record of the one-time initial admin setup                                                                  |
-| system/settings                                            | Shared administrative settings                                                                                        |
+| Path                                                       | Purpose                                                                                                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| users/{uid}                                                | Private identity profile, role, creation time, last login, and linked role audit ID                           |
+| publicProfiles/{uid}                                       | Safe display name, avatar, and role projection; no email                                                      |
+| weeks/{sheetId}                                            | Admin-created company sheet title, company, logo, description, availability status, creator, and timestamps   |
+| weeks/{sheetId}/questions/{questionId}                     | Admin-created problem statement, sample tests, starter code, languages, limits, points, and publication state |
+| weeks/{sheetId}/questions/{questionId}/judgeTests/{testId} | Admin-created test input/output and optional per-test runtime limit for local judging                         |
+| attempts/{uid~sheetId~questionId}                          | Deterministic owner-scoped elapsed-time total, progress, best question score, and score timestamp             |
+| submissions/{submissionId}                                 | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt              |
+| leaderboards/{sheetId}/entries/{uid}                       | Legacy snapshots retained for compatibility; current standings do not trust them                              |
+| auditLogs/{logId}                                          | Append-only administrative actions and role changes                                                           |
+| system/bootstrap                                           | Immutable record of the one-time initial admin setup                                                          |
+| system/settings                                            | Shared administrative settings                                                                                |
 
-The Firestore collection retains its historical `weeks/{id}` path so existing question IDs, local drafts, and attempts remain connected. New records in it are company sheets and do not need `number`, `startsAt`, `endsAt`, or `penaltyMinutes`; old fields remain optional for compatibility. A published sheet stays available until an administrator archives it. Questions store sample cases in `examples`; judge cases live in the separate `judgeTests` subcollection. Attempt elapsed time is accumulated locally only while a question workspace is open. Opening a question reads the existing attempt without writing; leaving the question or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
+The Firestore collection retains its historical `weeks/{id}` path for admin-created sheets and for compatibility with existing local drafts and attempts. Repository-backed sheets are loaded from GitHub and have no question content documents in Firestore; generated Rules allow only question IDs in the repository catalog and bind their point values. The first administrator launch removes copies left by older app versions while retaining progress records. Custom Firestore sheets do not need `number`, `startsAt`, `endsAt`, or `penaltyMinutes`; old fields remain optional for compatibility. A published sheet stays available until an administrator archives it. Questions store sample cases in `examples`; judge cases live in the separate `judgeTests` subcollection. Attempt elapsed time is accumulated locally only while a question workspace is open. Opening a question reads the existing attempt without writing; leaving the question or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
 
 ## 11. Firestore Security Rules
 
@@ -143,7 +145,7 @@ In another terminal, seed its Firestore at 127.0.0.1:8080:
 
     pnpm seed:emulator
 
-The seed writes fictitious guest/member/admin profiles, published Google, Activision, and Riot Games company sheets, an archived Microsoft sheet, the repository's eight Activision/Riot questions plus three Google examples, visible sample cases, private judge tests, submissions, and attempts covering varied scores, elapsed times, and unsolved participants. It writes only to the local emulator and refuses non-local emulator hosts. These Firestore profiles are development records, not Firebase Authentication accounts.
+The seed writes fictitious guest/member/admin profiles, a published Google development sheet, an archived Microsoft sheet, three example questions with sample and judge tests, submissions, and attempts covering varied scores, elapsed times, and unsolved participants. Repository-backed Activision and Riot Games data loads from GitHub and is not seeded into Firestore. The seed writes only to the local emulator and refuses non-local emulator hosts. These Firestore profiles are development records, not Firebase Authentication accounts.
 
 pnpm test:firebase starts an isolated emulator, runs the Rules suite, runs the seed as a smoke check, then stops the emulator. It is suitable for CI and does not preserve the data after it exits.
 

@@ -31,11 +31,58 @@ service cloud.firestore {
       return hasRole('member') || isAdmin();
     }
 
+    // BEGIN GENERATED COMPANY CATALOG RULES
+    function isGitHubCompanySheet(weekId) {
+      return weekId is string && weekId in ['company-activision', 'company-riot-games'];
+    }
+
+    function isGitHubCompanyQuestion(weekId, questionId) {
+      return weekId is string && questionId is string
+        && (weekId + '/' + questionId) in [
+          'company-activision/reformat-phone-number',
+          'company-activision/decode-string',
+          'company-activision/number-of-divisible-triplet-sums',
+          'company-riot-games/teemo-attacking',
+          'company-riot-games/sudoku-solver',
+          'company-riot-games/better-compression-of-string',
+          'company-riot-games/game-of-life',
+          'company-riot-games/valid-sudoku'
+        ];
+    }
+
+    function githubQuestionPoints(weekId, questionId) {
+      let questionKey = weekId + '/' + questionId;
+      return questionKey == 'company-activision/reformat-phone-number' ? 100
+        : questionKey == 'company-activision/decode-string' ? 100
+        : questionKey == 'company-activision/number-of-divisible-triplet-sums' ? 100
+        : questionKey == 'company-riot-games/teemo-attacking' ? 100
+        : questionKey == 'company-riot-games/sudoku-solver' ? 100
+        : questionKey == 'company-riot-games/better-compression-of-string' ? 100
+        : questionKey == 'company-riot-games/game-of-life' ? 100
+        : questionKey == 'company-riot-games/valid-sudoku' ? 100
+        : 0;
+    }
+    // END GENERATED COMPANY CATALOG RULES
+
     function isVisibleAttemptWeek(weekId) {
-      return weekId is string
-        && exists(/databases/$(database)/documents/weeks/$(weekId))
-        && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
-          in ['published', 'scheduled', 'active', 'completed', 'archived'];
+      return isGitHubCompanySheet(weekId)
+        || (weekId is string
+          && exists(/databases/$(database)/documents/weeks/$(weekId))
+          && get(/databases/$(database)/documents/weeks/$(weekId)).data.status
+            in ['published', 'scheduled', 'active', 'completed', 'archived']);
+    }
+
+    function isPublishedQuestion(weekId, questionId) {
+      let questionPath = /databases/$(database)/documents/weeks/$(weekId)/questions/$(questionId);
+      return isGitHubCompanyQuestion(weekId, questionId)
+        || (exists(questionPath) && get(questionPath).data.published == true);
+    }
+
+    function questionPoints(weekId, questionId) {
+      let questionPath = /databases/$(database)/documents/weeks/$(weekId)/questions/$(questionId);
+      return isGitHubCompanyQuestion(weekId, questionId)
+        ? githubQuestionPoints(weekId, questionId)
+        : get(questionPath).data.points;
     }
 
     function publicProfilePath(uid) {
@@ -371,7 +418,7 @@ service cloud.firestore {
     }
 
     function validSubmission(data) {
-      let question = get(/databases/$(database)/documents/weeks/$(data.weekId)/questions/$(data.questionId));
+      let availablePoints = questionPoints(data.weekId, data.questionId);
       return data.keys().hasAll([
           'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status', 'runtimeMs',
           'failedTests', 'passedTests', 'totalTests', 'score', 'submittedAt'
@@ -380,8 +427,7 @@ service cloud.firestore {
           'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status', 'runtimeMs',
           'elapsedMs', 'failedTests', 'passedTests', 'totalTests', 'score', 'submittedAt'
         ])
-        && exists(/databases/$(database)/documents/weeks/$(data.weekId)/questions/$(data.questionId))
-        && question.data.published == true
+        && isPublishedQuestion(data.weekId, data.questionId)
         && data.attemptId is string
         && data.uid is string
         && data.weekId is string
@@ -405,9 +451,9 @@ service cloud.firestore {
         && data.totalTests <= 50
         && data.score is int
         && data.score >= 0
-        && data.score <= question.data.points
-        && data.score * data.totalTests <= question.data.points * data.passedTests
-        && (data.score + 1) * data.totalTests > question.data.points * data.passedTests
+        && data.score <= availablePoints
+        && data.score * data.totalTests <= availablePoints * data.passedTests
+        && (data.score + 1) * data.totalTests > availablePoints * data.passedTests
         && data.failedTests + data.passedTests <= data.totalTests
         && (data.status == 'ACCEPTED'
           ? data.failedTests == 0 && data.passedTests == data.totalTests
@@ -757,10 +803,8 @@ service cloud.firestore {
         && validAttempt(request.resource.data)
         && request.resource.data.keys().hasAll(['score', 'scoreAt'])
         && matchesAttemptId(attemptId, request.resource.data)
-        && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)).data.status
-          in ['published', 'scheduled', 'active', 'completed', 'archived']
-        && get(/databases/$(database)/documents/weeks/$(request.resource.data.weekId)/questions/$(request.resource.data.questionId))
-          .data.published == true
+        && isVisibleAttemptWeek(request.resource.data.weekId)
+        && isPublishedQuestion(request.resource.data.weekId, request.resource.data.questionId)
         && (
           (request.resource.data.keys().hasAny(['elapsedMs'])
             && request.resource.data.updatedAt == request.time
@@ -883,6 +927,18 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;
+    }
+
+    match /system/companyCatalog {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['schemaVersion', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['schemaVersion', 'createdBy', 'createdAt'])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
 
     match /system/bootstrap {

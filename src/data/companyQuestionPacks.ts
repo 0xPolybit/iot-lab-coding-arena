@@ -37,12 +37,3 @@ export interface BundledCompanyQuestionPack {
 }
 
 export const companyQuestionPacks = sourcePacks as unknown as BundledCompanyQuestionPack[];
-
-export const companyQuestionPacksRevision = companyQuestionPacks
-  .reduce((hash, pack) => {
-    for (const character of JSON.stringify(pack)) {
-      hash = Math.imul(hash ^ character.charCodeAt(0), 16_777_619);
-    }
-    return hash;
-  }, 2_166_136_261)
-  .toString(16);

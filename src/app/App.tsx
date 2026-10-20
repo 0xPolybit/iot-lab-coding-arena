@@ -224,27 +224,25 @@ function AppShell() {
     if (user?.role !== "admin") return;
 
     let cancelled = false;
-    const markerKey = `company-question-packs:${firebaseAuthConfig.projectId}:${user.uid}`;
-    const synchronizeCompanyPacks = async () => {
+    const markerKey = `github-company-catalog-cleanup:v1:${firebaseAuthConfig.projectId}:${user.uid}`;
+    const removeLegacyCatalogCopies = async () => {
       try {
-        const { companyQuestionPacksRevision, importBundledCompanyQuestionPacks } =
-          await import("../firebase/admin");
         try {
-          if (window.localStorage.getItem(markerKey) === companyQuestionPacksRevision) return;
+          if (window.localStorage.getItem(markerKey) === "complete") return;
         } catch {
-          // Continue with the Firestore check if local caching is unavailable.
+          // Continue with the Firestore cleanup if local caching is unavailable.
         }
 
-        const result = await importBundledCompanyQuestionPacks(user.uid);
+        const { removeLegacyCompanyQuestionData } = await import("../firebase/admin");
+        const deletedCount = await removeLegacyCompanyQuestionData();
         if (cancelled) return;
         try {
-          window.localStorage.setItem(markerKey, companyQuestionPacksRevision);
+          window.localStorage.setItem(markerKey, "complete");
         } catch {
-          // A missing local cache only means the sheet check can repeat next launch.
+          // A missing local cache only means the idempotent cleanup can repeat next launch.
         }
 
-        const added = result.sheetsCreated + result.questionsAdded + result.judgeTestsAdded;
-        if (added === 0) return;
+        if (deletedCount === 0) return;
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["company-sheets-catalog"] }),
           queryClient.invalidateQueries({ queryKey: ["admin-company-sheets"] }),
@@ -253,15 +251,15 @@ function AppShell() {
         ]);
         if (!cancelled) {
           pushToast({
-            title: "Company sheets updated",
-            message: `Added ${result.sheetsCreated} sheets, ${result.questionsAdded} questions, and ${result.judgeTestsAdded} judge cases.`,
+            title: "Company question catalog moved",
+            message: `Removed ${deletedCount} copied question documents from Firestore. Attempts and submissions were kept.`,
             tone: "success",
           });
         }
       } catch (error) {
         if (!cancelled) {
           pushToast({
-            title: "Company sheets could not sync",
+            title: "Old company question copies could not be removed",
             message:
               error instanceof Error ? error.message : "Check your connection and try again.",
             tone: "error",
@@ -270,7 +268,7 @@ function AppShell() {
       }
     };
 
-    void synchronizeCompanyPacks();
+    void removeLegacyCatalogCopies();
     return () => {
       cancelled = true;
     };
