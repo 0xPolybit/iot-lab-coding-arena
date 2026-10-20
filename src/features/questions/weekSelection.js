@@ -5,6 +5,7 @@ function timestampMillis(value) {
   return Number.NaN;
 }
 
+/** Legacy calendar selection helper retained for older application data/tests. */
 export function getWeekLifecycle(week, now = new Date()) {
   if (week.status === "archived") return "archived";
 
@@ -20,11 +21,12 @@ export function getWeekLifecycle(week, now = new Date()) {
 function byStartDescending(left, right) {
   return (
     timestampMillis(right.startsAt) - timestampMillis(left.startsAt) ||
-    right.number - left.number ||
+    (right.number ?? 0) - (left.number ?? 0) ||
     left.id.localeCompare(right.id)
   );
 }
 
+/** Legacy selector retained for old weekly route compatibility. */
 export function selectFeaturedWeek(weeks, now = new Date()) {
   const grouped = { active: [], upcoming: [], completed: [], archived: [] };
   for (const week of weeks) grouped[getWeekLifecycle(week, now)].push(week);
@@ -34,7 +36,7 @@ export function selectFeaturedWeek(weeks, now = new Date()) {
     return grouped.upcoming.sort(
       (left, right) =>
         timestampMillis(left.startsAt) - timestampMillis(right.startsAt) ||
-        left.number - right.number ||
+        (left.number ?? 0) - (right.number ?? 0) ||
         left.id.localeCompare(right.id),
     )[0];
   }
@@ -46,4 +48,20 @@ export function selectFeaturedWeek(weeks, now = new Date()) {
     )[0];
   }
   return grouped.archived.sort(byStartDescending)[0] ?? null;
+}
+
+/** Selects a normal (non-archived) company sheet without consulting old dates. */
+export function selectFeaturedSheet(sheets) {
+  const available = sheets.filter((sheet) => sheet.status !== "archived");
+  const candidates = available.length > 0 ? available : sheets;
+  return (
+    [...candidates].sort((left, right) => {
+      const companyOrder = left.company.localeCompare(right.company, "en", {
+        sensitivity: "base",
+      });
+      if (companyOrder !== 0) return companyOrder;
+      const titleOrder = left.title.localeCompare(right.title, "en", { sensitivity: "base" });
+      return titleOrder || left.id.localeCompare(right.id);
+    })[0] ?? null
+  );
 }

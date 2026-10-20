@@ -9,7 +9,7 @@ import type {
 export function rankLeaderboardAttempts(
   attempts: Attempt[],
   profiles: ReadonlyMap<string, PublicProfile>,
-  weekId: string,
+  weekId: string | null,
   penaltyMinutes: number,
 ): LeaderboardStanding[];
 

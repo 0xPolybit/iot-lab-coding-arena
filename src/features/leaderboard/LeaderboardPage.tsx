@@ -1,29 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, CalendarDays, ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
+import { useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { PageHeading } from "../../components/PageHeading";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { getLeaderboard } from "../../firebase/leaderboard";
-import type { FirestoreDate, LeaderboardStanding, UserRole } from "../../types/models";
-import { useCompetitionWeeks, weeklyQuestionKeys } from "../questions/useWeeklyQuestions";
-import { getWeekLifecycle } from "../questions/weekSelection.js";
-import { filterLeaderboardStandings, selectLeaderboardWeek } from "./ranking.js";
+import { getLeaderboard, getOverallLeaderboard } from "../../firebase/leaderboard";
+import type { LeaderboardStanding, UserRole } from "../../types/models";
+import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
+import { filterLeaderboardStandings } from "./ranking.js";
 
 type RoleFilter = "all" | "member" | "guest";
-
-function useCompetitionClock(): number {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return now;
-}
+type SheetFilter = "all" | string;
 
 const roleLabel: Record<UserRole, string> = {
   guest: "Guest",
@@ -41,14 +30,6 @@ function formatDuration(milliseconds: number): string {
   return `${seconds}s`;
 }
 
-function formatDateTime(value: FirestoreDate): string {
-  const date = value instanceof Date ? value : value.toDate();
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
-
 function displayName(entry: LeaderboardStanding): string {
   return entry.displayName || "KIIT student";
 }
@@ -60,7 +41,7 @@ function RoleBadge({ role }: { role: UserRole | null }) {
 
 function LeaderboardSkeleton() {
   return (
-    <div className="leaderboard-loading" role="status" aria-label="Loading weekly standings">
+    <div className="leaderboard-loading" role="status" aria-label="Loading standings">
       <span className="context-signal" />
       Loading attempts and participant profiles…
     </div>
@@ -118,7 +99,7 @@ function ParticipantRow({
       </span>
       <span className="leaderboard-time" role="cell">
         {hasElapsed ? formatDuration(entry.totalElapsedMs) : "—"}
-        <small>time to best score</small>
+        <small>active coding time</small>
       </span>
     </div>
   );
@@ -126,20 +107,21 @@ function ParticipantRow({
 
 export function LeaderboardPage() {
   const { user } = useAuth();
-  const weeksQuery = useCompetitionWeeks();
-  const weeks = weeksQuery.data ?? [];
-  const now = new Date(useCompetitionClock());
-  const [weekId, setWeekId] = useState("");
+  const sheetsQuery = useCompanySheets();
+  const sheets = sheetsQuery.data ?? [];
+  const [sheetFilter, setSheetFilter] = useState<SheetFilter>("all");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
-  const selectedWeek = selectLeaderboardWeek(weeks, weekId, now);
-  const lifecycle = selectedWeek ? getWeekLifecycle(selectedWeek, now) : null;
+  const selectedSheet = sheets.find((sheet) => sheet.id === sheetFilter) ?? null;
   const leaderboard = useQuery({
-    queryKey: weeklyQuestionKeys.leaderboard(
-      selectedWeek?.id ?? "none",
-      selectedWeek?.penaltyMinutes ?? 0,
-    ),
-    queryFn: () => getLeaderboard(selectedWeek!.id, selectedWeek!.penaltyMinutes),
-    enabled: Boolean(selectedWeek && lifecycle !== "upcoming"),
+    queryKey:
+      sheetFilter === "all"
+        ? ["leaderboard", "overall", sheets.map((sheet) => sheet.id)]
+        : companySheetQueryKeys.leaderboard(sheetFilter),
+    queryFn: () =>
+      sheetFilter === "all"
+        ? getOverallLeaderboard(sheets.map((sheet) => sheet.id))
+        : getLeaderboard(sheetFilter, 0),
+    enabled: sheetsQuery.isSuccess,
     staleTime: 60_000,
     gcTime: 10 * 60_000,
   });
@@ -151,60 +133,47 @@ export function LeaderboardPage() {
     guest: standings.filter((entry) => entry.role === "guest").length,
   };
   const visibleStandings = filterLeaderboardStandings(standings, roleFilter);
+  const heading = selectedSheet ? `${selectedSheet.company} · ${selectedSheet.title}` : "Overall";
 
   return (
     <div className="page-content leaderboard-page">
       <PageHeading
         title="Leaderboard"
-        description="Weekly points come from the share of cases passed. Equal scores are ranked by elapsed time to the best score."
+        description="Compare company sheet scores. Higher scores rank first; equal scores are ordered by less active coding time."
         actions={
-          <>
-            {selectedWeek && lifecycle !== "upcoming" && (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={leaderboard.isFetching}
-                onClick={() => void leaderboard.refetch()}
-              >
-                <RefreshCw size={13} /> Refresh
-              </Button>
-            )}
-          </>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={leaderboard.isFetching || !sheetsQuery.isSuccess}
+            onClick={() => void leaderboard.refetch()}
+          >
+            <RefreshCw size={13} /> Refresh
+          </Button>
         }
       />
 
-      {weeksQuery.isError && (
-        <ErrorState error={weeksQuery.error} retry={() => void weeksQuery.refetch()} />
+      {sheetsQuery.isError && (
+        <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
       )}
-      {weeksQuery.isPending && <LeaderboardSkeleton />}
+      {sheetsQuery.isPending && <LeaderboardSkeleton />}
 
-      {weeksQuery.isSuccess && weeks.length === 0 && (
-        <EmptyState
-          icon={<CalendarDays size={20} />}
-          title="No competition weeks yet"
-          description="Standings will appear after an administrator publishes a weekly question set."
-        />
-      )}
-
-      {selectedWeek && lifecycle && !weeksQuery.isPending && (
+      {sheetsQuery.isSuccess && (
         <>
           <section className="leaderboard-controls" aria-label="Leaderboard controls">
             <label className="leaderboard-week-select">
-              <span>Week</span>
+              <span>Sheet</span>
               <select
-                aria-label="Choose a leaderboard week"
-                value={selectedWeek.id}
-                onChange={(event) => setWeekId(event.target.value)}
+                aria-label="Choose leaderboard scope"
+                value={sheetFilter}
+                onChange={(event) => setSheetFilter(event.target.value)}
               >
-                {weeks.map((week) => {
-                  const weekStatus = getWeekLifecycle(week, now);
-                  const statusLabel = weekStatus === "active" ? "current" : weekStatus;
-                  return (
-                    <option key={week.id} value={week.id}>
-                      W{String(week.number).padStart(2, "0")} · {week.company} · {statusLabel}
-                    </option>
-                  );
-                })}
+                <option value="all">Overall · all company sheets</option>
+                {sheets.map((sheet) => (
+                  <option key={sheet.id} value={sheet.id}>
+                    {sheet.company} · {sheet.title}
+                    {sheet.status === "archived" ? " · archived" : ""}
+                  </option>
+                ))}
               </select>
               <ChevronDown size={14} aria-hidden="true" />
             </label>
@@ -223,57 +192,46 @@ export function LeaderboardPage() {
               ))}
             </div>
             <div className="leaderboard-week-context">
-              <strong>{selectedWeek.company}</strong>
-              <Badge tone={lifecycle === "active" ? "signal" : "quiet"}>{lifecycle}</Badge>
+              <strong>{selectedSheet?.company ?? "All companies"}</strong>
+              <Badge tone={selectedSheet?.status === "archived" ? "quiet" : "signal"}>
+                {selectedSheet ? "Company sheet" : "Overall"}
+              </Badge>
             </div>
           </section>
 
-          {lifecycle === "upcoming" && (
-            <div className="week-not-active-warning" role="status">
-              <CalendarClock size={16} aria-hidden="true" />
-              <span>
-                This week isn&apos;t active yet, so no standings data is available. It opens on{" "}
-                {formatDateTime(selectedWeek.startsAt)}.
-              </span>
-            </div>
-          )}
-
-          {lifecycle !== "upcoming" && leaderboard.isError && (
+          {leaderboard.isError && (
             <ErrorState error={leaderboard.error} retry={() => void leaderboard.refetch()} />
           )}
-          {lifecycle !== "upcoming" && leaderboard.isPending && <LeaderboardSkeleton />}
+          {leaderboard.isPending && <LeaderboardSkeleton />}
 
-          {lifecycle !== "upcoming" && leaderboard.isSuccess && standings.length === 0 && (
+          {leaderboard.isSuccess && standings.length === 0 && (
             <EmptyState
               icon={<Trophy size={20} />}
-              title="Standings are ready for attempts"
-              description="Students appear after opening a question. No attempts have been recorded for this week yet."
+              title={sheetFilter === "all" ? "No standings yet" : "No standings for this sheet yet"}
+              description="Students appear after opening a question. Saved progress is combined across company sheets for the overall ranking."
             />
           )}
 
-          {lifecycle !== "upcoming" &&
-            leaderboard.isSuccess &&
-            standings.length > 0 &&
-            visibleStandings.length === 0 && (
-              <EmptyState
-                icon={<Trophy size={20} />}
-                title={`No ${roleFilter === "member" ? "members" : "guests"} in this week yet`}
-                description="Choose another role filter to see the participants who have started a question."
-              />
-            )}
+          {leaderboard.isSuccess && standings.length > 0 && visibleStandings.length === 0 && (
+            <EmptyState
+              icon={<Trophy size={20} />}
+              title={`No ${roleFilter === "member" ? "members" : "guests"} in these standings`}
+              description="Choose another role filter to see participants who have started a question."
+            />
+          )}
 
-          {lifecycle !== "upcoming" && visibleStandings.length > 0 && (
-            <section className="leaderboard-panel" aria-label={`${selectedWeek.title} standings`}>
+          {visibleStandings.length > 0 && (
+            <section className="leaderboard-panel" aria-label={`${heading} standings`}>
               <div className="leaderboard-panel-heading">
                 <div>
-                  <h2>{selectedWeek.title}</h2>
+                  <h2>{heading}</h2>
                   <span>
-                    W{String(selectedWeek.number).padStart(2, "0")} · {selectedWeek.company}
+                    {selectedSheet ? "Company sheet standings" : "Across all company sheets"}
                   </span>
                 </div>
                 <span>{visibleStandings.length} participants</span>
               </div>
-              <div className="leaderboard-table" role="table" aria-label="Weekly leaderboard">
+              <div className="leaderboard-table" role="table" aria-label={`${heading} leaderboard`}>
                 <div className="leaderboard-row leaderboard-header" role="row">
                   <span role="columnheader">Rank</span>
                   <span role="columnheader">Student</span>
@@ -292,8 +250,8 @@ export function LeaderboardPage() {
                 ))}
               </div>
               <p className="leaderboard-integrity-note">
-                Local judge results are reported by each desktop client. Standings are useful for
-                progress tracking, but they are not tamper-proof.
+                Local judge results and elapsed time are reported by each desktop client. Standings
+                support progress tracking and are not tamper-proof.
               </p>
             </section>
           )}

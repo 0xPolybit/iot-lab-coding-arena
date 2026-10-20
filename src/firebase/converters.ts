@@ -10,13 +10,13 @@ import type {
   AuditLog,
   Attempt,
   BootstrapDocument,
+  CompanySheet,
   LeaderboardEntry,
   PublicProfile,
   Question,
   Submission,
   TestCase,
   User,
-  Week,
 } from "../types/models";
 
 function documentConverter<T extends object>(
@@ -39,7 +39,9 @@ function documentConverter<T extends object>(
 }
 
 export const userConverter = documentConverter<User>("uid", true);
-export const weekConverter = documentConverter<Week>("id");
+export const companySheetConverter = documentConverter<CompanySheet>("id");
+/** Compatibility export for data written by earlier weekly releases. */
+export const weekConverter = companySheetConverter;
 export const questionConverter = documentConverter<Question>("id");
 export const testCaseConverter = documentConverter<TestCase>("id");
 export const attemptConverter = documentConverter<Attempt>("id");

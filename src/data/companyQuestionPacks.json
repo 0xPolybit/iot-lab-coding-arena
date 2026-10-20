@@ -1,0 +1,522 @@
+[
+  {
+    "id": "company-activision",
+    "title": "Activision Interview Questions",
+    "company": "Activision",
+    "companyLogoUrl": null,
+    "description": "Company interview practice questions for Activision.",
+    "questions": [
+      {
+        "id": "reformat-phone-number",
+        "title": "Reformat Phone Number",
+        "slug": "reformat-phone-number",
+        "description": "Given a phone-number string containing digits, spaces, and hyphens, remove the separators and format the remaining digits from left to right. Use groups of three while more than four digits remain. Format the final two, three, or four digits as a group of two, a group of three, or two groups of two, respectively. Join every group with a hyphen. The result must not contain a one-digit group.\n\nThis statement is a concise paraphrase. See LeetCode for the canonical wording.",
+        "inputFormat": "One line containing the phone-number string. The line may contain spaces and hyphens. It contains at least two digits.",
+        "outputFormat": "Print the reformatted phone number on one line.",
+        "difficulty": "easy",
+        "topics": ["String"],
+        "constraints": [
+          "The input line has between 2 and 100 characters.",
+          "Every character is a digit, a space, or a hyphen.",
+          "At least two digits are present."
+        ],
+        "examples": [
+          {
+            "input": "1-23-45 6\n",
+            "expectedOutput": "123-456\n"
+          },
+          {
+            "input": "123 4-5678\n",
+            "expectedOutput": "123-456-78\n"
+          },
+          {
+            "input": "12-34\n",
+            "expectedOutput": "12-34\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "12345\n",
+            "expectedOutput": "123-45\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "1234567\n",
+            "expectedOutput": "123-45-67\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "987654321\n",
+            "expectedOutput": "987-654-321\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "12 34 56 78 90\n",
+            "expectedOutput": "123-456-78-90\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 1,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "decode-string",
+        "title": "Decode String",
+        "slug": "decode-string",
+        "description": "Decode an encoded string. A segment of the form `k[text]` means that `text` is repeated `k` times; segments may be nested and adjacent, and literal letters outside brackets remain in order. Return the fully expanded string.\n\nInputs are guaranteed to follow the encoding grammar described here. This statement is a concise paraphrase; see LeetCode for the canonical wording.",
+        "inputFormat": "One line containing the encoded string, with no spaces.",
+        "outputFormat": "Print the decoded string on one line.",
+        "difficulty": "medium",
+        "topics": ["String", "Stack", "Recursion"],
+        "constraints": [
+          "The encoded string has between 1 and 30 characters.",
+          "It contains lowercase English letters, decimal digits, and square brackets.",
+          "The encoding is valid, each repeat count is from 1 to 300, and digits appear only in repeat counts.",
+          "The decoded result has at most 100,000 characters."
+        ],
+        "examples": [
+          {
+            "input": "2[a3[b]]\n",
+            "expectedOutput": "abbbabbb\n"
+          },
+          {
+            "input": "3[ab]2[c]\n",
+            "expectedOutput": "abababcc\n"
+          },
+          {
+            "input": "3[a2[b]]\n",
+            "expectedOutput": "abbabbabb\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "1[z]\n",
+            "expectedOutput": "z\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "10[x]\n",
+            "expectedOutput": "xxxxxxxxxx\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "2[3[a]b]\n",
+            "expectedOutput": "aaabaaab\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "2[ab2[c]]\n",
+            "expectedOutput": "abccabcc\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 2,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "number-of-divisible-triplet-sums",
+        "title": "Number of Divisible Triplet Sums",
+        "slug": "number-of-divisible-triplet-sums",
+        "description": "Given an integer array `nums` and a positive divisor `d`, count the index triples `(i, j, k)` satisfying `i < j < k` for which the sum `nums[i] + nums[j] + nums[k]` is divisible by `d`. Count index triples, so equal values at different positions still represent different choices.\n\nThe original LeetCode problem is premium-gated. This concise paraphrase and the constraints below follow the public problem metadata and problem references; see the linked page for canonical content.",
+        "inputFormat": "- The first line contains two integers: n d, where n is the number of values and d is the divisor.\n- The second line contains n space-separated integers, the elements of nums.",
+        "outputFormat": "Print the number of valid index triples on one line.",
+        "difficulty": "medium",
+        "topics": ["Array", "Hash Table"],
+        "constraints": [
+          "1 <= n <= 1000",
+          "1 <= nums[i] <= 1,000,000,000",
+          "1 <= d <= 1,000,000,000"
+        ],
+        "examples": [
+          {
+            "input": "5 5\n1 2 3 4 5\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "input": "4 3\n1 2 3 4\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "input": "4 5\n2 2 2 2\n",
+            "expectedOutput": "0\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "1 7\n7\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "3 6\n1 2 3\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "7 1\n4 10 12 50 100 1 2\n",
+            "expectedOutput": "35\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "5 5\n5 5 5 5 5\n",
+            "expectedOutput": "10\n"
+          },
+          {
+            "id": "judge-05",
+            "input": "6 4\n1 3 2 6 4 8\n",
+            "expectedOutput": "4\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 3,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      }
+    ]
+  },
+  {
+    "id": "company-riot-games",
+    "title": "Riot Games Interview Questions",
+    "company": "Riot Games",
+    "companyLogoUrl": null,
+    "description": "Company interview practice questions for Riot Games.",
+    "questions": [
+      {
+        "id": "teemo-attacking",
+        "title": "Teemo Attacking",
+        "slug": "teemo-attacking",
+        "description": "An attack at second `t` poisons the target for `duration` seconds, covering the inclusive seconds from `t` through `t + duration - 1`. A later attack can overlap an existing poison interval. Given the non-decreasing attack times, count the total number of distinct seconds during which the target is poisoned. A duration of zero poisons no seconds.\n\nThis is a concise paraphrase; see LeetCode for the canonical statement.",
+        "inputFormat": "- The first line contains n duration.\n- The second line contains n non-decreasing attack times.",
+        "outputFormat": "Print the total number of poisoned seconds on one line.",
+        "difficulty": "easy",
+        "topics": ["Array", "Simulation"],
+        "constraints": [
+          "1 <= n <= 10,000",
+          "0 <= timeSeries[i] <= 10,000,000",
+          "0 <= duration <= 10,000,000",
+          "timeSeries is sorted in non-decreasing order."
+        ],
+        "examples": [
+          {
+            "input": "3 4\n1 4 5\n",
+            "expectedOutput": "8\n"
+          },
+          {
+            "input": "2 2\n1 2\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "input": "4 3\n0 3 6 9\n",
+            "expectedOutput": "12\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "1 1\n100\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "4 5\n1 2 10 14\n",
+            "expectedOutput": "15\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "5 10\n0 1 2 3 4\n",
+            "expectedOutput": "14\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "3 0\n0 1 2\n",
+            "expectedOutput": "0\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 1,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "sudoku-solver",
+        "title": "Sudoku Solver",
+        "slug": "sudoku-solver",
+        "description": "Complete a 9-by-9 Sudoku board. Each row, each column, and each 3-by-3 sub-box must contain the digits 1 through 9 exactly once. A dot marks an empty cell. Every supplied puzzle has exactly one solution.\n\nThis is a concise paraphrase; see LeetCode for the canonical statement.",
+        "inputFormat": "Nine lines, each containing exactly nine characters: digits 1 through 9 for fixed cells and . for empty cells.",
+        "outputFormat": "Print the solved board as nine lines of nine digits, with no separators.",
+        "difficulty": "hard",
+        "topics": ["Array", "Hash Table", "Backtracking", "Matrix", "Algorithm X", "Dancing Links"],
+        "constraints": [
+          "The board has exactly 9 rows and 9 columns.",
+          "Each cell is a digit from 1 to 9 or ..",
+          "The input board has exactly one valid solution."
+        ],
+        "examples": [
+          {
+            "input": "53..7....\n6..195...\n.98....6.\n8...6...3\n4..8.3..1\n7...2...6\n.6....28.\n...419..5\n....8..79\n",
+            "expectedOutput": "534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n"
+          },
+          {
+            "input": ".34678912\n672195348\n198342567\n859761423\n4268.3791\n713924856\n961537284\n287419635\n34528617.\n",
+            "expectedOutput": "534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n"
+          },
+          {
+            "input": ".45789123\n7832.6459\n21945367.\n9.1872534\n53796.812\n824135.67\n17.648395\n398.21746\n4563972.1\n",
+            "expectedOutput": "645789123\n783216459\n219453678\n961872534\n537964812\n824135967\n172648395\n398521746\n456397281\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": ".34678912\n672.95348\n198342.67\n8.9761423\n4268.3791\n713924856\n961537284\n287419635\n345286179\n",
+            "expectedOutput": "534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n"
+          },
+          {
+            "id": "judge-02",
+            "input": ".45789123\n7832.6459\n21945367.\n9.1872534\n53796.812\n824135.67\n17.648395\n398.21746\n4563972.1\n",
+            "expectedOutput": "645789123\n783216459\n219453678\n961872534\n537964812\n824135967\n172648395\n398521746\n456397281\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "53467891.\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n",
+            "expectedOutput": "534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 2,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "better-compression-of-string",
+        "title": "Better Compression of String",
+        "slug": "better-compression-of-string",
+        "description": "The input encodes letter counts as consecutive lowercase-letter and positive-integer pairs. Multiple pairs may describe the same letter. Combine the counts for each letter, then return one pair per present letter, ordered alphabetically.\n\nThis concise paraphrase follows the public problem reference. The original LeetCode page is premium-gated; consult it for canonical wording and updates.",
+        "inputFormat": "One line containing the compressed string, with no spaces.",
+        "outputFormat": "Print each present lowercase letter once in alphabetical order, followed by its combined decimal count, on one line. Keep the count even when it is 1.",
+        "difficulty": "medium",
+        "topics": ["Hash Table", "String", "Sorting", "Counting"],
+        "constraints": [
+          "1 <= compressed.length <= 60,000",
+          "The string contains lowercase English letters and digits.",
+          "It is a valid sequence where each letter is followed by a positive count.",
+          "Each encoded count is from 1 to 10,000 and has no leading zeroes."
+        ],
+        "examples": [
+          {
+            "input": "b2a3c4\n",
+            "expectedOutput": "a3b2c4\n"
+          },
+          {
+            "input": "z1a2z3\n",
+            "expectedOutput": "a2z4\n"
+          },
+          {
+            "input": "m5a1c2\n",
+            "expectedOutput": "a1c2m5\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "b12a3b8a1\n",
+            "expectedOutput": "a4b20\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "d9999d1\n",
+            "expectedOutput": "d10000\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "z1a10z2\n",
+            "expectedOutput": "a10z3\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "a1\n",
+            "expectedOutput": "a1\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 3,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "game-of-life",
+        "title": "Game of Life",
+        "slug": "game-of-life",
+        "description": "Given a rectangular grid of live (`1`) and dead (`0`) cells, compute one simultaneous update using the eight neighboring cells around each position:\n\n- A live cell remains live with two or three live neighbors; otherwise it dies.\n- A dead cell becomes live with exactly three live neighbors; otherwise it stays dead.\n\nReturn the resulting grid after one generation. This is a concise paraphrase; see LeetCode for the canonical statement.",
+        "inputFormat": "- The first line contains m n, the row and column counts.\n- The next m lines each contain n space-separated values, each either 0 or 1.",
+        "outputFormat": "Print the updated grid using m lines of n space-separated values.",
+        "difficulty": "medium",
+        "topics": ["Array", "Matrix", "Simulation"],
+        "constraints": ["1 <= m, n <= 25", "Every cell is 0 or 1."],
+        "examples": [
+          {
+            "input": "4 3\n0 1 0\n0 0 1\n1 1 1\n0 0 0\n",
+            "expectedOutput": "0 0 0\n1 0 1\n0 1 1\n0 1 0\n"
+          },
+          {
+            "input": "2 2\n1 1\n1 0\n",
+            "expectedOutput": "1 1\n1 1\n"
+          },
+          {
+            "input": "1 1\n1\n",
+            "expectedOutput": "0\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "1 4\n1 1 1 0\n",
+            "expectedOutput": "0 1 0 0\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "2 2\n1 1\n1 1\n",
+            "expectedOutput": "1 1\n1 1\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "3 3\n0 1 0\n0 1 0\n0 1 0\n",
+            "expectedOutput": "0 0 0\n1 1 1\n0 0 0\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "4 4\n0 0 0 0\n0 1 1 0\n0 1 1 0\n0 0 0 0\n",
+            "expectedOutput": "0 0 0 0\n0 1 1 0\n0 1 1 0\n0 0 0 0\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 4,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "valid-sudoku",
+        "title": "Valid Sudoku",
+        "slug": "valid-sudoku",
+        "description": "Determine whether a partially filled 9-by-9 Sudoku board is valid. Among the filled cells, no digit may repeat within a row, a column, or a 3-by-3 sub-box. Empty cells do not affect validity; a valid board is not required to be solvable.\n\nThis is a concise paraphrase; see LeetCode for the canonical statement.",
+        "inputFormat": "Nine lines, each containing exactly nine characters: digits 1 through 9 or . for an empty cell.",
+        "outputFormat": "Print true if the board is valid, otherwise print false.",
+        "difficulty": "medium",
+        "topics": ["Array", "Hash Table", "Matrix"],
+        "constraints": [
+          "The board has exactly 9 rows and 9 columns.",
+          "Each cell is a digit from 1 to 9 or .."
+        ],
+        "examples": [
+          {
+            "input": "53..7....\n6..195...\n.98....6.\n8...6...3\n4..8.3..1\n7...2...6\n.6....28.\n...419..5\n....8..79\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": ".........\n.........\n.........\n.........\n.........\n.........\n.........\n.........\n.........\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n",
+            "expectedOutput": "true\n"
+          }
+        ],
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "55.......\n.........\n.........\n.........\n.........\n.........\n.........\n.........\n.........\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "5........\n5........\n.........\n.........\n.........\n.........\n.........\n.........\n.........\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "5........\n.5.......\n.........\n.........\n.........\n.........\n.........\n.........\n.........\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "53..7....\n6..195...\n.98....6.\n8...6...3\n4..8.3..1\n7...2...6\n.6....28.\n...419..5\n....8..79\n",
+            "expectedOutput": "true\n"
+          }
+        ],
+        "starterCode": {
+          "rust": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n",
+          "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n",
+          "python": "import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "java": "import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n",
+          "javascript": "const fs = require(\"node:fs\");\n\nfunction main() {\n  const input = fs.readFileSync(0, \"utf8\");\n  // TODO\n}\n\nmain();\n"
+        },
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 5,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      }
+    ]
+  }
+]

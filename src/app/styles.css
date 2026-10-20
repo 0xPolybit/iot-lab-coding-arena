@@ -2338,6 +2338,23 @@ textarea:focus-visible {
   white-space: pre-wrap;
 }
 
+.problem-section .markdown-preview {
+  max-width: none;
+  margin-top: 7px;
+  color: var(--ui-fg-aebbbd);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.problem-section .markdown-preview p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.problem-section .markdown-preview ul {
+  margin: 0;
+}
+
 .problem-section ul {
   display: flex;
   flex-direction: column;
@@ -5496,6 +5513,179 @@ textarea:focus-visible {
   position: absolute;
   right: 9px;
   pointer-events: none;
+}
+
+.company-sheet-browser {
+  display: grid;
+  gap: 8px;
+  margin: -8px 0 16px;
+  border: 1px solid rgb(var(--app-line-rgb));
+  border-radius: 8px;
+  padding: 9px;
+  background: rgb(var(--app-panel-rgb));
+}
+
+.company-sheet-search {
+  display: flex;
+  min-height: 37px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgb(var(--app-line-rgb));
+  border-radius: 6px;
+  padding: 0 10px;
+  color: rgb(var(--app-faint-rgb));
+  background: rgb(var(--app-background-rgb) / 0.54);
+}
+
+.company-sheet-search:focus-within {
+  border-color: rgb(var(--app-signal-rgb) / 0.62);
+  box-shadow: 0 0 0 2px rgb(var(--app-signal-rgb) / 0.12);
+}
+
+.company-sheet-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: rgb(var(--app-copy-rgb));
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+}
+
+.company-sheet-search input::placeholder {
+  color: rgb(var(--app-faint-rgb));
+}
+
+.company-sheet-search kbd {
+  flex: 0 0 auto;
+  border: 1px solid rgb(var(--app-line-rgb));
+  border-radius: 4px;
+  padding: 3px 6px;
+  color: rgb(var(--app-muted-rgb));
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+}
+
+.company-sheet-results {
+  display: grid;
+  max-height: 126px;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 5px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.company-sheet-result {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: rgb(var(--app-muted-rgb));
+  background: rgb(var(--app-background-rgb) / 0.34);
+  cursor: pointer;
+  text-align: left;
+}
+
+.company-sheet-result:hover,
+.company-sheet-result:focus-visible {
+  border-color: rgb(var(--app-line-strong-rgb));
+  color: rgb(var(--app-copy-rgb));
+  background: rgb(var(--app-raised-rgb));
+}
+
+.company-sheet-result:focus-visible {
+  outline: 2px solid rgb(var(--app-signal-rgb) / 0.7);
+  outline-offset: 1px;
+}
+
+.company-sheet-result.selected {
+  border-color: rgb(var(--app-signal-rgb) / 0.36);
+  color: rgb(var(--app-copy-rgb));
+  background: rgb(var(--app-signal-rgb) / 0.075);
+}
+
+.company-sheet-result-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgb(var(--app-line-rgb));
+  border-radius: 6px;
+  color: rgb(var(--app-signal-rgb));
+  background: rgb(var(--app-panel-rgb));
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.company-sheet-result-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+
+.company-sheet-result-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.company-sheet-result-copy strong,
+.company-sheet-result-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company-sheet-result-copy strong {
+  color: inherit;
+  font-size: 10px;
+  font-weight: 550;
+}
+
+.company-sheet-result-copy small {
+  color: rgb(var(--app-faint-rgb));
+  font-size: 9px;
+}
+
+.company-sheet-result .badge {
+  margin-left: auto;
+}
+
+.company-sheet-selection-mark {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgb(var(--app-signal-rgb));
+  box-shadow: 0 0 9px rgb(var(--app-signal-rgb) / 0.5);
+}
+
+.company-sheet-search-empty {
+  margin: 2px 4px 3px;
+  color: rgb(var(--app-muted-rgb));
+  font-size: 10px;
+}
+
+.company-sheet-summary {
+  grid-template-columns: minmax(140px, 0.8fr) minmax(180px, 0.8fr) minmax(180px, 1.4fr);
+}
+
+.company-sheet-summary strong {
+  font-family: Inter, sans-serif;
+}
+
+.company-sheet-summary p {
+  margin: 0;
 }
 
 .competition-hero {

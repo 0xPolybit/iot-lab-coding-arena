@@ -220,15 +220,15 @@ service cloud.firestore {
 
     function validWeek(data) {
       return data.keys().hasAll([
-          'number', 'title', 'company', 'companyLogoUrl', 'description', 'startsAt', 'endsAt',
-          'status', 'penaltyMinutes', 'createdBy', 'createdAt', 'updatedAt'
+          'title', 'company', 'companyLogoUrl', 'description', 'status', 'createdBy',
+          'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'number', 'title', 'company', 'companyLogoUrl', 'description', 'startsAt', 'endsAt',
           'status', 'penaltyMinutes', 'createdBy', 'createdAt', 'updatedAt'
         ])
-        && data.number is int
-        && data.number > 0
+        && (!data.keys().hasAny(['number'])
+          || (data.number is int && data.number > 0))
         && data.title is string
         && data.title.size() > 0
         && data.title.size() <= 120
@@ -241,13 +241,16 @@ service cloud.firestore {
             && data.companyLogoUrl.matches('^https://.*$')))
         && data.description is string
         && data.description.size() <= 5000
-        && data.startsAt is timestamp
-        && data.endsAt is timestamp
-        && data.startsAt < data.endsAt
+        && (!data.keys().hasAny(['startsAt', 'endsAt'])
+          || (data.keys().hasAll(['startsAt', 'endsAt'])
+            && data.startsAt is timestamp
+            && data.endsAt is timestamp
+            && data.startsAt < data.endsAt))
         && data.status in ['draft', 'published', 'scheduled', 'active', 'completed', 'archived']
-        && data.penaltyMinutes is int
-        && data.penaltyMinutes >= 0
-        && data.penaltyMinutes <= 10000
+        && (!data.keys().hasAny(['penaltyMinutes'])
+          || (data.penaltyMinutes is int
+            && data.penaltyMinutes >= 0
+            && data.penaltyMinutes <= 10000))
         && data.createdBy is string
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;

@@ -13,7 +13,6 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   BookOpenText,
-  CalendarClock,
   Check,
   ChevronDown,
   CircleAlert,
@@ -50,16 +49,16 @@ import {
   saveDefaultLanguage,
 } from "../settings/localPreferences";
 import {
-  useAccessibleWeek,
-  useCompetitionWeeks,
-  useWeekQuestions,
+  useAccessibleCompanySheet,
+  useCompanySheets,
+  useSheetQuestions,
   weeklyQuestionKeys,
 } from "../questions/useWeeklyQuestions";
-import { getWeekLifecycle, selectFeaturedWeek } from "../questions/weekSelection.js";
+import { selectFeaturedSheet } from "../questions/weekSelection.js";
 import { starterCode } from "./starterCode";
 import { validateLocalJudgeCases } from "../../lib/judgeLimits";
 import { ExecutionPanel } from "./ExecutionPanel";
-import type { ProgrammingLanguage, Question, Week } from "../../types/models";
+import type { CompanySheet, ProgrammingLanguage, Question } from "../../types/models";
 import type { JudgeRequest, JudgeResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
 import { draftStorageKey, loadDraft, saveDraft } from "./workspaceStorage";
@@ -107,7 +106,7 @@ function persistTimerSession(session: TimerSession, elapsedMs: number): Promise<
   });
 }
 
-const emptyWeeks: Week[] = [];
+const emptyWeeks: CompanySheet[] = [];
 const emptyQuestions: Question[] = [];
 
 function storedLanguage(): ProgrammingLanguage {
@@ -162,7 +161,12 @@ function selectedQuestion(questions: Question[], questionId: string | null): Que
 
 export function WeeklyWorkspace() {
   const { user } = useAuth();
-  const { weekId: routeWeekId, questionId: routeQuestionId } = useParams();
+  const {
+    sheetId: routeSheetId,
+    weekId: legacyRouteWeekId,
+    questionId: routeQuestionId,
+  } = useParams();
+  const routeWeekId = routeSheetId ?? legacyRouteWeekId;
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -198,23 +202,21 @@ export function WeeklyWorkspace() {
   const executionResizeRef = useRef<{ pointerY: number; height: number } | null>(null);
   const { preferences: editorPreferences, updatePreferences: updateEditorPreferences } =
     useEditorPreferences();
-  const weeksQuery = useCompetitionWeeks();
+  const weeksQuery = useCompanySheets();
   const weeks = weeksQuery.data ?? emptyWeeks;
-  const requestedWeekId = routeWeekId ?? searchParams.get("weekId");
-  const accessibleWeekQuery = useAccessibleWeek(
+  const requestedWeekId = routeWeekId ?? searchParams.get("sheetId") ?? searchParams.get("weekId");
+  const accessibleWeekQuery = useAccessibleCompanySheet(
     requestedWeekId ?? undefined,
     Boolean(requestedWeekId && !weeks.some((week) => week.id === requestedWeekId)),
   );
-  const activeWeek = useMemo<Week | null>(() => {
+  const activeWeek = useMemo<CompanySheet | null>(() => {
     if (requestedWeekId) {
       return weeks.find((week) => week.id === requestedWeekId) ?? accessibleWeekQuery.data ?? null;
     }
-    return selectFeaturedWeek(weeks, new Date());
+    return selectFeaturedSheet(weeks);
   }, [accessibleWeekQuery.data, weeks, requestedWeekId]);
-  const weekLifecycle = activeWeek ? getWeekLifecycle(activeWeek, new Date(timerNow)) : null;
-  const weekIsUpcoming = weekLifecycle === "upcoming";
-  const questionsQuery = useWeekQuestions(activeWeek?.id, !weekIsUpcoming);
-  const questions = weekIsUpcoming ? emptyQuestions : (questionsQuery.data ?? emptyQuestions);
+  const questionsQuery = useSheetQuestions(activeWeek?.id);
+  const questions = questionsQuery.data ?? emptyQuestions;
   const requestedQuestionId = routeQuestionId ?? searchParams.get("questionId");
   const activeQuestion = routeQuestionId
     ? (questions.find((question) => question.id === routeQuestionId) ?? null)
@@ -229,8 +231,7 @@ export function WeeklyWorkspace() {
   const currentAttemptLaunch = attemptLaunch?.key === attemptKey ? attemptLaunch : null;
   const attemptLaunchStatus = attemptKey ? (currentAttemptLaunch?.status ?? "confirmation") : null;
   const attemptReady = attemptLaunchStatus === "ready";
-  const attemptDialogVisible =
-    Boolean(activeQuestion && activeWeek && !weekIsUpcoming && attemptKey) && !attemptReady;
+  const attemptDialogVisible = Boolean(activeQuestion && activeWeek && attemptKey) && !attemptReady;
   const compilerQuery = useCompilerAvailability();
   const selectedCompiler = compilerQuery.data?.find((item) => item.language === language);
   const draftKey =
@@ -270,7 +271,8 @@ export function WeeklyWorkspace() {
       (questions.length > 0 && !validQuestion)
     ) {
       const params = new URLSearchParams(searchParams);
-      params.set("weekId", activeWeek.id);
+      params.set("sheetId", activeWeek.id);
+      params.delete("weekId");
       if (questions[0]) params.set("questionId", questions[0].id);
       else params.delete("questionId");
       setSearchParams(params, { replace: true });
@@ -283,7 +285,7 @@ export function WeeklyWorkspace() {
     }
     if (!questions.some((question) => question.id === routeQuestionId)) {
       navigate(
-        `/week/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questions[0].id)}`,
+        `/sheet/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questions[0].id)}`,
         { replace: true },
       );
     }
@@ -352,12 +354,12 @@ export function WeeklyWorkspace() {
     setElapsedBaseMs(0);
     setTimerStartedAt(null);
     setAttemptLaunchError(null);
-    if (weekIsUpcoming || !attemptKey) {
+    if (!attemptKey) {
       setAttemptLaunch(null);
       return;
     }
     setAttemptLaunch({ key: attemptKey, status: "confirmation" });
-  }, [attemptKey, weekIsUpcoming]);
+  }, [attemptKey]);
 
   useEffect(() => {
     if (!attemptDialogVisible) return;
@@ -653,12 +655,13 @@ export function WeeklyWorkspace() {
     }
     if (routeWeekId) {
       navigate(
-        `/week/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questionId)}`,
+        `/sheet/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questionId)}`,
       );
       return;
     }
     const params = new URLSearchParams(searchParams);
-    if (activeWeek) params.set("weekId", activeWeek.id);
+    if (activeWeek) params.set("sheetId", activeWeek.id);
+    params.delete("weekId");
     params.set("questionId", questionId);
     setSearchParams(params);
   }
@@ -671,7 +674,7 @@ export function WeeklyWorkspace() {
       return;
     }
     const weekId = activeWeek?.id ?? routeWeekId;
-    navigate(weekId ? `/questions?week=${encodeURIComponent(weekId)}` : "/questions", {
+    navigate(weekId ? `/questions?sheet=${encodeURIComponent(weekId)}` : "/questions", {
       replace: true,
     });
   }
@@ -748,11 +751,12 @@ export function WeeklyWorkspace() {
 
   function chooseWeek(weekId: string) {
     if (routeWeekId) {
-      navigate(`/arena?weekId=${encodeURIComponent(weekId)}`);
+      navigate(`/arena?sheetId=${encodeURIComponent(weekId)}`);
       return;
     }
     const params = new URLSearchParams(searchParams);
-    params.set("weekId", weekId);
+    params.set("sheetId", weekId);
+    params.delete("weekId");
     params.delete("questionId");
     setSearchParams(params);
   }
@@ -763,32 +767,31 @@ export function WeeklyWorkspace() {
     saveDefaultLanguage(nextLanguage);
   }
 
-  const queryError =
-    weeksQuery.error ?? (weekIsUpcoming ? null : questionsQuery.error) ?? accessibleWeekQuery.error;
+  const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
 
   return (
     <div className="workspace-page">
       <div className="workspace-page-heading">
         <PageHeading
-          title={activeWeek ? activeWeek.title : "Weekly workspace"}
+          title={activeWeek ? activeWeek.title : "Company sheet workspace"}
           description={
             activeWeek
               ? activeWeek.description
-              : "Pick up the current IoT Lab challenge and work locally."
+              : "Choose a company interview sheet and solve at your own pace."
           }
           actions={
             <div className="workspace-heading-actions">
               {weeks.length > 0 && (
                 <label className="week-select-wrap">
-                  <span>Week</span>
+                  <span>Sheet</span>
                   <select
-                    aria-label="Choose a challenge week"
+                    aria-label="Choose a company sheet"
                     value={activeWeek?.id ?? ""}
                     onChange={(event) => chooseWeek(event.target.value)}
                   >
                     {weeks.map((week) => (
                       <option key={week.id} value={week.id}>
-                        W{String(week.number).padStart(2, "0")} · {week.title}
+                        {week.company} · {week.title}
                       </option>
                     ))}
                   </select>
@@ -819,29 +822,12 @@ export function WeeklyWorkspace() {
       )}
       {weeksQuery.isPending && (
         <div className="workspace-loading">
-          <span className="context-signal" /> Loading challenge weeks…
+          <span className="context-signal" /> Loading company sheets…
         </div>
       )}
       {requestedWeekId && accessibleWeekQuery.isPending && !activeWeek && (
         <div className="workspace-loading" role="status">
-          <span className="context-signal" /> Loading this challenge week…
-        </div>
-      )}
-      {activeWeek && weekIsUpcoming && (
-        <div className="week-not-active-warning" role="status">
-          <CalendarClock size={16} aria-hidden="true" />
-          <span>
-            This week isn&apos;t active yet, so no challenge data is available. It opens on{" "}
-            {new Intl.DateTimeFormat("en-IN", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            }).format(
-              activeWeek.startsAt instanceof Date
-                ? activeWeek.startsAt
-                : activeWeek.startsAt.toDate(),
-            )}
-            .
-          </span>
+          <span className="context-signal" /> Loading this company sheet…
         </div>
       )}
       {weeksQuery.isSuccess && weeks.length === 0 && (
@@ -849,7 +835,7 @@ export function WeeklyWorkspace() {
           <EmptyState
             icon={<FlaskConical size={21} />}
             title="The bench is ready"
-            description="No challenge week is published yet. When the IoT Lab opens a weekly set, its questions will appear here."
+            description="No company sheets are published yet. Ask an administrator to add an interview set."
             action={
               <Link className="text-action" to="/questions">
                 Browse the question library <SquareArrowOutUpRight size={13} />
@@ -858,20 +844,20 @@ export function WeeklyWorkspace() {
           />
         </div>
       )}
-      {activeWeek && !weekIsUpcoming && questionsQuery.isPending && (
+      {activeWeek && questionsQuery.isPending && (
         <div className="workspace-loading">
-          <span className="context-signal" /> Loading this week’s questions…
+          <span className="context-signal" /> Loading this sheet’s questions…
         </div>
       )}
       {requestedWeekId && weeksQuery.isSuccess && !activeWeek && !accessibleWeekQuery.isPending && (
         <div className="workspace-empty-wrap">
           <EmptyState
             icon={<BookOpenText size={21} />}
-            title="This challenge week is unavailable"
+            title="This company sheet is unavailable"
             description="It may be a draft, or it may no longer be available to your account."
             action={
               <Link className="text-action" to="/questions">
-                Return to Weekly Questions <SquareArrowOutUpRight size={13} />
+                Return to company sheets <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />
@@ -882,13 +868,13 @@ export function WeeklyWorkspace() {
           <EmptyState
             icon={<BookOpenText size={21} />}
             title="This question is unavailable"
-            description="The question may have been unpublished or removed from this week."
+            description="The question may have been unpublished or removed from this company sheet."
             action={
               <Link
                 className="text-action"
-                to={`/questions?week=${encodeURIComponent(activeWeek.id)}`}
+                to={`/questions?sheet=${encodeURIComponent(activeWeek.id)}`}
               >
-                Return to this week <SquareArrowOutUpRight size={13} />
+                Return to this sheet <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />
@@ -898,12 +884,12 @@ export function WeeklyWorkspace() {
         <div className="workspace-empty-wrap">
           <EmptyState
             icon={<BookOpenText size={21} />}
-            title="No questions published in this week"
+            title="No questions published in this sheet"
             description="Only published questions are available to solve. Check the question’s Published status in Admin → Questions."
           />
         </div>
       )}
-      {activeQuestion && activeWeek && !weekIsUpcoming && attemptReady && (
+      {activeQuestion && activeWeek && attemptReady && (
         <div
           className="editor-workspace"
           style={
@@ -916,21 +902,25 @@ export function WeeklyWorkspace() {
           <aside
             ref={problemPanelRef}
             className="problem-panel"
-            aria-label="Weekly questions and problem statement"
+            aria-label="Company sheet questions and problem statement"
           >
             <div className="question-list-heading">
               <div>
                 <h2>Questions</h2>
-                <span>{questions.length} in this week</span>
+                <span>{questions.length} in this sheet</span>
               </div>
               <Link
-                to={`/questions?week=${encodeURIComponent(activeWeek.id)}`}
-                aria-label="Open weekly questions"
+                to={`/questions?sheet=${encodeURIComponent(activeWeek.id)}`}
+                aria-label="Open company sheets"
               >
                 <SquareArrowOutUpRight size={14} />
               </Link>
             </div>
-            <div className="question-select-list" role="list" aria-label="Questions in this week">
+            <div
+              className="question-select-list"
+              role="list"
+              aria-label="Questions in this company sheet"
+            >
               {questions.map((question) => (
                 <button
                   type="button"
@@ -994,13 +984,13 @@ export function WeeklyWorkspace() {
               {activeQuestion.inputFormat && (
                 <section className="problem-section">
                   <h3>Input format</h3>
-                  <p>{activeQuestion.inputFormat}</p>
+                  <MarkdownPreview source={activeQuestion.inputFormat} />
                 </section>
               )}
               {activeQuestion.outputFormat && (
                 <section className="problem-section">
                   <h3>Output format</h3>
-                  <p>{activeQuestion.outputFormat}</p>
+                  <MarkdownPreview source={activeQuestion.outputFormat} />
                 </section>
               )}
               {activeQuestion.constraints.length > 0 && (

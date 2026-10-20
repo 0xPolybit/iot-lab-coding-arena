@@ -11,9 +11,12 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { auth } from "./client";
+import { companyQuestionPacks, companyQuestionPacksRevision } from "../data/companyQuestionPacks";
 import {
   auditLogsCollection,
   attemptsCollection,
+  companySheetDocument,
+  companySheetsCollection,
   judgeTestsCollection,
   leaderboardEntryDocument,
   publicProfileDocument,
@@ -21,10 +24,10 @@ import {
   questionsCollection,
   userDocument,
   usersCollection,
-  weekDocument,
-  weeksCollection,
 } from "./collections";
 import type {
+  CompanySheet,
+  CompanySheetStatus,
   Difficulty,
   LeaderboardEntry,
   ProgrammingLanguage,
@@ -33,23 +36,20 @@ import type {
   TestCase,
   User,
   UserRole,
-  Week,
-  WeekStatus,
 } from "../types/models";
 
-export interface NewWeekInput {
-  number: number;
+export interface NewCompanySheetInput {
   title: string;
   company: string;
   companyLogoUrl: string | null;
   description: string;
-  startsAt: Date;
-  endsAt: Date;
-  status: WeekStatus;
-  penaltyMinutes: number;
+  status: CompanySheetStatus;
 }
 
-export type UpdateWeekInput = Partial<Omit<NewWeekInput, "number">> & { number?: number };
+/** Backward-compatible type name for existing Admin UI imports. */
+export type NewWeekInput = NewCompanySheetInput;
+export type UpdateCompanySheetInput = Partial<NewCompanySheetInput>;
+export type UpdateWeekInput = UpdateCompanySheetInput;
 
 export interface NewQuestionInput {
   weekId: string;
@@ -113,78 +113,78 @@ function requireCurrentUser(): string {
   return uid;
 }
 
-export async function createWeek(input: NewWeekInput, createdBy: string): Promise<string> {
-  const weekRef = doc(weeksCollection());
-  const batch = writeBatch(weekRef.firestore);
-  batch.set(weekRef, {
-    id: weekRef.id,
+export async function createCompanySheet(
+  input: NewCompanySheetInput,
+  createdBy: string,
+): Promise<string> {
+  const sheetRef = doc(companySheetsCollection());
+  const batch = writeBatch(sheetRef.firestore);
+  batch.set(sheetRef, {
+    id: sheetRef.id,
     ...input,
     createdBy,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
-  writeAudit(batch, createdBy, "week.created", `weeks/${weekRef.id}`, weekRef.id, {
+  writeAudit(batch, createdBy, "week.created", `weeks/${sheetRef.id}`, sheetRef.id, {
     title: input.title,
     status: input.status,
   });
   await batch.commit();
-  return weekRef.id;
+  return sheetRef.id;
 }
 
-export async function updateWeek(
-  weekId: string,
-  changes: UpdateWeekInput,
+export async function updateCompanySheet(
+  sheetId: string,
+  changes: UpdateCompanySheetInput,
   updatedBy = requireCurrentUser(),
 ): Promise<void> {
-  const batch = writeBatch(weekDocument(weekId).firestore);
-  batch.update(weekDocument(weekId), { ...changes, updatedAt: serverTimestamp() });
-  writeAudit(batch, updatedBy, "week.updated", `weeks/${weekId}`, weekId, {
+  const batch = writeBatch(companySheetDocument(sheetId).firestore);
+  batch.update(companySheetDocument(sheetId), { ...changes, updatedAt: serverTimestamp() });
+  writeAudit(batch, updatedBy, "week.updated", `weeks/${sheetId}`, sheetId, {
     changedFields: Object.keys(changes).join(","),
   });
   await batch.commit();
 }
 
-export async function duplicateWeek(
-  weekId: string,
+export async function duplicateCompanySheet(
+  sheetId: string,
   createdBy = requireCurrentUser(),
 ): Promise<string> {
-  const source = await getDoc(weekDocument(weekId));
-  if (!source.exists()) throw new Error("This week no longer exists.");
-  const week = source.data();
-  const weeks = await listAdminWeeks();
-  const nextNumber = weeks.reduce((highest, item) => Math.max(highest, item.number), 0) + 1;
-  return createWeek(
+  const source = await getDoc(companySheetDocument(sheetId));
+  if (!source.exists()) throw new Error("This company sheet no longer exists.");
+  const sheet = source.data();
+  return createCompanySheet(
     {
-      number: nextNumber,
-      title: `Copy of ${week.title}`.slice(0, 120),
-      company: week.company,
-      companyLogoUrl: week.companyLogoUrl,
-      description: week.description,
-      startsAt: week.startsAt instanceof Date ? week.startsAt : week.startsAt.toDate(),
-      endsAt: week.endsAt instanceof Date ? week.endsAt : week.endsAt.toDate(),
+      title: `Copy of ${sheet.title}`.slice(0, 120),
+      company: sheet.company,
+      companyLogoUrl: sheet.companyLogoUrl,
+      description: sheet.description,
       status: "draft",
-      penaltyMinutes: week.penaltyMinutes,
     },
     createdBy,
   );
 }
 
-export async function deleteDraftWeekSafely(weekId: string, deletedBy = requireCurrentUser()) {
-  const weekRef = weekDocument(weekId);
+export async function deleteDraftCompanySheetSafely(
+  sheetId: string,
+  deletedBy = requireCurrentUser(),
+) {
+  const sheetRef = companySheetDocument(sheetId);
   const [weekSnapshot, questionSnapshot, attemptSnapshot] = await Promise.all([
-    getDoc(weekRef),
-    getDocs(query(questionsCollection(weekId), limit(1))),
-    getDocs(query(attemptsCollection(), where("weekId", "==", weekId), limit(1))),
+    getDoc(sheetRef),
+    getDocs(query(questionsCollection(sheetId), limit(1))),
+    getDocs(query(attemptsCollection(), where("weekId", "==", sheetId), limit(1))),
   ]);
-  if (!weekSnapshot.exists()) throw new Error("This week no longer exists.");
+  if (!weekSnapshot.exists()) throw new Error("This company sheet no longer exists.");
   if (weekSnapshot.data().status !== "draft") throw new Error("Only draft weeks can be deleted.");
   if (!questionSnapshot.empty || !attemptSnapshot.empty) {
-    throw new Error("This week has questions or attempts. Archive it instead of deleting it.");
+    throw new Error("This sheet has questions or attempts. Archive it instead of deleting it.");
   }
 
-  const batch = writeBatch(weekRef.firestore);
-  batch.delete(weekRef);
-  writeAudit(batch, deletedBy, "week.deleted", weekRef.path, weekId, {
+  const batch = writeBatch(sheetRef.firestore);
+  batch.delete(sheetRef);
+  writeAudit(batch, deletedBy, "week.deleted", sheetRef.path, sheetId, {
     title: weekSnapshot.data().title,
   });
   await batch.commit();
@@ -463,10 +463,166 @@ export async function listJudgeTests(weekId: string, questionId: string): Promis
     );
 }
 
-export async function listAdminWeeks(): Promise<Week[]> {
-  const results = await getDocs(query(weeksCollection(), orderBy("number", "desc")));
-  return results.docs.map((snapshot) => snapshot.data());
+export async function listAdminCompanySheets(): Promise<CompanySheet[]> {
+  const results = await getDocs(companySheetsCollection());
+  return results.docs
+    .map((snapshot) => snapshot.data())
+    .sort(
+      (left, right) =>
+        left.company.localeCompare(right.company, "en", { sensitivity: "base" }) ||
+        left.title.localeCompare(right.title, "en", { sensitivity: "base" }),
+    );
 }
+
+export interface CompanyQuestionPackImportResult {
+  sheetsCreated: number;
+  questionsAdded: number;
+  judgeTestsAdded: number;
+}
+
+export { companyQuestionPacksRevision };
+
+const companyPackImportsInFlight = new Map<string, Promise<CompanyQuestionPackImportResult>>();
+
+/**
+ * Adds every bundled company folder to Firestore. Stable document IDs make
+ * repeat imports safe; existing sheets and questions remain administrator-owned.
+ */
+export function importBundledCompanyQuestionPacks(
+  createdBy = requireCurrentUser(),
+): Promise<CompanyQuestionPackImportResult> {
+  const existingImport = companyPackImportsInFlight.get(createdBy);
+  if (existingImport) return existingImport;
+
+  const pendingImport = runBundledCompanyQuestionPackImport(createdBy);
+  companyPackImportsInFlight.set(createdBy, pendingImport);
+  void pendingImport.then(
+    () => companyPackImportsInFlight.delete(createdBy),
+    () => companyPackImportsInFlight.delete(createdBy),
+  );
+  return pendingImport;
+}
+
+async function runBundledCompanyQuestionPackImport(
+  createdBy: string,
+): Promise<CompanyQuestionPackImportResult> {
+  const result: CompanyQuestionPackImportResult = {
+    sheetsCreated: 0,
+    questionsAdded: 0,
+    judgeTestsAdded: 0,
+  };
+
+  for (const pack of companyQuestionPacks) {
+    const sheetRef = companySheetDocument(pack.id);
+    const sheetSnapshot = await getDoc(sheetRef);
+    if (sheetSnapshot.exists() && sheetSnapshot.data().company !== pack.company) {
+      throw new Error(
+        `The company sheet ID “${pack.id}” is already used by ${sheetSnapshot.data().company}.`,
+      );
+    }
+
+    const existingQuestions = sheetSnapshot.exists()
+      ? await getDocs(questionsCollection(pack.id))
+      : null;
+    const existingQuestionIds = new Set(
+      existingQuestions?.docs.map((snapshot) => snapshot.id) ?? [],
+    );
+    const batch = writeBatch(sheetRef.firestore);
+    let writeCount = 0;
+    if (!sheetSnapshot.exists()) {
+      batch.set(sheetRef, {
+        id: pack.id,
+        title: pack.title,
+        company: pack.company,
+        companyLogoUrl: pack.companyLogoUrl,
+        description: pack.description,
+        status: "published",
+        createdBy,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      writeAudit(batch, createdBy, "week.created", sheetRef.path, pack.id, {
+        company: pack.company,
+        title: pack.title,
+        source: "bundled_question_pack",
+      });
+      result.sheetsCreated += 1;
+      writeCount += 2;
+    }
+
+    for (const question of pack.questions) {
+      if (existingQuestionIds.has(question.id)) continue;
+      const questionRef = questionDocument(pack.id, question.id);
+      batch.set(questionRef, {
+        id: question.id,
+        weekId: pack.id,
+        title: question.title,
+        slug: question.slug,
+        description: question.description,
+        inputFormat: question.inputFormat,
+        outputFormat: question.outputFormat,
+        difficulty: question.difficulty,
+        topics: question.topics,
+        constraints: question.constraints,
+        examples: question.examples,
+        starterCode: question.starterCode,
+        allowedLanguages: question.allowedLanguages,
+        order: question.order,
+        points: question.points,
+        timeLimitMs: question.timeLimitMs,
+        outputLimitBytes: question.outputLimitBytes,
+        published: true,
+        archived: false,
+        createdBy,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      writeAudit(batch, createdBy, "question.created", questionRef.path, question.id, {
+        title: question.title,
+        weekId: pack.id,
+        source: "bundled_question_pack",
+      });
+      result.questionsAdded += 1;
+      writeCount += 2;
+
+      for (const test of question.judgeTests) {
+        const testRef = doc(judgeTestsCollection(pack.id, question.id), test.id);
+        batch.set(testRef, {
+          id: test.id,
+          input: test.input,
+          expectedOutput: test.expectedOutput,
+          isHidden: true,
+          order: Number(test.id.slice("judge-".length)) - 1,
+          timeLimitMs: question.timeLimitMs,
+          createdBy,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        writeAudit(batch, createdBy, "judge_test.created", testRef.path, test.id, {
+          questionId: question.id,
+          weekId: pack.id,
+          source: "bundled_question_pack",
+        });
+        result.judgeTestsAdded += 1;
+        writeCount += 2;
+      }
+    }
+
+    if (writeCount > 450) {
+      throw new Error(`The ${pack.company} import exceeds the safe Firestore batch size.`);
+    }
+    if (writeCount > 0) await batch.commit();
+  }
+
+  return result;
+}
+
+/** Compatibility exports for releases that called these documents weeks. */
+export const createWeek = createCompanySheet;
+export const updateWeek = updateCompanySheet;
+export const duplicateWeek = duplicateCompanySheet;
+export const deleteDraftWeekSafely = deleteDraftCompanySheetSafely;
+export const listAdminWeeks = listAdminCompanySheets;
 
 export async function listAdminQuestions(weekId: string): Promise<Question[]> {
   const results = await getDocs(query(questionsCollection(weekId), orderBy("order", "asc")));

@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BrowserRouter,
   Link,
@@ -32,6 +32,7 @@ import { useToast } from "../components/toastContext";
 import { BootstrapAdminPage } from "../features/auth/BootstrapAdminPage";
 import { SignInPage } from "../features/auth/SignInPage";
 import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
+import { firebaseAuthConfig } from "../firebase/client";
 import {
   LOCAL_PREFERENCE_KEYS,
   LOCAL_PREFERENCES_RESET_EVENT,
@@ -71,15 +72,15 @@ const queryClient = new QueryClient({
 
 const preferenceKey = LOCAL_PREFERENCE_KEYS.sidebarCollapsed;
 const pathTitles: Record<string, string> = {
-  "/arena": "Weekly workspace",
-  "/questions": "Weekly Questions",
+  "/arena": "Company sheet workspace",
+  "/questions": "Company Sheets",
   "/leaderboard": "Leaderboard",
   "/settings": "Settings",
   "/admin": "Admin",
 };
 
 function getRouteTitle(pathname: string): string {
-  if (pathname.startsWith("/week/")) return "Question workspace";
+  if (pathname.startsWith("/week/") || pathname.startsWith("/sheet/")) return "Question workspace";
   return pathTitles[pathname] ?? "Coding Arena";
 }
 
@@ -210,12 +211,70 @@ function RouteView({ label, children }: { label: string; children: ReactNode }) 
 
 function AppShell() {
   const { user, signOut } = useAuth();
+  const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
   const { pushToast } = useToast();
   const location = useLocation();
   const isWorkspaceRoute =
-    location.pathname === "/arena" || /^\/week\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
+    location.pathname === "/arena" ||
+    /^\/(?:week|sheet)\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
   const [collapsed, setCollapsed] = useState(readSidebarPreference);
+
+  useEffect(() => {
+    if (user?.role !== "admin") return;
+
+    let cancelled = false;
+    const markerKey = `company-question-packs:${firebaseAuthConfig.projectId}:${user.uid}`;
+    const synchronizeCompanyPacks = async () => {
+      try {
+        const { companyQuestionPacksRevision, importBundledCompanyQuestionPacks } =
+          await import("../firebase/admin");
+        try {
+          if (window.localStorage.getItem(markerKey) === companyQuestionPacksRevision) return;
+        } catch {
+          // Continue with the Firestore check if local caching is unavailable.
+        }
+
+        const result = await importBundledCompanyQuestionPacks(user.uid);
+        if (cancelled) return;
+        try {
+          window.localStorage.setItem(markerKey, companyQuestionPacksRevision);
+        } catch {
+          // A missing local cache only means the sheet check can repeat next launch.
+        }
+
+        const added = result.sheetsCreated + result.questionsAdded + result.judgeTestsAdded;
+        if (added === 0) return;
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["company-sheets-catalog"] }),
+          queryClient.invalidateQueries({ queryKey: ["admin-company-sheets"] }),
+          queryClient.invalidateQueries({ queryKey: ["accessible-company-sheet"] }),
+          queryClient.invalidateQueries({ queryKey: ["questions"] }),
+        ]);
+        if (!cancelled) {
+          pushToast({
+            title: "Company sheets updated",
+            message: `Added ${result.sheetsCreated} sheets, ${result.questionsAdded} questions, and ${result.judgeTestsAdded} judge cases.`,
+            tone: "success",
+          });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          pushToast({
+            title: "Company sheets could not sync",
+            message:
+              error instanceof Error ? error.message : "Check your connection and try again.",
+            tone: "error",
+          });
+        }
+      }
+    };
+
+    void synchronizeCompanyPacks();
+    return () => {
+      cancelled = true;
+    };
+  }, [pushToast, queryClient, user?.role, user?.uid]);
 
   useEffect(() => {
     try {
@@ -299,7 +358,7 @@ function AppShell() {
 
         <div className="sidebar-context">
           <span className="context-signal" aria-hidden="true" />
-          <span>KIIT · Weekly challenge workspace</span>
+          <span>KIIT · Company interview practice</span>
         </div>
 
         <nav className="shell-nav" aria-label="Main navigation">
@@ -307,11 +366,7 @@ function AppShell() {
             const items = navigation.filter((item) => item.group === group);
             if (items.length === 0) return null;
             const label =
-              group === "competition"
-                ? "Competition"
-                : group === "admin"
-                  ? "Management"
-                  : "Account";
+              group === "competition" ? "Practice" : group === "admin" ? "Management" : "Account";
             return (
               <div className={`nav-group nav-group-${group}`} key={group}>
                 <div className="nav-caption">{label}</div>
@@ -321,7 +376,8 @@ function AppShell() {
                     item.id === "questions" &&
                     (location.pathname === "/arena" ||
                       location.pathname.startsWith("/questions") ||
-                      location.pathname.startsWith("/week/"));
+                      location.pathname.startsWith("/week/") ||
+                      location.pathname.startsWith("/sheet/"));
                   const isActive = isWeeklyRoute || location.pathname === item.to;
                   return (
                     <Link
@@ -464,7 +520,7 @@ function AdminRoute() {
             Access is assigned by IoT Lab administrators and loaded from your Firestore profile.
           </p>
           <Link className="text-action" to="/questions">
-            Return to weekly questions <ChevronRight size={14} />
+            Return to company sheets <ChevronRight size={14} />
           </Link>
         </div>
       </section>
@@ -542,7 +598,7 @@ function AuthenticatedApp() {
           <Route
             path="questions"
             element={
-              <RouteView label="Weekly Questions">
+              <RouteView label="Company Sheets">
                 <QuestionsPage />
               </RouteView>
             }
@@ -566,7 +622,15 @@ function AuthenticatedApp() {
           <Route
             path="arena"
             element={
-              <RouteView label="Weekly workspace">
+              <RouteView label="Coding workspace">
+                <WeeklyWorkspace />
+              </RouteView>
+            }
+          />
+          <Route
+            path="sheet/:sheetId/question/:questionId"
+            element={
+              <RouteView label="Question workspace">
                 <WeeklyWorkspace />
               </RouteView>
             }

@@ -149,11 +149,14 @@ export async function listMyAttempts(uid: string): Promise<Attempt[]> {
     .sort((left, right) => attemptSortTime(right) - attemptSortTime(left));
 }
 
-export async function listMyAttemptsForWeek(uid: string, weekId: string): Promise<Attempt[]> {
+export async function listMyAttemptsForSheet(uid: string, sheetId: string): Promise<Attempt[]> {
   assertCurrentUser(uid);
-  const results = await getDocs(query(attemptsCollection(), where("uid", "==", uid)));
+  const results = await getDocs(
+    query(attemptsCollection(), where("uid", "==", uid), where("weekId", "==", sheetId)),
+  );
   return results.docs
     .map((snapshot) => snapshot.data())
-    .filter((attempt) => attempt.weekId === weekId)
     .sort((left, right) => attemptSortTime(right) - attemptSortTime(left));
 }
+
+export const listMyAttemptsForWeek = listMyAttemptsForSheet;

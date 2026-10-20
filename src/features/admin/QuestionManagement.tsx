@@ -12,7 +12,7 @@ import {
   deleteQuestionSafely,
   duplicateQuestion,
   listAdminQuestions,
-  listAdminWeeks,
+  listAdminCompanySheets,
   listJudgeTests,
   reorderJudgeTests,
   reorderQuestions,
@@ -27,7 +27,7 @@ import type {
   Question,
   QuestionExample,
   TestCase,
-  Week,
+  CompanySheet,
 } from "../../types/models";
 import { validateLocalJudgeCases } from "../../lib/judgeLimits";
 import { javaStarterCode, starterCode, type JavaStarterTemplate } from "../../lib/starterCode";
@@ -207,8 +207,8 @@ export function QuestionManagement() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const weeksQuery = useQuery({
-    queryKey: ["admin-weeks"],
-    queryFn: listAdminWeeks,
+    queryKey: ["admin-company-sheets"],
+    queryFn: listAdminCompanySheets,
     staleTime: 30_000,
   });
   const [weekId, setWeekId] = useState("");
@@ -235,8 +235,7 @@ export function QuestionManagement() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["admin-questions", weekId] }),
       queryClient.invalidateQueries({ queryKey: ["questions"] }),
-      queryClient.invalidateQueries({ queryKey: ["competition-weeks-catalog"] }),
-      queryClient.invalidateQueries({ queryKey: ["weeks"] }),
+      queryClient.invalidateQueries({ queryKey: ["company-sheets-catalog"] }),
     ]);
   };
   const saveMutation = useMutation({
@@ -293,12 +292,12 @@ export function QuestionManagement() {
   if (weeksQuery.isPending)
     return (
       <div className="loading-row" role="status">
-        Loading challenge weeks…
+        Loading company sheets…
       </div>
     );
   if (weeksQuery.isError)
     return <ErrorState error={weeksQuery.error} retry={() => void weeksQuery.refetch()} />;
-  const weeks: Week[] = weeksQuery.data ?? [];
+  const weeks: CompanySheet[] = weeksQuery.data ?? [];
 
   return (
     <section className="admin-management" aria-labelledby="questions-title">
@@ -308,7 +307,7 @@ export function QuestionManagement() {
           <p>Edit statements, language templates, public samples, and local-judge cases.</p>
         </div>
         <label className="admin-week-picker">
-          <span>Week</span>
+          <span>Company sheet</span>
           <select
             value={weekId}
             onChange={(event) => {
@@ -318,17 +317,17 @@ export function QuestionManagement() {
           >
             {weeks.map((week) => (
               <option key={week.id} value={week.id}>
-                W{String(week.number).padStart(2, "0")} · {week.title}
+                {week.company} · {week.title}
               </option>
             ))}
           </select>
         </label>
       </header>
       {!weeks.length ? (
-        <p className="admin-list-hint">Create a competition week before adding questions.</p>
+        <p className="admin-list-hint">Create a company sheet before adding questions.</p>
       ) : (
         <div className="admin-split-view admin-question-split">
-          <div className="admin-record-list" aria-label="Questions in selected week">
+          <div className="admin-record-list" aria-label="Questions in selected company sheet">
             <Button
               type="button"
               size="sm"
@@ -433,7 +432,7 @@ export function QuestionManagement() {
             ))}
             {questionsQuery.isSuccess && !questionsQuery.data.length && (
               <p className="admin-list-hint">
-                No questions for this week yet. Add one to begin the challenge set.
+                No questions for this sheet yet. Add one to begin the interview set.
               </p>
             )}
           </div>
@@ -496,7 +495,7 @@ function QuestionEditor({
   onSave,
 }: {
   weekId: string;
-  week: Week | null;
+  week: CompanySheet | null;
   question: Question | null;
   judgeTests: TestCase[];
   isJudgeTestsLoaded: boolean;
@@ -531,7 +530,7 @@ function QuestionEditor({
     setMessage(null);
     setValidationErrors([]);
     if (!week) {
-      setError("Choose a week before saving a question.");
+      setError("Choose a company sheet before saving a question.");
       return;
     }
     if (publish && !isJudgeTestsLoaded) {
@@ -624,11 +623,7 @@ function QuestionEditor({
       <div className="admin-editor-heading">
         <div>
           <h3>{question ? "Edit question" : "Create question"}</h3>
-          <p>
-            {week
-              ? `W${String(week.number).padStart(2, "0")} · ${week.title}`
-              : "Select a competition week"}
-          </p>
+          <p>{week ? `${week.company} · ${week.title}` : "Select a company sheet"}</p>
         </div>
         {question && (
           <Badge tone={question.published ? "signal" : "quiet"}>

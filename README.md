@@ -1,10 +1,10 @@
 # IoT Lab Coding Arena
 
-IoT Lab Coding Arena is a Tauri desktop app for KIIT students to solve weekly company-themed programming challenges. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and derived weekly standings. The current release is v0.1.1-patch2.
+IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview questions from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.1.1-patch2.
 
 ## 1. What the application does
 
-Students sign in with a verified Google account ending in @kiit.ac.in, browse active and archived challenge weeks, edit and run solutions locally, submit to the local judge, and review their progress on the leaderboard. Administrators manage weeks, questions, tests, and user roles. Guest and member accounts have the same solving access.
+Students sign in with a verified Google account ending in @kiit.ac.in, search company interview sheets, edit and run solutions locally, submit to the local judge, and review overall or company-specific standings. Sheets have no contest window or deadline. Administrators manage company sheets, questions, tests, and user roles. Guest and member accounts have the same solving access.
 
 ## 2. Architecture
 
@@ -15,7 +15,9 @@ Students sign in with a verified Google account ending in @kiit.ac.in, browse ac
 - **Frontend source:** src/app, auth, components, features, firebase, hooks, lib, and types.
 - **Firebase configuration:** firestore.rules, firestore.indexes.json, firebase.json, and .firebaserc at the repository root.
 
-The authenticated shell provides Weekly Questions, Leaderboard, and Settings. Admin routes add Weeks, Questions, and Users. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
+The authenticated shell provides Company Sheets, Leaderboard, and Settings. The sheet browser searches company and sheet titles. Leaderboards can show the overall standings or a single company sheet. Admin routes add Company Sheets, Questions, and Users. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
+
+The repository includes company question folders under `questions/<Company>/<question>/`. On an administrator’s first launch after sign-in, the app automatically adds every bundled company folder to Firestore as a published sheet; new questions are added when the bundled content changes. Stable IDs and a local revision marker prevent repeat writes, and existing sheet/question edits remain administrator-owned. Sample cases are stored on each question and judge cases remain in the `judgeTests` subcollection. The generator discovers every company folder containing question subfolders with `problem.md` and follows the order in each company README where available. Development, production builds, and emulator seeding regenerate the bundled data automatically. You can run `pnpm generate:company-packs` to regenerate it manually.
 
 ## 3. Spark-only Firebase design
 
@@ -87,21 +89,21 @@ After bootstrap, administrators assign roles through Admin → Users. The UI dis
 
 Typed models and converters are in src/types/models.ts and src/firebase/converters.ts; collection paths and feature services are in src/firebase.
 
-| Path                                                      | Purpose                                                                                                               |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| users/{uid}                                               | Private identity profile, role, creation time, last login, and linked role audit ID                                   |
-| publicProfiles/{uid}                                      | Safe display name, avatar, and role projection; no email                                                              |
-| weeks/{weekId}                                            | Company, schedule, status, penalty, creator, and timestamps                                                           |
-| weeks/{weekId}/questions/{questionId}                     | Statement, constraints, embedded visible sample tests, starter code, languages, limits, points, and publication state |
-| weeks/{weekId}/questions/{questionId}/judgeTests/{testId} | Separate test input/output and optional time limit for local judging                                                  |
-| attempts/{uid~weekId~questionId}                          | Deterministic owner-scoped elapsed-time total, progress, best question score, and score timestamp                     |
-| submissions/{submissionId}                                | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt                      |
-| leaderboards/{weekId}/entries/{uid}                       | Legacy snapshots retained for compatibility; current standings do not trust them                                      |
-| auditLogs/{logId}                                         | Append-only administrative actions and role changes                                                                   |
-| system/bootstrap                                          | Immutable record of the one-time initial admin setup                                                                  |
-| system/settings                                           | Shared administrative settings                                                                                        |
+| Path                                                       | Purpose                                                                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| users/{uid}                                                | Private identity profile, role, creation time, last login, and linked role audit ID                                   |
+| publicProfiles/{uid}                                       | Safe display name, avatar, and role projection; no email                                                              |
+| weeks/{sheetId}                                            | Company sheet title, company, logo, description, availability status, creator, and timestamps                         |
+| weeks/{sheetId}/questions/{questionId}                     | Statement, constraints, embedded visible sample tests, starter code, languages, limits, points, and publication state |
+| weeks/{sheetId}/questions/{questionId}/judgeTests/{testId} | Separate test input/output and optional per-test runtime limit for local judging                                      |
+| attempts/{uid~sheetId~questionId}                          | Deterministic owner-scoped elapsed-time total, progress, best question score, and score timestamp                     |
+| submissions/{submissionId}                                 | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt                      |
+| leaderboards/{sheetId}/entries/{uid}                       | Legacy snapshots retained for compatibility; current standings do not trust them                                      |
+| auditLogs/{logId}                                          | Append-only administrative actions and role changes                                                                   |
+| system/bootstrap                                           | Immutable record of the one-time initial admin setup                                                                  |
+| system/settings                                            | Shared administrative settings                                                                                        |
 
-Weeks use Firestore timestamps. Questions store sample cases in examples; judge cases live in the separate judgeTests subcollection. Attempt elapsed time is accumulated locally only while a question workspace is open. Opening a question reads the existing attempt without writing; leaving the question or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
+The Firestore collection retains its historical `weeks/{id}` path so existing question IDs, local drafts, and attempts remain connected. New records in it are company sheets and do not need `number`, `startsAt`, `endsAt`, or `penaltyMinutes`; old fields remain optional for compatibility. A published sheet stays available until an administrator archives it. Questions store sample cases in `examples`; judge cases live in the separate `judgeTests` subcollection. Attempt elapsed time is accumulated locally only while a question workspace is open. Opening a question reads the existing attempt without writing; leaving the question or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
 
 ## 11. Firestore Security Rules
 
@@ -117,9 +119,9 @@ Compiler detection is diagnostic: it does not guarantee a compatible SDK or stan
 
 Run compiles once and checks every public sample case against its expected output. Submit compiles once and checks the public samples plus all configured judge cases in one local judging pass, continuing through the cases so the result includes a complete pass ratio. The judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Test input/output is not rendered in the problem statement or result pane; hidden case output is not shown in results.
 
-Each submission earns `floor(question points × passed cases / total cases)`; a user’s best score per question contributes to their weekly total. Equal total scores are ordered by the sum of saved active elapsed time across that user’s question attempts. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
+Each submission earns `floor(question points × passed cases / total cases)`; a user’s best score per question contributes to their selected sheet score or overall total across sheets. Higher scores rank first; ties go to the lower sum of saved active elapsed time. Sheet standings read attempts for that sheet. Overall standings query attempts in bounded batches of visible sheet IDs, then fetch public profiles in bounded batches; React Query caches results to limit repeat reads. No cloud-maintained aggregate or contest deadline is used. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
 
-This is **local judging**, not a trusted cloud judge. Judge data reaches the user’s computer and a determined user can inspect tests, modify the app, or manipulate locally reported outcomes. The leaderboard is progress feedback, not authoritative contest scoring. See [SECURITY.md](SECURITY.md).
+This is **local judging**, not a trusted cloud judge. Judge data reaches the user’s computer and a determined user can inspect tests, modify the app, or manipulate locally reported outcomes and elapsed time. The leaderboard is practice progress feedback, not authoritative scoring. See [SECURITY.md](SECURITY.md).
 
 ## 14. Running development mode
 
@@ -127,7 +129,7 @@ This is **local judging**, not a trusted cloud judge. Judge data reaches the use
     # Create .env.local from .env.example and fill it with the existing Firebase Web App values.
     pnpm tauri:dev
 
-For frontend-only iteration, run pnpm dev. A valid Firebase environment is required at application startup. The weekly workspace uses a split problem/editor layout, Monaco themes follow dark/light/system appearance, and keyboard shortcuts include Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to submit, and Ctrl/Cmd+B to toggle the sidebar.
+For frontend-only iteration, run pnpm dev. A valid Firebase environment is required at application startup. Company sheets have no open/close schedule; elapsed time counts only while the coding workspace is open and is saved on close or submit. The workspace uses a split problem/editor layout, Monaco themes follow dark/light/system appearance, and keyboard shortcuts include Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to submit, and Ctrl/Cmd+B to toggle the sidebar.
 
 ## 15. Firebase Emulator usage
 
@@ -141,7 +143,7 @@ In another terminal, seed its Firestore at 127.0.0.1:8080:
 
     pnpm seed:emulator
 
-The idempotent seed writes fictitious guest/member/admin profiles, an active Google week, an archived Microsoft week, three questions with per-language starter code and visible sample cases, private judge tests, submissions, and attempts that exercise equal solved counts/penalties plus unsolved participants. It overwrites only the named seed-* and dev-week-* fixtures and refuses non-local emulator hosts. These Firestore profiles are development records, not Firebase Authentication accounts.
+The seed writes fictitious guest/member/admin profiles, published Google, Activision, and Riot Games company sheets, an archived Microsoft sheet, the repository's eight Activision/Riot questions plus three Google examples, visible sample cases, private judge tests, submissions, and attempts covering varied scores, elapsed times, and unsolved participants. It writes only to the local emulator and refuses non-local emulator hosts. These Firestore profiles are development records, not Firebase Authentication accounts.
 
 pnpm test:firebase starts an isolated emulator, runs the Rules suite, runs the seed as a smoke check, then stops the emulator. It is suitable for CI and does not preserve the data after it exits.
 
@@ -185,7 +187,7 @@ The v0.1.1-patch2 release publishes Windows x64 installers and Linux x64 package
 - **Member:** IoT Lab member.
 - **Admin:** administrator.
 
-Guest and member users have identical challenge-solving permissions. Only an admin can create/edit weeks, questions, sample/judge tests, and assign roles. Role changes must be performed by an existing admin and saved with the public profile and an audit record in an atomic write. The interface asks for explicit confirmation before granting/removing admin access and blocks obvious self-demotion. Rules remain the actual authorization boundary.
+Guest and member users have identical company-sheet solving permissions. Only an admin can create/edit company sheets, questions, sample/judge tests, and assign roles. Role changes must be performed by an existing admin and saved with the public profile and an audit record in an atomic write. The interface asks for explicit confirmation before granting/removing admin access and blocks obvious self-demotion. Rules remain the actual authorization boundary.
 
 ## 20. Security limitations
 

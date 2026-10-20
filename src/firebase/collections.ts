@@ -5,13 +5,13 @@ import {
   attemptConverter,
   auditLogConverter,
   bootstrapConverter,
+  companySheetConverter,
   leaderboardEntryConverter,
   questionConverter,
   publicProfileConverter,
   submissionConverter,
   testCaseConverter,
   userConverter,
-  weekConverter,
 } from "./converters";
 
 export const usersCollection = () => collection(db, "users").withConverter(userConverter);
@@ -21,8 +21,12 @@ export const publicProfilesCollection = () =>
   collection(db, "publicProfiles").withConverter(publicProfileConverter);
 export const publicProfileDocument = (uid: string) => doc(publicProfilesCollection(), uid);
 
-export const weeksCollection = () => collection(db, "weeks").withConverter(weekConverter);
-export const weekDocument = (weekId: string) => doc(weeksCollection(), weekId);
+/** Historical Firestore path retained so existing sheet/question references remain valid. */
+export const companySheetsCollection = () =>
+  collection(db, "weeks").withConverter(companySheetConverter);
+export const companySheetDocument = (sheetId: string) => doc(companySheetsCollection(), sheetId);
+export const weeksCollection = companySheetsCollection;
+export const weekDocument = companySheetDocument;
 
 export const questionsCollection = (weekId: string) =>
   collection(db, "weeks", weekId, "questions").withConverter(questionConverter);

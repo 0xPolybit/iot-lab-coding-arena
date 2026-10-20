@@ -1,22 +1,6 @@
 {
   "indexes": [
     {
-      "collectionGroup": "weeks",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "number", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "weeks",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "startsAt", "order": "DESCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "questions",
       "queryScope": "COLLECTION",
       "fields": [

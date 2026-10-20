@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
-  CalendarClock,
-  CalendarDays,
+  Building2,
   Check,
-  ChevronDown,
   CircleDot,
   Clock3,
+  Search,
   RefreshCw,
   Target,
   Trophy,
@@ -17,28 +16,16 @@ import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { PageHeading } from "../../components/PageHeading";
-import type { Attempt, FirestoreDate, Question, Week } from "../../types/models";
-import { getWeekLifecycle, selectFeaturedWeek, type WeekLifecycle } from "./weekSelection.js";
+import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
+import { selectFeaturedSheet } from "./weekSelection.js";
 import {
-  useCompetitionWeeks,
-  useMyWeekAttempts,
-  useMyWeekRank,
-  useWeekQuestions,
+  useCompanySheets,
+  useMySheetAttempts,
+  useMySheetRank,
+  useSheetQuestions,
 } from "./useWeeklyQuestions";
 
 const difficultyTone = { easy: "signal", medium: "warning", hard: "danger" } as const;
-const lifecycleTone = {
-  active: "signal",
-  upcoming: "warning",
-  completed: "quiet",
-  archived: "quiet",
-} as const;
-const lifecycleLabel = {
-  active: "Live now",
-  upcoming: "Upcoming",
-  completed: "Completed",
-  archived: "Archived",
-} as const;
 const languageNames = {
   rust: "Rust",
   cpp: "C++20",
@@ -46,49 +33,12 @@ const languageNames = {
   java: "Java",
   javascript: "Node.js",
 } as const;
-const emptyWeeks: Week[] = [];
+const emptySheets: CompanySheet[] = [];
 const emptyQuestions: Question[] = [];
 const emptyAttempts: Attempt[] = [];
 
 function toMillis(value: FirestoreDate): number {
   return value instanceof Date ? value.getTime() : value.toMillis();
-}
-
-function useCompetitionClock(): number {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return now;
-}
-
-function formatDateTime(value: FirestoreDate): string {
-  const date = value instanceof Date ? value : value.toDate();
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
-
-function formatRemaining(milliseconds: number): string {
-  const totalMinutes = Math.max(0, Math.floor(milliseconds / 60_000));
-  const days = Math.floor(totalMinutes / (24 * 60));
-  const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
-  const minutes = totalMinutes % 60;
-  if (days > 0) return `${days}d ${hours}h ${minutes}m`;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  return `${minutes}m`;
-}
-
-function countdownText(week: Week, lifecycle: WeekLifecycle, now: number): string {
-  if (lifecycle === "active") return `Ends in ${formatRemaining(toMillis(week.endsAt) - now)}`;
-  if (lifecycle === "upcoming")
-    return `Starts in ${formatRemaining(toMillis(week.startsAt) - now)}`;
-  if (lifecycle === "archived") return "Archived challenge";
-  return "Challenge complete";
 }
 
 function elapsedLabel(milliseconds: number | null): string {
@@ -130,29 +80,29 @@ function questionState(questionId: string, attempts: Attempt[], now: number) {
   return { status: "attempted" as const, elapsedMs: null };
 }
 
-function CompanyMark({ week }: { week: Week }) {
+function CompanyMark({ sheet }: { sheet: CompanySheet }) {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <div className="competition-company-mark" role="img" aria-label={`${week.company} logo`}>
-      {week.companyLogoUrl && !imageFailed ? (
+    <div className="competition-company-mark" role="img" aria-label={`${sheet.company} logo`}>
+      {sheet.companyLogoUrl && !imageFailed ? (
         <img
-          src={week.companyLogoUrl}
+          src={sheet.companyLogoUrl}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setImageFailed(true)}
         />
       ) : (
-        <span aria-hidden="true">{week.company.slice(0, 1).toUpperCase()}</span>
+        <span aria-hidden="true">{sheet.company.slice(0, 1).toUpperCase()}</span>
       )}
     </div>
   );
 }
 
-function WeekSkeleton() {
+function SheetSkeleton() {
   return (
-    <div className="weekly-skeleton" role="status" aria-label="Loading weekly questions">
+    <div className="weekly-skeleton" role="status" aria-label="Loading company sheets">
       <div className="weekly-skeleton-hero" />
       <div className="weekly-skeleton-row" />
       <div className="weekly-skeleton-row" />
@@ -164,25 +114,35 @@ function WeekSkeleton() {
 export function QuestionsPage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const now = useCompetitionClock();
-  const weeksQuery = useCompetitionWeeks();
-  const weeks = weeksQuery.data ?? emptyWeeks;
-  const featuredWeek = useMemo(() => selectFeaturedWeek(weeks, new Date(now)), [weeks, now]);
-  const requestedWeekId = searchParams.get("week");
-  const selectedWeek = weeks.find((week) => week.id === requestedWeekId) ?? featuredWeek ?? null;
-  const lifecycle = selectedWeek ? getWeekLifecycle(selectedWeek, new Date(now)) : null;
-  const weekIsUpcoming = lifecycle === "upcoming";
-  const weekQuestions = useWeekQuestions(selectedWeek?.id, !weekIsUpcoming);
-  const weekAttempts = useMyWeekAttempts(user?.uid, selectedWeek?.id, !weekIsUpcoming);
-  const leaderboardEntry = useMyWeekRank(
-    user?.uid,
-    selectedWeek?.id,
-    selectedWeek?.penaltyMinutes,
-    !weekIsUpcoming,
-  );
-  const questions = weekQuestions.data ?? emptyQuestions;
-  const attempts = weekAttempts.data ?? emptyAttempts;
-
+  const [search, setSearch] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const sheetsQuery = useCompanySheets();
+  const sheets = sheetsQuery.data ?? emptySheets;
+  const featuredSheet = useMemo(() => selectFeaturedSheet(sheets), [sheets]);
+  const requestedSheetId = searchParams.get("sheet") ?? searchParams.get("week");
+  const selectedSheet =
+    sheets.find((sheet) => sheet.id === requestedSheetId) ?? featuredSheet ?? null;
+  const lifecycle = selectedSheet
+    ? selectedSheet.status === "archived"
+      ? "archived"
+      : "active"
+    : null;
+  const questionsQuery = useSheetQuestions(selectedSheet?.id);
+  const attemptsQuery = useMySheetAttempts(user?.uid, selectedSheet?.id);
+  const leaderboardQuery = useMySheetRank(user?.uid, selectedSheet?.id);
+  const questions = questionsQuery.data ?? emptyQuestions;
+  const attempts = attemptsQuery.data ?? emptyAttempts;
+  const visibleSheets = useMemo(() => {
+    const needle = search.trim().toLocaleLowerCase();
+    if (!needle) return sheets;
+    return sheets.filter((sheet) =>
+      `${sheet.company} ${sheet.title}`.toLocaleLowerCase().includes(needle),
+    );
+  }, [search, sheets]);
   const questionProgress = useMemo(
     () =>
       new Map(
@@ -197,116 +157,147 @@ export function QuestionsPage() {
     (item) => item.status !== "not_started",
   ).length;
 
-  function selectWeek(weekId: string) {
+  function selectSheet(sheetId: string) {
     const next = new URLSearchParams(searchParams);
-    next.set("week", weekId);
+    next.set("sheet", sheetId);
+    next.delete("week");
     setSearchParams(next);
   }
 
   async function refresh() {
-    await weeksQuery.refetch();
-    if (selectedWeek && !weekIsUpcoming) {
+    await sheetsQuery.refetch();
+    if (selectedSheet) {
       await Promise.all([
-        weekQuestions.refetch(),
-        weekAttempts.refetch(),
-        leaderboardEntry.refetch(),
+        questionsQuery.refetch(),
+        attemptsQuery.refetch(),
+        leaderboardQuery.refetch(),
       ]);
     }
   }
 
-  const weekQueryError = weeksQuery.error ?? weekQuestions.error;
-
   return (
     <div className="page-content weekly-questions-page">
       <PageHeading
-        title="Weekly Questions"
-        description="One focused company set each week. Solve locally, track progress, and compare standings."
+        title="Company Sheets"
+        description="Explore interview question sets by company. Work at your own pace; active coding time breaks leaderboard ties."
         actions={
-          <>
-            {weeks.length > 0 && (
-              <label className="competition-week-picker">
-                <span>Week</span>
-                <select
-                  aria-label="Choose a challenge week"
-                  value={selectedWeek?.id ?? ""}
-                  onChange={(event) => selectWeek(event.target.value)}
-                >
-                  {weeks.map((week) => {
-                    const status = getWeekLifecycle(week, new Date(now));
-                    return (
-                      <option key={week.id} value={week.id}>
-                        W{String(week.number).padStart(2, "0")} · {week.company} · {status}
-                      </option>
-                    );
-                  })}
-                </select>
-                <ChevronDown size={14} aria-hidden="true" />
-              </label>
-            )}
-            <Button variant="secondary" size="sm" onClick={() => void refresh()}>
-              <RefreshCw size={14} /> Refresh
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={() => void refresh()}>
+            <RefreshCw size={14} /> Refresh
+          </Button>
         }
       />
 
-      {weekQueryError && (
-        <ErrorState
-          error={weekQueryError}
-          retry={() => void (weeksQuery.isError ? weeksQuery.refetch() : weekQuestions.refetch())}
-        />
+      {sheetsQuery.isError && (
+        <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
       )}
-      {weeksQuery.isPending && <WeekSkeleton />}
+      {sheetsQuery.isPending && <SheetSkeleton />}
 
-      {weeksQuery.isSuccess && !selectedWeek && (
+      {sheetsQuery.isSuccess && sheets.length > 0 && (
+        <section className="company-sheet-browser" aria-label="Find a company sheet">
+          <label className="company-sheet-search">
+            <Search size={16} aria-hidden="true" />
+            <span className="sr-only">Search company sheets</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search companies or sheets…"
+              autoComplete="off"
+            />
+            <kbd>
+              {visibleSheets.length} {visibleSheets.length === 1 ? "sheet" : "sheets"}
+            </kbd>
+          </label>
+          {visibleSheets.length > 0 ? (
+            <div className="company-sheet-results" aria-label="Company sheet results">
+              {visibleSheets.map((sheet) => {
+                const isSelected = selectedSheet?.id === sheet.id;
+                return (
+                  <button
+                    className={`company-sheet-result${isSelected ? " selected" : ""}`}
+                    type="button"
+                    key={sheet.id}
+                    aria-pressed={isSelected}
+                    onClick={() => selectSheet(sheet.id)}
+                  >
+                    <span className="company-sheet-result-mark" aria-hidden="true">
+                      {sheet.companyLogoUrl ? (
+                        <img src={sheet.companyLogoUrl} alt="" loading="lazy" />
+                      ) : (
+                        sheet.company.slice(0, 1).toUpperCase()
+                      )}
+                    </span>
+                    <span className="company-sheet-result-copy">
+                      <strong>{sheet.company}</strong>
+                      <small>{sheet.title}</small>
+                    </span>
+                    {sheet.status === "archived" && <Badge tone="quiet">Archived</Badge>}
+                    {isSelected && (
+                      <span className="company-sheet-selection-mark" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="company-sheet-search-empty" role="status">
+              No company sheets match “{search.trim()}”. Try a company name or sheet title.
+            </p>
+          )}
+        </section>
+      )}
+
+      {sheetsQuery.isSuccess && !selectedSheet && (
         <EmptyState
-          icon={<CalendarDays size={20} />}
-          title="No challenge week is configured"
-          description="Published weekly company sets will appear here when the IoT Lab schedules one."
+          icon={<Building2 size={20} />}
+          title="No company sheets yet"
+          description="Published company interview sets will appear here when an administrator adds them."
         />
       )}
 
-      {selectedWeek && lifecycle && !weeksQuery.isPending && (
+      {selectedSheet && lifecycle && !sheetsQuery.isPending && (
         <>
           <section className={`competition-hero lifecycle-${lifecycle}`}>
             <div className="competition-hero-main">
-              <CompanyMark key={selectedWeek.id} week={selectedWeek} />
+              <CompanyMark key={selectedSheet.id} sheet={selectedSheet} />
               <div className="competition-identity">
                 <div className="competition-eyebrow">
-                  <span>WEEK {String(selectedWeek.number).padStart(2, "0")}</span>
-                  <Badge tone={lifecycleTone[lifecycle]}>{lifecycleLabel[lifecycle]}</Badge>
+                  <span>{selectedSheet.company.toUpperCase()} INTERVIEW SHEET</span>
+                  <Badge tone={lifecycle === "archived" ? "quiet" : "signal"}>
+                    {lifecycle === "archived" ? "Archived · practice" : "Available"}
+                  </Badge>
                 </div>
-                <h2>{selectedWeek.title}</h2>
-                <p>{selectedWeek.company}</p>
+                <h2>{selectedSheet.title}</h2>
+                <p>{selectedSheet.company}</p>
               </div>
-              <div className={`competition-countdown countdown-${lifecycle}`}>
-                <CalendarClock size={15} aria-hidden="true" />
-                <span>{countdownText(selectedWeek, lifecycle, now)}</span>
+              <div className="competition-countdown countdown-active">
+                <Clock3 size={15} aria-hidden="true" />
+                <span>No deadline · time tracked while coding</span>
               </div>
             </div>
 
-            <div className="competition-schedule">
+            <div className="competition-schedule company-sheet-summary">
               <div>
-                <span>Starts</span>
-                <strong>{formatDateTime(selectedWeek.startsAt)}</strong>
+                <span>Company</span>
+                <strong>{selectedSheet.company}</strong>
               </div>
               <div>
-                <span>Ends</span>
-                <strong>{formatDateTime(selectedWeek.endsAt)}</strong>
+                <span>Sheet status</span>
+                <strong>
+                  {lifecycle === "archived" ? "Archived for practice" : "Open anytime"}
+                </strong>
               </div>
-              <p>{selectedWeek.description || "Company challenge set"}</p>
+              <p>{selectedSheet.description || "Company interview question set"}</p>
             </div>
 
-            <div className="competition-metrics" aria-label="Your weekly progress">
+            <div className="competition-metrics" aria-label="Your company sheet progress">
               <div className="competition-metric">
                 <span className="metric-icon metric-solved">
                   <Check size={15} />
                 </span>
                 <span>
                   <strong>
-                    {weekIsUpcoming || weekAttempts.isPending || weekAttempts.isError
-                      ? "—"
-                      : solvedCount}
+                    {attemptsQuery.isPending || attemptsQuery.isError ? "—" : solvedCount}
                   </strong>
                   <small>Solved</small>
                 </span>
@@ -317,9 +308,7 @@ export function QuestionsPage() {
                 </span>
                 <span>
                   <strong>
-                    {weekIsUpcoming || weekAttempts.isPending || weekAttempts.isError
-                      ? "—"
-                      : attemptedCount}
+                    {attemptsQuery.isPending || attemptsQuery.isError ? "—" : attemptedCount}
                   </strong>
                   <small>Attempted</small>
                 </span>
@@ -329,9 +318,7 @@ export function QuestionsPage() {
                   <CircleDot size={15} />
                 </span>
                 <span>
-                  <strong>
-                    {weekIsUpcoming || weekQuestions.isPending ? "—" : questions.length}
-                  </strong>
+                  <strong>{questionsQuery.isPending ? "—" : questions.length}</strong>
                   <small>Questions</small>
                 </span>
               </div>
@@ -341,60 +328,53 @@ export function QuestionsPage() {
                 </span>
                 <span>
                   <strong>
-                    {weekIsUpcoming || leaderboardEntry.isPending
-                      ? "—"
-                      : (leaderboardEntry.data?.rank ?? "—")}
+                    {leaderboardQuery.isPending ? "—" : (leaderboardQuery.data?.rank ?? "—")}
                   </strong>
-                  <small>Current rank</small>
+                  <small>Sheet rank</small>
                 </span>
               </div>
             </div>
           </section>
 
-          {weekIsUpcoming ? (
-            <div className="week-not-active-warning" role="status">
-              <CalendarClock size={16} aria-hidden="true" />
-              <span>
-                This week isn&apos;t active yet, so no challenge data is available. It opens on{" "}
-                {formatDateTime(selectedWeek.startsAt)}.
-              </span>
-            </div>
-          ) : weekAttempts.isError ? (
+          {attemptsQuery.isError && (
             <div className="weekly-inline-error" role="status">
               Progress could not be loaded. Questions are still available.
-              <button type="button" onClick={() => void weekAttempts.refetch()}>
+              <button type="button" onClick={() => void attemptsQuery.refetch()}>
                 Retry
               </button>
             </div>
-          ) : null}
-          {leaderboardEntry.isError && (
+          )}
+          {leaderboardQuery.isError && (
             <div className="weekly-inline-note" role="status">
-              Current rank could not be loaded. Your challenge progress is unaffected.
+              Your current sheet rank could not be loaded. Your questions are unaffected.
             </div>
           )}
 
-          {weekIsUpcoming ? null : weekQuestions.isPending ? (
+          {questionsQuery.isPending ? (
             <div className="weekly-questions-loading" role="status">
-              <span className="context-signal" /> Loading questions for {selectedWeek.company}…
+              <span className="context-signal" /> Loading questions for {selectedSheet.company}…
             </div>
-          ) : weekQuestions.isError ? null : questions.length === 0 ? (
+          ) : questionsQuery.isError ? null : questions.length === 0 ? (
             <EmptyState
               icon={<Target size={20} />}
-              title="No published questions in this week yet"
-              description="Only published questions appear here. If you just created a question, check its Published status in Admin → Questions."
+              title="No published questions in this sheet yet"
+              description="Only published questions appear here. Check its question publication state in Admin → Questions."
             />
           ) : (
             <section className="weekly-question-panel">
               <div className="weekly-question-panel-heading">
                 <div>
-                  <span className="panel-kicker">CHALLENGE SET</span>
-                  <h2>{selectedWeek.company} questions</h2>
+                  <span className="panel-kicker">INTERVIEW PRACTICE</span>
+                  <h2>{selectedSheet.company} questions</h2>
                 </div>
                 <span className="question-count-label">
                   {questions.length} {questions.length === 1 ? "question" : "questions"}
                 </span>
               </div>
-              <div className="weekly-question-table" aria-label={`${selectedWeek.title} questions`}>
+              <div
+                className="weekly-question-table"
+                aria-label={`${selectedSheet.title} questions`}
+              >
                 <div className="weekly-question-header" aria-hidden="true">
                   <span>Question</span>
                   <span>Difficulty</span>
@@ -408,20 +388,20 @@ export function QuestionsPage() {
                     status: "not_started" as const,
                     elapsedMs: null,
                   };
-                  const statusLabel = weekAttempts.isError
+                  const statusLabel = attemptsQuery.isError
                     ? "Unavailable"
-                    : weekAttempts.isPending
+                    : attemptsQuery.isPending
                       ? "Loading"
                       : progress.status === "solved"
                         ? "Solved"
                         : progress.status === "attempted"
                           ? "Attempted"
                           : "Not started";
-                  const visibleStatus = weekAttempts.isSuccess ? progress.status : "unknown";
+                  const visibleStatus = attemptsQuery.isSuccess ? progress.status : "unknown";
                   return (
                     <Link
                       className={`weekly-question-row question-${visibleStatus}`}
-                      to={`/week/${encodeURIComponent(selectedWeek.id)}/question/${encodeURIComponent(question.id)}`}
+                      to={`/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`}
                       key={question.id}
                       aria-label={`${question.order}. ${question.title}, ${question.difficulty}, ${statusLabel}`}
                     >
@@ -432,7 +412,7 @@ export function QuestionsPage() {
                         <span>
                           <strong>{question.title}</strong>
                           <small>
-                            {selectedWeek.company} ·{" "}
+                            {selectedSheet.company} ·{" "}
                             {question.allowedLanguages
                               .map((language) => languageNames[language])
                               .join(" · ")}
@@ -445,7 +425,7 @@ export function QuestionsPage() {
                         </Badge>
                       </span>
                       <span className={`weekly-question-status state-${visibleStatus}`}>
-                        {progress.status === "solved" && weekAttempts.isSuccess ? (
+                        {progress.status === "solved" && attemptsQuery.isSuccess ? (
                           <Check size={13} />
                         ) : (
                           <CircleDot size={13} />
@@ -464,12 +444,12 @@ export function QuestionsPage() {
                   );
                 })}
               </div>
-              {weekAttempts.isPending && (
+              {attemptsQuery.isPending && (
                 <p className="weekly-progress-pending">Loading your saved progress…</p>
               )}
               <Link
                 className="weekly-editor-link"
-                to={`/arena?weekId=${encodeURIComponent(selectedWeek.id)}`}
+                to={`/arena?sheetId=${encodeURIComponent(selectedSheet.id)}`}
               >
                 Open the full editor workspace <ArrowUpRight size={14} />
               </Link>

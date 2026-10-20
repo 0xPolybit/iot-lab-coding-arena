@@ -27,9 +27,11 @@ const environment = await initializeTestEnvironment({
   },
 });
 
+const companyQuestionPacks = JSON.parse(
+  await readFile(new URL("../src/data/companyQuestionPacks.json", import.meta.url), "utf8"),
+);
+
 const now = Date.now();
-const weekStartsAt = new Date(now - 3 * 24 * 60 * 60 * 1000);
-const weekEndsAt = new Date(now + 4 * 24 * 60 * 60 * 1000);
 const createdAt = new Date(now - 14 * 24 * 60 * 60 * 1000);
 const uidAdmin = "seed-admin";
 const profiles = [
@@ -138,31 +140,63 @@ try {
   await environment.withSecurityRulesDisabled(async (context) => {
     const firestore = context.firestore();
     const batch = firestore.batch();
-    const activeWeek = {
-      number: 4,
-      title: "Week 4 · Google Challenges",
+    const googleSheet = {
+      title: "Google Interview Practice",
       company: "Google",
       companyLogoUrl: "https://www.google.com/favicon.ico",
-      description: "A local emulator fixture for the weekly challenge workflow.",
-      startsAt: weekStartsAt,
-      endsAt: weekEndsAt,
-      status: "active",
-      penaltyMinutes: 10,
+      description: "A local emulator fixture for company interview practice.",
+      status: "published",
       createdBy: uidAdmin,
       createdAt,
       updatedAt: new Date(now - 30 * 60 * 1000),
     };
-    batch.set(firestore.doc("weeks/dev-week-4"), activeWeek);
-    batch.set(firestore.doc("weeks/dev-week-3"), {
-      ...activeWeek,
-      number: 3,
-      title: "Week 3 · Archived Challenges",
+    batch.set(firestore.doc("weeks/dev-sheet-google"), googleSheet);
+    batch.set(firestore.doc("weeks/dev-sheet-microsoft"), {
+      ...googleSheet,
+      title: "Microsoft Interview Practice",
       company: "Microsoft",
       companyLogoUrl: null,
-      startsAt: new Date(now - 14 * 24 * 60 * 60 * 1000),
-      endsAt: new Date(now - 7 * 24 * 60 * 60 * 1000),
       status: "archived",
     });
+
+    for (const pack of companyQuestionPacks) {
+      const sheetPath = `weeks/${pack.id}`;
+      batch.set(firestore.doc(sheetPath), {
+        title: pack.title,
+        company: pack.company,
+        companyLogoUrl: pack.companyLogoUrl,
+        description: pack.description,
+        status: "published",
+        createdBy: uidAdmin,
+        createdAt,
+        updatedAt: new Date(now - 30 * 60 * 1000),
+      });
+
+      for (const question of pack.questions) {
+        const { id, judgeTests, ...fields } = question;
+        const questionPath = `${sheetPath}/questions/${id}`;
+        batch.set(firestore.doc(questionPath), {
+          weekId: pack.id,
+          ...fields,
+          published: true,
+          archived: false,
+          createdBy: uidAdmin,
+          createdAt,
+          updatedAt: new Date(now - 30 * 60 * 1000),
+        });
+        judgeTests.forEach(({ id: testId, ...test }, index) => {
+          batch.set(firestore.doc(`${questionPath}/judgeTests/${testId}`), {
+            ...test,
+            isHidden: true,
+            order: index,
+            timeLimitMs: question.timeLimitMs,
+            createdBy: uidAdmin,
+            createdAt,
+            updatedAt: createdAt,
+          });
+        });
+      }
+    }
 
     for (const profile of profiles.map(toProfile)) {
       batch.set(firestore.doc(`users/${profile.uid}`), profile);
@@ -177,9 +211,9 @@ try {
 
     for (const question of questions) {
       const { id, ...fields } = question;
-      const questionPath = `weeks/dev-week-4/questions/${id}`;
+      const questionPath = `weeks/dev-sheet-google/questions/${id}`;
       batch.set(firestore.doc(questionPath), {
-        weekId: "dev-week-4",
+        weekId: "dev-sheet-google",
         ...fields,
         published: true,
         archived: false,
@@ -230,7 +264,7 @@ try {
 
     for (const spec of attemptSpecs) {
       const { uid, questionId, elapsed, failures } = spec;
-      const attemptId = `${uid}~dev-week-4~${questionId}`;
+      const attemptId = `${uid}~dev-sheet-google~${questionId}`;
       const questionPoints = questions.find((question) => question.id === questionId)?.points ?? 0;
       const startedAt = new Date(now - 2 * 60 * 60 * 1000);
       const solvedAt = elapsed === null ? null : new Date(startedAt.getTime() + elapsed * 60_000);
@@ -246,7 +280,7 @@ try {
           id: submissionId,
           attemptId,
           uid,
-          weekId: "dev-week-4",
+          weekId: "dev-sheet-google",
           questionId,
           language: "python",
           status: "WRONG_ANSWER",
@@ -271,7 +305,7 @@ try {
           id: submissionId,
           attemptId,
           uid,
-          weekId: "dev-week-4",
+          weekId: "dev-sheet-google",
           questionId,
           language: "python",
           status: "ACCEPTED",
@@ -291,7 +325,7 @@ try {
       batch.set(firestore.doc(`attempts/${attemptId}`), {
         id: attemptId,
         uid,
-        weekId: "dev-week-4",
+        weekId: "dev-sheet-google",
         questionId,
         startedAt,
         solvedAt,
@@ -307,7 +341,7 @@ try {
 
     await batch.commit();
     console.log(
-      `Seeded ${profiles.length} users, 2 weeks, ${questions.length} questions, sample and judge tests, ${attemptSpecs.length} attempts, ${submissionCount} submissions, and ${new Set(attemptSpecs.map(({ uid }) => uid)).size} leaderboard participants into the local emulator.`,
+      `Seeded ${profiles.length} users, ${2 + companyQuestionPacks.length} company sheets, ${questions.length + companyQuestionPacks.reduce((total, pack) => total + pack.questions.length, 0)} questions, sample and judge tests, ${attemptSpecs.length} attempts, ${submissionCount} submissions, and ${new Set(attemptSpecs.map(({ uid }) => uid)).size} leaderboard participants into the local emulator.`,
     );
   });
 } finally {

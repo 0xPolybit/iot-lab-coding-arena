@@ -22,7 +22,7 @@ function accumulatedElapsedMs(attempt) {
  *
  * @param {import("../../types/models").Attempt[]} attempts
  * @param {Map<string, import("../../types/models").PublicProfile>} profiles
- * @param {string} weekId
+ * @param {string | null} weekId Sheet ID to scope standings to, or null for all sheets.
  * @param {number} penaltyMinutes Legacy parameter retained for callers; score ranking uses elapsed time only.
  * @returns {import("../../types/models").LeaderboardStanding[]}
  */
@@ -32,14 +32,23 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
   const attemptsByUser = new Map();
 
   for (const attempt of attempts) {
-    if (attempt.weekId !== weekId || !attempt.uid || !attempt.questionId) continue;
+    if (
+      (weekId && weekId !== "all" && attempt.weekId !== weekId) ||
+      !attempt.uid ||
+      !attempt.questionId
+    )
+      continue;
     let questions = attemptsByUser.get(attempt.uid);
     if (!questions) {
       questions = new Map();
       attemptsByUser.set(attempt.uid, questions);
     }
 
-    const current = questions.get(attempt.questionId);
+    const questionKey =
+      weekId === null || weekId === "all"
+        ? `${attempt.weekId}/${attempt.questionId}`
+        : attempt.questionId;
+    const current = questions.get(questionKey);
     const attemptIsSolved = attempt.status === "solved" && attempt.solvedAt !== null;
     const currentIsSolved = current?.status === "solved" && current.solvedAt !== null;
     const attemptScore = Math.max(0, Math.floor(attempt.score ?? 0));
@@ -67,7 +76,7 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
         attemptIsSolved &&
         !currentIsSolved)
     ) {
-      questions.set(attempt.questionId, attempt);
+      questions.set(questionKey, attempt);
     }
   }
 
@@ -86,7 +95,7 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
 
     return {
       uid,
-      weekId,
+      weekId: weekId ?? "all",
       displayName: profile?.displayName || "KIIT student",
       photoURL: profile?.photoURL ?? null,
       role: profile?.role ?? null,

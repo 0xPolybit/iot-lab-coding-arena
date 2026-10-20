@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { CalendarRange, FileText, ShieldCheck, UsersRound } from "lucide-react";
+import { Building2, FileText, ShieldCheck, UsersRound } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { PageHeading } from "../../components/PageHeading";
 import { QuestionManagement } from "./QuestionManagement";
@@ -8,8 +8,8 @@ import { WeeksManagement } from "./WeeksManagement";
 
 type AdminSection = "weeks" | "questions" | "users";
 
-const sections: { id: AdminSection; label: string; icon: typeof CalendarRange }[] = [
-  { id: "weeks", label: "Weeks", icon: CalendarRange },
+const sections: { id: AdminSection; label: string; icon: typeof Building2 }[] = [
+  { id: "weeks", label: "Company sheets", icon: Building2 },
   { id: "questions", label: "Questions", icon: FileText },
   { id: "users", label: "Users", icon: UsersRound },
 ];
@@ -39,7 +39,7 @@ export function AdminPage() {
     <div className="page-content admin-page">
       <PageHeading
         title="Admin"
-        description="Manage competition weeks, question content, and student access."
+        description="Manage company interview sheets, question content, and student access."
         actions={
           <Badge tone="warning">
             <ShieldCheck size={13} /> Admin

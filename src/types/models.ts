@@ -16,24 +16,36 @@ export interface User {
   lastLoginAt: FirestoreDate;
 }
 
-/** `published` remains readable for existing weeks created by the first admin UI. */
-export type WeekStatus = "draft" | "scheduled" | "active" | "completed" | "archived" | "published";
+/** Legacy availability states remain readable from previously published weeks. */
+export type CompanySheetStatus =
+  "draft" | "scheduled" | "active" | "completed" | "archived" | "published";
+export type WeekStatus = CompanySheetStatus;
 
-export interface Week {
+/**
+ * A company interview sheet. The collection path remains `weeks/{id}` for
+ * compatibility with existing questions, drafts, and attempts.
+ */
+export interface CompanySheet {
   id: string;
-  number: number;
+  /** Legacy ordering field from the weekly contest model. */
+  number?: number;
   title: string;
   company: string;
   companyLogoUrl: string | null;
   description: string;
-  startsAt: FirestoreDate;
-  endsAt: FirestoreDate;
-  status: WeekStatus;
-  penaltyMinutes: number;
+  /** Legacy schedule fields remain readable for previously published weeks. */
+  startsAt?: FirestoreDate;
+  endsAt?: FirestoreDate;
+  status: CompanySheetStatus;
+  /** Legacy field; time-based standings no longer apply a penalty. */
+  penaltyMinutes?: number;
   createdBy: string;
   createdAt: FirestoreDate;
   updatedAt: FirestoreDate;
 }
+
+/** Compatibility alias for records and paths created by earlier releases. */
+export type Week = CompanySheet;
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -149,7 +161,7 @@ export interface LeaderboardEntry {
   updatedAt: FirestoreDate;
 }
 
-/** Public, non-sensitive identity fields used by the weekly standings. */
+/** Public, non-sensitive identity fields used by sheet and overall standings. */
 export interface PublicProfile {
   uid: string;
   displayName: string;

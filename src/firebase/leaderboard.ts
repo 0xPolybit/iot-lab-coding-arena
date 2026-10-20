@@ -2,30 +2,44 @@ import { documentId, getDocs, limit, orderBy, query, startAfter, where } from "f
 import type { Attempt, LeaderboardStanding } from "../types/models";
 import type { QueryDocumentSnapshot } from "firebase/firestore";
 import { attemptsCollection, publicProfilesCollection } from "./collections";
-import { listQuestionsForWeek } from "./questions";
+import { listQuestionsForSheet } from "./questions";
 import { rankLeaderboardAttempts } from "../features/leaderboard/ranking.js";
 
 const attemptPageSize = 500;
 const profileBatchSize = 30;
 
 async function listWeekAttempts(weekId: string): Promise<Attempt[]> {
+  return listAttemptsForSheets([weekId]);
+}
+
+async function listAttemptsForSheets(sheetIds: string[]): Promise<Attempt[]> {
   const attempts: Attempt[] = [];
-  let cursor: QueryDocumentSnapshot<Attempt> | null = null;
+  // Firestore `in` accepts at most 30 values. Chunking sheet IDs avoids a
+  // collection-wide attempt scan and keeps all reads inside visible sheet scopes.
+  for (let offset = 0; offset < sheetIds.length; offset += profileBatchSize) {
+    const sheetBatch = sheetIds.slice(offset, offset + profileBatchSize);
+    let cursor: QueryDocumentSnapshot<Attempt> | null = null;
 
-  while (true) {
-    let attemptsQuery = query(
-      attemptsCollection(),
-      where("weekId", "==", weekId),
-      orderBy(documentId(), "asc"),
-      limit(attemptPageSize),
-    );
-    if (cursor) attemptsQuery = query(attemptsQuery, startAfter(cursor));
+    while (true) {
+      const sheetFilter =
+        sheetBatch.length === 1
+          ? where("weekId", "==", sheetBatch[0])
+          : where("weekId", "in", sheetBatch);
+      let attemptsQuery = query(
+        attemptsCollection(),
+        sheetFilter,
+        orderBy(documentId(), "asc"),
+        limit(attemptPageSize),
+      );
+      if (cursor) attemptsQuery = query(attemptsQuery, startAfter(cursor));
 
-    const page = await getDocs(attemptsQuery);
-    attempts.push(...page.docs.map((snapshot) => snapshot.data()));
-    if (page.docs.length < attemptPageSize) return attempts;
-    cursor = page.docs.at(-1) ?? null;
+      const page = await getDocs(attemptsQuery);
+      attempts.push(...page.docs.map((snapshot) => snapshot.data()));
+      if (page.docs.length < attemptPageSize) break;
+      cursor = page.docs.at(-1) ?? null;
+    }
   }
+  return attempts;
 }
 
 async function getPublicProfiles(uids: string[]) {
@@ -59,22 +73,46 @@ export async function getLeaderboard(
   penaltyMinutes: number,
 ): Promise<LeaderboardStanding[]> {
   const storedAttempts = await listWeekAttempts(weekId);
-  const hasLegacySolvedAttempts = storedAttempts.some(
-    (attempt) => attempt.status === "solved" && attempt.score === undefined,
-  );
-  const [profiles, legacyQuestions] = await Promise.all([
+  const attempts = await hydrateLegacyScores(storedAttempts);
+  const profiles = await getPublicProfiles(storedAttempts.map(({ uid }) => uid));
+  return rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinutes);
+}
+
+export async function getOverallLeaderboard(sheetIds: string[]): Promise<LeaderboardStanding[]> {
+  if (sheetIds.length === 0) return [];
+  const storedAttempts = await listAttemptsForSheets([...new Set(sheetIds)]);
+  const [attempts, profiles] = await Promise.all([
+    hydrateLegacyScores(storedAttempts),
     getPublicProfiles(storedAttempts.map(({ uid }) => uid)),
-    hasLegacySolvedAttempts ? listQuestionsForWeek(weekId) : Promise.resolve([]),
   ]);
-  const questionPoints = new Map(legacyQuestions.map((question) => [question.id, question.points]));
-  const attempts = storedAttempts.map((attempt) =>
+  return rankLeaderboardAttempts(attempts, profiles, null, 0);
+}
+
+async function hydrateLegacyScores(attempts: Attempt[]): Promise<Attempt[]> {
+  const legacySheetIds = [
+    ...new Set(
+      attempts
+        .filter((attempt) => attempt.status === "solved" && attempt.score === undefined)
+        .map((attempt) => attempt.weekId),
+    ),
+  ];
+  if (legacySheetIds.length === 0) return attempts;
+
+  const questionsBySheet = await Promise.all(
+    legacySheetIds.map(async (sheetId) => [sheetId, await listQuestionsForSheet(sheetId)] as const),
+  );
+  const questionPoints = new Map(
+    questionsBySheet.flatMap(([sheetId, questions]) =>
+      questions.map((question) => [`${sheetId}/${question.id}`, question.points] as const),
+    ),
+  );
+  return attempts.map((attempt) =>
     attempt.status === "solved" && attempt.score === undefined
       ? {
           ...attempt,
-          score: questionPoints.get(attempt.questionId) ?? 0,
+          score: questionPoints.get(`${attempt.weekId}/${attempt.questionId}`) ?? 0,
           scoreAt: attempt.solvedAt,
         }
       : attempt,
   );
-  return rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinutes);
 }

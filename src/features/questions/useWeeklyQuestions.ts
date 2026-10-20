@@ -1,71 +1,98 @@
 import { useQuery } from "@tanstack/react-query";
-import type { Attempt, LeaderboardStanding, Question, User, Week } from "../../types/models";
-import { listMyAttemptsForWeek } from "../../firebase/attempts";
+import type {
+  Attempt,
+  CompanySheet,
+  LeaderboardStanding,
+  Question,
+  User,
+} from "../../types/models";
+import { listMyAttemptsForSheet } from "../../firebase/attempts";
 import { getLeaderboard } from "../../firebase/leaderboard";
 import {
-  getAccessibleWeek,
-  listCompetitionWeeks,
-  listQuestionsForWeek,
+  getCompanySheet,
+  listCompanySheets,
+  listQuestionsForSheet,
 } from "../../firebase/questions";
 
-export const weeklyQuestionKeys = {
-  weeks: ["competition-weeks-catalog"] as const,
-  questions: (weekId: string) => ["questions", weekId] as const,
-  attempts: (uid: string, weekId: string) => ["week-attempts", uid, weekId] as const,
-  leaderboard: (weekId: string, penaltyMinutes: number) =>
-    ["leaderboard", weekId, penaltyMinutes] as const,
+export const companySheetQueryKeys = {
+  catalog: ["company-sheets-catalog"] as const,
+  questions: (sheetId: string) => ["questions", sheetId] as const,
+  attempts: (uid: string, sheetId: string) => ["sheet-attempts", uid, sheetId] as const,
+  leaderboard: (sheetId: string) => ["leaderboard", sheetId] as const,
 };
 
-export function useCompetitionWeeks() {
+/** Compatibility key name retained for older editor and cache invalidation code. */
+export const weeklyQuestionKeys = {
+  weeks: companySheetQueryKeys.catalog,
+  questions: companySheetQueryKeys.questions,
+  attempts: companySheetQueryKeys.attempts,
+  leaderboard: companySheetQueryKeys.leaderboard,
+};
+
+export function useCompanySheets() {
   return useQuery({
-    queryKey: weeklyQuestionKeys.weeks,
-    queryFn: () => listCompetitionWeeks(),
+    queryKey: companySheetQueryKeys.catalog,
+    queryFn: () => listCompanySheets(),
     staleTime: 60_000,
   });
 }
 
-export function useAccessibleWeek(weekId: string | undefined, enabled = true) {
-  return useQuery<Week | null>({
-    queryKey: ["accessible-week", weekId ?? "none"],
-    queryFn: () => getAccessibleWeek(weekId!),
-    enabled: Boolean(weekId && enabled),
+export function useAccessibleCompanySheet(sheetId: string | undefined, enabled = true) {
+  return useQuery<CompanySheet | null>({
+    queryKey: ["accessible-company-sheet", sheetId ?? "none"],
+    queryFn: () => getCompanySheet(sheetId!),
+    enabled: Boolean(sheetId && enabled),
     staleTime: 60_000,
   });
 }
 
-export function useWeekQuestions(weekId: string | undefined, enabled = true) {
+export function useSheetQuestions(sheetId: string | undefined, enabled = true) {
   return useQuery<Question[]>({
-    queryKey: weeklyQuestionKeys.questions(weekId ?? "none"),
-    queryFn: () => listQuestionsForWeek(weekId!),
-    enabled: Boolean(weekId && enabled),
+    queryKey: companySheetQueryKeys.questions(sheetId ?? "none"),
+    queryFn: () => listQuestionsForSheet(sheetId!),
+    enabled: Boolean(sheetId && enabled),
     staleTime: 120_000,
   });
 }
 
-export function useMyWeekAttempts(
+export function useMySheetAttempts(
   uid: User["uid"] | undefined,
-  weekId: string | undefined,
+  sheetId: string | undefined,
   enabled = true,
 ) {
   return useQuery<Attempt[]>({
-    queryKey: weeklyQuestionKeys.attempts(uid ?? "signed-out", weekId ?? "none"),
-    queryFn: () => listMyAttemptsForWeek(uid!, weekId!),
-    enabled: Boolean(uid && weekId && enabled),
+    queryKey: companySheetQueryKeys.attempts(uid ?? "signed-out", sheetId ?? "none"),
+    queryFn: () => listMyAttemptsForSheet(uid!, sheetId!),
+    enabled: Boolean(uid && sheetId && enabled),
     staleTime: 15_000,
   });
 }
 
-export function useMyWeekRank(
+export function useMySheetRank(
   uid: User["uid"] | undefined,
-  weekId: string | undefined,
-  penaltyMinutes: number | undefined,
+  sheetId: string | undefined,
   enabled = true,
 ) {
   return useQuery<LeaderboardStanding[], Error, LeaderboardStanding | null>({
-    queryKey: weeklyQuestionKeys.leaderboard(weekId ?? "none", penaltyMinutes ?? 0),
-    queryFn: () => getLeaderboard(weekId!, penaltyMinutes!),
-    enabled: Boolean(uid && weekId && enabled),
+    queryKey: companySheetQueryKeys.leaderboard(sheetId ?? "none"),
+    queryFn: () => getLeaderboard(sheetId!, 0),
+    enabled: Boolean(uid && sheetId && enabled),
     staleTime: 60_000,
     select: (standings) => standings.find((entry) => entry.uid === uid) ?? null,
   });
+}
+
+/** Backward-compatible exports for old route components and local links. */
+export const useCompetitionWeeks = useCompanySheets;
+export const useAccessibleWeek = useAccessibleCompanySheet;
+export const useWeekQuestions = useSheetQuestions;
+export const useMyWeekAttempts = useMySheetAttempts;
+export function useMyWeekRank(
+  uid: User["uid"] | undefined,
+  sheetId: string | undefined,
+  _legacyPenaltyMinutes: number | undefined,
+  enabled = true,
+) {
+  void _legacyPenaltyMinutes;
+  return useMySheetRank(uid, sheetId, enabled);
 }

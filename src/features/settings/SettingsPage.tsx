@@ -14,8 +14,8 @@ import { appSettingsDocument } from "../../firebase/collections";
 import { firebaseAuthConfig } from "../../firebase/client";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import { useToast } from "../../components/toastContext";
-import { useCompetitionWeeks } from "../questions/useWeeklyQuestions";
-import { getWeekLifecycle, selectFeaturedWeek } from "../questions/weekSelection.js";
+import { useCompanySheets } from "../questions/useWeeklyQuestions";
+import { selectFeaturedSheet } from "../questions/weekSelection.js";
 import { DEFAULT_EDITOR_PREFERENCES } from "../editor/workspaceStorage";
 import { useEditorPreferences } from "../editor/useEditorPreferences";
 import {
@@ -24,7 +24,7 @@ import {
   saveDefaultLanguage,
   type DisplayDensity,
 } from "./localPreferences";
-import type { FirestoreDate, ProgrammingLanguage, UserRole, Week } from "../../types/models";
+import type { CompanySheet, ProgrammingLanguage, UserRole } from "../../types/models";
 
 const languages: { value: ProgrammingLanguage; label: string }[] = [
   { value: "rust", label: "Rust" },
@@ -33,21 +33,13 @@ const languages: { value: ProgrammingLanguage; label: string }[] = [
   { value: "java", label: "Java" },
   { value: "javascript", label: "JavaScript (Node.js)" },
 ];
-const emptyWeeks: Week[] = [];
+const emptyWeeks: CompanySheet[] = [];
 
 const roleTone: Record<UserRole, "quiet" | "signal" | "warning"> = {
   guest: "quiet",
   member: "signal",
   admin: "warning",
 };
-
-function asDate(value: FirestoreDate): Date {
-  return value instanceof Date ? value : value.toDate();
-}
-
-function formatDate(value: FirestoreDate): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(asDate(value));
-}
 
 function platformName(): string {
   if (!isTauri()) return "Browser preview";
@@ -58,10 +50,9 @@ function platformName(): string {
   return "Desktop platform";
 }
 
-function weekLabel(week: Week | null): string {
-  if (!week) return "No competition week configured";
-  const lifecycle = getWeekLifecycle(week);
-  return `${week.title} · ${week.company} · ${lifecycle}`;
+function sheetLabel(sheet: CompanySheet | null): string {
+  if (!sheet) return "No company sheet configured";
+  return `${sheet.company} · ${sheet.title} · ${sheet.status === "archived" ? "archived" : "available"}`;
 }
 
 function AccountAvatar({ name, photoURL }: { name: string; photoURL: string | null }) {
@@ -114,9 +105,9 @@ export function SettingsPage() {
   const [language, setLanguage] = useState(readDefaultLanguage);
   const [confirmReset, setConfirmReset] = useState(false);
   const compilerQuery = useCompilerAvailability();
-  const weeksQuery = useCompetitionWeeks();
+  const weeksQuery = useCompanySheets();
   const weeks = weeksQuery.data ?? emptyWeeks;
-  const currentWeek = useMemo(() => selectFeaturedWeek(weeks), [weeks]);
+  const currentWeek = useMemo(() => selectFeaturedSheet(weeks), [weeks]);
 
   const connectivityQuery = useQuery({
     queryKey: ["firebase-connectivity", user?.uid],
@@ -402,7 +393,7 @@ export function SettingsPage() {
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-application-title">Application</h2>
-            <p>Runtime status and the active competition context.</p>
+            <p>Runtime status and the current company sheet.</p>
           </div>
         </div>
         <SettingsRow title="Application version">
@@ -441,20 +432,15 @@ export function SettingsPage() {
           </Button>
         </SettingsRow>
         <SettingsRow
-          title="Current week"
-          description="Selected using the competition schedule timestamps."
+          title="Company sheet"
+          description="The first available sheet in the alphabetical catalog."
         >
           <span className="settings-value settings-week-value">
             {weeksQuery.isPending
-              ? "Loading competition week…"
+              ? "Loading company sheets…"
               : weeksQuery.isError
-                ? "Could not load competition weeks"
-                : weekLabel(currentWeek)}
-            {currentWeek && !weeksQuery.isPending && (
-              <small>
-                {formatDate(currentWeek.startsAt)} – {formatDate(currentWeek.endsAt)}
-              </small>
-            )}
+                ? "Could not load company sheets"
+                : sheetLabel(currentWeek)}
           </span>
         </SettingsRow>
         <SettingsRow
