@@ -100,6 +100,25 @@ function CompanyMark({ sheet }: { sheet: CompanySheet }) {
   );
 }
 
+function CompanySheetResultMark({ sheet }: { sheet: CompanySheet }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  return (
+    <span className="company-sheet-result-mark" aria-hidden="true">
+      {sheet.companyLogoUrl && !imageFailed ? (
+        <img
+          src={sheet.companyLogoUrl}
+          alt=""
+          loading="lazy"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        sheet.company.slice(0, 1).toUpperCase()
+      )}
+    </span>
+  );
+}
+
 function SheetSkeleton() {
   return (
     <div className="weekly-skeleton" role="status" aria-label="Loading company sheets">
@@ -220,13 +239,7 @@ export function QuestionsPage() {
                     aria-pressed={isSelected}
                     onClick={() => selectSheet(sheet.id)}
                   >
-                    <span className="company-sheet-result-mark" aria-hidden="true">
-                      {sheet.companyLogoUrl ? (
-                        <img src={sheet.companyLogoUrl} alt="" loading="lazy" />
-                      ) : (
-                        sheet.company.slice(0, 1).toUpperCase()
-                      )}
-                    </span>
+                    <CompanySheetResultMark sheet={sheet} />
                     <span className="company-sheet-result-copy">
                       <strong>{sheet.company}</strong>
                       <small>{sheet.title}</small>

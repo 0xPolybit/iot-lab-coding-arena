@@ -8,7 +8,6 @@ const output = new URL("../src/data/companyQuestionPacks.json", import.meta.url)
 const rulesPath = fileURLToPath(new URL("../firestore.rules", import.meta.url));
 const generatedRulesStart = "    // BEGIN GENERATED COMPANY CATALOG RULES";
 const generatedRulesEnd = "    // END GENERATED COMPANY CATALOG RULES";
-const rawRepositoryRoot = "https://raw.githubusercontent.com/0xPolybit/iot-lab-coding-arena/main";
 const generatedQuestionEntries = () =>
   packs.flatMap((pack) => pack.questions.map((question) => ({ pack, question })));
 const starterCode = {
@@ -170,13 +169,15 @@ for (const companyFolder of companyFolders) {
     });
   }
 
+  const companyLogoUrl = companyFiles.includes("logo.png")
+    ? `data:image/png;base64,${(await readFile(join(base, "logo.png"))).toString("base64")}`
+    : null;
+
   packs.push({
     id: `company-${slugify(company)}`,
     title: `${company} Interview Questions`,
     company,
-    companyLogoUrl: companyFiles.includes("logo.png")
-      ? `${rawRepositoryRoot}/questions/${encodeURIComponent(company)}/logo.png`
-      : null,
+    companyLogoUrl,
     description: `Company interview practice questions for ${company}.`,
     questions,
   });
