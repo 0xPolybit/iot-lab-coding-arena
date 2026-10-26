@@ -119,7 +119,9 @@ Compiler detection is diagnostic: it does not guarantee a compatible SDK or stan
 
 ## 13. Local judging
 
-Run compiles once and checks every public sample case against its expected output. Submit compiles once and checks the public samples plus all configured judge cases in one local judging pass, continuing through the cases so the result includes a complete pass ratio. The judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Test input/output is not rendered in the problem statement or result pane; hidden case output is not shown in results.
+Repository-backed company questions use a LeetCode-style `Solution.solve(...)` function contract: the editor starts with the question's typed parameters, the harness passes each case through those parameters, and the returned value is compared with the expected result. Mutating `void` questions are checked by serializing the first modified argument. Run compiles once and checks every public sample case; Submit checks samples and judge cases together. SQL/design questions without a normal method signature use a simple `solve(input: string)` adapter that accepts the full JSON fixture and returns raw JSON. Admin-created Firestore questions keep their existing stdin/stdout program contract.
+
+The local judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Hidden case inputs and expected outputs remain public in the repository pack and are not shown in result details.
 
 Each submission earns `floor(question points × passed cases / total cases)`; a user’s best score per question contributes to their selected sheet score or overall total across sheets. Higher scores rank first; ties go to the lower sum of saved active elapsed time. Sheet standings read attempts for that sheet. Overall standings query attempts in bounded batches of visible sheet IDs, then fetch public profiles in bounded batches; React Query caches results to limit repeat reads. No cloud-maintained aggregate or contest deadline is used. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
 
@@ -155,6 +157,7 @@ pnpm test:firebase starts an isolated emulator, runs the Rules suite, runs the s
     pnpm lint
     pnpm typecheck
     pnpm test:unit
+    pnpm test:function-runner
     pnpm build
     pnpm test:firebase
     cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check

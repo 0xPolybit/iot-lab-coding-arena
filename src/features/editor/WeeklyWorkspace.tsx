@@ -57,11 +57,23 @@ import {
 import { selectFeaturedSheet } from "../questions/weekSelection.js";
 import { starterCode } from "./starterCode";
 import { validateLocalJudgeCases } from "../../lib/judgeLimits";
+import {
+  buildFunctionProgram,
+  canonicalExpectedOutput,
+  encodeFunctionInput,
+  starterForQuestion,
+} from "../../lib/functionRunner";
 import { ExecutionPanel } from "./ExecutionPanel";
 import type { CompanySheet, ProgrammingLanguage, Question } from "../../types/models";
 import type { JudgeRequest, JudgeResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
-import { draftStorageKey, loadDraft, saveDraft } from "./workspaceStorage";
+import {
+  draftStorageKey,
+  isLegacyStdinProgram,
+  loadDraft,
+  preserveLegacyDraft,
+  saveDraft,
+} from "./workspaceStorage";
 import { elapsedActiveSeconds } from "./timerClock.js";
 
 const CodeEditor = lazy(() =>
@@ -175,7 +187,7 @@ export function WeeklyWorkspace() {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const [draftSaveState, setDraftSaveState] = useState<
-    "starter" | "saving" | "saved" | "unavailable"
+    "starter" | "saving" | "saved" | "unavailable" | "migrated" | "legacy"
   >("starter");
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [elapsedBaseMs, setElapsedBaseMs] = useState(0);
@@ -238,7 +250,9 @@ export function WeeklyWorkspace() {
     user && activeQuestion
       ? draftStorageKey(user.uid, activeQuestion.weekId, activeQuestion.id, language)
       : null;
-  const starter = activeQuestion?.starterCode[language] ?? starterCode(language);
+  const starter = activeQuestion
+    ? (starterForQuestion(activeQuestion, language) ?? starterCode(language))
+    : starterCode(language);
   const draftLoaded = Boolean(draftKey && draft?.key === draftKey);
   const sourceCode = draftLoaded ? draft!.code : starter;
   const elapsedSeconds = elapsedActiveSeconds(elapsedBaseMs, timerStartedAt, timerNow);
@@ -293,10 +307,23 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     if (!draftKey) return;
-    const savedCode = loadDraft(draftKey);
+    let savedCode = loadDraft(draftKey);
+    let saveState: typeof draftSaveState = savedCode === null ? "starter" : "saved";
+    if (
+      savedCode &&
+      activeQuestion?.functionSignature &&
+      isLegacyStdinProgram(savedCode, language)
+    ) {
+      if (preserveLegacyDraft(draftKey, savedCode) && saveDraft(draftKey, starter)) {
+        savedCode = starter;
+        saveState = "migrated";
+      } else {
+        saveState = "legacy";
+      }
+    }
     setDraft({ key: draftKey, code: savedCode ?? starter, dirty: false });
-    setDraftSaveState(savedCode === null ? "starter" : "saved");
-  }, [draftKey, starter]);
+    setDraftSaveState(saveState);
+  }, [activeQuestion?.functionSignature, draftKey, language, starter]);
 
   useEffect(() => {
     if (!draftKey || draft?.key !== draftKey || !draft.dirty) return;
@@ -525,33 +552,41 @@ export function WeeklyWorkspace() {
       }
       if (!isTauri()) throw new Error("Run and judging are available in the Tauri desktop app.");
       if (!activeQuestion) throw new Error("Choose a published question first.");
-      const sampleCases: JudgeRequest["testCases"] = activeQuestion.examples.map(
+      const rawSampleCases: JudgeRequest["testCases"] = activeQuestion.examples.map(
         ({ input, expectedOutput, timeLimitMs }) => ({
           input,
           expectedOutput,
           timeLimitMs: timeLimitMs ?? null,
         }),
       );
-      let testCases = sampleCases;
+      let rawTestCases = rawSampleCases;
       if (mode === "run") {
-        if (sampleCases.length === 0) throw new Error("No sample cases are configured to run.");
+        if (rawSampleCases.length === 0) throw new Error("No sample cases are configured to run.");
       } else {
         const judgeTests = await listJudgeTestsForQuestion(
           activeQuestion.weekId,
           activeQuestion.id,
         );
-        testCases = [
-          ...sampleCases,
+        rawTestCases = [
+          ...rawSampleCases,
           ...judgeTests.map(({ input, expectedOutput, timeLimitMs }) => ({
             input,
             expectedOutput,
             timeLimitMs: timeLimitMs ?? null,
           })),
         ];
-        if (testCases.length === 0) {
+        if (rawTestCases.length === 0) {
           throw new Error("No sample or judge tests are configured for this question yet.");
         }
       }
+      const signature = activeQuestion.functionSignature;
+      const testCases = signature
+        ? rawTestCases.map((testCase) => ({
+            ...testCase,
+            input: encodeFunctionInput(testCase.input, signature),
+            expectedOutput: canonicalExpectedOutput(testCase.expectedOutput, signature),
+          }))
+        : rawTestCases;
       const caseLimitErrors = validateLocalJudgeCases(testCases);
       if (caseLimitErrors.length) throw new Error(caseLimitErrors[0]);
 
@@ -563,7 +598,9 @@ export function WeeklyWorkspace() {
           request: {
             runId,
             language,
-            sourceCode,
+            sourceCode: signature
+              ? buildFunctionProgram(sourceCode, signature, language)
+              : sourceCode,
             testCases,
             timeoutMs: activeQuestion.timeLimitMs,
             outputLimitBytes: activeQuestion.outputLimitBytes,
@@ -633,7 +670,7 @@ export function WeeklyWorkspace() {
       return {
         kind: "judge" as const,
         scope: mode === "run" ? ("samples" as const) : ("submission" as const),
-        sampleCount: sampleCases.length,
+        sampleCount: rawSampleCases.length,
         value: response,
       };
     },
@@ -1062,7 +1099,11 @@ export function WeeklyWorkspace() {
                       ? "Saved locally"
                       : draftSaveState === "unavailable"
                         ? "Local draft storage unavailable"
-                        : "Starter code"}
+                        : draftSaveState === "migrated"
+                          ? "Function starter loaded · old draft preserved"
+                          : draftSaveState === "legacy"
+                            ? "Old-format draft · reset to use function tests"
+                            : "Starter code"}
                 </span>
               </div>
               <div className="editor-toolbar-actions">
@@ -1304,6 +1345,7 @@ export function WeeklyWorkspace() {
                   : undefined
               }
               samples={activeQuestion.examples}
+              functionSignature={activeQuestion.functionSignature}
               points={activeQuestion.points}
               error={runError}
             />

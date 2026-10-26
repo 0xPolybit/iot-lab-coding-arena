@@ -58,6 +58,21 @@ export interface QuestionExample {
   timeLimitMs?: number | null;
 }
 
+export interface FunctionParameter {
+  name: string;
+  type: string;
+}
+
+/** Local function-call contract used by GitHub company sheets. */
+export interface FunctionSignature {
+  /** `raw` is reserved for SQL/design questions without a normal function signature. */
+  mode: "function" | "raw";
+  className: string;
+  methodName: string;
+  parameters: FunctionParameter[];
+  returnType: string;
+}
+
 export interface Question {
   id: string;
   weekId: string;
@@ -70,6 +85,7 @@ export interface Question {
   topics: string[];
   constraints: string[];
   examples: QuestionExample[];
+  functionSignature?: FunctionSignature;
   starterCode: Partial<Record<ProgrammingLanguage, string>>;
   allowedLanguages: ProgrammingLanguage[];
   order: number;

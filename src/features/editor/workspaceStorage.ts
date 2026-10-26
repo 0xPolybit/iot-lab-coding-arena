@@ -51,6 +51,28 @@ export function saveDraft(key: string, sourceCode: string): boolean {
   }
 }
 
+export function isLegacyStdinProgram(sourceCode: string, language: ProgrammingLanguage): boolean {
+  switch (language) {
+    case "python":
+      return (
+        /if\s+__name__\s*==\s*["']__main__["']/.test(sourceCode) ||
+        /def\s+main\s*\(/.test(sourceCode)
+      );
+    case "javascript":
+      return /function\s+main\s*\(/.test(sourceCode) || /readFileSync\s*\(\s*0/.test(sourceCode);
+    case "java":
+      return /static\s+void\s+main\s*\(/.test(sourceCode) && !/class\s+Solution\b/.test(sourceCode);
+    case "cpp":
+      return /\bint\s+main\s*\(/.test(sourceCode) && !/class\s+Solution\b/.test(sourceCode);
+    case "rust":
+      return /\bfn\s+main\s*\(/.test(sourceCode) && !/impl\s+Solution\b/.test(sourceCode);
+  }
+}
+
+export function preserveLegacyDraft(key: string, sourceCode: string): boolean {
+  return saveDraft(`${key}:stdin-program-v1`, sourceCode);
+}
+
 export function readEditorPreferences(): EditorPreferences {
   const stored = readStoredValue(preferencesKey);
   if (!stored) return DEFAULT_EDITOR_PREFERENCES;

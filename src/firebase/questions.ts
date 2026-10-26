@@ -1,5 +1,6 @@
 import { getDoc, getDocs, query, where } from "firebase/firestore";
 import type { CompanySheet, Question, TestCase } from "../types/models";
+import { createFunctionStarter } from "../lib/functionRunner";
 import { withFirestoreTimeout } from "../lib/async";
 import { loadCompanyQuestionCatalog } from "../data/companyQuestionCatalog";
 import type {
@@ -38,6 +39,12 @@ function toCompanySheet(pack: BundledCompanyQuestionPack): CompanySheet {
 function toQuestion(packId: string, question: BundledCompanyQuestion): Question {
   return {
     ...question,
+    starterCode: Object.fromEntries(
+      question.allowedLanguages.map((language) => [
+        language,
+        createFunctionStarter(question.functionSignature, language),
+      ]),
+    ),
     weekId: packId,
     published: true,
     archived: false,

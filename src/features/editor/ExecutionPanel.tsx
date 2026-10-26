@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, CircleAlert, Clock3 } from "lucide-react";
-import type { QuestionExample } from "../../types/models";
+import type { FunctionSignature, QuestionExample } from "../../types/models";
 import type { JudgeResponse } from "../../types/native";
 
 type ExecutionResult = {
@@ -16,12 +16,26 @@ function formatStatus(status: string): string {
   return status.toLowerCase().replaceAll("_", " ");
 }
 
+function formatParameters(input: string, signature?: FunctionSignature): string {
+  if (!signature) return input;
+  try {
+    const values = signature.mode === "raw" ? [input] : JSON.parse(input);
+    if (!Array.isArray(values)) return input;
+    return signature.parameters
+      .map((parameter, index) => `${parameter.name} = ${JSON.stringify(values[index])}`)
+      .join("\n");
+  } catch {
+    return input;
+  }
+}
+
 export function ExecutionPanel({
   result,
   running,
   executionMode,
   onCancel,
   samples,
+  functionSignature,
   points,
   error,
 }: {
@@ -30,6 +44,7 @@ export function ExecutionPanel({
   executionMode: "run" | "submit" | null;
   onCancel?: () => void;
   samples: QuestionExample[];
+  functionSignature?: FunctionSignature;
   points: number;
   error: string | null;
 }) {
@@ -109,7 +124,7 @@ export function ExecutionPanel({
                   <div className="test-case-io">
                     <div>
                       <span>Input</span>
-                      <pre>{sample.input || "(empty)"}</pre>
+                      <pre>{formatParameters(sample.input, functionSignature) || "(empty)"}</pre>
                     </div>
                     <div>
                       <span>Expected output</span>

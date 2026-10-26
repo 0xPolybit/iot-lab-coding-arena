@@ -8,15 +8,9 @@ const output = new URL("../src/data/companyQuestionPacks.json", import.meta.url)
 const rulesPath = fileURLToPath(new URL("../firestore.rules", import.meta.url));
 const generatedRulesStart = "    // BEGIN GENERATED COMPANY CATALOG RULES";
 const generatedRulesEnd = "    // END GENERATED COMPANY CATALOG RULES";
+const supportedLanguages = ["rust", "cpp", "python", "java", "javascript"];
 const generatedQuestionEntries = () =>
   packs.flatMap((pack) => pack.questions.map((question) => ({ pack, question })));
-const starterCode = {
-  rust: `use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // TODO\n}\n`,
-  cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n`,
-  python: `import sys\n\n\ndef main():\n    input = sys.stdin.readline\n    # TODO\n\n\nif __name__ == "__main__":\n    main()\n`,
-  java: `import java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t// TODO\n\t\tsc.close();\n\t}\n}\n`,
-  javascript: `const fs = require("node:fs");\n\nfunction main() {\n  const input = fs.readFileSync(0, "utf8");\n  // TODO\n}\n\nmain();\n`,
-};
 
 function section(markdown, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -67,6 +61,132 @@ async function readPairs(directory, files, prefix) {
       };
     }),
   );
+}
+
+function signatureFor(markdown, company, folder) {
+  const argumentBlock = section(markdown, "Input");
+  const returnMatch = argumentBlock.match(/Return type:\s*([^\r\n]+)/i);
+  const parameterBlock = argumentBlock.split(/Function arguments:\s*/i)[1] ?? "";
+  const parameters = [...parameterBlock.matchAll(/^\s*-\s*`([^`]+)`:\s*([^\r\n]+)$/gm)].map(
+    (match) => ({ name: match[1], type: match[2].trim() }),
+  );
+  if (returnMatch && parameters.length) {
+    return {
+      mode: "function",
+      className: "Solution",
+      methodName: "solve",
+      parameters,
+      returnType: returnMatch[1].trim().replace(/\.$/, ""),
+    };
+  }
+
+  const custom = {
+    "Activision/decode-string": {
+      parameters: [{ name: "s", type: "string" }],
+      returnType: "string",
+    },
+    "Activision/number-of-divisible-triplet-sums": {
+      parameters: [
+        { name: "nums", type: "integer[]" },
+        { name: "d", type: "integer" },
+      ],
+      returnType: "integer",
+    },
+    "Activision/reformat-phone-number": {
+      parameters: [{ name: "number", type: "string" }],
+      returnType: "string",
+    },
+    "Riot Games/better-compression-of-string": {
+      parameters: [{ name: "compressed", type: "string" }],
+      returnType: "string",
+    },
+    "Riot Games/valid-sudoku": {
+      parameters: [{ name: "board", type: "character[][]" }],
+      returnType: "boolean",
+    },
+    "Riot Games/sudoku-solver": {
+      parameters: [{ name: "board", type: "character[][]" }],
+      returnType: "void",
+    },
+    "Riot Games/game-of-life": {
+      parameters: [{ name: "board", type: "integer[][]" }],
+      returnType: "void",
+    },
+    "Riot Games/teemo-attacking": {
+      parameters: [
+        { name: "timeSeries", type: "integer[]" },
+        { name: "duration", type: "integer" },
+      ],
+      returnType: "integer",
+    },
+  }[`${company}/${folder}`];
+  if (custom) {
+    return { mode: "function", className: "Solution", methodName: "solve", ...custom };
+  }
+
+  // SQL and design-problem fixtures do not map cleanly to a normal method signature.
+  // Keep them callable and testable with one JSON fixture string and a raw JSON return.
+  return {
+    mode: "raw",
+    className: "Solution",
+    methodName: "solve",
+    parameters: [{ name: "input", type: "string" }],
+    returnType: "string",
+  };
+}
+
+function legacyCase(company, folder, input, expectedOutput) {
+  const text = input.replace(/\r\n/g, "\n");
+  const output = expectedOutput.replace(/\r\n/g, "\n").trimEnd();
+  if (company === "Activision" && folder === "decode-string") {
+    return { input: JSON.stringify([text.trim()]), expectedOutput: JSON.stringify(output) };
+  }
+  if (company === "Activision" && folder === "reformat-phone-number") {
+    return { input: JSON.stringify([text.trim()]), expectedOutput: JSON.stringify(output) };
+  }
+  if (company === "Activision" && folder === "number-of-divisible-triplet-sums") {
+    const [header = "", values = ""] = text.trim().split("\n");
+    const [, divisor] = header.trim().split(/\s+/).map(Number);
+    const nums = values.trim().split(/\s+/).filter(Boolean).map(Number);
+    return {
+      input: JSON.stringify([nums, divisor]),
+      expectedOutput: JSON.stringify(Number(output)),
+    };
+  }
+  if (company === "Riot Games" && folder === "better-compression-of-string") {
+    return { input: JSON.stringify([text.trim()]), expectedOutput: JSON.stringify(output) };
+  }
+  if (company === "Riot Games" && folder === "valid-sudoku") {
+    const board = text
+      .trim()
+      .split("\n")
+      .map((line) => [...line.trim()]);
+    return { input: JSON.stringify([board]), expectedOutput: JSON.stringify(output === "true") };
+  }
+  if (company === "Riot Games" && folder === "sudoku-solver") {
+    const board = text
+      .trim()
+      .split("\n")
+      .map((line) => [...line.trim()]);
+    const solved = output.split("\n").map((line) => [...line.trim()]);
+    return { input: JSON.stringify([board]), expectedOutput: JSON.stringify(solved) };
+  }
+  if (company === "Riot Games" && folder === "game-of-life") {
+    const rows = text.trim().split("\n").slice(1);
+    const board = rows.map((line) => line.trim().split(/\s+/).map(Number));
+    const expected = output.split("\n").map((line) => line.trim().split(/\s+/).map(Number));
+    return { input: JSON.stringify([board]), expectedOutput: JSON.stringify(expected) };
+  }
+  if (company === "Riot Games" && folder === "teemo-attacking") {
+    const [header = "", values = ""] = text.trim().split("\n");
+    const [, duration] = header.trim().split(/\s+/).map(Number);
+    const times = values.trim().split(/\s+/).filter(Boolean).map(Number);
+    return {
+      input: JSON.stringify([times, duration]),
+      expectedOutput: JSON.stringify(Number(output)),
+    };
+  }
+  return { input, expectedOutput };
 }
 
 const packs = [];
@@ -120,18 +240,31 @@ for (const companyFolder of companyFolders) {
     }
     questionIds.add(questionId);
 
-    const [samples, judgeTests] = await Promise.all([
+    const functionSignature = signatureFor(markdown, company, folder);
+    const [rawSamples, rawJudgeTests] = await Promise.all([
       readPairs(directoryPath, fileNames, "sample"),
       readPairs(directoryPath, fileNames, "judge"),
     ]);
+    const adaptTest = ({ id, input, expectedOutput }) => ({
+      id,
+      ...legacyCase(company, folder, input, expectedOutput),
+    });
+    const samples = rawSamples.map(adaptTest);
+    const judgeTests = rawJudgeTests.map(adaptTest);
     const plainInlineCode = (text) => text.replace(/`([^`]+)`/g, "$1");
     const constraints = section(markdown, "Constraints")
       .split(/\r?\n/)
       .map((line) => plainInlineCode(line.replace(/^\s*-\s*/, "").trim()))
       .filter(Boolean);
     const description = section(markdown, "Problem");
-    const inputFormat = plainInlineCode(section(markdown, "Input"));
-    const outputFormat = plainInlineCode(section(markdown, "Output"));
+    const parameterSummary = functionSignature.parameters
+      .map(({ name, type }) => `\`${name}\` (${type})`)
+      .join(", ");
+    const inputFormat = `The local harness passes ${parameterSummary || "the provided input"} directly to Solution.solve(...). Test fixtures are adapted automatically.`;
+    const outputFormat =
+      functionSignature.mode === "raw"
+        ? "Return the expected JSON result as a string. The harness compares the returned JSON value."
+        : `Return a value of type ${functionSignature.returnType}. The harness checks the returned value; do not read stdin or print the answer.`;
     if (
       !description ||
       !inputFormat ||
@@ -149,7 +282,10 @@ for (const companyFolder of companyFolders) {
       id: questionId,
       title,
       slug: questionId,
-      description,
+      description: description.replace(
+        /\n\nThis repository uses a JSON stdin\/stdout adapter[^\n]*/,
+        "\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+      ),
       inputFormat,
       outputFormat,
       difficulty,
@@ -159,9 +295,9 @@ for (const companyFolder of companyFolders) {
         .filter(Boolean),
       constraints,
       examples: samples.map(({ input, expectedOutput }) => ({ input, expectedOutput })),
+      functionSignature,
       judgeTests,
-      starterCode,
-      allowedLanguages: Object.keys(starterCode),
+      allowedLanguages: supportedLanguages,
       order: questions.length + 1,
       points: 100,
       timeLimitMs: 3000,

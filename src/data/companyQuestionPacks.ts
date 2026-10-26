@@ -1,5 +1,10 @@
 import sourcePacks from "./companyQuestionPacks.json";
-import type { Difficulty, ProgrammingLanguage, QuestionExample } from "../types/models";
+import type {
+  Difficulty,
+  FunctionSignature,
+  ProgrammingLanguage,
+  QuestionExample,
+} from "../types/models";
 
 export interface BundledJudgeTest {
   id: string;
@@ -18,8 +23,8 @@ export interface BundledCompanyQuestion {
   topics: string[];
   constraints: string[];
   examples: QuestionExample[];
+  functionSignature: FunctionSignature;
   judgeTests: BundledJudgeTest[];
-  starterCode: Partial<Record<ProgrammingLanguage, string>>;
   allowedLanguages: ProgrammingLanguage[];
   order: number;
   points: number;

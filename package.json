@@ -22,7 +22,8 @@
     "test:leaderboard": "node --test src/features/leaderboard/ranking.test.js",
     "test:timer": "node --test src/features/editor/timerClock.test.js",
     "test:settings": "node --test src/features/settings/preferences.test.js",
-    "test:unit": "node --test src/auth/authPolicy.test.js src/auth/sessionCache.test.js src/app/navigation.test.js src/features/questions/weekSelection.test.js src/features/leaderboard/ranking.test.js src/features/editor/timerClock.test.js src/features/settings/preferences.test.js",
+    "test:function-runner": "node --experimental-strip-types --test src/lib/functionRunner.test.ts",
+    "test:unit": "node --experimental-strip-types --test src/auth/authPolicy.test.js src/auth/sessionCache.test.js src/app/navigation.test.js src/features/questions/weekSelection.test.js src/features/leaderboard/ranking.test.js src/features/editor/timerClock.test.js src/features/settings/preferences.test.js src/lib/functionRunner.test.ts",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
