@@ -3,7 +3,7 @@ name: Release desktop application
 on:
   push:
     tags:
-      - "v0.1.*"
+      - "v*"
   workflow_dispatch:
     inputs:
       release_tag:
@@ -68,13 +68,20 @@ jobs:
           tagName: ${{ inputs.release_tag || github.ref_name }}
           releaseName: IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }}
           releaseBody: |
-            IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }} desktop release.
+            ## What's new
 
-            This patch verifies C++20 compiler and standard-library compatibility and prevents challenge publication when test cases exceed local judge limits.
+            - Company interview sheets now use LeetCode-style function signatures: inputs are passed as parameters and solutions return their result.
+            - Added generated function starters and local test harnesses for Python, JavaScript, Java, C++, and Rust across the bundled company questions.
+            - Run checks sample cases; Submit checks sample and judge cases and records the resulting score and elapsed time.
+            - Existing company sheets, local compiler limits, and native execution protections remain available.
 
-            Windows x64 installers and Linux x64 packages are attached when their platform builds complete.
+            ## Downloads
 
-            The application is unsigned. Windows may show a SmartScreen prompt when installing.
+            Windows x64 installers and Linux x64 packages are attached when their platform builds complete. The application is unsigned; Windows may show a SmartScreen prompt during installation.
+
+            ## Security note
+
+            Code execution and judging happen locally. A determined user can inspect or modify local data and results, so leaderboard results are not tamper-proof.
           releaseDraft: false
           prerelease: false
 

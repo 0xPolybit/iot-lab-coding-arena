@@ -1,6 +1,6 @@
 [package]
 name = "iot-lab-coding-arena"
-version = "0.1.1-patch2"
+version = "0.2.0"
 description = "IoT Lab weekly competitive programming desktop application"
 authors = ["IoT Lab"]
 edition = "2021"
