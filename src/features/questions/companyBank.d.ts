@@ -44,3 +44,8 @@ export function filterCompanyGroups(
   groups: CompanyGroup[],
   query: string | null | undefined,
 ): CompanyGroup[];
+export function problemLabel(count: number | null | undefined): string;
+export function problemCountForGroup(
+  group: CompanyGroup,
+  countOf: (sheetId: string) => number | undefined,
+): number | null;

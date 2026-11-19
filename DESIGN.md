@@ -259,7 +259,7 @@ The window has no native frame, so a 36px strip in the shell fill, with a hairli
 
 ### Questions bank
 
-The student page is named Questions bank. Its grid has one card per company: the logo, the company name and the sheet count, with an Archived badge only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and question table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
+The student page is named Questions bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. An Archived badge sits under the count, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and question table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
 
 ### Execution and leaderboard
 

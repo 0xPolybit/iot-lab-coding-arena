@@ -10,10 +10,12 @@ import {
   buildCompanyGroups,
   companyPath,
   filterCompanyGroups,
+  problemCountForGroup,
+  problemLabel,
   sheetCompanyPath,
 } from "./companyBank.js";
 import { CompanyResultMark, SheetSkeleton } from "./QuestionsBankParts";
-import { useCompanySheets } from "./useWeeklyQuestions";
+import { useCompanySheets, useSheetQuestionCounts } from "./useWeeklyQuestions";
 
 const emptySheets: CompanySheet[] = [];
 
@@ -28,6 +30,16 @@ export function QuestionsPage() {
   const sheets = sheetsQuery.data ?? emptySheets;
   const groups = useMemo(() => buildCompanyGroups(sheets), [sheets]);
   const visibleGroups = useMemo(() => filterCompanyGroups(groups, search), [groups, search]);
+  // Counts cover every sheet, not only the visible ones, so searching never refetches them.
+  const sheetIds = useMemo(
+    () => groups.flatMap((group) => group.sheets.map((sheet) => sheet.id)),
+    [groups],
+  );
+  const sheetCounts = useSheetQuestionCounts(sheetIds);
+  const countBySheet = useMemo(
+    () => new Map(sheetIds.map((sheetId, index) => [sheetId, sheetCounts[index]] as const)),
+    [sheetIds, sheetCounts],
+  );
 
   // Old /questions?sheet=<id> links move to the company page that owns the sheet.
   const legacySheetId = searchParams.get("sheet") ?? searchParams.get("week");
@@ -75,9 +87,16 @@ export function QuestionsPage() {
                     <CompanyResultMark company={group.company} logoUrl={group.logoUrl} />
                     <span className="company-sheet-result-copy">
                       <strong>{group.company}</strong>
-                      <small>{countLabel(group.sheets.length, "sheet", "sheets")}</small>
+                      <small>
+                        {problemLabel(
+                          problemCountForGroup(group, (sheetId) => countBySheet.get(sheetId)),
+                        )}
+                      </small>
                     </span>
-                    {group.archived && <Badge tone="quiet">Archived</Badge>}
+                    {/* Always rendered, so every card keeps the same height and the logos stay level. */}
+                    <span className="company-sheet-result-status">
+                      {group.archived && <Badge tone="quiet">Archived</Badge>}
+                    </span>
                   </Link>
                 </li>
               ))}

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import type {
   Attempt,
   CompanySheet,
@@ -9,6 +9,7 @@ import type {
 import { listMyAttemptsForSheet } from "../../firebase/attempts";
 import { getLeaderboard } from "../../firebase/leaderboard";
 import {
+  countQuestionsForSheet,
   getCompanySheet,
   listCompanySheets,
   listQuestionsForSheet,
@@ -17,6 +18,7 @@ import {
 export const companySheetQueryKeys = {
   catalog: ["company-sheets-catalog"] as const,
   questions: (sheetId: string) => ["questions", sheetId] as const,
+  questionCount: (sheetId: string) => ["sheet-question-count", sheetId] as const,
   attempts: (uid: string, sheetId: string) => ["sheet-attempts", uid, sheetId] as const,
   leaderboard: (sheetId: string) => ["leaderboard", sheetId] as const,
 };
@@ -52,6 +54,18 @@ export function useSheetQuestions(sheetId: string | undefined, enabled = true) {
     queryFn: () => listQuestionsForSheet(sheetId!),
     enabled: Boolean(sheetId && enabled),
     staleTime: 120_000,
+  });
+}
+
+/** One count per sheet, aligned with sheetIds. An entry stays undefined until its count loads. */
+export function useSheetQuestionCounts(sheetIds: string[]) {
+  return useQueries({
+    queries: sheetIds.map((sheetId) => ({
+      queryKey: companySheetQueryKeys.questionCount(sheetId),
+      queryFn: () => countQuestionsForSheet(sheetId),
+    })),
+    // Returns the same array while the counts are unchanged, so callers can memoise on it.
+    combine: (results) => results.map((result) => result.data),
   });
 }
 

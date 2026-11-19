@@ -140,3 +140,23 @@ export function filterCompanyGroups(groups, query) {
     ),
   );
 }
+
+/** Caption for a problem count. A null or undefined count is still loading, so it shows a dash. */
+export function problemLabel(count) {
+  if (count === null || count === undefined) return "— problems";
+  return count === 1 ? "1 problem" : `${count} problems`;
+}
+
+/**
+ * Total problems across a company's sheets. countOf(sheetId) returns a sheet's count, or undefined
+ * while it is unknown; the total is null until every sheet's count is known.
+ */
+export function problemCountForGroup(group, countOf) {
+  let total = 0;
+  for (const sheet of group.sheets) {
+    const count = countOf(sheet.id);
+    if (!Number.isFinite(count)) return null;
+    total += count;
+  }
+  return total;
+}

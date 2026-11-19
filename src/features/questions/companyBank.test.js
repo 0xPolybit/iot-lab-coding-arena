@@ -5,6 +5,8 @@ import {
   chooseCompanySheet,
   companyPath,
   filterCompanyGroups,
+  problemCountForGroup,
+  problemLabel,
   resolveCompanyPage,
   sheetCompanyPath,
   slugifyCompany,
@@ -192,4 +194,34 @@ test("search matches company names and sheet titles, ignoring case and surroundi
     ["Activision"],
   );
   assert.deepEqual(filterCompanyGroups(groups, "nothing"), []);
+});
+
+test("problem labels are singular for one, plural otherwise, and a dash while the count is pending", () => {
+  assert.equal(problemLabel(null), "— problems");
+  assert.equal(problemLabel(undefined), "— problems");
+  assert.equal(problemLabel(0), "0 problems");
+  assert.equal(problemLabel(1), "1 problem");
+  assert.equal(problemLabel(154), "154 problems");
+});
+
+test("a company's problem count adds up its sheets and stays unknown until every sheet count is known", () => {
+  const [group] = buildCompanyGroups([
+    sheet("set-a", "Google", "Set A"),
+    sheet("set-b", "Google", "Set B"),
+    sheet("set-c", "Google", "Set C"),
+  ]);
+  const counts = { "set-a": 4, "set-b": 0, "set-c": 1 };
+
+  assert.equal(
+    problemCountForGroup(group, (sheetId) => counts[sheetId]),
+    5,
+  );
+  assert.equal(
+    problemCountForGroup(group, (sheetId) => (sheetId === "set-b" ? undefined : counts[sheetId])),
+    null,
+  );
+  assert.equal(
+    problemCountForGroup(group, () => undefined),
+    null,
+  );
 });

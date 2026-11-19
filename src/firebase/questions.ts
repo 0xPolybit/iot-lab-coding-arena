@@ -1,4 +1,4 @@
-import { getDoc, getDocs, query, where } from "firebase/firestore";
+import { getCountFromServer, getDoc, getDocs, query, where } from "firebase/firestore";
 import type { CompanySheet, Question, TestCase } from "../types/models";
 import { createFunctionStarter } from "../lib/functionRunner";
 import { withFirestoreTimeout } from "../lib/async";
@@ -137,6 +137,22 @@ export async function listQuestionsForSheet(sheetId: string): Promise<Question[]
 }
 
 export const listQuestionsForWeek = listQuestionsForSheet;
+
+/**
+ * Count of the questions listQuestionsForSheet returns for a sheet. Keep the two in step: each
+ * branch here counts exactly what the matching branch there lists.
+ */
+export async function countQuestionsForSheet(sheetId: string): Promise<number> {
+  const packs = await loadCompanyQuestionCatalog();
+  const pack = packs.find((entry) => entry.id === sheetId);
+  if (pack) return pack.questions.length;
+
+  const snapshot = await withFirestoreTimeout(
+    getCountFromServer(query(questionsCollection(sheetId), where("published", "==", true))),
+    "Counting this sheet's questions",
+  );
+  return snapshot.data().count;
+}
 
 export async function getQuestion(weekId: string, questionId: string): Promise<Question | null> {
   const packs = await loadCompanyQuestionCatalog();
