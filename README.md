@@ -4,7 +4,7 @@ IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interv
 
 ## 1. What the application does
 
-Students sign in with a verified Google account ending in @kiit.ac.in, search company interview sheets, edit and run solutions locally, submit to the local judge, and review overall or company-specific standings. Sheets have no contest window or deadline. Administrators manage company sheets, questions, tests, and user roles. Guest and member accounts have the same solving access.
+Students sign in with a verified Google account ending in @kiit.ac.in, browse company interview sheets in the questions bank, edit and run solutions locally, submit to the local judge, and review overall or company-specific standings. Sheets have no contest window or deadline. Administrators manage company sheets, questions, tests, and user roles. Guest and member accounts have the same solving access.
 
 ## 2. Architecture
 
@@ -15,7 +15,7 @@ Students sign in with a verified Google account ending in @kiit.ac.in, search co
 - **Frontend source:** src/app, auth, components, features, firebase, hooks, lib, and types.
 - **Firebase configuration:** firestore.rules, firestore.indexes.json, firebase.json, and .firebaserc at the repository root.
 
-The authenticated shell provides Company Sheets, Leaderboard, and Settings. The sheet browser searches company and sheet titles. Leaderboards can show the overall standings or a single company sheet. Admin routes add Company Sheets, Questions, and Users. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
+The authenticated shell provides Questions bank, Leaderboard, and Settings. The questions bank is a grid of companies, searchable by company name and sheet title; each company page lists its questions and shows a sheet switcher when a company has several sheets. Leaderboards can show the overall standings or a single company sheet. Admin routes add Company Sheets, Questions, and Users. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
 
 The repository includes company question folders under `questions/<Company>/<question>/`. The Google sheet contains the 154 entries from Google's Thirty Days CSV snapshot; see [questions/Google/README.md](questions/Google/README.md). At runtime, company folder sheets and their questions, sample cases, starter code, and judge cases load from the public GitHub raw catalog at `src/data/companyQuestionPacks.json`; the app keeps a packaged copy for offline use. This catalog is public, including judge tests. Administrators can still create and manage custom sheets in Firestore. The generator discovers each company folder containing question subfolders with `problem.md`, follows the order in each company README, and updates the Firestore Rules allowlist used to validate submissions for repository questions. Development and production builds regenerate the catalog and allowlist; run `pnpm generate:company-packs` to regenerate them manually.
 

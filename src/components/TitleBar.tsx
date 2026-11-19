@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Copy, Minus, Square, X } from "lucide-react";
+import { ChevronRight, Copy, Minus, Square, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useTitleCrumbs } from "../app/titleTrailContext";
 import { BrandLogo } from "./BrandLogo";
 
 const APP_NAME = "IoT Lab Coding Arena";
@@ -14,6 +16,7 @@ function isDesktopShell(): boolean {
 export function TitleBar() {
   const desktop = isDesktopShell();
   const [maximized, setMaximized] = useState(false);
+  const crumbs = useTitleCrumbs();
 
   useEffect(() => {
     if (!desktop) return undefined;
@@ -38,15 +41,58 @@ export function TitleBar() {
   if (!desktop) return null;
 
   const appWindow = getCurrentWindow();
+  const lastIndex = crumbs.length - 1;
 
   return (
     <header className="titlebar">
-      <div className="titlebar-drag" data-tauri-drag-region="deep">
+      {/* Drag regions hold the brand and the empty space. The crumbs sit outside them so their
+          links receive clicks instead of starting a window drag. */}
+      <div className="titlebar-drag titlebar-brand" data-tauri-drag-region="deep">
         <span className="titlebar-mark" aria-hidden="true">
           <BrandLogo />
         </span>
         <span className="titlebar-title">{APP_NAME}</span>
       </div>
+      {crumbs.length > 0 && (
+        <>
+          <span className="titlebar-divider" aria-hidden="true" />
+          <nav className="titlebar-crumbs" aria-label="Breadcrumb">
+            <ol>
+              {crumbs.map((crumb, index) => {
+                const current = index === lastIndex;
+                return (
+                  <li className="titlebar-crumb" key={`${index}:${crumb.label}`}>
+                    {!current && crumb.to ? (
+                      <Link className="breadcrumb-root" to={crumb.to}>
+                        {crumb.label}
+                      </Link>
+                    ) : (
+                      <span
+                        className={current ? "breadcrumb-current" : "breadcrumb-root"}
+                        aria-current={current ? "page" : undefined}
+                      >
+                        {crumb.label}
+                      </span>
+                    )}
+                    {!current && (
+                      <ChevronRight
+                        className="titlebar-crumb-separator"
+                        size={12}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        </>
+      )}
+      <div
+        className="titlebar-drag titlebar-filler"
+        data-tauri-drag-region="deep"
+        aria-hidden="true"
+      />
       <div className="titlebar-controls">
         <button
           type="button"

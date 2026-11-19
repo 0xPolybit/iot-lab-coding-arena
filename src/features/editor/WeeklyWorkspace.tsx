@@ -56,6 +56,9 @@ import {
   weeklyQuestionKeys,
 } from "../questions/useWeeklyQuestions";
 import { selectFeaturedSheet } from "../questions/weekSelection.js";
+import { buildCompanyGroups, sheetCompanyPath } from "../questions/companyBank.js";
+import { bankTrail } from "../../app/titleTrail.js";
+import { usePageTitleTrail } from "../../app/titleTrailContext";
 import { starterCode } from "./starterCode";
 import { validateLocalJudgeCases } from "../../lib/judgeLimits";
 import {
@@ -228,6 +231,18 @@ export function WeeklyWorkspace() {
     }
     return selectFeaturedSheet(weeks);
   }, [accessibleWeekQuery.data, weeks, requestedWeekId]);
+  // The bank groups sheets by company, so the company link is built from the same grouping.
+  const bankGroups = useMemo(
+    () =>
+      buildCompanyGroups(
+        activeWeek && !weeks.some((week) => week.id === activeWeek.id)
+          ? [...weeks, activeWeek]
+          : weeks,
+      ),
+    [activeWeek, weeks],
+  );
+  const companyLink =
+    (activeWeek ? sheetCompanyPath(bankGroups, activeWeek.id) : null) ?? "/questions";
   const questionsQuery = useSheetQuestions(activeWeek?.id);
   const questions = questionsQuery.data ?? emptyQuestions;
   const requestedQuestionId = routeQuestionId ?? searchParams.get("questionId");
@@ -712,9 +727,7 @@ export function WeeklyWorkspace() {
       return;
     }
     const weekId = activeWeek?.id ?? routeWeekId;
-    navigate(weekId ? `/questions?sheet=${encodeURIComponent(weekId)}` : "/questions", {
-      replace: true,
-    });
+    navigate(sheetCompanyPath(bankGroups, weekId) ?? "/questions", { replace: true });
   }
 
   async function confirmQuestionOpen(retry = false) {
@@ -806,12 +819,18 @@ export function WeeklyWorkspace() {
   }
 
   const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
+  const trailTitle = routeQuestionId ? (activeQuestion?.title ?? "Question") : "Workspace";
+  usePageTitleTrail(
+    activeWeek
+      ? bankTrail({ company: activeWeek.company, companyPath: companyLink, title: trailTitle })
+      : null,
+  );
 
   return (
     <div className="workspace-page">
       <div className="workspace-page-heading">
         <PageHeading
-          title={activeWeek ? activeWeek.title : "Company sheet workspace"}
+          title={activeWeek ? activeWeek.title : "Workspace"}
           description={
             activeWeek
               ? activeWeek.description
@@ -860,7 +879,7 @@ export function WeeklyWorkspace() {
       )}
       {weeksQuery.isPending && (
         <div className="workspace-loading">
-          <span className="context-signal" /> Loading company sheets…
+          <span className="context-signal" /> Loading the questions bank…
         </div>
       )}
       {requestedWeekId && accessibleWeekQuery.isPending && !activeWeek && (
@@ -873,10 +892,10 @@ export function WeeklyWorkspace() {
           <EmptyState
             icon={<FlaskConical size={21} />}
             title="The bench is ready"
-            description="No company sheets are published yet. Ask an administrator to add an interview set."
+            description="The questions bank has no published sets yet. Ask an administrator to add an interview set."
             action={
               <Link className="text-action" to="/questions">
-                Browse the question library <SquareArrowOutUpRight size={13} />
+                Browse the questions bank <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />
@@ -895,7 +914,7 @@ export function WeeklyWorkspace() {
             description="It may be a draft, or it may no longer be available to your account."
             action={
               <Link className="text-action" to="/questions">
-                Return to company sheets <SquareArrowOutUpRight size={13} />
+                Return to the questions bank <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />
@@ -908,10 +927,7 @@ export function WeeklyWorkspace() {
             title="This question is unavailable"
             description="The question may have been unpublished or removed from this company sheet."
             action={
-              <Link
-                className="text-action"
-                to={`/questions?sheet=${encodeURIComponent(activeWeek.id)}`}
-              >
+              <Link className="text-action" to={companyLink}>
                 Return to this sheet <SquareArrowOutUpRight size={13} />
               </Link>
             }
@@ -947,10 +963,7 @@ export function WeeklyWorkspace() {
                 <h2>Questions</h2>
                 <span>{questions.length} in this sheet</span>
               </div>
-              <Link
-                to={`/questions?sheet=${encodeURIComponent(activeWeek.id)}`}
-                aria-label="Open company sheets"
-              >
+              <Link to={companyLink} aria-label={`Back to ${activeWeek.company} questions`}>
                 <SquareArrowOutUpRight size={14} />
               </Link>
             </div>

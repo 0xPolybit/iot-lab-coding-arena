@@ -35,6 +35,9 @@ import { SignInPage } from "../features/auth/SignInPage";
 import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
 import { firebaseAuthConfig } from "../firebase/client";
 import { navigationForRole, type ShellNavId } from "./navigation";
+import { routeTrail } from "./titleTrail.js";
+import { TitleTrailProvider } from "./TitleTrailProvider";
+import { useRouteTitleTrail } from "./titleTrailContext";
 import { ThemeProvider } from "./ThemeProvider";
 import { useTheme, type ThemePreference } from "./themeContext";
 import type { UserRole } from "../types/models";
@@ -47,6 +50,11 @@ const WeeklyWorkspace = lazy(() =>
 const QuestionsPage = lazy(() =>
   import("../features/questions/QuestionsPage").then((module) => ({
     default: module.QuestionsPage,
+  })),
+);
+const CompanyQuestionsPage = lazy(() =>
+  import("../features/questions/CompanyQuestionsPage").then((module) => ({
+    default: module.CompanyQuestionsPage,
   })),
 );
 const LeaderboardPage = lazy(() =>
@@ -66,19 +74,6 @@ const queryClient = new QueryClient({
     queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 },
   },
 });
-
-const pathTitles: Record<string, string> = {
-  "/arena": "Company sheet workspace",
-  "/questions": "Company Sheets",
-  "/leaderboard": "Leaderboard",
-  "/settings": "Settings",
-  "/admin": "Admin",
-};
-
-function getRouteTitle(pathname: string): string {
-  if (pathname.startsWith("/week/") || pathname.startsWith("/sheet/")) return "Question workspace";
-  return pathTitles[pathname] ?? "Coding Arena";
-}
 
 const navIcons = {
   questions: BookOpenText,
@@ -207,6 +202,8 @@ function AppShell() {
   const { pushToast } = useToast();
   const location = useLocation();
   const [accountOpen, setAccountOpen] = useState(false);
+  // Fallback crumbs for this route; a page replaces them with its own once its data loads.
+  useRouteTitleTrail(routeTrail(location.pathname));
   const isWorkspaceRoute =
     location.pathname === "/arena" ||
     /^\/(?:week|sheet)\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
@@ -267,7 +264,6 @@ function AppShell() {
   if (!user) return <Navigate to="/signin" replace />;
 
   const navigation = navigationForRole(user.role);
-  const activeTitle = getRouteTitle(location.pathname);
   const currentRole = roleLabel[user.role];
 
   async function handleSignOut() {
@@ -386,11 +382,6 @@ function AppShell() {
 
       <div className="main-column">
         <header className="topbar">
-          <div className="topbar-start">
-            <span className="breadcrumb-root">Coding Arena</span>
-            <ChevronRight size={14} aria-hidden="true" />
-            <strong className="breadcrumb-current">{activeTitle}</strong>
-          </div>
           <div className="topbar-actions">
             <span className="desktop-badge">
               <span className="status-dot" aria-hidden="true" /> Local runner
@@ -442,7 +433,7 @@ function AdminRoute() {
             Access is assigned by IoT Lab administrators and loaded from your Firestore profile.
           </p>
           <Link className="text-action" to="/questions">
-            Return to company sheets <ChevronRight size={14} />
+            Return to the questions bank <ChevronRight size={14} />
           </Link>
         </div>
       </section>
@@ -520,8 +511,16 @@ function AuthenticatedApp() {
           <Route
             path="questions"
             element={
-              <RouteView label="Company Sheets">
+              <RouteView label="Questions bank">
                 <QuestionsPage />
+              </RouteView>
+            }
+          />
+          <Route
+            path="questions/:companySlug"
+            element={
+              <RouteView label="Questions bank">
+                <CompanyQuestionsPage />
               </RouteView>
             }
           />
@@ -582,10 +581,12 @@ export function App() {
         <AuthProvider>
           <ThemeProvider>
             <ToastProvider>
-              <TitleBar />
-              <BrowserRouter>
-                <AuthenticatedApp />
-              </BrowserRouter>
+              <TitleTrailProvider>
+                <BrowserRouter>
+                  <TitleBar />
+                  <AuthenticatedApp />
+                </BrowserRouter>
+              </TitleTrailProvider>
             </ToastProvider>
           </ThemeProvider>
         </AuthProvider>

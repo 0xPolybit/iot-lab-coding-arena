@@ -255,7 +255,11 @@ The sidebar is always an icon rail: 76px wide on desktop and 64px at 720px and b
 
 ### Window title bar
 
-The window has no native frame, so a 36px strip in the shell fill, with a hairline underneath, carries the merged logo at 16px, the app name, dragging and the minimize, maximize or restore, and close controls. Each control is 46px wide: quiet at rest, raised on hover. Close inverts to the inverse tone on hover instead of turning red.
+The window has no native frame, so a 36px strip in the shell fill, with a hairline underneath, carries the merged logo at 16px and the app name. A hairline divider then starts the breadcrumb trail, for example "Questions bank › Google › Two Sum": ancestors are links, and the last crumb is the current page. Long trails truncate with an ellipsis, and the last crumb keeps its width. The crumbs sit outside the drag regions so their links take clicks, and the space after them stays draggable. The minimize, maximize or restore, and close controls sit at the right. Each control is 46px wide: quiet at rest, raised on hover. Close inverts to the inverse tone on hover instead of turning red. The topbar below holds only the runner status and theme control.
+
+### Questions bank
+
+The student page is named Questions bank. Its grid has one card per company: the logo, the company name and the sheet count, with an Archived badge only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and question table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
 
 ### Execution and leaderboard
 

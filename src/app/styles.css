@@ -227,13 +227,22 @@ textarea:focus-visible {
   user-select: none;
 }
 
+/* Drag regions: the brand, and the empty space after the crumbs. Crumbs sit outside them so their
+   links take clicks. */
 .titlebar-drag {
   display: flex;
   min-width: 0;
-  flex: 1 1 auto;
   align-items: center;
+}
+
+.titlebar-brand {
+  flex: 0 0 auto;
   gap: 8px;
   padding-left: 14px;
+}
+
+.titlebar-filler {
+  flex: 1 1 auto;
 }
 
 /* A 16px mark, about the height of the 12px title line. */
@@ -245,13 +254,85 @@ textarea:focus-visible {
 }
 
 .titlebar-title {
-  min-width: 0;
   overflow: hidden;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.titlebar-divider {
+  width: 1px;
+  height: 14px;
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0 12px;
+  background: rgb(var(--bench-line));
+}
+
+/* The crumb trail. Ancestors truncate first; the last crumb keeps its width up to a cap. */
+.titlebar-crumbs {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  padding-right: 16px;
+  overflow: hidden;
+}
+
+.titlebar-crumbs ol {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.titlebar-crumb {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* An ancestor keeps room for a short label and its separator, so the separator is never clipped. */
+.titlebar-crumb:not(:last-child) {
+  flex: 0 1 auto;
+  min-width: calc(4em + 18px);
+}
+
+.titlebar-crumb:last-child {
+  flex: 0 0 auto;
+}
+
+.titlebar-crumb .breadcrumb-root,
+.titlebar-crumb .breadcrumb-current {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.titlebar-crumb .breadcrumb-root {
+  min-width: 4em;
+  text-decoration: none;
+}
+
+.titlebar-crumb .breadcrumb-root:hover {
+  color: rgb(var(--bench-copy));
+}
+
+.titlebar-crumb .breadcrumb-root:focus-visible {
+  outline: 2px solid rgb(var(--bench-focus));
+  outline-offset: -2px;
+}
+
+.titlebar-crumb-separator {
+  flex: 0 0 auto;
+  color: rgb(var(--bench-faint));
 }
 
 .titlebar-controls {
@@ -530,28 +611,9 @@ textarea:focus-visible {
   background: rgb(var(--bench-shell));
 }
 
-.breadcrumb,
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.breadcrumb {
-  color: rgb(var(--bench-faint));
-  font-size: 11px;
-}
-
-.breadcrumb svg {
-  color: rgb(var(--bench-faint));
-}
-
-.breadcrumb strong {
-  color: rgb(var(--bench-copy));
-  font-weight: 500;
-}
-
-.topbar-actions {
   gap: 13px;
 }
 
@@ -5022,22 +5084,13 @@ textarea:focus-visible {
   padding: 0 20px;
 }
 
-.topbar-start,
+/* The topbar holds only the runner status and theme; it sits at the right edge. */
 .topbar-actions {
   display: flex;
   min-width: 0;
   align-items: center;
-}
-
-.topbar-start {
-  gap: 9px;
-  color: rgb(var(--bench-faint));
-  font-size: 11px;
-}
-
-.topbar-start > svg {
-  flex: 0 0 auto;
-  color: rgb(var(--bench-faint));
+  margin-left: auto;
+  gap: 14px;
 }
 
 .breadcrumb-root {
@@ -5046,14 +5099,11 @@ textarea:focus-visible {
 
 .breadcrumb-current {
   overflow: hidden;
+  max-width: 36rem;
   color: rgb(var(--bench-copy));
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.topbar-actions {
-  gap: 14px;
 }
 
 .desktop-badge {
@@ -5211,37 +5261,6 @@ textarea:focus-visible {
   margin-bottom: 22px;
 }
 
-.competition-week-picker {
-  position: relative;
-  display: flex;
-  height: 34px;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid rgb(var(--bench-line));
-  border-radius: 6px;
-  padding: 0 10px;
-  color: rgb(var(--bench-faint));
-  background: rgb(var(--bench-surface));
-  font-size: 10px;
-}
-
-.competition-week-picker select {
-  max-width: 260px;
-  appearance: none;
-  border: 0;
-  padding: 0 20px 0 0;
-  color: rgb(var(--bench-copy));
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-
-.competition-week-picker svg {
-  position: absolute;
-  right: 9px;
-  pointer-events: none;
-}
-
 .company-sheet-browser {
   display: grid;
   gap: 8px;
@@ -5284,39 +5303,38 @@ textarea:focus-visible {
   color: rgb(var(--bench-faint));
 }
 
-.company-sheet-search kbd {
+.company-sheet-search-count {
   flex: 0 0 auto;
-  border: 1px solid rgb(var(--bench-line));
-  border-radius: 4px;
-  padding: 3px 6px;
   color: rgb(var(--bench-muted));
   font-family: "IBM Plex Mono", monospace;
   font-size: 9px;
+  white-space: nowrap;
 }
 
+/* Companies are a grid of links: as many columns as fit, a single column on a narrow window. */
 .company-sheet-results {
   display: grid;
-  max-height: 126px;
   grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
-  gap: 5px;
-  overflow: auto;
-  scrollbar-width: thin;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .company-sheet-result {
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: 48px;
+  min-height: 60px;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   border: 1px solid transparent;
   border-radius: 6px;
-  padding: 6px 9px;
+  padding: 8px 11px;
   color: rgb(var(--bench-muted));
   background: rgb(var(--bench-canvas) / 0.34);
+  text-decoration: none;
   cursor: pointer;
-  text-align: left;
 }
 
 .company-sheet-result:hover,
@@ -5331,16 +5349,10 @@ textarea:focus-visible {
   outline-offset: 1px;
 }
 
-.company-sheet-result.selected {
-  border-color: rgb(var(--bench-copy) / 0.36);
-  color: rgb(var(--bench-copy));
-  background: rgb(var(--bench-copy) / 0.075);
-}
-
 .company-sheet-result-mark {
   display: grid;
-  width: 29px;
-  height: 29px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
@@ -5349,7 +5361,7 @@ textarea:focus-visible {
   color: rgb(var(--bench-copy));
   background: rgb(var(--bench-surface));
   font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -5375,32 +5387,71 @@ textarea:focus-visible {
 
 .company-sheet-result-copy strong {
   color: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 550;
 }
 
 .company-sheet-result-copy small {
   color: rgb(var(--bench-faint));
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .company-sheet-result .badge {
   margin-left: auto;
 }
 
-.company-sheet-selection-mark {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: rgb(var(--bench-copy));
-  box-shadow: 0 0 9px rgb(var(--bench-copy) / 0.5);
-}
-
 .company-sheet-search-empty {
   margin: 2px 4px 3px;
   color: rgb(var(--bench-muted));
   font-size: 10px;
+}
+
+/* Sheet switcher for companies with more than one sheet: links that show the selected sheet. */
+.company-sheet-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.company-sheet-tab {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgb(var(--bench-line));
+  border-radius: 6px;
+  padding: 0 10px;
+  color: rgb(var(--bench-muted));
+  background: rgb(var(--bench-surface));
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.company-sheet-tab > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company-sheet-tab:hover,
+.company-sheet-tab:focus-visible {
+  border-color: rgb(var(--bench-line-strong));
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-raised));
+}
+
+.company-sheet-tab:focus-visible {
+  outline: 2px solid rgb(var(--bench-focus));
+  outline-offset: 2px;
+}
+
+.company-sheet-tab[aria-current="true"] {
+  border-color: rgb(var(--bench-copy) / 0.36);
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-copy) / 0.075);
 }
 
 .company-sheet-summary {
@@ -5691,7 +5742,6 @@ textarea:focus-visible {
 }
 
 .weekly-question-row:focus-visible,
-.competition-week-picker:focus-within,
 .weekly-inline-error button:focus-visible,
 .weekly-editor-link:focus-visible {
   outline: 2px solid rgb(var(--bench-copy));
@@ -5921,15 +5971,6 @@ textarea:focus-visible {
   .weekly-questions-page .page-heading-actions {
     width: 100%;
     flex-wrap: wrap;
-  }
-
-  .competition-week-picker {
-    flex: 1 1 220px;
-  }
-
-  .competition-week-picker select {
-    max-width: none;
-    flex: 1;
   }
 
   .competition-hero-main {
@@ -6317,15 +6358,6 @@ textarea:focus-visible {
 @media (max-width: 720px) {
   .topbar {
     padding: 0 12px;
-  }
-
-  .topbar-start {
-    gap: 6px;
-    font-size: 10px;
-  }
-
-  .breadcrumb-root {
-    display: none;
   }
 
   .topbar-actions {
