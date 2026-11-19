@@ -6,38 +6,91 @@
     <title>Sign in · IoT Lab Coding Arena</title>
     <style>
       :root {
-        color-scheme: dark;
+        color-scheme: dark light;
+        --canvas: #111111;
+        --surface: #191919;
+        --line: #2e2e2e;
+        --line-strong: #808080;
+        --copy: #e6e6e6;
+        --muted: #bababa;
+        --inverse: #e6e6e6;
+        --inverse-hover: #f2f2f2;
+        --on-inverse: #141414;
+        --focus: #d9d9d9;
+        --accent: linear-gradient(135deg, #2460da 0%, #f6d365 100%);
+        --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.07 0 0 0 -0.01'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         font-family: Inter, system-ui, sans-serif;
-        background: #101413;
-        color: #eff5f1;
+        background: var(--canvas);
+        color: var(--copy);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --canvas: #e9e9e9;
+          --surface: #f3f3f3;
+          --line: #d2d2d2;
+          --line-strong: #737373;
+          --copy: #1b1b1b;
+          --muted: #3d3d3d;
+          --inverse: #1f1f1f;
+          --inverse-hover: #383838;
+          --on-inverse: #f3f3f3;
+          --focus: #262626;
+          --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0 0 0 -0.008'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+      }
+      @supports (background: linear-gradient(in oklch longer hue, red, blue)) {
+        :root {
+          --accent: linear-gradient(in oklch longer hue 135deg, #2460da 0%, #f6d365 100%);
+        }
       }
       body {
         min-height: 100vh;
         margin: 0;
         display: grid;
         place-items: center;
+        background: var(--canvas);
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        pointer-events: none;
+        background-image: var(--grain);
+        background-size: 180px 180px;
       }
       main {
         width: min(420px, calc(100% - 40px));
         padding: 34px;
         box-sizing: border-box;
-        border: 1px solid #2b3832;
+        border: 1px solid var(--line);
         border-radius: 16px;
-        background: #171e1a;
+        background: var(--surface);
       }
       .mark {
-        color: #7ee0ae;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--muted);
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: 0.12em;
         text-transform: uppercase;
+      }
+      .mark::before {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        border-radius: 4px;
+        background: var(--accent);
+        content: "";
       }
       h1 {
         margin: 18px 0 9px;
         font-size: 25px;
       }
       p {
-        color: #aab9b0;
+        color: var(--muted);
         line-height: 1.6;
       }
       button {
@@ -46,11 +99,18 @@
         padding: 13px 16px;
         border: 0;
         border-radius: 9px;
-        background: #8de2b6;
-        color: #102018;
+        background: var(--inverse);
+        color: var(--on-inverse);
         font: inherit;
         font-weight: 700;
         cursor: pointer;
+      }
+      button:hover {
+        background: var(--inverse-hover);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
       }
       button:disabled {
         opacity: 0.55;
@@ -62,7 +122,10 @@
         font-size: 14px;
       }
       #status.error {
-        color: #ff9e91;
+        padding-left: 10px;
+        border-left: 2px solid var(--copy);
+        color: var(--copy);
+        font-weight: 600;
       }
     </style>
   </head>

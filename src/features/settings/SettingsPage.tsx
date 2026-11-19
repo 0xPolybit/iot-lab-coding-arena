@@ -35,10 +35,10 @@ const languages: { value: ProgrammingLanguage; label: string }[] = [
 ];
 const emptyWeeks: CompanySheet[] = [];
 
-const roleTone: Record<UserRole, "quiet" | "signal" | "warning"> = {
+const roleTone: Record<UserRole, "quiet" | "default" | "strong"> = {
   guest: "quiet",
-  member: "signal",
-  admin: "warning",
+  member: "default",
+  admin: "strong",
 };
 
 function platformName(): string {
@@ -372,7 +372,7 @@ export function SettingsPage() {
                   <span className="compiler-version">
                     {compiler.version ?? "Version unavailable"}
                   </span>
-                  <Badge tone={compiler.available ? "signal" : "danger"}>
+                  <Badge tone={compiler.available ? "strong" : "quiet"}>
                     {compiler.available ? "Available" : "Unavailable"}
                   </Badge>
                 </div>
@@ -458,7 +458,12 @@ export function SettingsPage() {
           description="Restore theme, density, editor defaults, language, and panel layout."
         >
           {!confirmReset ? (
-            <Button type="button" variant="danger" size="sm" onClick={() => setConfirmReset(true)}>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => setConfirmReset(true)}
+            >
               <RotateCcw size={14} /> Reset preferences
             </Button>
           ) : (
@@ -468,7 +473,7 @@ export function SettingsPage() {
               aria-label="Confirm preference reset"
             >
               <span>Saved drafts and sign-in stay untouched.</span>
-              <Button type="button" variant="danger" size="sm" onClick={handleReset}>
+              <Button type="button" variant="destructive" size="sm" onClick={handleReset}>
                 Reset
               </Button>
               <Button

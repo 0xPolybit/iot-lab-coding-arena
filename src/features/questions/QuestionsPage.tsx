@@ -14,6 +14,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
+import { DifficultyBadge } from "../../components/ui/DifficultyBadge";
 import { Button } from "../../components/ui/Button";
 import { PageHeading } from "../../components/PageHeading";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
@@ -25,7 +26,6 @@ import {
   useSheetQuestions,
 } from "./useWeeklyQuestions";
 
-const difficultyTone = { easy: "signal", medium: "warning", hard: "danger" } as const;
 const languageNames = {
   rust: "Rust",
   cpp: "C++20",
@@ -276,7 +276,7 @@ export function QuestionsPage() {
               <div className="competition-identity">
                 <div className="competition-eyebrow">
                   <span>{selectedSheet.company.toUpperCase()} INTERVIEW SHEET</span>
-                  <Badge tone={lifecycle === "archived" ? "quiet" : "signal"}>
+                  <Badge tone={lifecycle === "archived" ? "quiet" : "strong"}>
                     {lifecycle === "archived" ? "Archived · practice" : "Available"}
                   </Badge>
                 </div>
@@ -433,9 +433,7 @@ export function QuestionsPage() {
                         </span>
                       </span>
                       <span className="weekly-question-difficulty">
-                        <Badge tone={difficultyTone[question.difficulty]}>
-                          {question.difficulty}
-                        </Badge>
+                        <DifficultyBadge difficulty={question.difficulty} />
                       </span>
                       <span className={`weekly-question-status state-${visibleStatus}`}>
                         {progress.status === "solved" && attemptsQuery.isSuccess ? (

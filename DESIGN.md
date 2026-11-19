@@ -1,36 +1,42 @@
 ---
 name: IoT Lab Coding Arena
-description: A dark, editor-first workspace for local weekly challenge solving.
+description: A matte, greyscale workspace for local weekly challenge solving, with one golden-hour accent.
 colors:
-  primary: "#2460da"
-  primary-strong: "#6f99ff"
-  secondary: "#4cc6e7"
-  success: "#6ccf9f"
-  warning: "#f3bf75"
-  danger: "#ff8585"
-  neutral-bg: "#080e20"
-  surface-sidebar: "#0e162a"
-  surface-editor: "#10192e"
-  surface-button: "#131d34"
-  surface-control: "#141f36"
-  surface-hover: "#18243c"
-  surface-raised: "#1c2942"
-  nav-active: "#13203b"
-  nav-active-text: "#c8d9ff"
-  line: "#243450"
-  line-strong: "#35486a"
-  copy: "#edf2ff"
-  muted: "#a5b4cf"
-  faint: "#7f92b0"
-  ink: "#ffffff"
-  light-canvas: "#f7f6f2"
-  light-surface: "#ffffff"
-  light-raised: "#edf1f8"
-  light-copy: "#101c38"
-  light-muted: "#4e5f7f"
-  light-line: "#d8e0ef"
-  light-primary-strong: "#1e4fb3"
-  light-success: "#147853"
+  canvas: "#111111"
+  shell: "#151515"
+  surface: "#191919"
+  control: "#1F1F1F"
+  raised: "#252525"
+  active: "#2A2A2A"
+  line: "#2E2E2E"
+  line-strong: "#808080"
+  copy: "#E6E6E6"
+  muted: "#BABABA"
+  faint: "#A1A1A1"
+  inverse: "#E6E6E6"
+  inverse-hover: "#F2F2F2"
+  on-inverse: "#141414"
+  on-accent: "#1A1A1A"
+  focus: "#D9D9D9"
+  selection: "#4A4A4A"
+  light-canvas: "#E9E9E9"
+  light-shell: "#E2E2E2"
+  light-surface: "#F3F3F3"
+  light-control: "#F8F8F8"
+  light-raised: "#EAEAEA"
+  light-active: "#DEDEDE"
+  light-line: "#D2D2D2"
+  light-line-strong: "#737373"
+  light-copy: "#1B1B1B"
+  light-muted: "#3D3D3D"
+  light-faint: "#5A5A5A"
+  light-inverse: "#1F1F1F"
+  light-inverse-hover: "#383838"
+  light-on-inverse: "#F3F3F3"
+  light-focus: "#262626"
+  light-selection: "#C4C4C4"
+  accent-start: "#2460DA"
+  accent-end: "#F6D365"
 typography:
   display:
     fontFamily: "Inter, sans-serif"
@@ -77,13 +83,13 @@ spacing:
   xl: "24px"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.inverse}"
+    textColor: "{colors.on-inverse}"
     rounded: "{rounded.sm}"
     padding: "8px 12px"
     height: "32px"
   button-secondary:
-    backgroundColor: "{colors.surface-button}"
+    backgroundColor: "{colors.control}"
     textColor: "{colors.copy}"
     rounded: "{rounded.sm}"
     padding: "8px 12px"
@@ -94,31 +100,31 @@ components:
     rounded: "{rounded.sm}"
     padding: "8px 12px"
     height: "32px"
-  button-danger:
+  button-destructive:
     backgroundColor: "transparent"
-    textColor: "{colors.danger}"
+    textColor: "{colors.copy}"
     rounded: "{rounded.sm}"
     padding: "8px 12px"
     height: "32px"
-  badge-signal:
-    backgroundColor: "rgb(36 96 218 / 10%)"
-    textColor: "{colors.primary}"
+  badge-strong:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.copy}"
     rounded: "{rounded.full}"
     padding: "4px 10px"
   text-field:
-    backgroundColor: "{colors.surface-control}"
+    backgroundColor: "{colors.control}"
     textColor: "{colors.copy}"
     rounded: "{rounded.xs}"
     padding: "0 10px"
     height: "34px"
   navigation-active:
-    backgroundColor: "{colors.nav-active}"
-    textColor: "{colors.nav-active-text}"
+    backgroundColor: "{colors.active}"
+    textColor: "{colors.copy}"
     rounded: "{rounded.sm}"
     padding: "0 10px"
     height: "37px"
   workspace-panel:
-    backgroundColor: "{colors.surface-editor}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.md}"
 ---
 
@@ -126,133 +132,148 @@ components:
 
 ## Overview
 
-**Creative North Star: "Instrument Bench"**
+**Creative North Star: "Graphite Bench"**
 
-The interface treats local execution as the shared signal across questions, code, and results. Deep navy surfaces form a quiet working instrument; fine dividers, compact labels, and IoT Lab royal blue make actions and active states legible without turning the workspace into decoration. The light theme uses the website's warm-white canvas and navy lettering.
+The Instrument Bench layout is unchanged: persistent navigation, a stable question panel, the editor at the centre, and execution readings below. The material changes. Dark mode is matte graphite; light mode is matte drafting paper. A single static grain sits over the whole app, so every region reads as one object. Hierarchy comes from tonal steps, hairline borders, type weight and icon shape, never from hue.
 
-Inter is the intentionally selected face for navigation, controls, and readable problem prose. IBM Plex Mono is reserved for code and information that benefits from stable alignment: identifiers, compiler commands, timings, and input or output. Execution states pair color with plain-language labels or icons, and motion stays brief and respects reduced-motion preferences.
+The one colour is the golden-hour gradient, a blend from IoT Lab royal blue to golden yellow. It appears in three places only: the identity mark, an accepted verdict and the rank-one medal. Each is either the product's identity or something the student earned, so the colour always means something.
+
+Inter carries navigation, controls and problem prose. IBM Plex Mono is reserved for code and measured data: identifiers, compiler commands, timings, and input or output. Motion stays brief and respects reduced-motion preferences.
 
 **Key Characteristics:**
 
-- A composed dark navy theme and a warm-white light theme, each with clear tonal steps and hairline borders.
-- IoT Lab royal blue for primary action, focus, and selection; cyan for secondary information; green, amber, and red retain success, warning, and error meaning.
-- Inter UI typography paired with IBM Plex Mono for code and measured data.
-- Compact, persistent work regions with explicit text labels and visible focus.
+- Matte neutral surfaces in both themes, with a static grain and no gloss or ambient shadows.
+- Greyscale only. Primary actions are an inverse neutral fill, so the accent is never spent on buttons.
+- States are shapes plus words: a filled, hollow or outlined mark with a label, and failures are heavier than passes.
+- The golden-hour gradient is the only chromatic element in the interface, used sparingly. Company logos keep their own colours.
 
 ## Colors
 
-The palette follows the public [IoT Lab website](https://www.iotkiit.in/): royal blue `#2460DA`, navy `#060D29`, and cyan accents. The application keeps that blue concentrated on actions, focus, and selection so the code and problem content remain easy to scan.
+### Neutral ladder
 
-### Primary
+Every neutral has zero chroma (R equals G equals B). Dark mode uses the `canvas` through `active` steps; light mode uses the `light-*` steps. Pure black and pure white are avoided so the matte surface does not look glossy or harsh.
 
-- **Lab Royal Blue**: Primary action and active navigation. `#2460DA` is the shared action fill; brighter blue is used for dark-theme focus and text accents.
+- **Canvas, shell, surface:** the layered background, sidebar and panel steps.
+- **Control, raised, active:** inputs, hover and raised controls, and selected rows.
+- **Line and line-strong:** hairline dividers are decorative only. Form-control boundaries and state borders use `line-strong`, which keeps them at 3:1 or better.
+- **Copy, muted, faint:** primary, secondary and tertiary text. Faint text sits only on canvas through active, where it passes 4.5:1.
+- **Inverse and on-inverse:** the primary action fill and its text.
+- **Focus:** a 2px ring with a 2px offset, the highest-contrast neutral in each theme.
+- **Selection:** a neutral wash behind selected text.
 
-### Secondary
+### Accent
 
-- **Signal Cyan**: Secondary informational highlights and the attempted-state accent.
-- **Solve Green**: Accepted solutions, solved counts, and healthy connectivity; never used for primary actions.
-- **Instrument Amber**: Waiting, warning, and caution states.
-- **Instrument Red**: Failed or destructive states; keep it out of decorative use.
+`accent-start` `#2460DA` (IoT Lab royal blue) to `accent-end` `#F6D365` (golden yellow) at 135 degrees, interpolated in OKLCH along the longer hue arc (`in oklch longer hue`). The blend passes through violet, rose and orange rather than through green or grey, which keeps it a sunset rather than an aurora. The icons sit on the midpoint (`#EC6DA0`), where ink (`#1A1A1A`) passes at 6.0:1. The blue corner carries no text. Light mode adds a 1px inner ring to gradient elements, because gold on a light surface is faint.
 
-### Neutral
+The gradient appears only on:
 
-- **Midnight Canvas**: Dark application canvas (`#080E20`) behind the working regions.
-- **Navy Sidebar**: Navigation and shell (`#0E162A`).
-- **Editor Navy**: Editor and panel surface (`#10192E`).
-- **Control Navy**: Selects and form fields (`#141F36`).
-- **Raised Navy**: Hover and raised controls (`#18243C` to `#1C2942`).
-- **Warm Canvas**: Light theme page surface (`#F7F6F2`) with white panels.
-- **Navy Copy**: Primary light-theme text (`#101C38`) and readable headings.
-- **Steel Blue**: Supporting labels, quiet metadata, and hairline separators.
-- **Active Blue Wash**: Pale blue in light mode and a deep blue wash in dark mode for selected navigation.
-- **White Ink**: High-contrast text on the royal-blue primary action.
+1. **Brand mark:** the sign-in and sidebar identity tile.
+2. **Accepted verdict:** a disc behind the check icon.
+3. **Rank-one medal:** a disc behind the first-place medal.
 
-**The Named-State Rule.** Every state color is paired with a plain-language label, icon, or both; color never carries the meaning alone.
+None of these is interactive. Ordinary buttons never use the gradient.
+
+### States without hue
+
+| State                  | Mark                          | Label rule                               | Treatment                                       |
+| ---------------------- | ----------------------------- | ---------------------------------------- | ----------------------------------------------- |
+| Loading                | Muted solid dot               | "Loading …"                              | Plain text                                      |
+| Ready                  | Hollow ring                   | Short status word                        | Muted ring                                      |
+| Running                | Solid dot with halo           | "Running …"                              | Copy text, medium weight                        |
+| Accepted               | Check in gradient disc        | "Accepted"                               | Copy, semibold                                  |
+| Wrong answer or failed | Cross, circle-x or timer icon | Status word, with the count when partial | Copy outline box, semibold                      |
+| Partial                | As failed                     | "3 of 5 cases passed"                    | Softer line-strong outline                      |
+| Warning                | Triangle or alert icon        | Plain sentence                           | Raised surface, strong hairline, muted left bar |
+| Error                  | Octagon or alert icon         | Plain sentence                           | Copy outline, copy left bar                     |
+| Unavailable            | Hollow faint ring             | "Unavailable"                            | Faint text                                      |
+
+**The Named-Shape Rule.** Every state pairs a shape with a plain word. Colour never carries state alone.
+
+## Texture
+
+A static, fixed grain layer (`body::after`) covers the app in both themes. It is an SVG turbulence tile embedded as a data URI, with alpha baked in (dark: white specks up to 6%; light: black specks up to 5%). It uses normal blending, so it adds no compositing cost on scroll. It has `pointer-events: none` and is removed under forced colours, high-contrast and print. Top-layer dialogs and their backdrops carry the same grain directly, because the overlay cannot reach them. Monaco and the sign-in page are grained too.
 
 ## Typography
 
-**Display Font:** Inter (with sans-serif fallback)  
-**Body Font:** Inter (with sans-serif fallback)  
+**Display Font:** Inter (with sans-serif fallback)
+**Body Font:** Inter (with sans-serif fallback)
 **Label/Mono Font:** IBM Plex Mono (with monospace fallback)
 
-**Character:** Inter keeps compact navigation, forms, and problem statements calm and readable. IBM Plex Mono gives code and measurements a precise, aligned voice without pushing ordinary prose into a technical style.
+Inter keeps navigation, forms and problem statements calm. IBM Plex Mono gives code and measurements a precise voice without pushing ordinary prose into a technical style.
 
 ### Hierarchy
 
-- **Display** (500, responsive 38–62px, 1.08 line height): The sign-in introduction only.
-- **Headline** (500, 22px, 1.3 line height): Page titles.
-- **Title** (500, 15px): Section and panel headings; larger problem titles use the same restrained weight.
-- **Body** (400, 13px, 1.5 line height): Default interface and supporting copy.
-- **Label** (500, 10px, slight positive tracking): Navigation captions and compact metadata; local components use 9–11px as needed.
+- **Display** (500, responsive 38–62px, 1.08 line height): the sign-in introduction only.
+- **Headline** (500, 22px, 1.3 line height): page titles.
+- **Title** (500, 15px): section and panel headings.
+- **Body** (400, 13px, 1.5 line height): default interface and supporting copy.
+- **Label** (500, 10px, slight positive tracking): navigation captions and compact metadata.
 - **Code** (400, 13px, 22px line height): Monaco editor content and code-like values.
 
 **The Mono-For-Data Rule.** Use IBM Plex Mono for code, question identifiers, compiler commands, timings, and aligned numeric readings. Keep explanatory prose in Inter.
 
 ## Layout
 
-The desktop shell places a narrow, persistent navigation column beside a flexible main region. Pages use a centered content area with a capped width and generous outer gutters; inside it, thin dividers and stable panels organize dense task information. The weekly editor’s exact panel arrangement is defined in the weekly-workspace surface brief.
-
-At 1150px the navigation and editor columns contract. At 930px the editor toolbar can wrap into two rows. At 820px the sign-in layout becomes a single column. At 720px the navigation becomes a 64px icon rail, table columns reduce, and the question and editor regions stack so code and results remain usable. Respect the 320px minimum viewport and allow content regions to scroll rather than shrinking text into illegibility.
-
-Use a compact 4/8/12/16/24px rhythm for controls and panel interiors; larger page gutters are set by the individual surface. Keep result status next to the result it describes.
+The desktop shell places a narrow, persistent navigation column beside a flexible main region. Pages use a centred content area with a capped width. Inside it, thin dividers and stable panels organise dense task information. At 1150px the navigation and editor columns contract. At 930px the editor toolbar can wrap. At 820px the sign-in layout becomes a single column. At 720px the navigation becomes a 64px icon rail and the question and editor regions stack. The 320px minimum viewport is respected, and content regions scroll rather than shrinking text.
 
 ## Elevation & Depth
 
-The system is flat by default. Tonal surface changes and 1px borders define depth; broad card shadows are not part of the observed system. The only recurring halo is a subtle blue ring around small active/running indicators.
+The system is flat by default. Tonal steps and 1px borders create depth; no ambient card shadows are used. The only halo is the running indicator's 3px ring.
 
-**The Flat-By-Default Rule.** Keep panels flat at rest. Use the existing small status halo for state emphasis; do not add ambient shadows to ordinary containers.
+**The Flat-By-Default Rule.** Keep panels flat at rest. Use the running halo for state emphasis only.
 
 ## Shapes
 
-The form language is softly squared and restrained: 5–7px corners for controls and panels, 8px for small marks, and full-round shapes for badges and avatars. Hairline strokes define boundaries. Avoid heavy outlines or ornamental geometry that competes with code and problem content.
+Controls and panels use 5–7px corners, marks 8px, and badges and avatars are fully round. Hairline strokes define boundaries; ornamental geometry is avoided.
 
 ## Components
 
 ### Buttons
 
-Buttons are compact, direct, and text-led.
+- **Primary:** inverse neutral fill with on-inverse text, hovering to the inverse-hover step. The compact workspace action is 32px high.
+- **Secondary:** control fill with a quiet border; hover strengthens the border and lifts the background.
+- **Ghost:** transparent at rest, with a raised background on hover.
+- **Destructive:** an outlined, semibold button with a leading icon. It fills with the inverse tone only on hover, so it stays distinct from primary without red.
+- **Focus and disabled:** a 2px neutral focus ring with a 2px offset. Disabled buttons drop to 45% opacity and ignore pointer input.
 
-- **Shape:** Softly rounded corners (6px).
-- **Primary:** Royal-blue fill with white text; the small workspace action is 32px high with 12px horizontal padding.
-- **Secondary:** Panel fill with a quiet border; hover strengthens the border and lifts the background.
-- **Ghost:** Transparent at rest; the muted label gains a raised background on hover.
-- **Danger:** Isolated red text and border; hover adds a restrained red wash.
-- **Focus / Disabled:** Keep the visible blue focus ring with a 2px offset. Disabled buttons fade and do not respond to pointer input. The default medium button is 40px high; compact workspace actions are 32px.
+### Badges
 
-### Chips
+Badges are full pills with a 1px border and compact text.
 
-Status badges use a full pill shape, 1px semantic border, subtle tinted backing, and compact text. Quiet badges use a raised neutral backing. Difficulty and role labels retain explicit words.
+- **Default:** muted text on a hairline border (for example, difficulty, with its signal icon).
+- **Strong:** copy text on a raised fill with a strong border (published, available, admin).
+- **Inverse:** the inverse fill (the current user's "You").
+- **Quiet:** faint text on a raised fill (drafts, guests, unavailable).
 
-### Cards / Containers
+### Cards, containers and fields
 
-Panels use an editor-navy fill, a fine blue-gray border, and softly squared corners (typically 6–7px). Table and list rows are separated by hairlines rather than shadows. Use surface changes to distinguish active rows.
-
-### Inputs / Fields
-
-Selects and form fields use a navy control fill in dark mode and a cool-white fill in light mode, with a 1px blue-gray border and 5px corners. Native option lists inherit the active theme's surface and text colors; selection uses the royal-blue action color. A typical single-line field is 34px high. Focus uses the shared 2px blue outline with a 2px offset; multiline code-like fields use IBM Plex Mono.
+Panels use the surface fill and a hairline border. Lists are separated by hairlines rather than shadows. Inputs and selects use the control fill, a `line-strong` border, and 5px corners. Native option lists inherit the active theme, and the selected option uses the inverse tone.
 
 ### Navigation
 
-Desktop navigation is a 236px column, contracting at narrower widths and becoming a 64px icon rail at 720px and below. Links are 37px high with a muted default, a subtle raised hover surface, and a blue-tinted active row. Preserve the active marker and accessible focus treatment.
+The desktop column is 236px wide and becomes a 64px icon rail at 720px and below. Links are 37px high with muted text at rest. The active row uses the active fill, a strong hairline and copy text. The active marker is a small solid dot.
 
-### Local Execution State
+### Execution and leaderboard
 
-The results panel has a distinct top divider and a 40px tab strip; the active tab is marked by a 2px blue underline. Running, ready, accepted, and failed states keep text or icon labels beside their signal. The output area remains directly adjacent to run state and result readings. Accepted states use green, separate from blue actions.
+- The results panel's verdict and per-case rows follow the state table above.
+- Leaderboard ranks use tonal steps: rank one is the gradient medal, rank two a raised medal in copy, rank three a muted number with no medal.
+- Company logos keep their colours. Profile photos render in greyscale, so the gradient is the only other colour in the interface.
 
 ## Do's and Don'ts
 
-### Do:
+### Do
 
-- **Do** pair every status color with explicit text or an icon.
-- **Do** keep royal blue for actions and selection, cyan for secondary information, and green for solved/healthy states.
+- **Do** pair every state with a shape and a plain word.
+- **Do** keep primary actions inverse neutral, and reserve the gradient for the three placements above.
+- **Do** keep focus rings neutral and high-contrast in both themes.
+- **Do** keep faint text only on canvas through active.
 - **Do** reserve IBM Plex Mono for code, identifiers, commands, timings, and aligned measurements.
-- **Do** separate regions with tonal shifts and fine borders; keep neutral panels flat.
-- **Do** preserve visible focus treatment and reduced-motion behavior.
-- **Do** show truthful loading, empty, and permission-error states; never populate absent challenges, people, or results with invented data.
+- **Do** show truthful loading, empty and permission-error states; never invent challenge text, user records, scores or standings.
 
-### Don't:
+### Don't
 
-- **Don't** use amber or red as decorative accents.
+- **Don't** add hue to the interface. The accent gradient and company logos are the only exceptions.
+- **Don't** use the gradient on buttons, borders, text or backgrounds beyond the three placements.
 - **Don't** set explanatory prose in the mono face.
-- **Don't** communicate compile, run, or judge state through hue or motion alone.
-- **Don't** invent challenge text, user records, scores, or standings.
+- **Don't** communicate compile, run or judge state through colour or motion alone.
+- **Don't** add ambient shadows, gloss or glass effects to ordinary containers.

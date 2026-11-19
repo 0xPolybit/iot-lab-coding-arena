@@ -97,10 +97,10 @@ const roleLabel: Record<UserRole, string> = {
   admin: "Admin",
 };
 
-const roleTone: Record<UserRole, "quiet" | "signal" | "warning"> = {
+const roleTone: Record<UserRole, "quiet" | "default" | "strong"> = {
   guest: "quiet",
-  member: "signal",
-  admin: "warning",
+  member: "default",
+  admin: "strong",
 };
 
 function readSidebarPreference(): boolean {

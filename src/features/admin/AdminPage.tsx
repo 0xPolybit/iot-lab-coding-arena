@@ -41,7 +41,7 @@ export function AdminPage() {
         title="Admin"
         description="Manage company interview sheets, question content, and student access."
         actions={
-          <Badge tone="warning">
+          <Badge tone="strong">
             <ShieldCheck size={13} /> Admin
           </Badge>
         }

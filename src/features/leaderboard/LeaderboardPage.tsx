@@ -36,7 +36,7 @@ function displayName(entry: LeaderboardStanding): string {
 
 function RoleBadge({ role }: { role: UserRole | null }) {
   if (!role) return <Badge tone="quiet">Unavailable</Badge>;
-  return <Badge tone={role === "admin" ? "signal" : "quiet"}>{roleLabel[role]}</Badge>;
+  return <Badge tone={role === "admin" ? "strong" : "quiet"}>{roleLabel[role]}</Badge>;
 }
 
 function LeaderboardSkeleton() {
@@ -81,7 +81,7 @@ function ParticipantRow({
         <span className="leaderboard-user-copy">
           <strong>
             {displayName(entry)}
-            {isCurrentUser && <Badge tone="signal">You</Badge>}
+            {isCurrentUser && <Badge tone="inverse">You</Badge>}
           </strong>
           <small>{entry.role ? roleLabel[entry.role] : "Profile unavailable"}</small>
         </span>
@@ -193,7 +193,7 @@ export function LeaderboardPage() {
             </div>
             <div className="leaderboard-week-context">
               <strong>{selectedSheet?.company ?? "All companies"}</strong>
-              <Badge tone={selectedSheet?.status === "archived" ? "quiet" : "signal"}>
+              <Badge tone={selectedSheet?.status === "archived" ? "quiet" : "strong"}>
                 {selectedSheet ? "Company sheet" : "Overall"}
               </Badge>
             </div>

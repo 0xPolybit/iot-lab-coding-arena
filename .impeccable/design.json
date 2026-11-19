@@ -1,292 +1,292 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-06T05:54:50Z",
+  "generatedAt": "2026-11-19T07:04:48.747Z",
   "title": "Design System: IoT Lab Coding Arena",
   "extensions": {
     "colorMeta": {
-      "primary": {
-        "role": "primary",
-        "displayName": "Lab Signal Mint",
-        "canonical": "#7ce0b7",
-        "tonalRamp": [
-          "oklch(15% 0.112 165)",
-          "oklch(25% 0.112 165)",
-          "oklch(35% 0.112 165)",
-          "oklch(45% 0.112 165)",
-          "oklch(55% 0.112 165)",
-          "oklch(65% 0.112 165)",
-          "oklch(75% 0.112 165)",
-          "oklch(95% 0.112 165)"
-        ]
-      },
-      "primary-strong": {
-        "role": "primary",
-        "displayName": "Signal Mint Highlight",
-        "canonical": "#a0efcf",
-        "tonalRamp": [
-          "oklch(15% 0.090 167)",
-          "oklch(25% 0.090 167)",
-          "oklch(35% 0.090 167)",
-          "oklch(45% 0.090 167)",
-          "oklch(55% 0.090 167)",
-          "oklch(65% 0.090 167)",
-          "oklch(75% 0.090 167)",
-          "oklch(95% 0.090 167)"
-        ]
-      },
-      "warning": {
-        "role": "secondary",
-        "displayName": "Instrument Amber",
-        "canonical": "#f3bf75",
-        "tonalRamp": [
-          "oklch(15% 0.110 75)",
-          "oklch(25% 0.110 75)",
-          "oklch(35% 0.110 75)",
-          "oklch(45% 0.110 75)",
-          "oklch(55% 0.110 75)",
-          "oklch(65% 0.110 75)",
-          "oklch(75% 0.110 75)",
-          "oklch(95% 0.110 75)"
-        ]
-      },
-      "danger": {
-        "role": "tertiary",
-        "displayName": "Instrument Red",
-        "canonical": "#ff8585",
-        "tonalRamp": [
-          "oklch(15% 0.149 21)",
-          "oklch(25% 0.149 21)",
-          "oklch(35% 0.149 21)",
-          "oklch(45% 0.149 21)",
-          "oklch(55% 0.149 21)",
-          "oklch(65% 0.149 21)",
-          "oklch(75% 0.149 21)",
-          "oklch(95% 0.149 21)"
-        ]
-      },
-      "neutral-bg": {
+      "canvas": {
         "role": "neutral",
         "displayName": "Graphite Canvas",
-        "canonical": "#101317",
+        "canonical": "#111111",
         "tonalRamp": [
-          "oklch(15% 0.009 256)",
-          "oklch(25% 0.009 256)",
-          "oklch(35% 0.009 256)",
-          "oklch(45% 0.009 256)",
-          "oklch(55% 0.009 256)",
-          "oklch(65% 0.009 256)",
-          "oklch(75% 0.009 256)",
-          "oklch(95% 0.009 256)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "surface-sidebar": {
+      "shell": {
         "role": "neutral",
-        "displayName": "Charcoal Sidebar",
-        "canonical": "#12171b",
+        "displayName": "Graphite Shell",
+        "canonical": "#151515",
         "tonalRamp": [
-          "oklch(15% 0.011 242)",
-          "oklch(25% 0.011 242)",
-          "oklch(35% 0.011 242)",
-          "oklch(45% 0.011 242)",
-          "oklch(55% 0.011 242)",
-          "oklch(65% 0.011 242)",
-          "oklch(75% 0.011 242)",
-          "oklch(95% 0.011 242)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "surface-editor": {
+      "surface": {
         "role": "neutral",
-        "displayName": "Editor Graphite",
-        "canonical": "#141a1f",
+        "displayName": "Matte Surface",
+        "canonical": "#191919",
         "tonalRamp": [
-          "oklch(15% 0.013 244)",
-          "oklch(25% 0.013 244)",
-          "oklch(35% 0.013 244)",
-          "oklch(45% 0.013 244)",
-          "oklch(55% 0.013 244)",
-          "oklch(65% 0.013 244)",
-          "oklch(75% 0.013 244)",
-          "oklch(95% 0.013 244)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "surface-button": {
+      "control": {
         "role": "neutral",
-        "displayName": "Button Slate",
-        "canonical": "#161c21",
+        "displayName": "Control Fill",
+        "canonical": "#1f1f1f",
         "tonalRamp": [
-          "oklch(15% 0.013 244)",
-          "oklch(25% 0.013 244)",
-          "oklch(35% 0.013 244)",
-          "oklch(45% 0.013 244)",
-          "oklch(55% 0.013 244)",
-          "oklch(65% 0.013 244)",
-          "oklch(75% 0.013 244)",
-          "oklch(95% 0.013 244)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "surface-control": {
+      "raised": {
         "role": "neutral",
-        "displayName": "Control Slate",
-        "canonical": "#171e23",
+        "displayName": "Raised Fill",
+        "canonical": "#252525",
         "tonalRamp": [
-          "oklch(15% 0.014 239)",
-          "oklch(25% 0.014 239)",
-          "oklch(35% 0.014 239)",
-          "oklch(45% 0.014 239)",
-          "oklch(55% 0.014 239)",
-          "oklch(65% 0.014 239)",
-          "oklch(75% 0.014 239)",
-          "oklch(95% 0.014 239)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "surface-hover": {
+      "active": {
         "role": "neutral",
-        "displayName": "Hover Slate",
-        "canonical": "#1a2227",
+        "displayName": "Active Fill",
+        "canonical": "#2a2a2a",
         "tonalRamp": [
-          "oklch(15% 0.015 236)",
-          "oklch(25% 0.015 236)",
-          "oklch(35% 0.015 236)",
-          "oklch(45% 0.015 236)",
-          "oklch(55% 0.015 236)",
-          "oklch(65% 0.015 236)",
-          "oklch(75% 0.015 236)",
-          "oklch(95% 0.015 236)"
-        ]
-      },
-      "surface-raised": {
-        "role": "neutral",
-        "displayName": "Raised Slate",
-        "canonical": "#1d252b",
-        "tonalRamp": [
-          "oklch(15% 0.016 241)",
-          "oklch(25% 0.016 241)",
-          "oklch(35% 0.016 241)",
-          "oklch(45% 0.016 241)",
-          "oklch(55% 0.016 241)",
-          "oklch(65% 0.016 241)",
-          "oklch(75% 0.016 241)",
-          "oklch(95% 0.016 241)"
-        ]
-      },
-      "nav-active": {
-        "role": "neutral",
-        "displayName": "Active Forest",
-        "canonical": "#1a2722",
-        "tonalRamp": [
-          "oklch(15% 0.020 169)",
-          "oklch(25% 0.020 169)",
-          "oklch(35% 0.020 169)",
-          "oklch(45% 0.020 169)",
-          "oklch(55% 0.020 169)",
-          "oklch(65% 0.020 169)",
-          "oklch(75% 0.020 169)",
-          "oklch(95% 0.020 169)"
-        ]
-      },
-      "nav-active-text": {
-        "role": "neutral",
-        "displayName": "Pale Mint Copy",
-        "canonical": "#c4f3df",
-        "tonalRamp": [
-          "oklch(15% 0.055 167)",
-          "oklch(25% 0.055 167)",
-          "oklch(35% 0.055 167)",
-          "oklch(45% 0.055 167)",
-          "oklch(55% 0.055 167)",
-          "oklch(65% 0.055 167)",
-          "oklch(75% 0.055 167)",
-          "oklch(95% 0.055 167)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
       "line": {
         "role": "neutral",
-        "displayName": "Hairline Slate",
-        "canonical": "#2b363d",
+        "displayName": "Hairline",
+        "canonical": "#2e2e2e",
         "tonalRamp": [
-          "oklch(15% 0.019 236)",
-          "oklch(25% 0.019 236)",
-          "oklch(35% 0.019 236)",
-          "oklch(45% 0.019 236)",
-          "oklch(55% 0.019 236)",
-          "oklch(65% 0.019 236)",
-          "oklch(75% 0.019 236)",
-          "oklch(95% 0.019 236)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
       "line-strong": {
         "role": "neutral",
-        "displayName": "Strong Slate",
-        "canonical": "#3a4a52",
+        "displayName": "Strong Line",
+        "canonical": "#808080",
         "tonalRamp": [
-          "oklch(15% 0.024 230)",
-          "oklch(25% 0.024 230)",
-          "oklch(35% 0.024 230)",
-          "oklch(45% 0.024 230)",
-          "oklch(55% 0.024 230)",
-          "oklch(65% 0.024 230)",
-          "oklch(75% 0.024 230)",
-          "oklch(95% 0.024 230)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
       "copy": {
         "role": "neutral",
-        "displayName": "Cool Copy",
-        "canonical": "#e5edee",
+        "displayName": "Primary Text",
+        "canonical": "#e6e6e6",
         "tonalRamp": [
-          "oklch(15% 0.009 206)",
-          "oklch(25% 0.009 206)",
-          "oklch(35% 0.009 206)",
-          "oklch(45% 0.009 206)",
-          "oklch(55% 0.009 206)",
-          "oklch(65% 0.009 206)",
-          "oklch(75% 0.009 206)",
-          "oklch(95% 0.009 206)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
       "muted": {
         "role": "neutral",
-        "displayName": "Muted Steel",
-        "canonical": "#a1adb2",
+        "displayName": "Secondary Text",
+        "canonical": "#bababa",
         "tonalRamp": [
-          "oklch(15% 0.015 225)",
-          "oklch(25% 0.015 225)",
-          "oklch(35% 0.015 225)",
-          "oklch(45% 0.015 225)",
-          "oklch(55% 0.015 225)",
-          "oklch(65% 0.015 225)",
-          "oklch(75% 0.015 225)",
-          "oklch(95% 0.015 225)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
       "faint": {
         "role": "neutral",
-        "displayName": "Quiet Steel",
-        "canonical": "#849198",
+        "displayName": "Faint Text",
+        "canonical": "#a1a1a1",
         "tonalRamp": [
-          "oklch(15% 0.018 231)",
-          "oklch(25% 0.018 231)",
-          "oklch(35% 0.018 231)",
-          "oklch(45% 0.018 231)",
-          "oklch(55% 0.018 231)",
-          "oklch(65% 0.018 231)",
-          "oklch(75% 0.018 231)",
-          "oklch(95% 0.018 231)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Deep Ink",
-        "canonical": "#111a18",
+      "inverse": {
+        "role": "primary",
+        "displayName": "Inverse Fill",
+        "canonical": "#e6e6e6",
         "tonalRamp": [
-          "oklch(15% 0.014 180)",
-          "oklch(25% 0.014 180)",
-          "oklch(35% 0.014 180)",
-          "oklch(45% 0.014 180)",
-          "oklch(55% 0.014 180)",
-          "oklch(65% 0.014 180)",
-          "oklch(75% 0.014 180)",
-          "oklch(95% 0.014 180)"
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "inverse-hover": {
+        "role": "primary",
+        "displayName": "Inverse Hover",
+        "canonical": "#f2f2f2",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "on-inverse": {
+        "role": "primary",
+        "displayName": "On Inverse",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Accent",
+        "canonical": "#1a1a1a",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Ring",
+        "canonical": "#d9d9d9",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Selection",
+        "canonical": "#4a4a4a",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "accent-start": {
+        "role": "accent",
+        "displayName": "Royal Blue Start",
+        "canonical": "#2460da",
+        "tonalRamp": [
+          "oklch(15% 0.197 262)",
+          "oklch(25% 0.197 262)",
+          "oklch(35% 0.197 262)",
+          "oklch(45% 0.197 262)",
+          "oklch(55% 0.197 262)",
+          "oklch(65% 0.197 262)",
+          "oklch(75% 0.197 262)",
+          "oklch(95% 0.197 262)"
+        ]
+      },
+      "accent-end": {
+        "role": "accent",
+        "displayName": "Golden Hour End",
+        "canonical": "#f6d365",
+        "tonalRamp": [
+          "oklch(15% 0.134 92)",
+          "oklch(25% 0.134 92)",
+          "oklch(35% 0.134 92)",
+          "oklch(45% 0.134 92)",
+          "oklch(55% 0.134 92)",
+          "oklch(65% 0.134 92)",
+          "oklch(75% 0.134 92)",
+          "oklch(95% 0.134 92)"
         ]
       }
     },
@@ -319,8 +319,8 @@
     "shadows": [
       {
         "name": "status-halo",
-        "value": "0 0 0 3px rgb(124 224 183 / 11%)",
-        "purpose": "Small ready and running indicators only."
+        "value": "0 0 0 3px rgb(230 230 230 / 12%)",
+        "purpose": "Running indicator only."
       }
     ],
     "motion": [
@@ -359,87 +359,92 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Mint-filled primary action; used for judging samples and form submission.",
+      "description": "Inverse neutral fill for judging samples and form submission. Ordinary primary actions never use the gradient.",
       "html": "<button class=\"ds-button-primary\" type=\"button\">Judge samples</button>",
-      "css": ".ds-button-primary { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 6px; padding: 0 12px; color: #111a18; background: #7ce0b7; font: 500 12px/1 \"Inter\", sans-serif; transition: background-color 120ms ease; cursor: pointer; } .ds-button-primary:hover { background: #a0efcf; } .ds-button-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #101317, 0 0 0 4px rgb(124 224 183 / 70%); } .ds-button-primary:disabled { opacity: 0.45; pointer-events: none; }"
+      "css": ".ds-button-primary { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 6px; padding: 0 12px; color: #141414; background: #e6e6e6; font: 500 12px/1 \"Inter\", sans-serif; transition: background-color 120ms ease; cursor: pointer; } .ds-button-primary:hover { background: #f2f2f2; } .ds-button-primary:focus-visible { outline: 2px solid #d9d9d9; outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Quiet bordered action for adjacent tasks such as running code.",
-      "html": "<button class=\"ds-button-secondary\" type=\"button\">Run</button>",
-      "css": ".ds-button-secondary { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2b363d; border-radius: 6px; padding: 0 12px; color: #e5edee; background: #161c21; font: 500 12px/1 \"Inter\", sans-serif; transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease; cursor: pointer; } .ds-button-secondary:hover { border-color: #3a4a52; background: #1d252b; } .ds-button-secondary:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; } .ds-button-secondary:disabled { opacity: 0.45; pointer-events: none; }"
+      "description": "Control fill with a hairline border; hover strengthens the border and lifts the background.",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\">Open question</button>",
+      "css": ".ds-button-secondary { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2e2e2e; border-radius: 6px; padding: 0 12px; color: #e6e6e6; background: #1f1f1f; font: 500 12px/1 \"Inter\", sans-serif; cursor: pointer; } .ds-button-secondary:hover { border-color: #808080; background: #252525; }"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Low-emphasis action used in the application shell.",
-      "html": "<button class=\"ds-button-ghost\" type=\"button\">Sign out</button>",
-      "css": ".ds-button-ghost { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 6px; padding: 0 12px; color: #a1adb2; background: transparent; font: 500 12px/1 \"Inter\", sans-serif; transition: color 120ms ease, background-color 120ms ease; cursor: pointer; } .ds-button-ghost:hover { color: #e5edee; background: #1d252b; } .ds-button-ghost:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; } .ds-button-ghost:disabled { opacity: 0.45; pointer-events: none; }"
+      "description": "Transparent at rest; the muted label gains a raised background on hover.",
+      "html": "<button class=\"ds-button-ghost\" type=\"button\">Cancel</button>",
+      "css": ".ds-button-ghost { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 6px; padding: 0 12px; color: #bababa; background: transparent; font: 500 12px/1 \"Inter\", sans-serif; cursor: pointer; } .ds-button-ghost:hover { color: #e6e6e6; background: #252525; }"
     },
     {
-      "name": "Danger Button",
+      "name": "Destructive Button",
       "kind": "button",
-      "refersTo": "button-danger",
-      "description": "Isolated destructive action with red text, border, and restrained hover wash.",
-      "html": "<button class=\"ds-button-danger\" type=\"button\">Remove</button>",
-      "css": ".ds-button-danger { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgb(255 133 133 / 40%); border-radius: 6px; padding: 0 12px; color: #ff8585; background: transparent; font: 500 12px/1 \"Inter\", sans-serif; transition: background-color 120ms ease; cursor: pointer; } .ds-button-danger:hover { background: rgb(255 133 133 / 10%); } .ds-button-danger:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; } .ds-button-danger:disabled { opacity: 0.45; pointer-events: none; }"
+      "refersTo": "button-destructive",
+      "description": "Outlined and semibold with a leading icon. It fills with the inverse tone only on hover, so it stays distinct from primary without red.",
+      "html": "<button class=\"ds-button-destructive\" type=\"button\">Reset preferences</button>",
+      "css": ".ds-button-destructive { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #808080; border-radius: 6px; padding: 0 12px; color: #e6e6e6; background: transparent; font: 600 12px/1 \"Inter\", sans-serif; cursor: pointer; } .ds-button-destructive:hover { border-color: #e6e6e6; background: #e6e6e6; color: #141414; }"
     },
     {
-      "name": "Signal Badge",
+      "name": "Strong Badge",
       "kind": "chip",
-      "refersTo": "badge-signal",
-      "description": "Pill badge for a named ready or membership state.",
-      "html": "<span class=\"ds-badge-signal\"><span class=\"ds-badge-dot\"></span>Local bench</span>",
-      "css": ".ds-badge-signal { display: inline-flex; width: fit-content; align-items: center; gap: 6px; border: 1px solid rgb(124 224 183 / 35%); border-radius: 9999px; padding: 4px 10px; color: #7ce0b7; background: rgb(124 224 183 / 10%); font: 500 11px/1 Inter, sans-serif; } .ds-badge-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: #8ce8c4; }"
+      "refersTo": "badge-strong",
+      "description": "Published, available and admin states. Copy text on a raised fill with a strong hairline.",
+      "html": "<span class=\"ds-badge-strong\">Published</span>",
+      "css": ".ds-badge-strong { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #808080; border-radius: 9999px; padding: 4px 10px; background: #252525; color: #e6e6e6; font: 500 11px/1 \"Inter\", sans-serif; }"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "text-field",
-      "description": "Dark single-line filter or settings field with a visible mint focus ring.",
-      "html": "<input class=\"ds-field\" type=\"text\" aria-label=\"Find a student\" placeholder=\"Name or @kiit.ac.in email\" />",
-      "css": ".ds-field { width: 100%; min-width: 0; height: 34px; border: 1px solid #39464d; border-radius: 5px; padding: 0 10px; color: #dce6e7; background: #171e23; font: 400 10px/1.5 Inter, sans-serif; } .ds-field::placeholder { color: #849198; } .ds-field:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; }"
+      "description": "Control fill with a strong hairline boundary, so the field meets the 3:1 boundary contrast target.",
+      "html": "<input class=\"ds-text-field\" value=\"Search questions\" />",
+      "css": ".ds-text-field { height: 34px; padding: 0 10px; border: 1px solid #808080; border-radius: 5px; background: #1f1f1f; color: #e6e6e6; font: 400 12px/1 \"Inter\", sans-serif; }"
     },
     {
-      "name": "Active Navigation Link",
-      "kind": "nav",
+      "name": "Navigation Active",
+      "kind": "navigation",
       "refersTo": "navigation-active",
-      "description": "Selected application destination, with a quiet green surface and trailing state marker.",
-      "html": "<a class=\"ds-nav-link ds-nav-link-active\" href=\"#\" aria-current=\"page\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M10 2v7.31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M14 9.3V2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M8.5 2h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M14 9.31 17.53 15a2 2 0 0 1-1.7 3H8.17a2 2 0 0 1-1.7-3L10 9.31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M6.5 15h11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg><span>Weekly workspace</span><i></i></a>",
-      "css": ".ds-nav-link { position: relative; display: flex; min-height: 37px; align-items: center; gap: 11px; border: 1px solid transparent; border-radius: 6px; padding: 0 10px; color: #a1adb2; background: transparent; font: 400 12px/1 Inter, sans-serif; text-decoration: none; transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease; } .ds-nav-link svg { width: 16px; height: 16px; } .ds-nav-link:hover { color: #e5edee; background: #1a2227; } .ds-nav-link-active { border-color: #2b4038; color: #c4f3df; background: #1a2722; } .ds-nav-link i { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: #7ce0b7; } .ds-nav-link:focus-visible { outline: 2px solid #7ce0b7; outline-offset: 2px; }"
+      "description": "Selected navigation row: active fill, strong hairline and copy text.",
+      "html": "<a class=\"ds-nav-active\" href=\"#\">Weekly challenges</a>",
+      "css": ".ds-nav-active { display: flex; height: 37px; align-items: center; padding: 0 10px; border: 1px solid #808080; border-radius: 6px; background: #2a2a2a; color: #e6e6e6; font: 400 12px/1 \"Inter\", sans-serif; text-decoration: none; }"
     },
     {
       "name": "Workspace Panel",
-      "kind": "card",
+      "kind": "surface",
       "refersTo": "workspace-panel",
-      "description": "Flat bordered surface for editor-adjacent content and result regions.",
-      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-heading\">Results</div><div class=\"ds-panel-body\">Run your solution to inspect the local result.</div></section>",
-      "css": ".ds-panel { overflow: hidden; border: 1px solid #2b363d; border-radius: 7px; color: #e5edee; background: #141a1f; font-family: Inter, sans-serif; } .ds-panel-heading { display: flex; min-height: 40px; align-items: center; border-bottom: 1px solid #263139; padding: 0 14px; color: #dce6e7; font-size: 10px; font-weight: 500; } .ds-panel-body { padding: 12px 14px; color: #9ba9ad; font-size: 10px; line-height: 1.5; }"
+      "description": "Persistent working region with a surface fill and hairline border. Panels stay flat at rest.",
+      "html": "<section class=\"ds-workspace-panel\">Problem</section>",
+      "css": ".ds-workspace-panel { border: 1px solid #2e2e2e; border-radius: 7px; background: #191919; color: #e6e6e6; }"
     },
     {
       "name": "Local Execution State",
       "kind": "custom",
-      "description": "Text-labeled running signal used beside local result readings.",
+      "description": "Solid running dot with a halo beside a text label. The ready state is a hollow ring.",
       "html": "<span class=\"ds-running\"><span class=\"ds-running-dot\"></span>Running locally</span>",
-      "css": ".ds-running { display: inline-flex; align-items: center; gap: 8px; color: #ace8cd; font: 400 9px/1.4 Inter, sans-serif; } .ds-running-dot { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: #7ce0b7; box-shadow: 0 0 0 3px rgb(124 224 183 / 11%); }"
+      "css": ".ds-running { display: inline-flex; align-items: center; gap: 8px; color: #e6e6e6; font: 400 9px/1.4 Inter, sans-serif; } .ds-running-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #e6e6e6; box-shadow: 0 0 0 3px rgb(230 230 230 / 12%); }"
     }
   ],
   "narrative": {
-    "northStar": "Instrument Bench",
-    "overview": "The interface treats local execution as the shared signal across questions, code, and results. Graphite and charcoal surfaces form a quiet working instrument; fine dividers, compact labels, and restrained mint accents make the active state legible without turning the workspace into decoration.\n\nInter is the intentionally selected face for navigation, controls, and readable problem prose. IBM Plex Mono is reserved for code and information that benefits from stable alignment: identifiers, compiler commands, timings, and input or output. Execution states pair color with plain-language labels or icons, and motion stays brief and respects reduced-motion preferences.",
+    "northStar": "Graphite Bench",
+    "overview": "The Instrument Bench layout stays the same: persistent navigation, a stable question panel, the editor at the centre, and execution readings below. The material is matte graphite in dark mode and matte drafting paper in light mode, with one static grain over the whole app. Hierarchy comes from tonal steps, hairlines, type weight and icon shape, not hue.\n\nThe golden-hour gradient, a blend from royal blue through violet and rose to golden yellow, is the only colour and appears in three places: the identity mark, an accepted verdict and the rank-one medal. Inter carries navigation, controls and problem prose. IBM Plex Mono is reserved for code and measured data. Motion stays brief and respects reduced-motion preferences.",
     "keyCharacteristics": [
-      "Dark, low-glare surfaces distinguished by tonal steps and hairline borders.",
-      "A single mint signal for primary action and ready/progress states; amber and red carry warning and failure.",
-      "Inter UI typography paired with IBM Plex Mono for code and measured data.",
-      "Compact, persistent work regions with explicit text labels and visible focus."
+      "Matte neutral surfaces in both themes with a static grain, no gloss and no ambient shadows.",
+      "Greyscale only. Primary actions are an inverse neutral fill, so the accent is never spent on buttons.",
+      "States are shapes plus words: filled, hollow or outlined marks with a label, and failures weigh more than passes.",
+      "The blue-to-gold golden-hour gradient is the only chromatic element in the interface, used in three places. Company logos keep their own colours."
     ],
     "rules": [
       {
-        "name": "The Named-State Rule",
-        "body": "Every state color is paired with a plain-language label, icon, or both; color never carries the meaning alone.",
+        "name": "The Named-Shape Rule",
+        "body": "Every state pairs a shape with a plain word. Colour never carries state alone.",
+        "section": "states"
+      },
+      {
+        "name": "The Three-Place Rule",
+        "body": "The golden-hour gradient appears only as the brand mark, the accepted verdict and the rank-one medal. Ordinary buttons never use it.",
         "section": "colors"
       },
       {
@@ -449,22 +454,23 @@
       },
       {
         "name": "The Flat-By-Default Rule",
-        "body": "Keep panels flat at rest. Use the existing small status halo for state emphasis; do not add ambient shadows to ordinary containers.",
+        "body": "Keep panels flat at rest. Use the running halo for state emphasis only.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do pair every status color with explicit text or an icon.",
+      "Do pair every state with a shape and a plain word.",
+      "Do keep primary actions inverse neutral, and reserve the gradient for the three placements.",
+      "Do keep focus rings neutral and high-contrast in both themes.",
       "Do reserve IBM Plex Mono for code, identifiers, commands, timings, and aligned measurements.",
-      "Do separate regions with tonal shifts and fine borders; keep neutral panels flat.",
-      "Do preserve visible focus treatment and reduced-motion behavior.",
-      "Do show truthful loading, empty, and permission-error states; never populate absent challenges, people, or results with invented data."
+      "Do show truthful loading, empty and permission-error states; never invent challenge text, user records, scores or standings."
     ],
     "donts": [
-      "Don't use amber or red as decorative accents.",
+      "Don't add hue to the interface. The accent gradient and company logos are the only exceptions.",
+      "Don't use the gradient on buttons, borders, text or backgrounds beyond the three placements.",
       "Don't set explanatory prose in the mono face.",
-      "Don't communicate compile, run, or judge state through hue or motion alone.",
-      "Don't invent challenge text, user records, scores, or standings."
+      "Don't communicate compile, run or judge state through colour or motion alone.",
+      "Don't add ambient shadows, gloss or glass effects to ordinary containers."
     ]
   }
 }

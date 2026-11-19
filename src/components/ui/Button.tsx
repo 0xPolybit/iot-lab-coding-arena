@@ -3,14 +3,16 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "../../lib/utils";
 
 const buttonStyles = cva(
-  "button inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-45",
+  "button inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
-        primary: "bg-signal-fill text-ink hover:bg-signal-fill-strong",
-        secondary: "border border-line bg-panel text-copy hover:border-line-strong hover:bg-raised",
+        primary: "bg-inverse text-on-inverse hover:bg-inverse-hover",
+        secondary:
+          "border border-line bg-control text-copy hover:border-line-strong hover:bg-raised",
         ghost: "text-muted hover:bg-raised hover:text-copy",
-        danger: "border border-danger/40 bg-transparent text-danger hover:bg-danger/10",
+        destructive:
+          "border border-line-strong bg-transparent font-semibold text-copy hover:border-copy hover:bg-inverse hover:text-on-inverse",
       },
       size: {
         sm: "h-8 px-3 text-xs",

@@ -3,9 +3,8 @@ import { cn } from "../../lib/utils";
 
 const badgeColor = {
   default: "border-line text-muted",
-  signal: "border-signal/35 bg-signal/10 text-signal",
-  warning: "border-amber/35 bg-amber/10 text-amber",
-  danger: "border-danger/35 bg-danger/10 text-danger",
+  strong: "border-line-strong bg-raised text-copy",
+  inverse: "border-transparent bg-inverse text-on-inverse",
   quiet: "border-transparent bg-raised text-faint",
 } as const;
 

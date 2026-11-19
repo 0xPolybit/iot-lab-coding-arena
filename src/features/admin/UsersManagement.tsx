@@ -44,9 +44,9 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-function roleTone(role: UserRole): "warning" | "signal" | "quiet" {
-  if (role === "admin") return "warning";
-  if (role === "member") return "signal";
+function roleTone(role: UserRole): "strong" | "default" | "quiet" {
+  if (role === "admin") return "strong";
+  if (role === "member") return "default";
   return "quiet";
 }
 
@@ -104,7 +104,7 @@ function RoleConfirmation({
       </div>
       <div className="role-confirmation-actions">
         <Button
-          variant={grantsAdmin ? "primary" : "danger"}
+          variant={grantsAdmin ? "primary" : "destructive"}
           size="sm"
           disabled={disabled}
           onClick={onConfirm}

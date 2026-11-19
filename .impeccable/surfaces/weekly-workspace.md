@@ -24,7 +24,7 @@ At desktop width, persistent navigation leads to weeks, questions, the leaderboa
 
 ### System grammar
 
-- **Material:** deep navy surfaces with hairline blue-gray dividers in dark mode; warm white and clean white surfaces in light mode. IoT Lab royal blue (`#2460DA`) marks primary actions, focus, and selection, with cyan for secondary information. Green marks solved/healthy states, amber warnings, and red failures. Color never carries state alone.
+- **Material:** matte graphite surfaces in dark mode and matte drafting-paper surfaces in light mode, with one static grain across the whole app. Every interface colour is neutral, so hierarchy comes from tonal steps, hairlines and type weight. The blue-to-gold golden-hour gradient appears only as the brand mark, the accepted verdict and the rank-one medal. Company logos keep their own colours. Failures carry heavier weight and an icon, so state never depends on colour.
 - **Typography:** Inter for UI copy; IBM Plex Mono for code, question IDs, and measurements. Keep prose readable and reserve monospace for actual code or data.
 - **Topology:** stable regions tile the desktop surface. Route changes replace region contents without hiding the editor when it remains relevant.
 - **Controls:** explicit verbs (Run, Submit, Open question). The primary action gets one signal accent; dangerous actions remain visually isolated.

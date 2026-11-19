@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, Clock3 } from "lucide-react";
+import { Check, CircleAlert, CircleX, Clock3, Timer, X } from "lucide-react";
 import type { FunctionSignature, QuestionExample } from "../../types/models";
 import type { JudgeResponse } from "../../types/native";
 
@@ -14,6 +14,13 @@ type ExecutionTab = "cases" | "results";
 
 function formatStatus(status: string): string {
   return status.toLowerCase().replaceAll("_", " ");
+}
+
+function VerdictIcon({ status, size }: { status: JudgeResponse["status"]; size: number }) {
+  if (status === "ACCEPTED") return <Check size={size} />;
+  if (status === "WRONG_ANSWER") return <CircleX size={size} />;
+  if (status === "TIME_LIMIT_EXCEEDED") return <Timer size={size} />;
+  return <CircleAlert size={size} />;
 }
 
 function formatParameters(input: string, signature?: FunctionSignature): string {
@@ -52,6 +59,11 @@ export function ExecutionPanel({
   const judgeResult = result?.value ?? null;
   const status = judgeResult?.status;
   const passed = status === "ACCEPTED";
+  const partial =
+    status === "WRONG_ANSWER" &&
+    judgeResult !== null &&
+    judgeResult.passedCount > 0 &&
+    judgeResult.passedCount < judgeResult.totalCount;
   const score =
     judgeResult && judgeResult.totalCount > 0
       ? Math.floor((points * judgeResult.passedCount) / judgeResult.totalCount)
@@ -81,9 +93,13 @@ export function ExecutionPanel({
             onClick={() => setTab(item.id)}
           >
             {item.label}
-            {item.id === "results" && status && (
-              <span className={`tab-result-dot${passed ? " pass" : " fail"}`} />
-            )}
+            {item.id === "results" &&
+              status &&
+              (passed ? (
+                <Check role="img" aria-label="Accepted" size={11} />
+              ) : (
+                <X role="img" aria-label="Not accepted" size={11} />
+              ))}
           </button>
         ))}
         <div className="execution-panel-tools">
@@ -151,8 +167,10 @@ export function ExecutionPanel({
               <pre className="output-pre error-pre">{error}</pre>
             ) : judgeResult && result ? (
               <>
-                <div className={`judge-summary${passed ? " accepted" : " rejected"}`}>
-                  {passed ? <Check size={15} /> : <CircleAlert size={15} />}
+                <div
+                  className={`judge-summary${passed ? " accepted" : " rejected"}${partial ? " partial" : ""}`}
+                >
+                  <VerdictIcon status={judgeResult.status} size={15} />
                   <strong>{formatStatus(judgeResult.status)}</strong>
                   <span>
                     {Math.floor(
@@ -181,7 +199,7 @@ export function ExecutionPanel({
                             : `Judge case ${index - result.sampleCount + 1}`}
                         </strong>
                         <span className={testCase.passed ? "case-pass" : "case-fail"}>
-                          {testCase.passed ? <Check size={12} /> : <CircleAlert size={12} />}
+                          {testCase.passed ? <Check size={12} /> : <X size={12} />}
                           {formatStatus(testCase.status)}
                         </span>
                         <small>{testCase.durationMs} ms</small>

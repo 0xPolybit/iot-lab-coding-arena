@@ -184,7 +184,7 @@ function InlineConfirm({
       <Button
         type="button"
         size="sm"
-        variant="danger"
+        variant="destructive"
         onClick={() => {
           onConfirm();
           setOpen(false);
@@ -366,7 +366,7 @@ export function QuestionManagement() {
                     {question.difficulty} · {question.slug}
                   </span>
                   <Badge
-                    tone={question.archived ? "default" : question.published ? "signal" : "quiet"}
+                    tone={question.archived ? "default" : question.published ? "strong" : "quiet"}
                   >
                     {question.archived ? "Archived" : question.published ? "Published" : "Draft"}
                   </Badge>
@@ -626,7 +626,7 @@ function QuestionEditor({
           <p>{week ? `${week.company} · ${week.title}` : "Select a company sheet"}</p>
         </div>
         {question && (
-          <Badge tone={question.published ? "signal" : "quiet"}>
+          <Badge tone={question.published ? "strong" : "quiet"}>
             {question.published ? "Published" : "Draft"}
           </Badge>
         )}

@@ -28,6 +28,7 @@ import {
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
+import { DifficultyBadge } from "../../components/ui/DifficultyBadge";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { MarkdownPreview } from "../../components/MarkdownPreview";
@@ -994,17 +995,7 @@ export function WeeklyWorkspace() {
                 <span>{activeWeek.title}</span>
               </div>
               <div className="problem-title-line">
-                <Badge
-                  tone={
-                    activeQuestion.difficulty === "easy"
-                      ? "signal"
-                      : activeQuestion.difficulty === "medium"
-                        ? "warning"
-                        : "danger"
-                  }
-                >
-                  {activeQuestion.difficulty}
-                </Badge>
+                <DifficultyBadge difficulty={activeQuestion.difficulty} />
                 <span className="question-code">
                   Q-{String(activeQuestion.order).padStart(2, "0")}
                 </span>

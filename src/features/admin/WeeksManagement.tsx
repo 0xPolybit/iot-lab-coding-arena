@@ -28,8 +28,8 @@ function canonicalStatus(sheet: CompanySheet): "draft" | "published" {
   return sheet.status === "draft" ? "draft" : "published";
 }
 
-function statusTone(status: WeekStatus): "warning" | "signal" | "quiet" | "default" {
-  if (status !== "draft" && status !== "archived") return "signal";
+function statusTone(status: WeekStatus): "strong" | "quiet" | "default" {
+  if (status !== "draft" && status !== "archived") return "strong";
   if (status === "archived") return "default";
   return "quiet";
 }
@@ -70,7 +70,7 @@ function ConfirmAction({
       <span>{confirmLabel}</span>
       <Button
         size="sm"
-        variant="danger"
+        variant="destructive"
         disabled={disabled}
         onClick={() => {
           onConfirm();
