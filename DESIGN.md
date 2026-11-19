@@ -145,7 +145,7 @@ Inter carries navigation, controls and problem prose. IBM Plex Mono is reserved 
 - Matte neutral surfaces in both themes, with a static grain and no gloss or ambient shadows.
 - Greyscale only. Primary actions are an inverse neutral fill, so the accent is never spent on buttons.
 - States are shapes plus words: a filled, hollow or outlined mark with a label, and failures are heavier than passes.
-- The golden-hour gradient is the only chromatic element in the interface, used sparingly. Company logos keep their own colours.
+- The golden-hour gradient is the only chromatic element in the interface, used sparingly. Company logos and profile photos keep their own colours.
 
 ## Colors
 
@@ -261,7 +261,7 @@ The window has no native frame, so a 36px strip in the shell fill, with a hairli
 
 - The results panel's verdict and per-case rows follow the state table above.
 - Leaderboard ranks use tonal steps: rank one is the gradient medal, rank two a raised medal in copy, rank three a muted number with no medal.
-- Company logos keep their colours. Profile photos render in greyscale, so the gradient is the only other colour in the interface.
+- Company logos and profile photos keep their colours. The gradient is the only other colour in the interface chrome.
 
 ## Do's and Don'ts
 
@@ -276,7 +276,7 @@ The window has no native frame, so a 36px strip in the shell fill, with a hairli
 
 ### Don't
 
-- **Don't** add hue to the interface. The accent gradient and company logos are the only exceptions.
+- **Don't** add hue to the interface. The accent gradient, company logos and profile photos are the only exceptions.
 - **Don't** use the gradient on buttons, borders, text or backgrounds beyond the three placements.
 - **Don't** set explanatory prose in the mono face.
 - **Don't** communicate compile, run or judge state through colour or motion alone.

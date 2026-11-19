@@ -502,13 +502,6 @@ textarea:focus-visible {
   object-fit: cover;
 }
 
-.avatar,
-.role-avatar img,
-.leaderboard-user img,
-.settings-avatar img {
-  filter: grayscale(1);
-}
-
 .avatar-initial {
   display: grid;
   place-items: center;
