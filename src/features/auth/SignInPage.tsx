@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowRight, Check, Code2, LockKeyhole, ShieldCheck, TerminalSquare } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, ShieldCheck, TerminalSquare } from "lucide-react";
+import { BrandLogo } from "../../components/BrandLogo";
 import { Button } from "../../components/ui/Button";
 import { useAuth } from "../../auth/useAuth";
 
@@ -28,7 +29,7 @@ export function SignInPage() {
       <section className="signin-story" aria-labelledby="signin-title">
         <div className="brand-lockup signin-brand">
           <div className="brand-mark" aria-hidden="true">
-            <Code2 size={17} strokeWidth={2.2} />
+            <BrandLogo />
           </div>
           <div className="brand-wordmark">
             <strong>IoT Lab</strong>
@@ -74,8 +75,8 @@ export function SignInPage() {
 
       <section className="signin-panel" aria-label="Sign in">
         <div className="signin-panel-inner">
-          <div className="signin-panel-mark">
-            <Code2 size={19} />
+          <div className="signin-panel-mark is-logo">
+            <BrandLogo />
           </div>
           <h2>Sign in to continue</h2>
           <p>

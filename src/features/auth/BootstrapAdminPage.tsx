@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, Code2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../auth/useAuth";
+import { BrandLogo } from "../../components/BrandLogo";
 import { Button } from "../../components/ui/Button";
 import { initializeFirstAdministrator, INITIAL_ADMIN_EMAIL } from "../../firebase/bootstrap";
 
@@ -37,7 +38,7 @@ export function BootstrapAdminPage() {
       <section className="signin-story" aria-labelledby="bootstrap-story-title">
         <div className="brand-lockup signin-brand">
           <div className="brand-mark" aria-hidden="true">
-            <Code2 size={17} strokeWidth={2.2} />
+            <BrandLogo />
           </div>
           <div className="brand-wordmark">
             <strong>IoT Lab</strong>

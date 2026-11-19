@@ -27,6 +27,8 @@ import { AuthProvider } from "../auth/AuthProvider";
 import { useAuth } from "../auth/useAuth";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { BrandLogo } from "../components/BrandLogo";
+import { TitleBar } from "../components/TitleBar";
 import { ToastProvider } from "../components/ToastProvider";
 import { useToast } from "../components/toastContext";
 import { BootstrapAdminPage } from "../features/auth/BootstrapAdminPage";
@@ -115,7 +117,7 @@ function SessionLoadingScreen() {
   return (
     <main className="session-loading" role="status" aria-live="polite">
       <div className="brand-mark" aria-hidden="true">
-        <Code2 size={17} strokeWidth={2.2} />
+        <BrandLogo />
       </div>
       <div className="session-loading-copy">
         <strong>Restoring your workspace</strong>
@@ -156,16 +158,19 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, BoundaryState>
   render() {
     if (this.state.error) {
       return (
-        <main className="fatal-error-screen">
-          <div className="fatal-error-mark">
-            <Code2 size={18} />
-          </div>
-          <h1>The workspace could not start</h1>
-          <p>{this.state.error.message || "An unexpected application error occurred."}</p>
-          <Button variant="secondary" onClick={() => this.setState({ error: null })}>
-            Try again
-          </Button>
-        </main>
+        <>
+          <TitleBar />
+          <main className="fatal-error-screen">
+            <div className="fatal-error-mark">
+              <Code2 size={18} />
+            </div>
+            <h1>The workspace could not start</h1>
+            <p>{this.state.error.message || "An unexpected application error occurred."}</p>
+            <Button variant="secondary" onClick={() => this.setState({ error: null })}>
+              Try again
+            </Button>
+          </main>
+        </>
       );
     }
     return this.props.children;
@@ -334,7 +339,7 @@ function AppShell() {
         <div className="shell-brand">
           <Link className="brand-lockup" to="/questions" aria-label="IoT Lab Coding Arena home">
             <span className="brand-mark" aria-hidden="true">
-              <Code2 size={17} strokeWidth={2.2} />
+              <BrandLogo />
             </span>
             <span className="brand-wordmark">
               <strong>IoT Lab</strong>
@@ -658,6 +663,7 @@ export function App() {
         <AuthProvider>
           <ThemeProvider>
             <ToastProvider>
+              <TitleBar />
               <BrowserRouter>
                 <AuthenticatedApp />
               </BrowserRouter>

@@ -167,7 +167,7 @@ Every neutral has zero chroma (R equals G equals B). Dark mode uses the `canvas`
 
 The gradient appears only on:
 
-1. **Brand mark:** the sign-in and sidebar identity tile.
+1. **Brand mark:** the merged logo, a golden-hour tile with the pixel prompt glyph, in the sidebar, on the sign-in page and on the loading screen.
 2. **Accepted verdict:** a disc behind the check icon.
 3. **Rank-one medal:** a disc behind the first-place medal.
 
@@ -252,6 +252,10 @@ Panels use the surface fill and a hairline border. Lists are separated by hairli
 ### Navigation
 
 The desktop column is 236px wide and becomes a 64px icon rail at 720px and below. Links are 37px high with muted text at rest. The active row uses the active fill, a strong hairline and copy text. The active marker is a small solid dot.
+
+### Window title bar
+
+The window has no native frame, so a 36px strip in the shell fill, with a hairline underneath, carries the app name, dragging and the minimize, maximize or restore, and close controls. Each control is 46px wide: quiet at rest, raised on hover. Close inverts to the inverse tone on hover instead of turning red.
 
 ### Execution and leaderboard
 
