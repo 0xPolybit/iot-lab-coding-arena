@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Minus, Square, X } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { BrandLogo } from "./BrandLogo";
 
 const APP_NAME = "IoT Lab Coding Arena";
 
@@ -41,6 +42,9 @@ export function TitleBar() {
   return (
     <header className="titlebar">
       <div className="titlebar-drag" data-tauri-drag-region="deep">
+        <span className="titlebar-mark" aria-hidden="true">
+          <BrandLogo />
+        </span>
         <span className="titlebar-title">{APP_NAME}</span>
       </div>
       <div className="titlebar-controls">

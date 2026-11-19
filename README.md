@@ -133,7 +133,7 @@ This is **local judging**, not a trusted cloud judge. Judge data reaches the use
     # Create .env.local from .env.example and fill it with the existing Firebase Web App values.
     pnpm tauri:dev
 
-For frontend-only iteration, run pnpm dev. A valid Firebase environment is required at application startup. Company sheets have no open/close schedule; elapsed time counts only while the coding workspace is open and is saved on close or submit. The workspace uses a split problem/editor layout, Monaco themes follow dark/light/system appearance, and keyboard shortcuts include Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to submit, and Ctrl/Cmd+B to toggle the sidebar.
+For frontend-only iteration, run pnpm dev. A valid Firebase environment is required at application startup. Company sheets have no open/close schedule; elapsed time counts only while the coding workspace is open and is saved on close or submit. The workspace uses a split problem/editor layout, Monaco themes follow dark/light/system appearance, and keyboard shortcuts include Ctrl/Cmd+Enter to run and Ctrl/Cmd+Shift+Enter to submit.
 
 ## 15. Firebase Emulator usage
 

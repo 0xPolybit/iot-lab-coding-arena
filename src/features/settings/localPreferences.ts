@@ -7,7 +7,6 @@ export const LOCAL_PREFERENCE_KEYS = {
   density: "coding-arena.density",
   editor: "coding-arena.editor-preferences",
   language: "coding-arena-language",
-  sidebarCollapsed: "coding-arena.sidebar-collapsed",
   problemPanelWidth: "coding-arena.workspace.problem-width",
   executionPanelHeight: "coding-arena.workspace.execution-height",
 } as const;
@@ -57,7 +56,6 @@ export function saveDisplayDensity(density: DisplayDensity): void {
 /** Reset layout-only choices while preserving language drafts and run input. */
 export function resetLayoutPreferences(): void {
   try {
-    window.localStorage.removeItem(LOCAL_PREFERENCE_KEYS.sidebarCollapsed);
     window.localStorage.removeItem(LOCAL_PREFERENCE_KEYS.problemPanelWidth);
     window.localStorage.removeItem(LOCAL_PREFERENCE_KEYS.executionPanelHeight);
   } catch {

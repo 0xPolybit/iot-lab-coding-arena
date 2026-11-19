@@ -27,15 +27,6 @@ export function SignInPage() {
   return (
     <main className="signin-screen">
       <section className="signin-story" aria-labelledby="signin-title">
-        <div className="brand-lockup signin-brand">
-          <div className="brand-mark" aria-hidden="true">
-            <BrandLogo />
-          </div>
-          <div className="brand-wordmark">
-            <strong>IoT Lab</strong>
-            <span>Coding Arena</span>
-          </div>
-        </div>
         <div className="signin-copy">
           <h1 id="signin-title">
             A steady bench

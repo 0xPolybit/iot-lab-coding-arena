@@ -46,14 +46,12 @@ test("local preferences restore after creating a fresh settings reader", () => {
 test("reset clears layout preferences without deleting saved code drafts", () => {
   const localStorage = createMemoryStorage();
   globalThis.window = { localStorage, dispatchEvent: () => true };
-  localStorage.setItem(LOCAL_PREFERENCE_KEYS.sidebarCollapsed, "true");
   localStorage.setItem(LOCAL_PREFERENCE_KEYS.problemPanelWidth, "460");
   localStorage.setItem(LOCAL_PREFERENCE_KEYS.executionPanelHeight, "300");
   localStorage.setItem("coding-arena:draft:uid:week:question:python", "print('saved')");
 
   resetLayoutPreferences();
 
-  assert.equal(localStorage.getItem(LOCAL_PREFERENCE_KEYS.sidebarCollapsed), null);
   assert.equal(localStorage.getItem(LOCAL_PREFERENCE_KEYS.problemPanelWidth), null);
   assert.equal(localStorage.getItem(LOCAL_PREFERENCE_KEYS.executionPanelHeight), null);
   assert.equal(

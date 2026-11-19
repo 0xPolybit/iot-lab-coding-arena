@@ -450,7 +450,6 @@ export function SettingsPage() {
           <div className="settings-shortcuts">
             <Shortcut keys="Ctrl/Cmd + Enter" action="Run code" />
             <Shortcut keys="Ctrl/Cmd + Shift + Enter" action="Submit solution" />
-            <Shortcut keys="Ctrl/Cmd + B" action="Collapse or expand sidebar" />
           </div>
         </SettingsRow>
         <SettingsRow

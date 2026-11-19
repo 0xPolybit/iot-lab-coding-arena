@@ -16,8 +16,6 @@ import {
   ChevronRight,
   Code2,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
   Settings2,
   ShieldCheck,
   SunMoon,
@@ -27,6 +25,7 @@ import { AuthProvider } from "../auth/AuthProvider";
 import { useAuth } from "../auth/useAuth";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { Tooltip, TooltipProvider } from "../components/ui/Tooltip";
 import { BrandLogo } from "../components/BrandLogo";
 import { TitleBar } from "../components/TitleBar";
 import { ToastProvider } from "../components/ToastProvider";
@@ -35,10 +34,6 @@ import { BootstrapAdminPage } from "../features/auth/BootstrapAdminPage";
 import { SignInPage } from "../features/auth/SignInPage";
 import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
 import { firebaseAuthConfig } from "../firebase/client";
-import {
-  LOCAL_PREFERENCE_KEYS,
-  LOCAL_PREFERENCES_RESET_EVENT,
-} from "../features/settings/localPreferences";
 import { navigationForRole, type ShellNavId } from "./navigation";
 import { ThemeProvider } from "./ThemeProvider";
 import { useTheme, type ThemePreference } from "./themeContext";
@@ -72,7 +67,6 @@ const queryClient = new QueryClient({
   },
 });
 
-const preferenceKey = LOCAL_PREFERENCE_KEYS.sidebarCollapsed;
 const pathTitles: Record<string, string> = {
   "/arena": "Company sheet workspace",
   "/questions": "Company Sheets",
@@ -104,14 +98,6 @@ const roleTone: Record<UserRole, "quiet" | "default" | "strong"> = {
   member: "default",
   admin: "strong",
 };
-
-function readSidebarPreference(): boolean {
-  try {
-    return window.localStorage.getItem(preferenceKey) === "true";
-  } catch {
-    return false;
-  }
-}
 
 function SessionLoadingScreen() {
   return (
@@ -220,11 +206,10 @@ function AppShell() {
   const { theme, setTheme } = useTheme();
   const { pushToast } = useToast();
   const location = useLocation();
+  const [accountOpen, setAccountOpen] = useState(false);
   const isWorkspaceRoute =
     location.pathname === "/arena" ||
     /^\/(?:week|sheet)\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
-  const [collapsed, setCollapsed] = useState(readSidebarPreference);
-
   useEffect(() => {
     if (user?.role !== "admin") return;
 
@@ -279,39 +264,6 @@ function AppShell() {
     };
   }, [pushToast, queryClient, user?.role, user?.uid]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(preferenceKey, String(collapsed));
-    } catch {
-      // The shell still works when local preferences are unavailable.
-    }
-  }, [collapsed]);
-
-  useEffect(() => {
-    const resetSidebar = () => setCollapsed(false);
-    window.addEventListener(LOCAL_PREFERENCES_RESET_EVENT, resetSidebar);
-    return () => window.removeEventListener(LOCAL_PREFERENCES_RESET_EVENT, resetSidebar);
-  }, []);
-
-  useEffect(() => {
-    function handleShortcut(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "b") return;
-      if (event.target instanceof HTMLElement) {
-        if (
-          event.target.isContentEditable ||
-          event.target.closest("input, textarea, select, [contenteditable='true']")
-        ) {
-          return;
-        }
-      }
-      event.preventDefault();
-      setCollapsed((current) => !current);
-    }
-
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
-
   if (!user) return <Navigate to="/signin" replace />;
 
   const navigation = navigationForRole(user.role);
@@ -331,139 +283,106 @@ function AppShell() {
   }
 
   return (
-    <div className={`app-frame${collapsed ? " sidebar-collapsed" : ""}`}>
-      <aside
-        className={`sidebar${collapsed ? " is-collapsed" : " is-expanded"}`}
-        aria-label="Application sidebar"
-      >
-        <div className="shell-brand">
-          <Link className="brand-lockup" to="/questions" aria-label="IoT Lab Coding Arena home">
-            <span className="brand-mark" aria-hidden="true">
-              <BrandLogo />
-            </span>
-            <span className="brand-wordmark">
-              <strong>IoT Lab</strong>
-              <span>Coding Arena</span>
-            </span>
-          </Link>
-          <button
-            className="sidebar-toggle"
-            type="button"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed}
-            aria-keyshortcuts="Control+B Meta+B"
-            title={`${collapsed ? "Expand" : "Collapse"} sidebar (Ctrl/Cmd+B)`}
-            onClick={() => setCollapsed((current) => !current)}
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          </button>
-        </div>
+    <div className="app-frame">
+      <TooltipProvider>
+        <aside className="sidebar" aria-label="Application sidebar">
+          <nav className="shell-nav" aria-label="Main navigation">
+            {(["competition", "admin", "account"] as const).map((group) => {
+              const items = navigation.filter((item) => item.group === group);
+              if (items.length === 0) return null;
+              const label =
+                group === "competition" ? "Practice" : group === "admin" ? "Management" : "Account";
+              return (
+                <div className={`nav-group nav-group-${group}`} key={group}>
+                  <div className="nav-caption">{label}</div>
+                  {items.map((item) => {
+                    const Icon = navIcons[item.id];
+                    const isWeeklyRoute =
+                      item.id === "questions" &&
+                      (location.pathname === "/arena" ||
+                        location.pathname.startsWith("/questions") ||
+                        location.pathname.startsWith("/week/") ||
+                        location.pathname.startsWith("/sheet/"));
+                    const isActive = isWeeklyRoute || location.pathname === item.to;
+                    return (
+                      <Tooltip key={item.id} label={item.label}>
+                        <Link
+                          className={`nav-link${isActive ? " active" : ""}`}
+                          to={item.to}
+                          aria-label={item.label}
+                          aria-current={isActive ? "page" : undefined}
+                        >
+                          <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                          <span>{item.label}</span>
+                          {isActive && <span className="nav-link-signal" aria-hidden="true" />}
+                        </Link>
+                      </Tooltip>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </nav>
 
-        <div className="sidebar-context">
-          <span className="context-signal" aria-hidden="true" />
-          <span>KIIT · Company interview practice</span>
-        </div>
-
-        <nav className="shell-nav" aria-label="Main navigation">
-          {(["competition", "admin", "account"] as const).map((group) => {
-            const items = navigation.filter((item) => item.group === group);
-            if (items.length === 0) return null;
-            const label =
-              group === "competition" ? "Practice" : group === "admin" ? "Management" : "Account";
-            return (
-              <div className={`nav-group nav-group-${group}`} key={group}>
-                <div className="nav-caption">{label}</div>
-                {items.map((item) => {
-                  const Icon = navIcons[item.id];
-                  const isWeeklyRoute =
-                    item.id === "questions" &&
-                    (location.pathname === "/arena" ||
-                      location.pathname.startsWith("/questions") ||
-                      location.pathname.startsWith("/week/") ||
-                      location.pathname.startsWith("/sheet/"));
-                  const isActive = isWeeklyRoute || location.pathname === item.to;
-                  return (
-                    <Link
-                      className={`nav-link${isActive ? " active" : ""}`}
-                      to={item.to}
-                      key={item.id}
-                      aria-label={item.label}
-                      aria-current={isActive ? "page" : undefined}
-                      title={collapsed ? item.label : undefined}
-                    >
-                      <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-                      <span>{item.label}</span>
-                      {isActive && <span className="nav-link-signal" aria-hidden="true" />}
-                    </Link>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="local-note">
-            <span className="local-note-icon" aria-hidden="true">
-              <Activity size={15} />
-            </span>
-            <span className="local-note-copy">
-              <strong>Local execution</strong>
-              <span>Code stays on this device</span>
-            </span>
-          </div>
-
-          <details className="account-menu">
-            <summary
-              className="account-trigger"
-              aria-label={`Account options for ${user.displayName}`}
-            >
-              {user.photoURL ? (
-                <img
-                  className="avatar"
-                  src={user.photoURL}
-                  alt="Google profile avatar"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <span className="avatar avatar-initial" aria-label="Google profile avatar">
-                  {user.displayName.slice(0, 1).toUpperCase()}
-                </span>
-              )}
-              <span className="account-copy">
-                <strong>{user.displayName}</strong>
-                <span>{user.email}</span>
-                <Badge tone={roleTone[user.role]}>{currentRole}</Badge>
+          <div className="sidebar-bottom">
+            <div className="local-note">
+              <span className="local-note-icon" aria-hidden="true">
+                <Activity size={15} />
               </span>
-              <ChevronDown className="account-chevron" size={14} aria-hidden="true" />
-            </summary>
-            <div className="account-popover">
-              <div className="account-popover-identity">
-                <strong>{user.displayName}</strong>
-                <span>{user.email}</span>
-                <Badge tone={roleTone[user.role]}>{currentRole}</Badge>
-              </div>
-              <button
-                className="account-signout"
-                type="button"
-                onClick={() => void handleSignOut()}
-              >
-                <LogOut size={15} aria-hidden="true" />
-                <span>Sign out</span>
-              </button>
+              <span className="local-note-copy">
+                <strong>Local execution</strong>
+                <span>Code stays on this device</span>
+              </span>
             </div>
-          </details>
-        </div>
-      </aside>
 
-      {!collapsed && (
-        <button
-          className="mobile-sidebar-backdrop"
-          type="button"
-          aria-label="Close navigation"
-          onClick={() => setCollapsed(true)}
-        />
-      )}
+            <details
+              className="account-menu"
+              onToggle={(event) => setAccountOpen(event.currentTarget.open)}
+            >
+              <Tooltip label={user.displayName} disabled={accountOpen}>
+                <summary
+                  className="account-trigger"
+                  aria-label={`Account options for ${user.displayName}`}
+                >
+                  {user.photoURL ? (
+                    <img
+                      className="avatar"
+                      src={user.photoURL}
+                      alt="Google profile avatar"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="avatar avatar-initial" aria-label="Google profile avatar">
+                      {user.displayName.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="account-copy">
+                    <strong>{user.displayName}</strong>
+                    <span>{user.email}</span>
+                    <Badge tone={roleTone[user.role]}>{currentRole}</Badge>
+                  </span>
+                  <ChevronDown className="account-chevron" size={14} aria-hidden="true" />
+                </summary>
+              </Tooltip>
+              <div className="account-popover">
+                <div className="account-popover-identity">
+                  <strong>{user.displayName}</strong>
+                  <span>{user.email}</span>
+                  <Badge tone={roleTone[user.role]}>{currentRole}</Badge>
+                </div>
+                <button
+                  className="account-signout"
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                >
+                  <LogOut size={15} aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </details>
+          </div>
+        </aside>
+      </TooltipProvider>
 
       <div className="main-column">
         <header className="topbar">
