@@ -95,7 +95,7 @@ function ParticipantRow({
       </span>
       <span className="leaderboard-solved" role="cell">
         {entry.solvedCount}
-        <small>{entry.solvedCount === 1 ? "question" : "questions"}</small>
+        <small>{entry.solvedCount === 1 ? "problem" : "problems"}</small>
       </span>
       <span className="leaderboard-time" role="cell">
         {hasElapsed ? formatDuration(entry.totalElapsedMs) : "—"}
@@ -208,7 +208,7 @@ export function LeaderboardPage() {
             <EmptyState
               icon={<Trophy size={20} />}
               title={sheetFilter === "all" ? "No standings yet" : "No standings for this sheet yet"}
-              description="Students appear after opening a question. Saved progress is combined across company sheets for the overall ranking."
+              description="Students appear after opening a problem. Saved progress is combined across company sheets for the overall ranking."
             />
           )}
 
@@ -216,7 +216,7 @@ export function LeaderboardPage() {
             <EmptyState
               icon={<Trophy size={20} />}
               title={`No ${roleFilter === "member" ? "members" : "guests"} in these standings`}
-              description="Choose another role filter to see participants who have started a question."
+              description="Choose another role filter to see participants who have started a problem."
             />
           )}
 

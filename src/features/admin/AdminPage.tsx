@@ -10,7 +10,7 @@ type AdminSection = "weeks" | "questions" | "users";
 
 const sections: { id: AdminSection; label: string; icon: typeof Building2 }[] = [
   { id: "weeks", label: "Company sheets", icon: Building2 },
-  { id: "questions", label: "Questions", icon: FileText },
+  { id: "questions", label: "Problems", icon: FileText },
   { id: "users", label: "Users", icon: UsersRound },
 ];
 
@@ -39,7 +39,7 @@ export function AdminPage() {
     <div className="page-content admin-page">
       <PageHeading
         title="Admin"
-        description="Manage company interview sheets, question content, and student access."
+        description="Manage company interview sheets, problem content, and student access."
         actions={
           <Badge tone="strong">
             <ShieldCheck size={13} /> Admin

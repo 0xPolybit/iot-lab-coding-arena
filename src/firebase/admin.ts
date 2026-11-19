@@ -180,7 +180,7 @@ export async function deleteDraftCompanySheetSafely(
   if (!weekSnapshot.exists()) throw new Error("This company sheet no longer exists.");
   if (weekSnapshot.data().status !== "draft") throw new Error("Only draft weeks can be deleted.");
   if (!questionSnapshot.empty || !attemptSnapshot.empty) {
-    throw new Error("This sheet has questions or attempts. Archive it instead of deleting it.");
+    throw new Error("This sheet has problems or attempts. Archive it instead of deleting it.");
   }
 
   const batch = writeBatch(sheetRef.firestore);
@@ -249,7 +249,7 @@ export async function duplicateQuestion(
     getDoc(sourceRef),
     getDocs(judgeTestsCollection(weekId, questionId)),
   ]);
-  if (!sourceSnapshot.exists()) throw new Error("This question no longer exists.");
+  if (!sourceSnapshot.exists()) throw new Error("This problem no longer exists.");
 
   const source = sourceSnapshot.data();
   const questionRef = doc(questionsCollection(weekId));
@@ -272,7 +272,7 @@ export async function duplicateQuestion(
   });
 
   if (testSnapshot.size > 200)
-    throw new Error("This question has too many judge tests to duplicate safely.");
+    throw new Error("This problem has too many judge tests to duplicate safely.");
   testSnapshot.docs.forEach((snapshot, index) => {
     const testRef = doc(judgeTestsCollection(weekId, questionRef.id));
     const test = snapshot.data();
@@ -314,11 +314,11 @@ export async function deleteQuestionSafely(
       ),
     ),
   ]);
-  if (!questionSnapshot.exists()) throw new Error("This question no longer exists.");
+  if (!questionSnapshot.exists()) throw new Error("This problem no longer exists.");
   if (!attemptSnapshot.empty)
-    throw new Error("Students have attempts for this question. Archive it instead.");
+    throw new Error("Students have attempts for this problem. Archive it instead.");
   if (testSnapshot.size > 400)
-    throw new Error("This question has too many judge tests to delete in one safe operation.");
+    throw new Error("This problem has too many judge tests to delete in one safe operation.");
 
   const batch = writeBatch(questionRef.firestore);
   testSnapshot.docs.forEach((snapshot) => batch.delete(snapshot.ref));
@@ -416,7 +416,7 @@ export async function reorderJudgeTests(
   updatedBy = requireCurrentUser(),
 ): Promise<void> {
   if (tests.length > 200)
-    throw new Error("This question has too many judge tests to reorder safely.");
+    throw new Error("This problem has too many judge tests to reorder safely.");
   const batch = writeBatch(questionDocument(weekId, questionId).firestore);
   tests.forEach((test, index) => {
     batch.update(doc(judgeTestsCollection(weekId, questionId), test.id), {
@@ -537,7 +537,7 @@ async function ensureCompanyCatalogRulesReady(actorUid: string): Promise<void> {
       error.code === "permission-denied"
     ) {
       throw new Error(
-        "Deploy the updated firestore.rules before removing the old company question copies. No Firestore data was removed.",
+        "Deploy the updated firestore.rules before removing the old company problem copies. No Firestore data was removed.",
       );
     }
     throw error;

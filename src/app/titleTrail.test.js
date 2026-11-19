@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { bankTrail, QUESTIONS_BANK_CRUMB, routeTrail } from "./titleTrail.js";
 
-const bank = { label: "Questions bank", to: "/questions" };
+const bank = { label: "Problems bank", to: "/questions" };
 
-test("the questions bank route shows the bank as the current crumb", () => {
+test("the problems bank route shows the bank as the current crumb", () => {
   assert.deepEqual(routeTrail("/questions"), [bank]);
   assert.deepEqual(routeTrail("/questions/"), [bank]);
 });
@@ -13,12 +13,12 @@ test("a company page falls back to the bank until it registers its company", () 
   assert.deepEqual(routeTrail("/questions/google"), [QUESTIONS_BANK_CRUMB]);
 });
 
-test("question workspaces show Question until the question loads", () => {
+test("problem workspaces show Problem until the problem loads", () => {
   assert.deepEqual(routeTrail("/sheet/company-google/question/two-sum"), [
     bank,
-    { label: "Question" },
+    { label: "Problem" },
   ]);
-  assert.deepEqual(routeTrail("/week/old-week/question/q1/"), [bank, { label: "Question" }]);
+  assert.deepEqual(routeTrail("/week/old-week/question/q1/"), [bank, { label: "Problem" }]);
 });
 
 test("the editor workspace is titled Workspace", () => {

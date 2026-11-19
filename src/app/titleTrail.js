@@ -1,6 +1,6 @@
 // Crumbs for the window title bar. The last crumb is the current page and is never a link.
 
-export const QUESTIONS_BANK_CRUMB = Object.freeze({ label: "Questions bank", to: "/questions" });
+export const QUESTIONS_BANK_CRUMB = Object.freeze({ label: "Problems bank", to: "/questions" });
 
 const QUESTION_ROUTE = /^\/(?:sheet|week)\/[^/]+\/question\/[^/]+$/;
 
@@ -9,13 +9,13 @@ function normalisePath(pathname) {
 }
 
 /**
- * The trail a route shows before its page registers its own crumbs. A question workspace shows
- * "Question" until its company and title have loaded.
+ * The trail a route shows before its page registers its own crumbs. A problem workspace shows
+ * "Problem" until its company and title have loaded.
  */
 export function routeTrail(pathname) {
   const path = normalisePath(pathname);
   if (path === "/questions" || path.startsWith("/questions/")) return [QUESTIONS_BANK_CRUMB];
-  if (QUESTION_ROUTE.test(path)) return [QUESTIONS_BANK_CRUMB, { label: "Question" }];
+  if (QUESTION_ROUTE.test(path)) return [QUESTIONS_BANK_CRUMB, { label: "Problem" }];
   if (path === "/arena") return [QUESTIONS_BANK_CRUMB, { label: "Workspace" }];
   if (path === "/leaderboard") return [{ label: "Leaderboard" }];
   if (path === "/settings") return [{ label: "Settings" }];

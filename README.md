@@ -1,10 +1,10 @@
 # IoT Lab Coding Arena
 
-IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview questions from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.2.0.
+IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview problems from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.2.0.
 
 ## 1. What the application does
 
-Students sign in with a verified Google account ending in @kiit.ac.in, browse company interview sheets in the questions bank, edit and run solutions locally, submit to the local judge, and review overall or company-specific standings. Sheets have no contest window or deadline. Administrators manage company sheets, questions, tests, and user roles. Guest and member accounts have the same solving access.
+Students sign in with a verified Google account ending in @kiit.ac.in, browse company interview sheets in the problems bank, edit and run solutions locally, submit to the local judge, and review overall or company-specific standings. Sheets have no contest window or deadline. Administrators manage company sheets, problems, tests, and user roles. Guest and member accounts have the same solving access.
 
 ## 2. Architecture
 
@@ -15,11 +15,11 @@ Students sign in with a verified Google account ending in @kiit.ac.in, browse co
 - **Frontend source:** src/app, auth, components, features, firebase, hooks, lib, and types.
 - **Firebase configuration:** firestore.rules, firestore.indexes.json, firebase.json, and .firebaserc at the repository root.
 
-The authenticated shell provides Questions bank, Leaderboard, and Settings. The questions bank is a grid of companies, searchable by company name and sheet title; each company page lists its questions and shows a sheet switcher when a company has several sheets. Leaderboards can show the overall standings or a single company sheet. Admin routes add Company Sheets, Questions, and Users. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
+The authenticated shell provides Problems bank, Leaderboard, and Settings. The problems bank is a grid of companies, searchable by company name and sheet title; each company page lists its problems and shows a sheet switcher when a company has several sheets. Leaderboards can show the overall standings or a single company sheet. Admin routes add Company Sheets, Problems, and Users. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
 
-The repository includes company question folders under `questions/<Company>/<question>/`. The Google sheet contains the 154 entries from Google's Thirty Days CSV snapshot; see [questions/Google/README.md](questions/Google/README.md). At runtime, company folder sheets and their questions, sample cases, starter code, and judge cases load from the public GitHub raw catalog at `src/data/companyQuestionPacks.json`; the app keeps a packaged copy for offline use. This catalog is public, including judge tests. Administrators can still create and manage custom sheets in Firestore. The generator discovers each company folder containing question subfolders with `problem.md`, follows the order in each company README, and updates the Firestore Rules allowlist used to validate submissions for repository questions. Development and production builds regenerate the catalog and allowlist; run `pnpm generate:company-packs` to regenerate them manually.
+The repository includes company problem folders under `questions/<Company>/<question>/`. The Google sheet contains the 154 entries from Google's Thirty Days CSV snapshot; see [questions/Google/README.md](questions/Google/README.md). At runtime, company folder sheets and their problems, sample cases, starter code, and judge cases load from the public GitHub raw catalog at `src/data/companyQuestionPacks.json`; the app keeps a packaged copy for offline use. This catalog is public, including judge tests. Administrators can still create and manage custom sheets in Firestore. The generator discovers each company folder containing problem subfolders with `problem.md`, follows the order in each company README, and updates the Firestore Rules allowlist used to validate submissions for repository problems. Development and production builds regenerate the catalog and allowlist; run `pnpm generate:company-packs` to regenerate them manually.
 
-After the updated Firestore Rules are deployed, the first administrator launch removes the previous auto-imported repository question documents and their `weeks/{sheetId}` records from Firestore. It preserves user attempts, submissions, leaderboard snapshots, and audit history. An immutable `system/companyCatalog` marker confirms that the new Rules are active before deletion begins; on older Rules, the app leaves data untouched and tells the administrator to deploy them. The cleanup is idempotent and runs once per administrator profile on that installation. New repository questions are never written to Firestore.
+After the updated Firestore Rules are deployed, the first administrator launch removes the previous auto-imported repository problem documents and their `weeks/{sheetId}` records from Firestore. It preserves user attempts, submissions, leaderboard snapshots, and audit history. An immutable `system/companyCatalog` marker confirms that the new Rules are active before deletion begins; on older Rules, the app leaves data untouched and tells the administrator to deploy them. The cleanup is idempotent and runs once per administrator profile on that installation. New repository problems are never written to Firestore.
 
 ## 3. Spark-only Firebase design
 
@@ -58,7 +58,7 @@ The local .env.local file is ignored by Git. Never replace the developer’s exi
 
 The developer has already created the Firebase project, kept it on Spark, created Firestore, enabled Google Authentication, registered the Firebase Web App, configured its web values, and authorized localhost. The project alias in .firebaserc is iotlab-coding-arena-b0c9c; the emulator uses the isolated demo-iotlab-coding-arena project ID.
 
-The browser sign-in requires the existing Firebase Web App configuration. Firestore rules and indexes are deployed separately with the Firebase CLI. Deploy Rules before installing this update so the company-catalog cleanup can safely remove the old question copies:
+The browser sign-in requires the existing Firebase Web App configuration. Firestore rules and indexes are deployed separately with the Firebase CLI. Deploy Rules before installing this update so the company-catalog cleanup can safely remove the old problem copies:
 
     firebase deploy --only firestore:rules,firestore:indexes
 
@@ -98,14 +98,14 @@ Typed models and converters are in src/types/models.ts and src/firebase/converte
 | weeks/{sheetId}                                            | Admin-created company sheet title, company, logo, description, availability status, creator, and timestamps   |
 | weeks/{sheetId}/questions/{questionId}                     | Admin-created problem statement, sample tests, starter code, languages, limits, points, and publication state |
 | weeks/{sheetId}/questions/{questionId}/judgeTests/{testId} | Admin-created test input/output and optional per-test runtime limit for local judging                         |
-| attempts/{uid~sheetId~questionId}                          | Deterministic owner-scoped elapsed-time total, progress, best question score, and score timestamp             |
+| attempts/{uid~sheetId~questionId}                          | Deterministic owner-scoped elapsed-time total, progress, best problem score, and score timestamp              |
 | submissions/{submissionId}                                 | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt              |
 | leaderboards/{sheetId}/entries/{uid}                       | Legacy snapshots retained for compatibility; current standings do not trust them                              |
 | auditLogs/{logId}                                          | Append-only administrative actions and role changes                                                           |
 | system/bootstrap                                           | Immutable record of the one-time initial admin setup                                                          |
 | system/settings                                            | Shared administrative settings                                                                                |
 
-The Firestore collection retains its historical `weeks/{id}` path for admin-created sheets and for compatibility with existing local drafts and attempts. Repository-backed sheets are loaded from GitHub and have no question content documents in Firestore; generated Rules allow only question IDs in the repository catalog and bind their point values. The first administrator launch removes copies left by older app versions while retaining progress records. Custom Firestore sheets do not need `number`, `startsAt`, `endsAt`, or `penaltyMinutes`; old fields remain optional for compatibility. A published sheet stays available until an administrator archives it. Questions store sample cases in `examples`; judge cases live in the separate `judgeTests` subcollection. Attempt elapsed time is accumulated locally only while a question workspace is open. Opening a question reads the existing attempt without writing; leaving the question or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
+The Firestore collection retains its historical `weeks/{id}` path for admin-created sheets and for compatibility with existing local drafts and attempts. Repository-backed sheets are loaded from GitHub and have no problem content documents in Firestore; generated Rules allow only problem IDs in the repository catalog and bind their point values. The first administrator launch removes copies left by older app versions while retaining progress records. Custom Firestore sheets do not need `number`, `startsAt`, `endsAt`, or `penaltyMinutes`; old fields remain optional for compatibility. A published sheet stays available until an administrator archives it. Problems store sample cases in `examples`; judge cases live in the separate `judgeTests` subcollection. Attempt elapsed time is accumulated locally only while a problem workspace is open. Opening a problem reads the existing attempt without writing; leaving the problem or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
 
 ## 11. Firestore Security Rules
 
@@ -119,11 +119,11 @@ Compiler detection is diagnostic: it does not guarantee a compatible SDK or stan
 
 ## 13. Local judging
 
-Repository-backed company questions use a LeetCode-style `Solution.solve(...)` function contract: the editor starts with the question's typed parameters, the harness passes each case through those parameters, and the returned value is compared with the expected result. Mutating `void` questions are checked by serializing the first modified argument. Run compiles once and checks every public sample case; Submit checks samples and judge cases together. SQL/design questions without a normal method signature use a simple `solve(input: string)` adapter that accepts the full JSON fixture and returns raw JSON. Admin-created Firestore questions keep their existing stdin/stdout program contract.
+Repository-backed company problems use a LeetCode-style `Solution.solve(...)` function contract: the editor starts with the problem's typed parameters, the harness passes each case through those parameters, and the returned value is compared with the expected result. Mutating `void` problems are checked by serializing the first modified argument. Run compiles once and checks every public sample case; Submit checks samples and judge cases together. SQL/design problems without a normal method signature use a simple `solve(input: string)` adapter that accepts the full JSON fixture and returns raw JSON. Admin-created Firestore problems keep their existing stdin/stdout program contract.
 
 The local judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Hidden case inputs and expected outputs remain public in the repository pack and are not shown in result details.
 
-Each submission earns `floor(question points × passed cases / total cases)`; a user’s best score per question contributes to their selected sheet score or overall total across sheets. Higher scores rank first; ties go to the lower sum of saved active elapsed time. Sheet standings read attempts for that sheet. Overall standings query attempts in bounded batches of visible sheet IDs, then fetch public profiles in bounded batches; React Query caches results to limit repeat reads. No cloud-maintained aggregate or contest deadline is used. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
+Each submission earns `floor(problem points × passed cases / total cases)`; a user’s best score per problem contributes to their selected sheet score or overall total across sheets. Higher scores rank first; ties go to the lower sum of saved active elapsed time. Sheet standings read attempts for that sheet. Overall standings query attempts in bounded batches of visible sheet IDs, then fetch public profiles in bounded batches; React Query caches results to limit repeat reads. No cloud-maintained aggregate or contest deadline is used. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
 
 This is **local judging**, not a trusted cloud judge. Judge data reaches the user’s computer and a determined user can inspect tests, modify the app, or manipulate locally reported outcomes and elapsed time. The leaderboard is practice progress feedback, not authoritative scoring. See [SECURITY.md](SECURITY.md).
 
@@ -147,7 +147,7 @@ In another terminal, seed its Firestore at 127.0.0.1:8080:
 
     pnpm seed:emulator
 
-The seed writes fictitious guest/member/admin profiles, a published Google development sheet, an archived Microsoft sheet, three example questions with sample and judge tests, submissions, and attempts covering varied scores, elapsed times, and unsolved participants. Repository-backed Activision, Google, and Riot Games data loads from GitHub and is not seeded into Firestore. The seed writes only to the local emulator and refuses non-local emulator hosts. These Firestore profiles are development records, not Firebase Authentication accounts.
+The seed writes fictitious guest/member/admin profiles, a published Google development sheet, an archived Microsoft sheet, three example problems with sample and judge tests, submissions, and attempts covering varied scores, elapsed times, and unsolved participants. Repository-backed Activision, Google, and Riot Games data loads from GitHub and is not seeded into Firestore. The seed writes only to the local emulator and refuses non-local emulator hosts. These Firestore profiles are development records, not Firebase Authentication accounts.
 
 pnpm test:firebase starts an isolated emulator, runs the Rules suite, runs the seed as a smoke check, then stops the emulator. It is suitable for CI and does not preserve the data after it exits.
 
@@ -184,7 +184,7 @@ Build on Windows using the MSVC Rust target, Microsoft C++ Build Tools, and WebV
 
 The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.2.0 WiX/MSI package uses the numeric Windows installer version 0.2.0.0. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
 
-The v0.2.0 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It includes function-style company question execution for Python, JavaScript, Java, C++, and Rust, and retains local runner limits for test counts, input size, output size, and execution time. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
+The v0.2.0 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It includes function-style company problem execution for Python, JavaScript, Java, C++, and Rust, and retains local runner limits for test counts, input size, output size, and execution time. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
 
 ## 19. Role management
 
@@ -192,7 +192,7 @@ The v0.2.0 release publishes Windows x64 installers and Linux x64 packages throu
 - **Member:** IoT Lab member.
 - **Admin:** administrator.
 
-Guest and member users have identical company-sheet solving permissions. Only an admin can create/edit company sheets, questions, sample/judge tests, and assign roles. Role changes must be performed by an existing admin and saved with the public profile and an audit record in an atomic write. The interface asks for explicit confirmation before granting/removing admin access and blocks obvious self-demotion. Rules remain the actual authorization boundary.
+Guest and member users have identical company-sheet solving permissions. Only an admin can create/edit company sheets, problems, sample/judge tests, and assign roles. Role changes must be performed by an existing admin and saved with the public profile and an audit record in an atomic write. The interface asks for explicit confirmation before granting/removing admin access and blocks obvious self-demotion. Rules remain the actual authorization boundary.
 
 ## 20. Security limitations
 

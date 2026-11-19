@@ -98,7 +98,7 @@ function RoleConfirmation({
         <span>
           {student.displayName || "This student"} will change from {student.role} to {nextRole}.
           {grantsAdmin
-            ? " This grants access to user roles, weeks, questions, and judge tests."
+            ? " This grants access to user roles, weeks, problems, and judge tests."
             : " They will lose access to administrative tools."}
         </span>
       </div>

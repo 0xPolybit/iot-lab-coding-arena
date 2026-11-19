@@ -129,7 +129,7 @@ export async function listQuestionsForSheet(sheetId: string): Promise<Question[]
       // Keep custom sheets on this single-field query so they need no composite index.
       query(questionsCollection(sheetId), where("published", "==", true)),
     ),
-    "Loading this sheet's questions",
+    "Loading this sheet's problems",
   );
   return result.docs
     .map((snapshot) => snapshot.data())
@@ -149,7 +149,7 @@ export async function countQuestionsForSheet(sheetId: string): Promise<number> {
 
   const snapshot = await withFirestoreTimeout(
     getCountFromServer(query(questionsCollection(sheetId), where("published", "==", true))),
-    "Counting this sheet's questions",
+    "Counting this sheet's problems",
   );
   return snapshot.data().count;
 }
@@ -162,7 +162,7 @@ export async function getQuestion(weekId: string, questionId: string): Promise<Q
 
   const snapshot = await withFirestoreTimeout(
     getDoc(questionDocument(weekId, questionId)),
-    "Loading this question",
+    "Loading this problem",
   );
   return snapshot.exists() ? snapshot.data() : null;
 }

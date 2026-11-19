@@ -145,8 +145,8 @@ export function CompanyQuestionsPage() {
   return (
     <div className="page-content weekly-questions-page">
       <PageHeading
-        title="Questions bank"
-        description="Work through this company's question set at your own pace. Active coding time breaks leaderboard ties."
+        title="Problems bank"
+        description="Work through this company's problem set at your own pace. Active coding time breaks leaderboard ties."
         actions={
           <Button variant="secondary" size="sm" onClick={() => void refresh()}>
             <RefreshCw size={14} /> Refresh
@@ -161,11 +161,11 @@ export function CompanyQuestionsPage() {
       {sheetsQuery.isSuccess && resolution.status === "unknown" && (
         <EmptyState
           icon={<Building2 size={20} />}
-          title="This company is not in the questions bank"
+          title="This company is not in the problems bank"
           description="It may have been removed, or the link may be out of date."
           action={
             <Link className="text-action" to="/questions">
-              Back to the questions bank <ArrowLeft size={13} />
+              Back to the problems bank <ArrowLeft size={13} />
             </Link>
           }
         />
@@ -222,7 +222,7 @@ export function CompanyQuestionsPage() {
                   {lifecycle === "archived" ? "Archived for practice" : "Open anytime"}
                 </strong>
               </div>
-              <p>{selectedSheet.description || "Company interview question set"}</p>
+              <p>{selectedSheet.description || "Company interview problem set"}</p>
             </div>
 
             <div className="competition-metrics" aria-label="Your company sheet progress">
@@ -254,7 +254,7 @@ export function CompanyQuestionsPage() {
                 </span>
                 <span>
                   <strong>{questionsQuery.isPending ? "—" : questions.length}</strong>
-                  <small>Questions</small>
+                  <small>Problems</small>
                 </span>
               </div>
               <div className="competition-metric">
@@ -273,7 +273,7 @@ export function CompanyQuestionsPage() {
 
           {attemptsQuery.isError && (
             <div className="weekly-inline-error" role="status">
-              Progress could not be loaded. Questions are still available.
+              Progress could not be loaded. Problems are still available.
               <button type="button" onClick={() => void attemptsQuery.refetch()}>
                 Retry
               </button>
@@ -281,37 +281,34 @@ export function CompanyQuestionsPage() {
           )}
           {leaderboardQuery.isError && (
             <div className="weekly-inline-note" role="status">
-              Your current sheet rank could not be loaded. Your questions are unaffected.
+              Your current sheet rank could not be loaded. Your problems are unaffected.
             </div>
           )}
 
           {questionsQuery.isPending ? (
             <div className="weekly-questions-loading" role="status">
-              <span className="context-signal" /> Loading questions for {group.company}…
+              <span className="context-signal" /> Loading problems for {group.company}…
             </div>
           ) : questionsQuery.isError ? null : questions.length === 0 ? (
             <EmptyState
               icon={<Target size={20} />}
-              title="No published questions in this sheet yet"
-              description="Only published questions appear here. Check its question publication state in Admin → Questions."
+              title="No published problems in this sheet yet"
+              description="Only published problems appear here. Check its problem publication state in Admin → Problems."
             />
           ) : (
             <section className="weekly-question-panel">
               <div className="weekly-question-panel-heading">
                 <div>
                   <span className="panel-kicker">INTERVIEW PRACTICE</span>
-                  <h2>{group.company} questions</h2>
+                  <h2>{group.company} problems</h2>
                 </div>
                 <span className="question-count-label">
-                  {questions.length} {questions.length === 1 ? "question" : "questions"}
+                  {questions.length} {questions.length === 1 ? "problem" : "problems"}
                 </span>
               </div>
-              <div
-                className="weekly-question-table"
-                aria-label={`${selectedSheet.title} questions`}
-              >
+              <div className="weekly-question-table" aria-label={`${selectedSheet.title} problems`}>
                 <div className="weekly-question-header" aria-hidden="true">
-                  <span>Question</span>
+                  <span>Problem</span>
                   <span>Difficulty</span>
                   <span>Status</span>
                   <span>Elapsed</span>

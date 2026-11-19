@@ -34,7 +34,7 @@ export function SignInPage() {
             for solving problems.
           </h1>
           <p className="signin-description">
-            Pick up the week’s question, work in a full code editor, and see each run on your
+            Pick up the week’s problem, work in a full code editor, and see each run on your
             machine.
           </p>
           <p className="signin-context">

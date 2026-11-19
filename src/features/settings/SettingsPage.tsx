@@ -233,7 +233,7 @@ export function SettingsPage() {
         </SettingsRow>
         <SettingsRow
           title="Workspace density"
-          description="Adjust spacing in question, ranking, and settings lists."
+          description="Adjust spacing in problem, ranking, and settings lists."
         >
           <select
             aria-label="Workspace density"
@@ -250,7 +250,7 @@ export function SettingsPage() {
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-editor-title">Editor</h2>
-            <p>Monaco reads these preferences when a question workspace is open.</p>
+            <p>Monaco reads these preferences when a problem workspace is open.</p>
           </div>
         </div>
         <SettingsRow title="Font size" description="Code text size in pixels.">
@@ -300,7 +300,7 @@ export function SettingsPage() {
         </SettingsRow>
         <SettingsRow
           title="Default language"
-          description="Used when opening a question without a saved draft."
+          description="Used when opening a problem without a saved draft."
         >
           <select
             aria-label="Default language"

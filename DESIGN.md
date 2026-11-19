@@ -134,7 +134,7 @@ components:
 
 **Creative North Star: "Graphite Bench"**
 
-The Instrument Bench layout is unchanged: persistent navigation, a stable question panel, the editor at the centre, and execution readings below. The material changes. Dark mode is matte graphite; light mode is matte drafting paper. A single static grain sits over the whole app, so every region reads as one object. Hierarchy comes from tonal steps, hairline borders, type weight and icon shape, never from hue.
+The Instrument Bench layout is unchanged: persistent navigation, a stable problem panel, the editor at the centre, and execution readings below. The material changes. Dark mode is matte graphite; light mode is matte drafting paper. A single static grain sits over the whole app, so every region reads as one object. Hierarchy comes from tonal steps, hairline borders, type weight and icon shape, never from hue.
 
 The one colour is the golden-hour gradient, a blend from IoT Lab royal blue to golden yellow. It appears in three places only: the identity mark, an accepted verdict and the rank-one medal. Each is either the product's identity or something the student earned, so the colour always means something.
 
@@ -210,11 +210,11 @@ Inter keeps navigation, forms and problem statements calm. IBM Plex Mono gives c
 - **Label** (500, 10px, slight positive tracking): navigation captions and compact metadata.
 - **Code** (400, 13px, 22px line height): Monaco editor content and code-like values.
 
-**The Mono-For-Data Rule.** Use IBM Plex Mono for code, question identifiers, compiler commands, timings, and aligned numeric readings. Keep explanatory prose in Inter.
+**The Mono-For-Data Rule.** Use IBM Plex Mono for code, problem identifiers, compiler commands, timings, and aligned numeric readings. Keep explanatory prose in Inter.
 
 ## Layout
 
-The desktop shell places a narrow, persistent navigation column beside a flexible main region. Pages use a centred content area with a capped width. Inside it, thin dividers and stable panels organise dense task information. At 1150px the editor columns contract. At 930px the editor toolbar can wrap. At 820px the sign-in layout becomes a single column. At 720px the navigation narrows to a 64px rail and the question and editor regions stack. The 320px minimum viewport is respected, and content regions scroll rather than shrinking text.
+The desktop shell places a narrow, persistent navigation column beside a flexible main region. Pages use a centred content area with a capped width. Inside it, thin dividers and stable panels organise dense task information. At 1150px the editor columns contract. At 930px the editor toolbar can wrap. At 820px the sign-in layout becomes a single column. At 720px the navigation narrows to a 64px rail and the problem and editor regions stack. The 320px minimum viewport is respected, and content regions scroll rather than shrinking text.
 
 ## Elevation & Depth
 
@@ -255,11 +255,11 @@ The sidebar is always an icon rail: 76px wide on desktop and 64px at 720px and b
 
 ### Window title bar
 
-The window has no native frame, so a 36px strip in the shell fill, with a hairline underneath, carries the merged logo at 16px and the app name. A hairline divider then starts the breadcrumb trail, for example "Questions bank › Google › Two Sum": ancestors are links, and the last crumb is the current page. Long trails truncate with an ellipsis, and the last crumb keeps its width. The crumbs sit outside the drag regions so their links take clicks, and the space after them stays draggable. The minimize, maximize or restore, and close controls sit at the right. Each control is 46px wide: quiet at rest, raised on hover. Close inverts to the inverse tone on hover instead of turning red. The topbar below holds only the runner status and theme control.
+The window has no native frame, so a 36px strip in the shell fill, with a hairline underneath, carries the merged logo at 16px and the app name. A hairline divider then starts the breadcrumb trail, for example "Problems bank › Google › Two Sum": ancestors are links, and the last crumb is the current page. Long trails truncate with an ellipsis, and the last crumb keeps its width. The crumbs sit outside the drag regions so their links take clicks, and the space after them stays draggable. The minimize, maximize or restore, and close controls sit at the right. Each control is 46px wide: quiet at rest, raised on hover. Close inverts to the inverse tone on hover instead of turning red. The topbar below holds only the runner status and theme control.
 
-### Questions bank
+### Problems bank
 
-The student page is named Questions bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. An Archived badge sits under the count, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and question table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
+The student page is named Problems bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. The logo, name and count are centred vertically as one block, and an Archived badge sits in the card's top-right corner without taking layout space, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and problem table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
 
 ### Execution and leaderboard
 

@@ -150,7 +150,7 @@ export function WeeksManagement() {
       <header className="admin-management-heading">
         <div>
           <h2 id="sheets-title">Company sheets</h2>
-          <p>Organize company interview questions and make each sheet available at any time.</p>
+          <p>Organize company interview problems and make each sheet available at any time.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -246,7 +246,7 @@ export function WeeksManagement() {
             ))
           ) : (
             <p className="admin-list-hint">
-              No company sheets yet. Create one to start adding interview questions.
+              No company sheets yet. Create one to start adding interview problems.
             </p>
           )}
         </div>

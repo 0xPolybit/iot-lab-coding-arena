@@ -49,8 +49,8 @@ export function QuestionsPage() {
   return (
     <div className="page-content weekly-questions-page">
       <PageHeading
-        title="Questions bank"
-        description="Browse interview question sets by company. Work at your own pace; active coding time breaks leaderboard ties."
+        title="Problems bank"
+        description="Browse interview problem sets by company. Work at your own pace; active coding time breaks leaderboard ties."
         actions={
           <Button variant="secondary" size="sm" onClick={() => void sheetsQuery.refetch()}>
             <RefreshCw size={14} /> Refresh
@@ -61,7 +61,7 @@ export function QuestionsPage() {
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
       )}
-      {sheetsQuery.isPending && <SheetSkeleton label="Loading the questions bank" />}
+      {sheetsQuery.isPending && <SheetSkeleton label="Loading the problems bank" />}
 
       {sheetsQuery.isSuccess && groups.length > 0 && (
         <section className="company-sheet-browser" aria-label="Find a company">
@@ -93,10 +93,11 @@ export function QuestionsPage() {
                         )}
                       </small>
                     </span>
-                    {/* Always rendered, so every card keeps the same height and the logos stay level. */}
-                    <span className="company-sheet-result-status">
-                      {group.archived && <Badge tone="quiet">Archived</Badge>}
-                    </span>
+                    {group.archived && (
+                      <span className="company-sheet-result-status">
+                        <Badge tone="quiet">Archived</Badge>
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -113,7 +114,7 @@ export function QuestionsPage() {
         <EmptyState
           icon={<Building2 size={20} />}
           title="No companies in the bank yet"
-          description="Published company question sets will appear here when an administrator adds them."
+          description="Published company problem sets will appear here when an administrator adds them."
         />
       )}
     </div>

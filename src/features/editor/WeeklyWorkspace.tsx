@@ -474,8 +474,8 @@ export function WeeklyWorkspace() {
         } catch (error) {
           setRunError(
             error instanceof Error
-              ? `The question timer could not be saved, so the app stayed open: ${error.message}`
-              : "The question timer could not be saved, so the app stayed open.",
+              ? `The problem timer could not be saved, so the app stayed open: ${error.message}`
+              : "The problem timer could not be saved, so the app stayed open.",
           );
         }
       })
@@ -564,10 +564,10 @@ export function WeeklyWorkspace() {
   const executeMutation = useMutation({
     mutationFn: async (mode: ExecutionMode) => {
       if (!attemptReady) {
-        throw new Error("Confirm that you want to start this question before running code.");
+        throw new Error("Confirm that you want to start this problem before running code.");
       }
       if (!isTauri()) throw new Error("Run and judging are available in the Tauri desktop app.");
-      if (!activeQuestion) throw new Error("Choose a published question first.");
+      if (!activeQuestion) throw new Error("Choose a published problem first.");
       const rawSampleCases: JudgeRequest["testCases"] = activeQuestion.examples.map(
         ({ input, expectedOutput, timeLimitMs }) => ({
           input,
@@ -592,7 +592,7 @@ export function WeeklyWorkspace() {
           })),
         ];
         if (rawTestCases.length === 0) {
-          throw new Error("No sample or judge tests are configured for this question yet.");
+          throw new Error("No sample or judge tests are configured for this problem yet.");
         }
       }
       const signature = activeQuestion.functionSignature;
@@ -703,7 +703,7 @@ export function WeeklyWorkspace() {
     try {
       await flushActiveSession();
     } catch (error) {
-      setRunError(error instanceof Error ? error.message : "Could not save question time.");
+      setRunError(error instanceof Error ? error.message : "Could not save problem time.");
       return;
     }
     if (routeWeekId) {
@@ -723,7 +723,7 @@ export function WeeklyWorkspace() {
     try {
       await flushActiveSession();
     } catch (error) {
-      setRunError(error instanceof Error ? error.message : "Could not save question time.");
+      setRunError(error instanceof Error ? error.message : "Could not save problem time.");
       return;
     }
     const weekId = activeWeek?.id ?? routeWeekId;
@@ -771,7 +771,7 @@ export function WeeklyWorkspace() {
       setAttemptLaunchError(
         error instanceof Error
           ? `The timer could not be started: ${error.message}`
-          : "Question progress could not be loaded.",
+          : "Problem progress could not be loaded.",
       );
       setAttemptLaunch({ key: attemptKey, status: "error" });
     }
@@ -819,7 +819,7 @@ export function WeeklyWorkspace() {
   }
 
   const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
-  const trailTitle = routeQuestionId ? (activeQuestion?.title ?? "Question") : "Workspace";
+  const trailTitle = routeQuestionId ? (activeQuestion?.title ?? "Problem") : "Workspace";
   usePageTitleTrail(
     activeWeek
       ? bankTrail({ company: activeWeek.company, companyPath: companyLink, title: trailTitle })
@@ -879,7 +879,7 @@ export function WeeklyWorkspace() {
       )}
       {weeksQuery.isPending && (
         <div className="workspace-loading">
-          <span className="context-signal" /> Loading the questions bank…
+          <span className="context-signal" /> Loading the problems bank…
         </div>
       )}
       {requestedWeekId && accessibleWeekQuery.isPending && !activeWeek && (
@@ -892,10 +892,10 @@ export function WeeklyWorkspace() {
           <EmptyState
             icon={<FlaskConical size={21} />}
             title="The bench is ready"
-            description="The questions bank has no published sets yet. Ask an administrator to add an interview set."
+            description="The problems bank has no published sets yet. Ask an administrator to add an interview set."
             action={
               <Link className="text-action" to="/questions">
-                Browse the questions bank <SquareArrowOutUpRight size={13} />
+                Browse the problems bank <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />
@@ -903,7 +903,7 @@ export function WeeklyWorkspace() {
       )}
       {activeWeek && questionsQuery.isPending && (
         <div className="workspace-loading">
-          <span className="context-signal" /> Loading this sheet’s questions…
+          <span className="context-signal" /> Loading this sheet’s problems…
         </div>
       )}
       {requestedWeekId && weeksQuery.isSuccess && !activeWeek && !accessibleWeekQuery.isPending && (
@@ -914,7 +914,7 @@ export function WeeklyWorkspace() {
             description="It may be a draft, or it may no longer be available to your account."
             action={
               <Link className="text-action" to="/questions">
-                Return to the questions bank <SquareArrowOutUpRight size={13} />
+                Return to the problems bank <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />
@@ -924,8 +924,8 @@ export function WeeklyWorkspace() {
         <div className="workspace-empty-wrap">
           <EmptyState
             icon={<BookOpenText size={21} />}
-            title="This question is unavailable"
-            description="The question may have been unpublished or removed from this company sheet."
+            title="This problem is unavailable"
+            description="The problem may have been unpublished or removed from this company sheet."
             action={
               <Link className="text-action" to={companyLink}>
                 Return to this sheet <SquareArrowOutUpRight size={13} />
@@ -938,8 +938,8 @@ export function WeeklyWorkspace() {
         <div className="workspace-empty-wrap">
           <EmptyState
             icon={<BookOpenText size={21} />}
-            title="No questions published in this sheet"
-            description="Only published questions are available to solve. Check the question’s Published status in Admin → Questions."
+            title="No problems published in this sheet"
+            description="Only published problems are available to solve. Check the problem’s Published status in Admin → Problems."
           />
         </div>
       )}
@@ -956,21 +956,21 @@ export function WeeklyWorkspace() {
           <aside
             ref={problemPanelRef}
             className="problem-panel"
-            aria-label="Company sheet questions and problem statement"
+            aria-label="Company sheet problems and problem statement"
           >
             <div className="question-list-heading">
               <div>
-                <h2>Questions</h2>
+                <h2>Problems</h2>
                 <span>{questions.length} in this sheet</span>
               </div>
-              <Link to={companyLink} aria-label={`Back to ${activeWeek.company} questions`}>
+              <Link to={companyLink} aria-label={`Back to ${activeWeek.company} problems`}>
                 <SquareArrowOutUpRight size={14} />
               </Link>
             </div>
             <div
               className="question-select-list"
               role="list"
-              aria-label="Questions in this company sheet"
+              aria-label="Problems in this company sheet"
             >
               {questions.map((question) => (
                 <button
@@ -1051,7 +1051,7 @@ export function WeeklyWorkspace() {
             type="button"
             className="workspace-column-resizer"
             role="separator"
-            aria-label="Resize question panel"
+            aria-label="Resize problem panel"
             aria-orientation="vertical"
             aria-valuemin={280}
             aria-valuemax={740}
@@ -1111,7 +1111,7 @@ export function WeeklyWorkspace() {
                 </span>
               </div>
               <div className="editor-toolbar-actions">
-                <span className="elapsed-timer" title="Time spent on this question">
+                <span className="elapsed-timer" title="Time spent on this problem">
                   <Clock3 size={13} aria-hidden="true" />
                   <span className="sr-only">Elapsed time</span>
                   <time dateTime={`PT${elapsedSeconds}S`}>{formatElapsed(elapsedSeconds)}</time>
@@ -1228,7 +1228,7 @@ export function WeeklyWorkspace() {
                   disabled={!draftLoaded}
                   onClick={() => {
                     if (
-                      !window.confirm("Reset this language draft to the question’s starter code?")
+                      !window.confirm("Reset this language draft to the problem’s starter code?")
                     ) {
                       return;
                     }
@@ -1375,7 +1375,7 @@ export function WeeklyWorkspace() {
                       ? "See test results"
                       : "Ready to run locally"}
               </span>
-              <span title="Elapsed time on this question">
+              <span title="Elapsed time on this problem">
                 <Clock3 size={12} /> {formatElapsed(elapsedSeconds)}
               </span>
               <span>{Math.min(Math.max(activeQuestion.timeLimitMs, 100), 10_000)} ms limit</span>
@@ -1412,14 +1412,14 @@ export function WeeklyWorkspace() {
                   ? "Starting your timer"
                   : attemptLaunchStatus === "error"
                     ? "Timer unavailable"
-                    : "Start this question?"}
+                    : "Start this problem?"}
               </h2>
               <p id="attempt-warning-description">
                 {attemptLaunchStatus === "starting"
-                  ? "Loading your saved question time."
+                  ? "Loading your saved problem time."
                   : attemptLaunchStatus === "error"
-                    ? (attemptLaunchError ?? "The question timer could not be started.")
-                    : "Time is counted only while this question workspace is open. It pauses when you leave, and the accumulated time is saved when you close or submit. Elapsed time counts toward leaderboard scoring."}
+                    ? (attemptLaunchError ?? "The problem timer could not be started.")
+                    : "Time is counted only while this problem workspace is open. It pauses when you leave, and the accumulated time is saved when you close or submit. Elapsed time counts toward leaderboard scoring."}
               </p>
               {attemptLaunchStatus === "error" && (
                 <p>Please check your connection and try again.</p>
@@ -1433,7 +1433,7 @@ export function WeeklyWorkspace() {
                 disabled={attemptLaunchStatus === "starting"}
                 onClick={leaveQuestion}
               >
-                Back to questions
+                Back to problems
               </Button>
               <Button
                 type="button"

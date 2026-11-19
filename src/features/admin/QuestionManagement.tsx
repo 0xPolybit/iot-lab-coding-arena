@@ -132,7 +132,7 @@ function toQuestionInput(weekId: string, draft: QuestionDraft): NewQuestionInput
 
 function validateQuestion(draft: QuestionDraft, judgeTests: TestCase[]): string[] {
   const errors: string[] = [];
-  if (!draft.title.trim()) errors.push("Add a question title.");
+  if (!draft.title.trim()) errors.push("Add a problem title.");
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(draft.slug.trim()))
     errors.push("Use a URL-safe slug (lowercase letters, numbers, and hyphens).");
   if (!draft.description.trim()) errors.push("Add a problem statement.");
@@ -145,7 +145,7 @@ function validateQuestion(draft: QuestionDraft, judgeTests: TestCase[]): string[
       `Add starter code for ${missing.map((language) => languageOptions.find((item) => item.value === language)?.label ?? language).join(", ")}.`,
     );
   if (!Number.isInteger(Number(draft.order)) || Number(draft.order) < 1)
-    errors.push("Question order must be a positive integer.");
+    errors.push("Problem order must be a positive integer.");
   if (
     !Number.isInteger(Number(draft.points)) ||
     Number(draft.points) < 0 ||
@@ -164,7 +164,7 @@ function validateQuestion(draft: QuestionDraft, judgeTests: TestCase[]): string[
     Number(draft.outputLimitBytes) > 1048576
   )
     errors.push("Output limit must be between 1 byte and 1 MiB.");
-  if (draft.examples.length > 20) errors.push("Questions can have at most 20 sample tests.");
+  if (draft.examples.length > 20) errors.push("A problem can have at most 20 sample tests.");
   return errors;
 }
 
@@ -303,7 +303,7 @@ export function QuestionManagement() {
     <section className="admin-management" aria-labelledby="questions-title">
       <header className="admin-management-heading">
         <div>
-          <h2 id="questions-title">Questions</h2>
+          <h2 id="questions-title">Problems</h2>
           <p>Edit statements, language templates, public samples, and local-judge cases.</p>
         </div>
         <label className="admin-week-picker">
@@ -324,10 +324,10 @@ export function QuestionManagement() {
         </label>
       </header>
       {!weeks.length ? (
-        <p className="admin-list-hint">Create a company sheet before adding questions.</p>
+        <p className="admin-list-hint">Create a company sheet before adding problems.</p>
       ) : (
         <div className="admin-split-view admin-question-split">
-          <div className="admin-record-list" aria-label="Questions in selected company sheet">
+          <div className="admin-record-list" aria-label="Problems in selected company sheet">
             <Button
               type="button"
               size="sm"
@@ -335,11 +335,11 @@ export function QuestionManagement() {
               className="admin-new-record"
               onClick={() => setQuestionId(null)}
             >
-              <Plus size={14} /> New question
+              <Plus size={14} /> New problem
             </Button>
             {questionsQuery.isPending ? (
               <p className="admin-list-hint" role="status">
-                Loading questions…
+                Loading problems…
               </p>
             ) : null}
             {questionsQuery.isError && (
@@ -375,7 +375,7 @@ export function QuestionManagement() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    title="Move question up"
+                    title="Move problem up"
                     aria-label={`Move ${question.title} up`}
                     disabled={index === 0 || reorderMutation.isPending}
                     onClick={() => moveQuestion(index, -1)}
@@ -385,7 +385,7 @@ export function QuestionManagement() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    title="Move question down"
+                    title="Move problem down"
                     aria-label={`Move ${question.title} down`}
                     disabled={
                       index === (questionsQuery.data?.length ?? 0) - 1 || reorderMutation.isPending
@@ -397,7 +397,7 @@ export function QuestionManagement() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    title="Duplicate question"
+                    title="Duplicate problem"
                     aria-label={`Duplicate ${question.title}`}
                     disabled={duplicateMutation.isPending}
                     onClick={() => duplicateMutation.mutate(question.id)}
@@ -407,7 +407,7 @@ export function QuestionManagement() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    title={question.archived ? "Restore question" : "Archive question"}
+                    title={question.archived ? "Restore problem" : "Archive problem"}
                     aria-label={
                       question.archived ? `Restore ${question.title}` : `Archive ${question.title}`
                     }
@@ -432,7 +432,7 @@ export function QuestionManagement() {
             ))}
             {questionsQuery.isSuccess && !questionsQuery.data.length && (
               <p className="admin-list-hint">
-                No questions for this sheet yet. Add one to begin the interview set.
+                No problems for this sheet yet. Add one to begin the interview set.
               </p>
             )}
           </div>
@@ -530,11 +530,11 @@ function QuestionEditor({
     setMessage(null);
     setValidationErrors([]);
     if (!week) {
-      setError("Choose a company sheet before saving a question.");
+      setError("Choose a company sheet before saving a problem.");
       return;
     }
     if (publish && !isJudgeTestsLoaded) {
-      setError("Load the judge tests before publishing this question.");
+      setError("Load the judge tests before publishing this problem.");
       return;
     }
     const nextDraft = { ...draft, published: publish };
@@ -557,13 +557,13 @@ function QuestionEditor({
       setDraft(nextDraft);
       setMessage(
         publish
-          ? "Question published."
+          ? "Problem published."
           : question
-            ? "Question changes saved."
-            : "Question saved as a draft.",
+            ? "Problem changes saved."
+            : "Problem saved as a draft.",
       );
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Question could not be saved.");
+      setError(saveError instanceof Error ? saveError.message : "Problem could not be saved.");
     } finally {
       setSaving(false);
     }
@@ -622,7 +622,7 @@ function QuestionEditor({
     >
       <div className="admin-editor-heading">
         <div>
-          <h3>{question ? "Edit question" : "Create question"}</h3>
+          <h3>{question ? "Edit problem" : "Create problem"}</h3>
           <p>{week ? `${week.company} · ${week.title}` : "Select a company sheet"}</p>
         </div>
         {question && (
@@ -633,7 +633,7 @@ function QuestionEditor({
       </div>
       <div className="admin-field-grid">
         <label>
-          <span>Question title</span>
+          <span>Problem title</span>
           <input
             value={draft.title}
             maxLength={160}
@@ -729,7 +729,7 @@ function QuestionEditor({
             <div>
               <h4 id="starter-code-title">Starter code</h4>
               <p>
-                Choose a language to edit the code students receive when they open this question.
+                Choose a language to edit the code students receive when they open this problem.
               </p>
             </div>
           </div>
@@ -791,7 +791,7 @@ function QuestionEditor({
           />
         </label>
         <label>
-          <span>Question order</span>
+          <span>Problem order</span>
           <input
             type="number"
             min="1"
@@ -948,7 +948,7 @@ function QuestionEditor({
             disabled={saving || busy || !question}
             onClick={() => void save(true)}
           >
-            {question?.published ? "Update publication" : "Publish question"}
+            {question?.published ? "Update publication" : "Publish problem"}
           </Button>
         </div>
       </div>
@@ -1026,7 +1026,7 @@ function QuestionEditor({
             placeholder={`Starter code for ${starterCodeLanguage}`}
           />
           <div className="starter-code-dialog-footer">
-            <span>Changes are included when you save the question.</span>
+            <span>Changes are included when you save the problem.</span>
             <Button type="button" size="sm" variant="primary" onClick={closeStarterCodeDialog}>
               Done
             </Button>

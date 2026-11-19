@@ -38,7 +38,7 @@ export async function getAttempt(input: {
   const attemptId = deterministicAttemptId(input.uid, input.weekId, input.questionId);
   const snapshot = await withFirestoreTimeout(
     getDocFromServer(doc(attemptsCollection(), attemptId)),
-    "Loading question progress",
+    "Loading problem progress",
   );
   if (!snapshot.exists()) return null;
 
@@ -48,7 +48,7 @@ export async function getAttempt(input: {
     attempt.weekId !== input.weekId ||
     attempt.questionId !== input.questionId
   ) {
-    throw new Error("The stored attempt identity does not match this question.");
+    throw new Error("The stored attempt identity does not match this problem.");
   }
   return attempt;
 }
@@ -101,7 +101,7 @@ export async function saveAttemptElapsed(input: {
           attempt.weekId !== input.weekId ||
           attempt.questionId !== input.questionId
         ) {
-          throw new Error("The stored attempt identity does not match this question.");
+          throw new Error("The stored attempt identity does not match this problem.");
         }
         if (attempt.status === "abandoned") {
           throw new Error("This attempt has been closed and cannot be updated.");
@@ -132,7 +132,7 @@ export async function saveAttemptElapsed(input: {
         updatedAt: serverTimestamp(),
       });
     }),
-    "Saving question time",
+    "Saving problem time",
   );
 }
 

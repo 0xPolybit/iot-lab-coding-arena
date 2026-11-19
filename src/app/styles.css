@@ -5327,7 +5327,7 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-/* A centred column: the logo on top, then the company name, the problem count and any Archived badge. */
+/* A centred column: the logo on top, then the company name and the problem count. */
 .company-sheet-result {
   position: relative;
   display: flex;
@@ -5412,11 +5412,14 @@ textarea:focus-visible {
   line-height: 1.3;
 }
 
-/* Every card reserves this row, so cards match in height; only archived companies show a badge in it. */
+/* The Archived badge sits in the top-right corner without taking layout space, so the logo, name
+   and count stay centred as one block. */
 .company-sheet-result-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: flex;
-  min-height: 21px;
-  justify-content: center;
+  justify-content: flex-end;
 }
 
 .company-sheet-search-empty {

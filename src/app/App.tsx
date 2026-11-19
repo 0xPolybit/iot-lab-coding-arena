@@ -238,15 +238,15 @@ function AppShell() {
         ]);
         if (!cancelled) {
           pushToast({
-            title: "Company question catalog moved",
-            message: `Removed ${deletedCount} copied question documents from Firestore. Attempts and submissions were kept.`,
+            title: "Company problem catalog moved",
+            message: `Removed ${deletedCount} copied problem documents from Firestore. Attempts and submissions were kept.`,
             tone: "success",
           });
         }
       } catch (error) {
         if (!cancelled) {
           pushToast({
-            title: "Old company question copies could not be removed",
+            title: "Old company problem copies could not be removed",
             message:
               error instanceof Error ? error.message : "Check your connection and try again.",
             tone: "error",
@@ -433,7 +433,7 @@ function AdminRoute() {
             Access is assigned by IoT Lab administrators and loaded from your Firestore profile.
           </p>
           <Link className="text-action" to="/questions">
-            Return to the questions bank <ChevronRight size={14} />
+            Return to the problems bank <ChevronRight size={14} />
           </Link>
         </div>
       </section>
@@ -511,7 +511,7 @@ function AuthenticatedApp() {
           <Route
             path="questions"
             element={
-              <RouteView label="Questions bank">
+              <RouteView label="Problems bank">
                 <QuestionsPage />
               </RouteView>
             }
@@ -519,7 +519,7 @@ function AuthenticatedApp() {
           <Route
             path="questions/:companySlug"
             element={
-              <RouteView label="Questions bank">
+              <RouteView label="Problems bank">
                 <CompanyQuestionsPage />
               </RouteView>
             }
@@ -551,7 +551,7 @@ function AuthenticatedApp() {
           <Route
             path="sheet/:sheetId/question/:questionId"
             element={
-              <RouteView label="Question workspace">
+              <RouteView label="Problem workspace">
                 <WeeklyWorkspace />
               </RouteView>
             }
@@ -559,7 +559,7 @@ function AuthenticatedApp() {
           <Route
             path="week/:weekId/question/:questionId"
             element={
-              <RouteView label="Question workspace">
+              <RouteView label="Problem workspace">
                 <WeeklyWorkspace />
               </RouteView>
             }

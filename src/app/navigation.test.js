@@ -4,14 +4,14 @@ import { navigationForRole } from "./navigation.js";
 
 const labels = (role) => navigationForRole(role).map(({ label }) => label);
 
-test("guest navigation contains the questions bank, leaderboard, and settings", () => {
-  assert.deepEqual(labels("guest"), ["Questions bank", "Leaderboard", "Settings"]);
+test("guest navigation contains the problems bank, leaderboard, and settings", () => {
+  assert.deepEqual(labels("guest"), ["Problems bank", "Leaderboard", "Settings"]);
 });
 
-test("member navigation contains the questions bank, leaderboard, and settings", () => {
-  assert.deepEqual(labels("member"), ["Questions bank", "Leaderboard", "Settings"]);
+test("member navigation contains the problems bank, leaderboard, and settings", () => {
+  assert.deepEqual(labels("member"), ["Problems bank", "Leaderboard", "Settings"]);
 });
 
 test("admin navigation adds the admin destination before settings", () => {
-  assert.deepEqual(labels("admin"), ["Questions bank", "Leaderboard", "Admin", "Settings"]);
+  assert.deepEqual(labels("admin"), ["Problems bank", "Leaderboard", "Admin", "Settings"]);
 });
