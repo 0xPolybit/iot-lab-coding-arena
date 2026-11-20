@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { useQuery } from "@tanstack/react-query";
@@ -9,11 +9,9 @@ import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { useTheme, type ThemePreference } from "../../app/themeContext";
-import { appSettingsDocument } from "../../firebase/collections";
+import { userDocument } from "../../firebase/collections";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import { useToast } from "../../components/toastContext";
-import { useCompanySheets } from "../questions/useWeeklyQuestions";
-import { selectFeaturedSheet } from "../questions/weekSelection.js";
 import { DEFAULT_EDITOR_PREFERENCES } from "../editor/workspaceStorage";
 import { useEditorPreferences } from "../editor/useEditorPreferences";
 import {
@@ -22,7 +20,7 @@ import {
   saveDefaultLanguage,
   type DisplayDensity,
 } from "./localPreferences";
-import type { CompanySheet, ProgrammingLanguage, UserRole } from "../../types/models";
+import type { ProgrammingLanguage, UserRole } from "../../types/models";
 
 const languages: { value: ProgrammingLanguage; label: string }[] = [
   { value: "rust", label: "Rust" },
@@ -31,7 +29,6 @@ const languages: { value: ProgrammingLanguage; label: string }[] = [
   { value: "java", label: "Java" },
   { value: "javascript", label: "JavaScript (Node.js)" },
 ];
-const emptyWeeks: CompanySheet[] = [];
 
 const roleTone: Record<UserRole, "quiet" | "default" | "strong"> = {
   guest: "quiet",
@@ -46,11 +43,6 @@ function platformName(): string {
   if (agent.includes("mac os") || agent.includes("macintosh")) return "macOS";
   if (agent.includes("linux")) return "Linux";
   return "Desktop platform";
-}
-
-function sheetLabel(sheet: CompanySheet | null): string {
-  if (!sheet) return "No company sheet configured";
-  return `${sheet.company} · ${sheet.title} · ${sheet.status === "archived" ? "archived" : "available"}`;
 }
 
 function AccountAvatar({ name, photoURL }: { name: string; photoURL: string | null }) {
@@ -103,14 +95,12 @@ export function SettingsPage() {
   const [language, setLanguage] = useState(readDefaultLanguage);
   const [confirmReset, setConfirmReset] = useState(false);
   const compilerQuery = useCompilerAvailability();
-  const weeksQuery = useCompanySheets();
-  const weeks = weeksQuery.data ?? emptyWeeks;
-  const currentWeek = useMemo(() => selectFeaturedSheet(weeks), [weeks]);
 
   const connectivityQuery = useQuery({
     queryKey: ["firebase-connectivity", user?.uid],
     queryFn: async () => {
-      await getDocFromServer(appSettingsDocument());
+      if (!user) throw new Error("Sign in to check the connection.");
+      await getDocFromServer(userDocument(user.uid));
       return Date.now();
     },
     enabled: Boolean(user?.uid),
@@ -422,18 +412,6 @@ export function SettingsPage() {
               className={connectivityQuery.isFetching ? "settings-spin" : undefined}
             />
           </Button>
-        </SettingsRow>
-        <SettingsRow
-          title="Company sheet"
-          description="The first available sheet in the alphabetical catalog."
-        >
-          <span className="settings-value settings-week-value">
-            {weeksQuery.isPending
-              ? "Loading company sheets…"
-              : weeksQuery.isError
-                ? "Could not load company sheets"
-                : sheetLabel(currentWeek)}
-          </span>
         </SettingsRow>
         <SettingsRow
           title="Keyboard shortcuts"
