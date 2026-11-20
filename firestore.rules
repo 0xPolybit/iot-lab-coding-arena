@@ -241,10 +241,35 @@ service cloud.firestore {
           'company-netflix/maximum-length-of-repeated-subarray',
           'company-netflix/find-peak-element',
           'company-riot-games/teemo-attacking',
-          'company-riot-games/sudoku-solver',
           'company-riot-games/better-compression-of-string',
           'company-riot-games/game-of-life',
-          'company-riot-games/valid-sudoku'
+          'company-riot-games/valid-sudoku',
+          'company-riot-games/sudoku-solver',
+          'company-riot-games/two-sum',
+          'company-riot-games/best-time-to-buy-and-sell-stock',
+          'company-riot-games/product-of-array-except-self',
+          'company-riot-games/3sum',
+          'company-riot-games/longest-substring-without-repeating-characters',
+          'company-riot-games/valid-parentheses',
+          'company-riot-games/maximum-subarray',
+          'company-riot-games/merge-intervals',
+          'company-riot-games/group-anagrams',
+          'company-riot-games/number-of-islands',
+          'company-riot-games/coin-change',
+          'company-riot-games/word-break',
+          'company-riot-games/spiral-matrix',
+          'company-riot-games/rotting-oranges',
+          'company-riot-games/binary-tree-level-order-traversal',
+          'company-riot-games/search-in-rotated-sorted-array',
+          'company-riot-games/flood-fill',
+          'company-riot-games/maximum-depth-of-binary-tree',
+          'company-riot-games/contains-duplicate',
+          'company-riot-games/valid-anagram',
+          'company-riot-games/trapping-rain-water',
+          'company-riot-games/minimum-window-substring',
+          'company-riot-games/longest-valid-parentheses',
+          'company-riot-games/median-of-two-sorted-arrays',
+          'company-riot-games/regular-expression-matching'
         ];
     }
 
@@ -452,10 +477,35 @@ service cloud.firestore {
         : questionKey == 'company-netflix/maximum-length-of-repeated-subarray' ? 100
         : questionKey == 'company-netflix/find-peak-element' ? 100
         : questionKey == 'company-riot-games/teemo-attacking' ? 100
-        : questionKey == 'company-riot-games/sudoku-solver' ? 100
         : questionKey == 'company-riot-games/better-compression-of-string' ? 100
         : questionKey == 'company-riot-games/game-of-life' ? 100
         : questionKey == 'company-riot-games/valid-sudoku' ? 100
+        : questionKey == 'company-riot-games/sudoku-solver' ? 100
+        : questionKey == 'company-riot-games/two-sum' ? 100
+        : questionKey == 'company-riot-games/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-riot-games/product-of-array-except-self' ? 100
+        : questionKey == 'company-riot-games/3sum' ? 100
+        : questionKey == 'company-riot-games/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-riot-games/valid-parentheses' ? 100
+        : questionKey == 'company-riot-games/maximum-subarray' ? 100
+        : questionKey == 'company-riot-games/merge-intervals' ? 100
+        : questionKey == 'company-riot-games/group-anagrams' ? 100
+        : questionKey == 'company-riot-games/number-of-islands' ? 100
+        : questionKey == 'company-riot-games/coin-change' ? 100
+        : questionKey == 'company-riot-games/word-break' ? 100
+        : questionKey == 'company-riot-games/spiral-matrix' ? 100
+        : questionKey == 'company-riot-games/rotting-oranges' ? 100
+        : questionKey == 'company-riot-games/binary-tree-level-order-traversal' ? 100
+        : questionKey == 'company-riot-games/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-riot-games/flood-fill' ? 100
+        : questionKey == 'company-riot-games/maximum-depth-of-binary-tree' ? 100
+        : questionKey == 'company-riot-games/contains-duplicate' ? 100
+        : questionKey == 'company-riot-games/valid-anagram' ? 100
+        : questionKey == 'company-riot-games/trapping-rain-water' ? 100
+        : questionKey == 'company-riot-games/minimum-window-substring' ? 100
+        : questionKey == 'company-riot-games/longest-valid-parentheses' ? 100
+        : questionKey == 'company-riot-games/median-of-two-sorted-arrays' ? 100
+        : questionKey == 'company-riot-games/regular-expression-matching' ? 100
         : 0;
     }
     // END GENERATED COMPANY CATALOG RULES
