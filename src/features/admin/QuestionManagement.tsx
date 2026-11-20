@@ -197,7 +197,14 @@ function InlineConfirm({
       </Button>
     </span>
   ) : (
-    <Button type="button" size="sm" variant="ghost" title={prompt} onClick={() => setOpen(true)}>
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      title={prompt}
+      aria-label={typeof label === "string" ? undefined : prompt}
+      onClick={() => setOpen(true)}
+    >
       {label}
     </Button>
   );
@@ -810,8 +817,10 @@ function QuestionEditor({
           </div>
           <Button
             type="button"
-            size="sm"
+            size="icon"
             variant="secondary"
+            aria-label="Add sample"
+            title="Add sample"
             disabled={draft.examples.length >= 20}
             onClick={() =>
               update("examples", [
@@ -820,7 +829,7 @@ function QuestionEditor({
               ])
             }
           >
-            <Plus size={13} /> Add sample
+            <Plus size={13} aria-hidden="true" />
           </Button>
         </div>
         {!draft.examples.length && <p className="admin-empty-copy">No sample tests yet.</p>}
@@ -834,6 +843,7 @@ function QuestionEditor({
                   size="sm"
                   variant="ghost"
                   title="Move sample up"
+                  aria-label="Move sample up"
                   disabled={index === 0}
                   onClick={() => moveExample(index, -1)}
                 >
@@ -844,6 +854,7 @@ function QuestionEditor({
                   size="sm"
                   variant="ghost"
                   title="Move sample down"
+                  aria-label="Move sample down"
                   disabled={index === draft.examples.length - 1}
                   onClick={() => moveExample(index, 1)}
                 >
@@ -1130,6 +1141,7 @@ function JudgeTestsManager({ weekId, question }: { weekId: string; question: Que
               size="sm"
               variant="ghost"
               title="Move test up"
+              aria-label="Move test up"
               disabled={index === 0 || reorderMutation.isPending}
               onClick={() => moveTest(index, -1)}
             >
@@ -1140,6 +1152,7 @@ function JudgeTestsManager({ weekId, question }: { weekId: string; question: Que
               size="sm"
               variant="ghost"
               title="Move test down"
+              aria-label="Move test down"
               disabled={index === tests.length - 1 || reorderMutation.isPending}
               onClick={() => moveTest(index, 1)}
             >

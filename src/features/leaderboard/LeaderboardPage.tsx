@@ -139,11 +139,13 @@ export function LeaderboardPage() {
       <div className="page-toolbar">
         <Button
           variant="secondary"
-          size="sm"
+          size="icon"
+          aria-label="Refresh"
+          title="Refresh"
           disabled={leaderboard.isFetching || !sheetsQuery.isSuccess}
           onClick={() => void leaderboard.refetch()}
         >
-          <RefreshCw size={13} /> Refresh
+          <RefreshCw size={13} aria-hidden="true" />
         </Button>
       </div>
 

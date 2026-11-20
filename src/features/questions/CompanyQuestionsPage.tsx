@@ -148,8 +148,14 @@ export function CompanyQuestionsPage() {
         title="Problems Bank"
         description="Work through this company's problem set at your own pace. Active coding time breaks leaderboard ties."
         actions={
-          <Button variant="secondary" size="sm" onClick={() => void refresh()}>
-            <RefreshCw size={14} /> Refresh
+          <Button
+            variant="secondary"
+            size="icon"
+            aria-label="Refresh"
+            title="Refresh"
+            onClick={() => void refresh()}
+          >
+            <RefreshCw size={14} aria-hidden="true" />
           </Button>
         }
       />

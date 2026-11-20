@@ -76,6 +76,7 @@ function ToastItem({
         className="toast-dismiss"
         type="button"
         aria-label={`Dismiss notification: ${toast.title}`}
+        title={`Dismiss notification: ${toast.title}`}
         onClick={() => dismiss(toast.id)}
       >
         <X size={14} aria-hidden="true" />

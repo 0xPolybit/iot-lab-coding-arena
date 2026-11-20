@@ -59,6 +59,7 @@ function ConfirmAction({
         variant="ghost"
         disabled={disabled}
         title={confirmLabel}
+        aria-label={typeof label === "string" ? undefined : confirmLabel}
         onClick={() => setConfirming(true)}
       >
         {label}

@@ -201,10 +201,12 @@ export function SettingsPage() {
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              size="icon"
+              aria-label="Sign out"
+              title="Sign out"
               onClick={() => void handleSignOut()}
             >
-              <LogOut size={14} aria-hidden="true" /> Sign out
+              <LogOut size={14} aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -325,15 +327,17 @@ export function SettingsPage() {
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="icon"
+            aria-label="Refresh compiler detection"
+            title="Refresh compiler detection"
             disabled={compilerQuery.isFetching || !isTauri()}
             onClick={() => void compilerQuery.refetch()}
           >
             <RefreshCw
               size={14}
+              aria-hidden="true"
               className={compilerQuery.isFetching ? "settings-spin" : undefined}
             />
-            Refresh compiler detection
           </Button>
         </div>
         {compilerQuery.isError && (
@@ -422,6 +426,7 @@ export function SettingsPage() {
             variant="ghost"
             size="sm"
             aria-label="Refresh Firebase connectivity"
+            title="Refresh Firebase connectivity"
             disabled={connectivityQuery.isFetching}
             onClick={() => void connectivityQuery.refetch()}
           >
