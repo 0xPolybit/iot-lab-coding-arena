@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -189,6 +189,36 @@ service cloud.firestore {
           'company-electronic-arts/two-sum',
           'company-electronic-arts/valid-parentheses',
           'company-electronic-arts/merge-two-sorted-lists',
+          'company-flipkart/maximum-points-you-can-obtain-from-cards',
+          'company-flipkart/container-with-most-water',
+          'company-flipkart/rotting-oranges',
+          'company-flipkart/minimum-number-of-coins-to-be-added',
+          'company-flipkart/two-sum',
+          'company-flipkart/numbers-with-same-consecutive-differences',
+          'company-flipkart/minimum-limit-of-balls-in-a-bag',
+          'company-flipkart/find-the-least-frequent-digit',
+          'company-flipkart/gas-station',
+          'company-flipkart/trapping-rain-water',
+          'company-flipkart/largest-rectangle-in-histogram',
+          'company-flipkart/next-greater-element-i',
+          'company-flipkart/cheapest-flights-within-k-stops',
+          'company-flipkart/kth-largest-element-in-an-array',
+          'company-flipkart/koko-eating-bananas',
+          'company-flipkart/search-in-rotated-sorted-array',
+          'company-flipkart/sum-of-subarray-minimums',
+          'company-flipkart/unique-paths',
+          'company-flipkart/edit-distance',
+          'company-flipkart/course-schedule',
+          'company-flipkart/asteroid-collision',
+          'company-flipkart/merge-intervals',
+          'company-flipkart/cherry-pickup-ii',
+          'company-flipkart/word-ladder',
+          'company-flipkart/critical-connections-in-a-network',
+          'company-flipkart/best-time-to-buy-and-sell-stock',
+          'company-flipkart/3sum',
+          'company-flipkart/valid-parentheses',
+          'company-flipkart/diameter-of-binary-tree',
+          'company-flipkart/split-array-largest-sum',
           'company-goldman-sachs/trapping-rain-water',
           'company-goldman-sachs/median-of-two-sorted-arrays',
           'company-goldman-sachs/first-unique-character-in-a-string',
@@ -635,6 +665,36 @@ service cloud.firestore {
         : questionKey == 'company-electronic-arts/two-sum' ? 100
         : questionKey == 'company-electronic-arts/valid-parentheses' ? 100
         : questionKey == 'company-electronic-arts/merge-two-sorted-lists' ? 100
+        : questionKey == 'company-flipkart/maximum-points-you-can-obtain-from-cards' ? 100
+        : questionKey == 'company-flipkart/container-with-most-water' ? 100
+        : questionKey == 'company-flipkart/rotting-oranges' ? 100
+        : questionKey == 'company-flipkart/minimum-number-of-coins-to-be-added' ? 100
+        : questionKey == 'company-flipkart/two-sum' ? 100
+        : questionKey == 'company-flipkart/numbers-with-same-consecutive-differences' ? 100
+        : questionKey == 'company-flipkart/minimum-limit-of-balls-in-a-bag' ? 100
+        : questionKey == 'company-flipkart/find-the-least-frequent-digit' ? 100
+        : questionKey == 'company-flipkart/gas-station' ? 100
+        : questionKey == 'company-flipkart/trapping-rain-water' ? 100
+        : questionKey == 'company-flipkart/largest-rectangle-in-histogram' ? 100
+        : questionKey == 'company-flipkart/next-greater-element-i' ? 100
+        : questionKey == 'company-flipkart/cheapest-flights-within-k-stops' ? 100
+        : questionKey == 'company-flipkart/kth-largest-element-in-an-array' ? 100
+        : questionKey == 'company-flipkart/koko-eating-bananas' ? 100
+        : questionKey == 'company-flipkart/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-flipkart/sum-of-subarray-minimums' ? 100
+        : questionKey == 'company-flipkart/unique-paths' ? 100
+        : questionKey == 'company-flipkart/edit-distance' ? 100
+        : questionKey == 'company-flipkart/course-schedule' ? 100
+        : questionKey == 'company-flipkart/asteroid-collision' ? 100
+        : questionKey == 'company-flipkart/merge-intervals' ? 100
+        : questionKey == 'company-flipkart/cherry-pickup-ii' ? 100
+        : questionKey == 'company-flipkart/word-ladder' ? 100
+        : questionKey == 'company-flipkart/critical-connections-in-a-network' ? 100
+        : questionKey == 'company-flipkart/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-flipkart/3sum' ? 100
+        : questionKey == 'company-flipkart/valid-parentheses' ? 100
+        : questionKey == 'company-flipkart/diameter-of-binary-tree' ? 100
+        : questionKey == 'company-flipkart/split-array-largest-sum' ? 100
         : questionKey == 'company-goldman-sachs/trapping-rain-water' ? 100
         : questionKey == 'company-goldman-sachs/median-of-two-sorted-arrays' ? 100
         : questionKey == 'company-goldman-sachs/first-unique-character-in-a-string' ? 100
