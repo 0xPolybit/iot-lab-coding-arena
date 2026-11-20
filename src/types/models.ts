@@ -51,7 +51,7 @@ export interface FunctionSignature {
   /** `raw` is reserved for SQL/design questions without a normal function signature. */
   mode: "function" | "raw";
   className: string;
-  methodName: string;
+  methodName?: string;
   parameters: FunctionParameter[];
   returnType: string;
 }
@@ -69,6 +69,8 @@ export interface Question {
   constraints: string[];
   examples: QuestionExample[];
   functionSignature?: FunctionSignature;
+  /** Exact LeetCode editor snippets, keyed by this app's language ids. */
+  starterSnippets?: Partial<Record<ProgrammingLanguage, string>>;
   starterCode: Partial<Record<ProgrammingLanguage, string>>;
   allowedLanguages: ProgrammingLanguage[];
   order: number;

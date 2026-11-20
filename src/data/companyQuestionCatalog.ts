@@ -31,7 +31,13 @@ function isQuestion(value: unknown): value is BundledCompanyQuestion {
     Array.isArray(value.constraints) &&
     Array.isArray(value.examples) &&
     Array.isArray(value.judgeTests) &&
-    isRecord(value.starterCode) &&
+    (value.starterCode === undefined || isRecord(value.starterCode)) &&
+    (value.starterSnippets === undefined || isRecord(value.starterSnippets)) &&
+    (isRecord(value.starterCode) || isRecord(value.starterSnippets)) &&
+    (value.functionSignature === undefined ||
+      (isRecord(value.functionSignature) &&
+        (value.functionSignature.methodName === undefined ||
+          typeof value.functionSignature.methodName === "string"))) &&
     Array.isArray(value.allowedLanguages) &&
     typeof value.order === "number" &&
     typeof value.points === "number" &&

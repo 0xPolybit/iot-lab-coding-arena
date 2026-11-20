@@ -24,6 +24,8 @@ export interface BundledCompanyQuestion {
   constraints: string[];
   examples: QuestionExample[];
   functionSignature: FunctionSignature;
+  starterSnippets?: Partial<Record<ProgrammingLanguage, string>>;
+  starterCode?: Partial<Record<ProgrammingLanguage, string>>;
   judgeTests: BundledJudgeTest[];
   allowedLanguages: ProgrammingLanguage[];
   order: number;

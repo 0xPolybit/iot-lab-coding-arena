@@ -32,7 +32,11 @@ function toQuestion(sheetId: string, question: BundledCompanyQuestion): Question
     starterCode: Object.fromEntries(
       question.allowedLanguages.map((language) => [
         language,
-        createFunctionStarter(question.functionSignature, language),
+        createFunctionStarter(
+          question.functionSignature,
+          language,
+          question.starterSnippets?.[language],
+        ),
       ]),
     ),
     weekId: sheetId,

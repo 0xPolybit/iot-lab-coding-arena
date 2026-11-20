@@ -5,6 +5,7 @@ import * as prettier from "prettier";
 
 const root = fileURLToPath(new URL("../questions/", import.meta.url));
 const output = new URL("../src/data/companyQuestionPacks.json", import.meta.url);
+const snippetsPath = fileURLToPath(new URL("../src/data/leetcodeSnippets.json", import.meta.url));
 const rulesPath = fileURLToPath(new URL("../firestore.rules", import.meta.url));
 const generatedRulesStart = "    // BEGIN GENERATED COMPANY CATALOG RULES";
 const generatedRulesEnd = "    // END GENERATED COMPANY CATALOG RULES";
@@ -12,6 +13,31 @@ const supportedLanguages = ["rust", "cpp", "python", "java", "javascript"];
 const difficultyPoints = { easy: 10, medium: 30, hard: 50 };
 const generatedQuestionEntries = () =>
   packs.flatMap((pack) => pack.questions.map((question) => ({ pack, question })));
+
+function pythonParameterCount(code) {
+  const header = /^\s*def\s+[A-Za-z_$][\w$]*\s*\(/.exec(code);
+  if (!header) return null;
+  let depth = 0;
+  let start = header.index + header[0].length;
+  const parts = [];
+  for (let index = start; index < code.length; index += 1) {
+    const character = code[index];
+    if ("([{".includes(character)) depth += 1;
+    else if (")]}".includes(character)) {
+      if (depth === 0) {
+        parts.push(code.slice(start, index));
+        break;
+      }
+      depth -= 1;
+    } else if (character === "," && depth === 0) {
+      parts.push(code.slice(start, index));
+      start = index + 1;
+    }
+  }
+  return parts
+    .map((part) => part.trim().split(/[:=]/, 1)[0].trim())
+    .filter((name) => name && name !== "self" && !name.startsWith("*")).length;
+}
 
 function section(markdown, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -191,6 +217,24 @@ function legacyCase(company, folder, input, expectedOutput) {
 }
 
 const packs = [];
+let leetcodeSnippets = {};
+try {
+  leetcodeSnippets = JSON.parse(await readFile(snippetsPath, "utf8"));
+} catch {
+  console.warn("LeetCode snippet cache is missing; using generated starters and solve().");
+}
+const snippetEntries = new Map(
+  Object.entries(leetcodeSnippets).filter(([slug]) => slug !== "_failed"),
+);
+const snippetStats = {
+  withAllFive: 0,
+  withMethodName: 0,
+  withAnySnippet: 0,
+  snippetsByLanguage: Object.fromEntries(supportedLanguages.map((language) => [language, 0])),
+  fallbackQuestions: 0,
+  fallbackLanguages: Object.fromEntries(supportedLanguages.map((language) => [language, 0])),
+  parameterMismatches: new Map(),
+};
 const companyFolders = (await readdir(root, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
   .sort((left, right) => left.name.localeCompare(right.name));
@@ -242,6 +286,43 @@ for (const companyFolder of companyFolders) {
     questionIds.add(questionId);
 
     const functionSignature = signatureFor(markdown, company, folder);
+    const snippetEntry = snippetEntries.get(questionId);
+    let starterSnippets;
+    if (snippetEntry?.snippets) {
+      starterSnippets = {};
+      for (const language of supportedLanguages) {
+        const snippet = snippetEntry.snippets[language];
+        if (typeof snippet === "string" && snippet.trim()) {
+          starterSnippets[language] = snippet;
+          snippetStats.snippetsByLanguage[language] += 1;
+        } else {
+          snippetStats.fallbackLanguages[language] += 1;
+        }
+      }
+      if (snippetEntry.methodName) {
+        functionSignature.methodName = snippetEntry.methodName;
+        snippetStats.withMethodName += 1;
+      }
+      snippetStats.withAnySnippet += 1;
+      if (supportedLanguages.every((language) => starterSnippets[language])) {
+        snippetStats.withAllFive += 1;
+      } else {
+        snippetStats.fallbackQuestions += 1;
+      }
+      const pythonSnippet = snippetEntry.snippets.python;
+      const pythonParameters = pythonSnippet ? pythonParameterCount(pythonSnippet) : null;
+      if (pythonParameters !== null && pythonParameters !== functionSignature.parameters.length) {
+        snippetStats.parameterMismatches.set(questionId, {
+          python: pythonParameters,
+          signature: functionSignature.parameters.length,
+        });
+      }
+    } else {
+      snippetStats.fallbackQuestions += 1;
+      for (const language of supportedLanguages) {
+        snippetStats.fallbackLanguages[language] += 1;
+      }
+    }
     const [rawSamples, rawJudgeTests] = await Promise.all([
       readPairs(directoryPath, fileNames, "sample"),
       readPairs(directoryPath, fileNames, "judge"),
@@ -261,7 +342,7 @@ for (const companyFolder of companyFolders) {
     const parameterSummary = functionSignature.parameters
       .map(({ name, type }) => `\`${name}\` (${type})`)
       .join(", ");
-    const inputFormat = `The local harness passes ${parameterSummary || "the provided input"} directly to Solution.solve(...). Test fixtures are adapted automatically.`;
+    const inputFormat = `The local harness passes ${parameterSummary || "the provided input"} directly to Solution.${functionSignature.methodName ?? "solve"}(...). Test fixtures are adapted automatically.`;
     const outputFormat =
       functionSignature.mode === "raw"
         ? "Return the expected JSON result as a string. The harness compares the returned JSON value."
@@ -297,6 +378,7 @@ for (const companyFolder of companyFolders) {
       constraints,
       examples: samples.map(({ input, expectedOutput }) => ({ input, expectedOutput })),
       functionSignature,
+      ...(starterSnippets ? { starterSnippets } : {}),
       judgeTests,
       allowedLanguages: supportedLanguages,
       order: questions.length + 1,
@@ -391,3 +473,21 @@ if (updatedRules !== rules) await writeFile(rulesPath, updatedRules);
 console.log(
   `Generated ${packs.reduce((total, pack) => total + pack.questions.length, 0)} questions across ${packs.length} company sheets.`,
 );
+const failedCount = Array.isArray(leetcodeSnippets._failed) ? leetcodeSnippets._failed.length : 0;
+console.log(
+  `LeetCode snippets: ${snippetStats.withAnySnippet} questions matched, ${snippetStats.withAllFive} with all five, ${snippetStats.withMethodName} with a method name, ${snippetStats.fallbackQuestions} using at least one generated starter, ${failedCount} fetch/name failures.`,
+);
+console.log(
+  `Per language: ${supportedLanguages.map((language) => `${language}=${snippetStats.snippetsByLanguage[language]} (fallbacks ${snippetStats.fallbackLanguages[language]})`).join(", ")}.`,
+);
+if (snippetStats.parameterMismatches.size > 0) {
+  console.warn(
+    `Parameter count mismatches (Python snippet vs signature): ${[
+      ...snippetStats.parameterMismatches,
+    ]
+      .map(([slug, counts]) => `${slug} python=${counts.python} signature=${counts.signature}`)
+      .join("; ")}`,
+  );
+} else {
+  console.log("Parameter counts: every Python snippet matches its function signature.");
+}

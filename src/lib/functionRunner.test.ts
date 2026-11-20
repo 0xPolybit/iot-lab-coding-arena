@@ -5,6 +5,7 @@ import type { FunctionSignature, ProgrammingLanguage, Question } from "../types/
 import {
   buildFunctionProgram,
   canonicalExpectedOutput,
+  createFunctionStarter,
   encodeFunctionInput,
   starterForQuestion,
 } from "./functionRunner.ts";
@@ -17,6 +18,51 @@ const packs = JSON.parse(
   questions: (Question & { judgeTests: { input: string; expectedOutput: string }[] })[];
 }[];
 
+function camelToSnake(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
+    .toLowerCase();
+}
+
+function snakeToCamel(name: string): string {
+  return name.replace(/_+([a-zA-Z0-9])/g, (_, character: string) => character.toUpperCase());
+}
+
+function methodNameFor(signature: FunctionSignature, language: ProgrammingLanguage): string {
+  const name = signature.methodName ?? "solve";
+  if (language === "rust") return camelToSnake(name);
+  if (language === "python") return name;
+  return snakeToCamel(name);
+}
+
+function javascriptCallName(snippet: string, signature: FunctionSignature): string {
+  if (/\bclass\s+Solution\b/.test(snippet))
+    return `solution.${methodNameFor(signature, "javascript")}`;
+  const declared =
+    /\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?function\b/.exec(snippet)?.[1] ??
+    /\bfunction\s+([A-Za-z_$][\w$]*)\s*\(/.exec(snippet)?.[1];
+  return declared ?? methodNameFor(signature, "javascript");
+}
+
+function expectedCall(
+  snippet: string,
+  signature: FunctionSignature,
+  language: ProgrammingLanguage,
+): string {
+  if (language === "javascript") return javascriptCallName(snippet, signature);
+  if (language === "rust") {
+    const name = methodNameFor(signature, language);
+    const hasReceiver = new RegExp(`fn\\s+${name}\\s*\\(\\s*&(?:mut\\s+)?self\\b`).test(snippet);
+    return hasReceiver ? `solution.${name}` : `Solution::${name}`;
+  }
+  return `solution.${methodNameFor(signature, language)}`;
+}
+
+function allQuestions() {
+  return packs.flatMap((pack) => pack.questions.map((question) => ({ pack, question })));
+}
+
 describe("company question function harness", () => {
   it("provides function signatures and adapts every company fixture", () => {
     let checked = 0;
@@ -25,6 +71,10 @@ describe("company question function harness", () => {
       for (const question of pack.questions) {
         questionCount += 1;
         assert.ok(question.functionSignature, `${pack.company}/${question.id} has a signature`);
+        assert.ok(
+          question.functionSignature.methodName,
+          `${pack.company}/${question.id} has a LeetCode method name`,
+        );
         const fixtures = [
           ...question.examples,
           ...question.judgeTests.map(({ input, expectedOutput }) => ({ input, expectedOutput })),
@@ -45,14 +95,45 @@ describe("company question function harness", () => {
     assert.ok(checked >= questionCount * 2);
   });
 
-  it("builds an editable function template and adapter for every compiler", () => {
+  it("uses the exact LeetCode snippet and calls its real method name", () => {
+    let snippetCount = 0;
+    for (const { pack, question } of allQuestions()) {
+      const signature = question.functionSignature!;
+      for (const language of languages) {
+        const snippet = question.starterSnippets?.[language];
+        if (!snippet) continue;
+        snippetCount += 1;
+        assert.equal(
+          starterForQuestion(question, language),
+          snippet,
+          `${pack.company}/${question.id} ${language} starter is the exact LeetCode snippet`,
+        );
+        const program = buildFunctionProgram(snippet, signature, language);
+        assert.ok(
+          program.includes(`${expectedCall(snippet, signature, language)}(`),
+          `${pack.company}/${question.id} ${language} driver calls ${expectedCall(snippet, signature, language)}`,
+        );
+        if (language === "rust" && !/\bstruct\s+Solution\b/.test(snippet)) {
+          assert.equal(
+            program.match(/\bstruct\s+Solution;/g)?.length,
+            1,
+            `${pack.company}/${question.id} rust prelude adds struct Solution exactly once`,
+          );
+        }
+      }
+    }
+    // The catalog should be overwhelmingly backed by real LeetCode editor data.
+    assert.ok(snippetCount >= 1500, `checked ${snippetCount} LeetCode snippets`);
+  });
+
+  it("keeps generated starters and drivers on the method name when no snippet exists", () => {
     const solution = {
       id: "function-fixture",
       weekId: "company-fixture",
       functionSignature: {
         mode: "function" as const,
         className: "Solution",
-        methodName: "solve",
+        methodName: "twoSum",
         parameters: [
           { name: "nums", type: "integer[]" },
           { name: "target", type: "integer" },
@@ -62,10 +143,46 @@ describe("company question function harness", () => {
       starterCode: {},
     } as unknown as Question;
     const signature = solution.functionSignature as FunctionSignature;
+    const names: Record<ProgrammingLanguage, string> = {
+      python: "twoSum",
+      javascript: "twoSum",
+      cpp: "twoSum",
+      java: "twoSum",
+      rust: "two_sum",
+    };
     for (const language of languages) {
       const starter = starterForQuestion(solution, language);
-      assert.match(starter, /solve/);
-      assert.match(buildFunctionProgram(starter, signature, language), /Solution/);
+      assert.match(starter, new RegExp(names[language]));
+      assert.doesNotMatch(starter, /\bsolve\b/);
+      const program = buildFunctionProgram(starter, signature, language);
+      assert.ok(
+        program.includes(`${expectedCall(starter, signature, language)}(`),
+        `${language} driver calls ${names[language]}`,
+      );
     }
+  });
+
+  it("handles both LeetCode JavaScript snippet shapes", () => {
+    const signature: FunctionSignature = {
+      mode: "function",
+      className: "Solution",
+      methodName: "twoSum",
+      parameters: [
+        { name: "nums", type: "integer[]" },
+        { name: "target", type: "integer" },
+      ],
+      returnType: "integer[]",
+    };
+    const functionSnippet = "var twoSum = function(nums, target) {\n    \n};";
+    assert.equal(createFunctionStarter(signature, "javascript", functionSnippet), functionSnippet);
+    const functionProgram = buildFunctionProgram(functionSnippet, signature, "javascript");
+    assert.ok(functionProgram.includes("const _result = twoSum(nums, target);"));
+    assert.doesNotMatch(functionProgram, /new Solution\(\)/);
+
+    const classSnippet = "class Solution {\n  twoSum(nums, target) {\n    \n  }\n}";
+    assert.equal(createFunctionStarter(signature, "javascript", classSnippet), classSnippet);
+    const classProgram = buildFunctionProgram(classSnippet, signature, "javascript");
+    assert.ok(classProgram.includes("const solution = new Solution();"));
+    assert.ok(classProgram.includes("const _result = solution.twoSum(nums, target);"));
   });
 });

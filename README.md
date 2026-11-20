@@ -112,7 +112,7 @@ Compiler detection is diagnostic: it does not guarantee a compatible SDK or stan
 
 ## 13. Local judging
 
-Repository-backed company problems use a LeetCode-style `Solution.solve(...)` function contract: the editor starts with the problem's typed parameters, the harness passes each case through those parameters, and the returned value is compared with the expected result. Mutating `void` problems are checked by serializing the first modified argument. Run compiles once and checks every public sample case; Submit checks samples and judge cases together. SQL/design problems without a normal method signature use a simple `solve(input: string)` adapter that accepts the full JSON fixture and returns raw JSON.
+Repository-backed company problems use the problem's real LeetCode method contract: the editor starts with LeetCode's own starter snippet for the selected language, the harness passes each case through the method's parameters, and the returned value is compared with the expected result. If LeetCode editor data is unavailable, the app generates an equivalent starter from the repository signature. Mutating `void` problems are checked by serializing the first modified argument. Run compiles once and checks every public sample case; Submit checks samples and judge cases together. SQL/design problems without a normal method signature use a simple `solve(input: string)` adapter that accepts the full JSON fixture and returns raw JSON.
 
 The local judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Hidden case inputs and expected outputs remain public in the repository pack and are not shown in result details.
 
