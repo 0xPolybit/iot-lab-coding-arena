@@ -40,6 +40,8 @@ import {
   maxAttemptElapsedMs,
   saveAttemptElapsed,
 } from "../../firebase/attempts";
+import { getAttemptDrafts, saveAttemptDrafts } from "../../firebase/drafts";
+import { maxAttemptDraftLength } from "../../lib/attemptDrafts";
 import { listJudgeTestsForQuestion } from "../../firebase/questions";
 import { recordLocalSubmission } from "../../firebase/submissions";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
@@ -70,16 +72,25 @@ import {
 import { ExecutionPanel } from "./ExecutionPanel";
 import { LeetCodeDialog } from "./LeetCodeDialog";
 import { pointsForDifficulty } from "../../data/companyQuestionPacks";
-import type { CompanySheet, ProgrammingLanguage, Question } from "../../types/models";
+import type {
+  AttemptDrafts,
+  CompanySheet,
+  ProgrammingLanguage,
+  Question,
+} from "../../types/models";
 import type { JudgeRequest, JudgeResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
 import {
+  clearPendingElapsed,
   draftStorageKey,
   isLegacyStdinProgram,
   loadDraft,
+  loadPendingElapsed,
   preserveLegacyDraft,
   saveDraft,
+  savePendingElapsed,
 } from "./workspaceStorage";
+import { collectDraftChanges, draftSaveIntervalMs } from "./draftSync";
 import { elapsedActiveSeconds } from "./timerClock.js";
 
 const CodeEditor = lazy(() =>
@@ -117,19 +128,40 @@ type TimerSession = {
   language: ProgrammingLanguage;
 };
 
+/** Everything a draft save needs, captured when the problem opens for this visit. */
+type DraftSyncContext = {
+  attemptKey: string;
+  /** Changes for each problem page visit, so a save failure is reported only once per visit. */
+  visitId: string;
+  uid: string;
+  weekId: string;
+  questionId: string;
+  attemptId: string;
+  languages: ProgrammingLanguage[];
+  hasFunctionSignature: boolean;
+  /** Text Firestore holds per language, or the starter when no draft is saved. */
+  baseline: AttemptDrafts;
+};
+
 function sessionElapsedMs(session: TimerSession, now = Date.now()): number {
   const sessionMs = session.startedAtMs === null ? 0 : Math.max(0, now - session.startedAtMs);
   return Math.min(maxAttemptElapsedMs, Math.max(0, Math.floor(session.accumulatedMs + sessionMs)));
 }
 
 function persistTimerSession(session: TimerSession, elapsedMs: number): Promise<void> {
+  // The total stays on this device until Firestore confirms it, so a closed window can recover it.
+  savePendingElapsed(session.attemptId, elapsedMs);
   return saveAttemptElapsed({
     uid: session.uid,
     weekId: session.weekId,
     questionId: session.questionId,
     language: session.language,
     elapsedMs,
-  });
+  }).then(() => clearPendingElapsed(session.attemptId, elapsedMs));
+}
+
+function starterFor(question: Question, language: ProgrammingLanguage): string {
+  return starterForQuestion(question, language) ?? starterCode(language);
 }
 
 const emptyWeeks: CompanySheet[] = [];
@@ -201,14 +233,29 @@ export function WeeklyWorkspace() {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const [draftSaveState, setDraftSaveState] = useState<
-    "starter" | "saving" | "saved" | "unavailable" | "migrated" | "legacy"
+    "starter" | "saving" | "saved" | "synced" | "unavailable" | "migrated" | "legacy"
   >("starter");
+  // Drafts the account already holds for this problem, valid only for the attempt they name.
+  const [remoteDrafts, setRemoteDrafts] = useState<{
+    attemptKey: string;
+    drafts: AttemptDrafts;
+  } | null>(null);
+  const [draftNotice, setDraftNotice] = useState<string | null>(null);
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [elapsedBaseMs, setElapsedBaseMs] = useState(0);
   const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null);
   const timerSessionRef = useRef<TimerSession | null>(null);
   const flushActiveSessionRef = useRef<() => Promise<void>>(async () => undefined);
   const allowWindowCloseRef = useRef(false);
+  const attemptKeyRef = useRef<string | null>(null);
+  const draftContextRef = useRef<DraftSyncContext | null>(null);
+  const draftQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const draftNoticeVisitRef = useRef<string | null>(null);
+  const draftSaveNowRef = useRef<() => Promise<void>>(async () => undefined);
+  const queueDraftSaveRef = useRef<(context: DraftSyncContext) => Promise<void>>(
+    async () => undefined,
+  );
+  const resumeTimerOnPageShowRef = useRef(false);
   const [attemptLaunch, setAttemptLaunch] = useState<AttemptLaunch | null>(null);
   const [attemptLaunchError, setAttemptLaunchError] = useState<string | null>(null);
   const [result, setResult] = useState<ExecutionResult>(null);
@@ -268,6 +315,8 @@ export function WeeklyWorkspace() {
     attemptUserId && attemptWeekId && attemptQuestionId
       ? `${attemptUserId}~${attemptWeekId}~${attemptQuestionId}`
       : null;
+  attemptKeyRef.current = attemptKey;
+  const remoteForAttempt = remoteDrafts?.attemptKey === attemptKey ? remoteDrafts.drafts : null;
   const currentAttemptLaunch = attemptLaunch?.key === attemptKey ? attemptLaunch : null;
   const attemptLaunchStatus = attemptKey ? (currentAttemptLaunch?.status ?? "confirmation") : null;
   const attemptReady = attemptLaunchStatus === "ready";
@@ -335,8 +384,11 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     if (!draftKey) return;
-    let savedCode = loadDraft(draftKey);
-    let saveState: typeof draftSaveState = savedCode === null ? "starter" : "saved";
+    // Text kept on this device is the newest copy, so it wins; the account copy fills the gap.
+    const localDraft = loadDraft(draftKey);
+    let savedCode = localDraft ?? remoteForAttempt?.[language] ?? null;
+    let saveState: typeof draftSaveState =
+      savedCode === null ? "starter" : localDraft === null ? "synced" : "saved";
     if (
       savedCode &&
       activeQuestion?.functionSignature &&
@@ -351,7 +403,7 @@ export function WeeklyWorkspace() {
     }
     setDraft({ key: draftKey, code: savedCode ?? starter, dirty: false });
     setDraftSaveState(saveState);
-  }, [activeQuestion?.functionSignature, draftKey, language, starter]);
+  }, [activeQuestion?.functionSignature, draftKey, language, remoteForAttempt, starter]);
 
   useEffect(() => {
     if (!draftKey || draft?.key !== draftKey || !draft.dirty) return;
@@ -406,10 +458,16 @@ export function WeeklyWorkspace() {
       }
       timerSessionRef.current = null;
     }
+    const previousDrafts = draftContextRef.current;
+    if (previousDrafts && previousDrafts.attemptKey !== attemptKey) {
+      draftContextRef.current = null;
+      void queueDraftSaveRef.current(previousDrafts);
+    }
     setActiveAttemptId(null);
     setElapsedBaseMs(0);
     setTimerStartedAt(null);
     setAttemptLaunchError(null);
+    setDraftNotice(null);
     if (!attemptKey) {
       setAttemptLaunch(null);
       return;
@@ -452,6 +510,7 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     return () => {
+      void draftSaveNowRef.current();
       const session = timerSessionRef.current;
       if (!session || session.startedAtMs === null) return;
       const elapsedMs = sessionElapsedMs(session);
@@ -480,8 +539,11 @@ export function WeeklyWorkspace() {
       .onCloseRequested(async (event) => {
         if (allowWindowCloseRef.current) return;
         event.preventDefault();
+        // Draft saves never hold the window open; only the timer save can keep it open.
+        const draftSave = draftSaveNowRef.current();
         try {
           await flushActiveSessionRef.current();
+          await draftSave;
           allowWindowCloseRef.current = true;
           await appWindow.close();
         } catch (error) {
@@ -502,6 +564,113 @@ export function WeeklyWorkspace() {
     return () => {
       disposed = true;
       unlisten?.();
+    };
+  }, []);
+
+  // Every draft save goes through one queue, so each write diffs against what the previous write
+  // left behind. A failed save never reaches the editor: it shows one notice per visit.
+  function draftCodeFor(context: DraftSyncContext, language: ProgrammingLanguage): string | null {
+    const key = draftStorageKey(context.uid, context.weekId, context.questionId, language);
+    const latest = draftRef.current;
+    if (latest?.key === key) return latest.code;
+    return loadDraft(key);
+  }
+
+  function noticeDraftSyncFailure(context: DraftSyncContext) {
+    // A save for a problem the learner has already left is not shown on the problem now open.
+    if (context.attemptKey !== attemptKeyRef.current) return;
+    if (draftNoticeVisitRef.current === context.visitId) return;
+    draftNoticeVisitRef.current = context.visitId;
+    setDraftNotice("Code could not be saved to your account. It is still kept on this device.");
+  }
+
+  function queueDraftSave(context: DraftSyncContext): Promise<void> {
+    const write = async () => {
+      const { changes, oversize } = collectDraftChanges({
+        languages: context.languages,
+        baseline: context.baseline,
+        codeFor: (language) => draftCodeFor(context, language),
+        isLegacy: (language, code) =>
+          context.hasFunctionSignature && isLegacyStdinProgram(code, language),
+        maxLength: maxAttemptDraftLength,
+      });
+      const changedLanguages = Object.keys(changes) as ProgrammingLanguage[];
+      if (changedLanguages.length > 0) {
+        try {
+          await saveAttemptDrafts({
+            uid: context.uid,
+            attemptId: context.attemptId,
+            drafts: changes,
+          });
+          for (const language of changedLanguages) context.baseline[language] = changes[language];
+        } catch {
+          noticeDraftSyncFailure(context);
+        }
+      }
+      if (oversize.length > 0) noticeDraftSyncFailure(context);
+    };
+    const queued = draftQueueRef.current.then(write).catch(() => noticeDraftSyncFailure(context));
+    draftQueueRef.current = queued;
+    return queued;
+  }
+
+  function saveDraftsNow(): Promise<void> {
+    const context = draftContextRef.current;
+    return context ? queueDraftSave(context) : Promise.resolve();
+  }
+  draftSaveNowRef.current = saveDraftsNow;
+  queueDraftSaveRef.current = queueDraftSave;
+
+  useEffect(() => {
+    if (!attemptReady) return;
+    const interval = window.setInterval(() => void draftSaveNowRef.current(), draftSaveIntervalMs);
+    return () => window.clearInterval(interval);
+  }, [attemptReady]);
+
+  useEffect(() => {
+    // beforeunload saves the running total without stopping the timer, because another listener
+    // may still cancel the unload. Each save carries an absolute total, so a later pagehide
+    // save repeats it harmlessly.
+    function keepTotalBeforeUnload() {
+      const session = timerSessionRef.current;
+      if (session && session.startedAtMs !== null) {
+        void persistTimerSession(session, sessionElapsedMs(session)).catch(() => {
+          // The browser may already be closing the page; the pending copy keeps the total.
+        });
+      }
+    }
+    // pagehide stops the running segment once, so later saves cannot count it again, then saves.
+    function stopTimerWhenPageHides() {
+      const session = timerSessionRef.current;
+      if (session && session.startedAtMs !== null) {
+        const elapsedMs = sessionElapsedMs(session);
+        timerSessionRef.current = { ...session, accumulatedMs: elapsedMs, startedAtMs: null };
+        resumeTimerOnPageShowRef.current = true;
+        void persistTimerSession(session, elapsedMs).catch(() => {
+          // The browser may already be closing the page; the pending copy keeps the total.
+        });
+      }
+      void draftSaveNowRef.current();
+    }
+    // A page restored from the back-forward cache resumes timing from the moment it returns.
+    function resumeTimerWhenPageShows(event: PageTransitionEvent) {
+      if (!event.persisted || !resumeTimerOnPageShowRef.current) return;
+      resumeTimerOnPageShowRef.current = false;
+      const session = timerSessionRef.current;
+      if (!session) return;
+      const now = Date.now();
+      timerSessionRef.current = { ...session, startedAtMs: now };
+      setElapsedBaseMs(session.accumulatedMs);
+      setTimerStartedAt(now);
+      setTimerNow(now);
+    }
+    window.addEventListener("beforeunload", keepTotalBeforeUnload);
+    window.addEventListener("pagehide", stopTimerWhenPageHides);
+    window.addEventListener("pageshow", resumeTimerWhenPageShows);
+    return () => {
+      window.removeEventListener("beforeunload", keepTotalBeforeUnload);
+      window.removeEventListener("pagehide", stopTimerWhenPageHides);
+      window.removeEventListener("pageshow", resumeTimerWhenPageShows);
     };
   }, []);
 
@@ -730,12 +899,14 @@ export function WeeklyWorkspace() {
   });
 
   async function leaveQuestion() {
+    const draftSave = saveDraftsNow();
     try {
       await flushActiveSession();
     } catch (error) {
       setRunError(error instanceof Error ? error.message : "Could not save problem time.");
       return;
     }
+    await draftSave;
     const weekId = activeWeek?.id ?? routeWeekId;
     navigate(sheetCompanyPath(bankGroups, weekId) ?? "/questions", { replace: true });
   }
@@ -746,6 +917,7 @@ export function WeeklyWorkspace() {
       !attemptUserId ||
       !attemptWeekId ||
       !attemptQuestionId ||
+      !activeQuestion ||
       (attemptLaunchStatus !== "confirmation" && !(retry && attemptLaunchStatus === "error"))
     ) {
       return;
@@ -754,13 +926,21 @@ export function WeeklyWorkspace() {
     setAttemptLaunchError(null);
     setAttemptLaunch({ key: attemptKey, status: "starting" });
     try {
-      const attempt = await getAttempt({
-        uid: attemptUserId,
-        weekId: attemptWeekId,
-        questionId: attemptQuestionId,
-      });
       const attemptId = deterministicAttemptId(attemptUserId, attemptWeekId, attemptQuestionId);
-      const accumulatedMs = elapsedMsForAttempt(attempt);
+      const [attempt, savedDrafts] = await Promise.all([
+        getAttempt({
+          uid: attemptUserId,
+          weekId: attemptWeekId,
+          questionId: attemptQuestionId,
+        }),
+        getAttemptDrafts({ uid: attemptUserId, attemptId }),
+      ]);
+      // The learner may have left this problem while its saved progress was loading.
+      if (attemptKeyRef.current !== attemptKey) return;
+      const storedElapsedMs = elapsedMsForAttempt(attempt);
+      // A total left by a window that closed before its save landed wins if it is larger.
+      const accumulatedMs = Math.max(storedElapsedMs, loadPendingElapsed(attemptId) ?? 0);
+      clearPendingElapsed(attemptId, storedElapsedMs);
       const startedAtMs = attempt?.status === "solved" ? null : Date.now();
       timerSessionRef.current = {
         key: attemptKey,
@@ -772,6 +952,23 @@ export function WeeklyWorkspace() {
         startedAtMs,
         language,
       };
+      const baseline: AttemptDrafts = {};
+      for (const allowed of activeQuestion.allowedLanguages) {
+        baseline[allowed] = savedDrafts[allowed] ?? starterFor(activeQuestion, allowed);
+      }
+      draftContextRef.current = {
+        attemptKey,
+        visitId: crypto.randomUUID(),
+        uid: attemptUserId,
+        weekId: attemptWeekId,
+        questionId: attemptQuestionId,
+        attemptId,
+        languages: [...activeQuestion.allowedLanguages],
+        hasFunctionSignature: Boolean(activeQuestion.functionSignature),
+        baseline,
+      };
+      setRemoteDrafts({ attemptKey, drafts: savedDrafts });
+      setDraftNotice(null);
       setActiveAttemptId(attemptId);
       setElapsedBaseMs(accumulatedMs);
       setTimerStartedAt(startedAtMs);
@@ -1079,7 +1276,9 @@ export function WeeklyWorkspace() {
                           ? "Function starter loaded · old draft preserved"
                           : draftSaveState === "legacy"
                             ? "Old-format draft · reset to use function tests"
-                            : "Starter code"}
+                            : draftSaveState === "synced"
+                              ? "Restored from your account"
+                              : "Starter code"}
                 </span>
               </div>
               <div className="editor-toolbar-actions">
@@ -1215,6 +1414,11 @@ export function WeeklyWorkspace() {
                 </Button>
               </div>
             </div>
+            {draftNotice && (
+              <div className="compiler-warning" role="status">
+                <CircleAlert size={14} /> {draftNotice}
+              </div>
+            )}
             {compilerQuery.isPending && isTauri() && (
               <div className="compiler-warning" role="status">
                 <CircleAlert size={14} /> Checking installed languages…

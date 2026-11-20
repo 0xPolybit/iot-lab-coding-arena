@@ -98,6 +98,17 @@ export interface TestCase {
 
 export type AttemptStatus = "in_progress" | "solved" | "abandoned";
 
+/** Latest saved code per language. Each entry is capped by the Firestore rules. */
+export type AttemptDrafts = Partial<Record<ProgrammingLanguage, string>>;
+
+/** The owner's saved code for one attempt, stored at users/{uid}/drafts/{attemptId}. */
+export interface AttemptDraftDocument {
+  /** The attempt this draft belongs to. It is the document ID, so it is never written as a field. */
+  attemptId: string;
+  drafts: AttemptDrafts;
+  updatedAt?: FirestoreDate;
+}
+
 export interface Attempt {
   id: string;
   uid: string;

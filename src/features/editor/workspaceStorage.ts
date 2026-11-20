@@ -73,6 +73,42 @@ export function preserveLegacyDraft(key: string, sourceCode: string): boolean {
   return saveDraft(`${key}:stdin-program-v1`, sourceCode);
 }
 
+function pendingElapsedKey(attemptId: string): string {
+  return ["coding-arena", "pending-elapsed", attemptId]
+    .map((part) => encodeURIComponent(part))
+    .join(":");
+}
+
+/**
+ * Keeps the newest unsaved total for an attempt. A window that closes before Firestore confirms
+ * the write leaves this behind, and the next open takes the larger of the two totals.
+ */
+export function savePendingElapsed(attemptId: string, elapsedMs: number): void {
+  try {
+    window.localStorage.setItem(pendingElapsedKey(attemptId), String(Math.floor(elapsedMs)));
+  } catch {
+    // The Firestore write still runs; a missing copy only matters if the window closes first.
+  }
+}
+
+export function loadPendingElapsed(attemptId: string): number | null {
+  const stored = readStoredValue(pendingElapsedKey(attemptId));
+  if (stored === null) return null;
+  const value = Number(stored);
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+/** Forget the pending total once Firestore holds at least that much time. */
+export function clearPendingElapsed(attemptId: string, savedElapsedMs: number): void {
+  const pending = loadPendingElapsed(attemptId);
+  if (pending === null || pending > savedElapsedMs) return;
+  try {
+    window.localStorage.removeItem(pendingElapsedKey(attemptId));
+  } catch {
+    // A stale copy is harmless: the next open never takes less time than the server holds.
+  }
+}
+
 export function readEditorPreferences(): EditorPreferences {
   const stored = readStoredValue(preferencesKey);
   if (!stored) return DEFAULT_EDITOR_PREFERENCES;

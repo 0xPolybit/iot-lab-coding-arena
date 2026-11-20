@@ -1004,3 +1004,148 @@ test("attempt updates without a matching submission are rejected", async () => {
   await assertFails(updateDoc(attemptRef, { failedSubmissions: 1 }));
   await assertFails(updateDoc(attemptRef, { status: "solved", solvedAt: serverTimestamp() }));
 });
+
+const draftAttemptId = deterministicAttemptId("guest", catalogSheetId, catalogQuestionId);
+
+// Drafts live at users/{uid}/drafts/{attemptId}, so their rules never read an attempt document.
+function draftDocumentRef(firestore, uid = "guest", attemptId = draftAttemptId) {
+  return doc(firestore, "users", uid, "drafts", attemptId);
+}
+
+function draftFields(drafts, extra = {}) {
+  return { drafts, updatedAt: serverTimestamp(), ...extra };
+}
+
+async function saveOwnerDraft(text = "private") {
+  const ref = draftDocumentRef(kiitContext("guest").firestore());
+  await assertSucceeds(setDoc(ref, draftFields({ python: text })));
+  return ref;
+}
+
+function timedAttemptFields(elapsedMs) {
+  return {
+    uid: "guest",
+    weekId: catalogSheetId,
+    questionId: catalogQuestionId,
+    elapsedMs,
+    solvedAt: null,
+    failedSubmissions: 0,
+    score: 0,
+    scoreAt: null,
+    status: "in_progress",
+    language: "python",
+    lastSubmissionId: null,
+    updatedAt: serverTimestamp(),
+  };
+}
+
+test("an owner saves code drafts under their own user record and reads them back", async () => {
+  const ref = draftDocumentRef(kiitContext("guest").firestore());
+  await assertSucceeds(setDoc(ref, draftFields({ python: "print(1)" })));
+  // The merge keeps the python text already saved, so a later save changes only its own language.
+  await assertSucceeds(ref.set(draftFields({ rust: "fn main() {}" }), { merge: true }));
+  const saved = (await getDoc(ref)).data();
+  assert.equal(saved.drafts.python, "print(1)");
+  assert.equal(saved.drafts.rust, "fn main() {}");
+  assert.deepEqual(Object.keys(saved).sort(), ["drafts", "updatedAt"]);
+});
+
+test("another signed-in KIIT member cannot read or write an owner's code draft", async () => {
+  const ownerRef = await saveOwnerDraft();
+  const memberRef = draftDocumentRef(kiitContext("member").firestore());
+  await assertFails(getDoc(memberRef));
+  await assertFails(setDoc(memberRef, draftFields({ python: "overwritten" })));
+  await assertFails(memberRef.set(draftFields({ python: "overwritten" }), { merge: true }));
+  await assertFails(memberRef.delete());
+  assert.equal((await getDoc(ownerRef)).data().drafts.python, "private");
+});
+
+test("a guest cannot read another user's code draft", async () => {
+  await saveOwnerDraft();
+  await assertFails(getDoc(draftDocumentRef(kiitContext("target").firestore())));
+});
+
+test("administrators cannot read a student's code draft", async () => {
+  await saveOwnerDraft();
+  await assertFails(getDoc(draftDocumentRef(kiitContext("admin").firestore())));
+});
+
+test("a draft is unavailable to an owner whose KIIT email is not verified", async () => {
+  await saveOwnerDraft();
+  const unverified = testEnv
+    .authenticatedContext("guest", { email: "guest@kiit.ac.in", email_verified: false })
+    .firestore();
+  await assertFails(getDoc(draftDocumentRef(unverified)));
+});
+
+test("an oversize draft is refused, and exactly 60000 characters is accepted", async () => {
+  const ref = draftDocumentRef(kiitContext("guest").firestore());
+  const oversize = "a".repeat(60_001);
+  await assertFails(setDoc(ref, draftFields({ python: oversize })));
+  await assertFails(ref.set(draftFields({ rust: oversize }), { merge: true }));
+  await assertSucceeds(setDoc(ref, draftFields({ python: "a".repeat(60_000) })));
+  await assertFails(ref.set(draftFields({ python: oversize }), { merge: true }));
+  assert.equal((await getDoc(ref)).data().drafts.python.length, 60_000);
+});
+
+test("accented characters count once each toward the 60000-character limit", async () => {
+  const ref = draftDocumentRef(kiitContext("guest").firestore());
+  await assertSucceeds(setDoc(ref, draftFields({ python: "é".repeat(60_000) })));
+  assert.equal((await getDoc(ref)).data().drafts.python.length, 60_000);
+});
+
+test("draft languages are limited to the five supported languages", async () => {
+  const ref = draftDocumentRef(kiitContext("guest").firestore());
+  await assertFails(setDoc(ref, draftFields({ go: "package main" })));
+  await assertFails(setDoc(ref, draftFields({ Python: "print(1)" })));
+  await assertFails(setDoc(ref, draftFields({ python: "print(1)", go: "package main" })));
+  await assertSucceeds(setDoc(ref, draftFields({ javascript: "console.log(1)" })));
+  await assertFails(ref.set(draftFields({ typescript: "const a = 1;" }), { merge: true }));
+  assert.deepEqual(Object.keys((await getDoc(ref)).data().drafts), ["javascript"]);
+});
+
+test("draft values must be text and drafts must be a map", async () => {
+  const ref = draftDocumentRef(kiitContext("guest").firestore());
+  await assertFails(setDoc(ref, draftFields({ python: 12 })));
+  await assertFails(setDoc(ref, draftFields({ python: null })));
+  await assertFails(setDoc(ref, draftFields({ python: ["print(1)"] })));
+  await assertFails(setDoc(ref, { drafts: "print(1)", updatedAt: serverTimestamp() }));
+});
+
+test("draft documents hold only drafts and a server updatedAt", async () => {
+  const ref = draftDocumentRef(kiitContext("guest").firestore());
+  await assertFails(setDoc(ref, draftFields({ python: "print(1)" }, { uid: "guest" })));
+  await assertFails(setDoc(ref, draftFields({ python: "print(1)" }, { elapsedMs: 0 })));
+  await assertFails(setDoc(ref, { drafts: { python: "print(1)" } }));
+  await assertFails(setDoc(ref, { updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(ref, draftFields({ python: "print(1)" }, { updatedAt: new Date() })));
+  await assertSucceeds(setDoc(ref, draftFields({ python: "print(1)" })));
+  await assertFails(ref.set({ uid: "guest" }, { merge: true }));
+  assert.deepEqual(Object.keys((await getDoc(ref)).data()).sort(), ["drafts", "updatedAt"]);
+});
+
+test("draft documents cannot be deleted", async () => {
+  const ref = await saveOwnerDraft("print(1)");
+  await assertFails(ref.delete());
+  assert.equal((await getDoc(ref)).data().drafts.python, "print(1)");
+});
+
+test("attempt documents no longer accept a drafts field", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const attemptRef = doc(firestore, "attempts", draftAttemptId);
+  await assertFails(setDoc(attemptRef, { ...timedAttemptFields(5_000), drafts: { python: "x" } }));
+  await assertSucceeds(setDoc(attemptRef, timedAttemptFields(5_000)));
+  await assertFails(
+    updateDoc(attemptRef, { drafts: { python: "x" }, updatedAt: serverTimestamp() }),
+  );
+  assert.equal((await getDoc(attemptRef)).data().drafts, undefined);
+});
+
+test("accumulated elapsed time never decreases", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const attemptRef = doc(firestore, "attempts", draftAttemptId);
+  await assertSucceeds(setDoc(attemptRef, timedAttemptFields(5_000)));
+  await assertFails(updateDoc(attemptRef, { elapsedMs: 4_000, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(attemptRef, { elapsedMs: 6_000, updatedAt: serverTimestamp() }));
+  assert.equal((await getDoc(attemptRef)).data().elapsedMs, 6_000);
+});

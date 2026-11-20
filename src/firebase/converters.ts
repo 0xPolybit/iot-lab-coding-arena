@@ -7,6 +7,7 @@ import type {
 } from "firebase/firestore";
 import type {
   Attempt,
+  AttemptDraftDocument,
   BootstrapDocument,
   LeaderboardEntry,
   PublicProfile,
@@ -35,6 +36,7 @@ function documentConverter<T extends object>(
 
 export const userConverter = documentConverter<User>("uid", true);
 export const attemptConverter = documentConverter<Attempt>("id");
+export const attemptDraftConverter = documentConverter<AttemptDraftDocument>("attemptId");
 export const submissionConverter = documentConverter<Submission>("id");
 export const leaderboardEntryConverter = documentConverter<LeaderboardEntry>("uid", true);
 export const publicProfileConverter = documentConverter<PublicProfile>("uid", true);

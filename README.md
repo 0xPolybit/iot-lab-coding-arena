@@ -89,16 +89,17 @@ After bootstrap, administrators assign roles through Admin → Users. The UI dis
 
 Typed models and converters are in src/types/models.ts and src/firebase/converters.ts; collection paths and feature services are in src/firebase.
 
-| Path                                                       | Purpose                                                                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| users/{uid}                          | Private identity profile, role, creation time, and last login                                                 |
-| publicProfiles/{uid}                 | Safe display name, avatar, and role projection; no email                                                      |
-| attempts/{uid~sheetId~questionId}    | Deterministic owner-scoped elapsed-time total, progress, best problem score, and score timestamp              |
-| submissions/{submissionId}           | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt              |
-| leaderboards/{sheetId}/entries/{uid} | Leaderboard snapshots; current standings derive from attempts                                                 |
-| system/bootstrap                     | Immutable record of the one-time initial admin setup                                                          |
+| Path                                 | Purpose                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| users/{uid}                          | Private identity profile, role, creation time, and last login                                    |
+| users/{uid}/drafts/{attemptId}       | Owner-only saved code, one string per language, with a server updatedAt                          |
+| publicProfiles/{uid}                 | Safe display name, avatar, and role projection; no email                                         |
+| attempts/{uid~sheetId~questionId}    | Deterministic owner-scoped elapsed-time total, progress, best problem score, and score timestamp |
+| submissions/{submissionId}           | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt |
+| leaderboards/{sheetId}/entries/{uid} | Leaderboard snapshots; current standings derive from attempts                                    |
+| system/bootstrap                     | Immutable record of the one-time initial admin setup                                             |
 
-Company sheets, problems and judge tests are not Firestore collections. They are loaded from the GitHub-backed catalog in `src/data/companyQuestionPacks.json`; generated Rules allow attempts and submissions only for catalog sheet and question IDs and bind their point values. No week, audit, settings or company-catalog documents are read or written. Attempts, submissions and leaderboard entries keep the stored field name `weekId` for compatibility with existing data; it holds the company sheet ID. Attempt elapsed time is accumulated locally only while a problem workspace is open. Opening a problem reads the existing attempt without writing; leaving the problem or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
+Company sheets, problems and judge tests are not Firestore collections. They are loaded from the GitHub-backed catalog in `src/data/companyQuestionPacks.json`; generated Rules allow attempts and submissions only for catalog sheet and question IDs and bind their point values. No week, audit, settings or company-catalog documents are read or written. Attempts, submissions and leaderboard entries keep the stored field name `weekId` for compatibility with existing data; it holds the company sheet ID. Attempt elapsed time is accumulated locally only while a problem workspace is open. Opening a problem reads the existing attempt without writing; leaving the problem or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Code drafts are saved to `users/{uid}/drafts/{attemptId}` (one string per language, at most 60,000 characters each, with a server `updatedAt`) when the problem is left or the app closes, every five minutes while it is open, and only when the text has changed. Only the owner can read or write them; leaderboard data stays readable to signed-in KIIT students as before. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
 
 ## 11. Firestore Security Rules
 

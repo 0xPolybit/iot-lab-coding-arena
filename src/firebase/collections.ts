@@ -2,6 +2,7 @@ import { collection, doc } from "firebase/firestore";
 import { db } from "./client";
 import {
   attemptConverter,
+  attemptDraftConverter,
   bootstrapConverter,
   leaderboardEntryConverter,
   publicProfileConverter,
@@ -18,6 +19,12 @@ export const publicProfileDocument = (uid: string) => doc(publicProfilesCollecti
 
 export const attemptsCollection = () => collection(db, "attempts").withConverter(attemptConverter);
 export const attemptDocument = (attemptId: string) => doc(attemptsCollection(), attemptId);
+
+/** Code drafts sit under the owner's user record, so only that owner can read or write them. */
+export const draftsCollection = (uid: string) =>
+  collection(db, "users", uid, "drafts").withConverter(attemptDraftConverter);
+export const draftDocument = (uid: string, attemptId: string) =>
+  doc(draftsCollection(uid), attemptId);
 
 export const submissionsCollection = () =>
   collection(db, "submissions").withConverter(submissionConverter);

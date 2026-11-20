@@ -6,6 +6,7 @@ import {
   serverTimestamp,
   query,
   where,
+  type WithFieldValue,
 } from "firebase/firestore";
 import type { Attempt, FirestoreDate, ProgrammingLanguage } from "../types/models";
 import { attemptsCollection } from "./collections";
@@ -21,6 +22,19 @@ export function deterministicAttemptId(uid: string, weekId: string, questionId: 
 function assertCurrentUser(uid: string): void {
   if (auth.currentUser?.uid !== uid) {
     throw new Error("You can only save an attempt for your own account.");
+  }
+}
+
+function assertAttemptIdentity(
+  attempt: Attempt,
+  input: { uid: string; weekId: string; questionId: string },
+): void {
+  if (
+    attempt.uid !== input.uid ||
+    attempt.weekId !== input.weekId ||
+    attempt.questionId !== input.questionId
+  ) {
+    throw new Error("The stored attempt identity does not match this problem.");
   }
 }
 
@@ -43,13 +57,7 @@ export async function getAttempt(input: {
   if (!snapshot.exists()) return null;
 
   const attempt = snapshot.data();
-  if (
-    attempt.uid !== input.uid ||
-    attempt.weekId !== input.weekId ||
-    attempt.questionId !== input.questionId
-  ) {
-    throw new Error("The stored attempt identity does not match this problem.");
-  }
+  assertAttemptIdentity(attempt, input);
   return attempt;
 }
 
@@ -70,6 +78,32 @@ export function elapsedMsForAttempt(attempt: Attempt | null, now = Date.now()): 
     0,
     Math.min(maxAttemptElapsedMs, Math.floor(end - firestoreDateToMillis(attempt.startedAt))),
   );
+}
+
+/** The first timer write that creates an attempt uses this shape. */
+function newAttemptDocument(input: {
+  attemptId: string;
+  uid: string;
+  weekId: string;
+  questionId: string;
+  language: ProgrammingLanguage;
+  elapsedMs: number;
+}): WithFieldValue<Attempt> {
+  return {
+    id: input.attemptId,
+    uid: input.uid,
+    weekId: input.weekId,
+    questionId: input.questionId,
+    elapsedMs: input.elapsedMs,
+    solvedAt: null,
+    failedSubmissions: 0,
+    score: 0,
+    scoreAt: null,
+    status: "in_progress",
+    language: input.language,
+    lastSubmissionId: null,
+    updatedAt: serverTimestamp(),
+  };
 }
 
 /** Persist the cumulative time when a question closes. Repeating a close is idempotent. */
@@ -96,13 +130,7 @@ export async function saveAttemptElapsed(input: {
       const snapshot = await transaction.get(attemptRef);
       if (snapshot.exists()) {
         const attempt = snapshot.data();
-        if (
-          attempt.uid !== input.uid ||
-          attempt.weekId !== input.weekId ||
-          attempt.questionId !== input.questionId
-        ) {
-          throw new Error("The stored attempt identity does not match this problem.");
-        }
+        assertAttemptIdentity(attempt, input);
         if (attempt.status === "abandoned") {
           throw new Error("This attempt has been closed and cannot be updated.");
         }
@@ -116,21 +144,17 @@ export async function saveAttemptElapsed(input: {
         return;
       }
 
-      transaction.set(attemptRef, {
-        id: attemptId,
-        uid: input.uid,
-        weekId: input.weekId,
-        questionId: input.questionId,
-        elapsedMs: input.elapsedMs,
-        solvedAt: null,
-        failedSubmissions: 0,
-        score: 0,
-        scoreAt: null,
-        status: "in_progress",
-        language: input.language,
-        lastSubmissionId: null,
-        updatedAt: serverTimestamp(),
-      });
+      transaction.set(
+        attemptRef,
+        newAttemptDocument({
+          attemptId,
+          uid: input.uid,
+          weekId: input.weekId,
+          questionId: input.questionId,
+          language: input.language,
+          elapsedMs: input.elapsedMs,
+        }),
+      );
     }),
     "Saving problem time",
   );

@@ -322,6 +322,30 @@ service cloud.firestore {
         && publicProfileMatchesUser(uid);
     }
 
+    // Code drafts are private to their owner and live under users/{uid}/drafts/{attemptId}.
+    // Only the owner's match below can read or write them, so no other user or admin sees them.
+    // Each saved text is capped at 60000 characters, the same limit the client enforces.
+    function validDraftText(text) {
+      return text is string && text.size() <= 60000;
+    }
+
+    function validDraftMap(drafts) {
+      return drafts is map
+        && drafts.keys().hasOnly(['rust', 'cpp', 'python', 'java', 'javascript'])
+        && (!drafts.keys().hasAny(['rust']) || validDraftText(drafts.rust))
+        && (!drafts.keys().hasAny(['cpp']) || validDraftText(drafts.cpp))
+        && (!drafts.keys().hasAny(['python']) || validDraftText(drafts.python))
+        && (!drafts.keys().hasAny(['java']) || validDraftText(drafts.java))
+        && (!drafts.keys().hasAny(['javascript']) || validDraftText(drafts.javascript));
+    }
+
+    function validDraftDocument(data) {
+      return data.keys().hasOnly(['drafts', 'updatedAt'])
+        && data.keys().hasAll(['drafts', 'updatedAt'])
+        && validDraftMap(data.drafts)
+        && data.updatedAt == request.time;
+    }
+
     // The client model carries `id`; legacy documents may persist it. It is
     // accepted only when the allow rules below verify it matches the document path.
     function validAttempt(data) {
@@ -617,6 +641,13 @@ service cloud.firestore {
         );
 
       allow delete: if false;
+
+      // Owner-only code drafts, one document per attempt. Admins and other students cannot read them.
+      match /drafts/{attemptId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validDraftDocument(request.resource.data);
+        allow delete: if false;
+      }
     }
 
     match /publicProfiles/{uid} {
@@ -682,6 +713,9 @@ service cloud.firestore {
         && request.resource.data.questionId == resource.data.questionId
         && (!resource.data.keys().hasAny(['startedAt'])
           || request.resource.data.startedAt == resource.data.startedAt)
+        && (!resource.data.keys().hasAny(['elapsedMs'])
+          || (request.resource.data.keys().hasAny(['elapsedMs'])
+            && request.resource.data.elapsedMs >= resource.data.elapsedMs))
         && (!resource.data.keys().hasAny(['lastHeartbeatAt'])
           || request.resource.data.lastHeartbeatAt == resource.data.lastHeartbeatAt
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastHeartbeatAt'])
