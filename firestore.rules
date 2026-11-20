@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-riot-games'];
+      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-riot-games'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -69,6 +69,36 @@ service cloud.firestore {
           'company-activision/sliding-window-maximum',
           'company-activision/binary-tree-maximum-path-sum',
           'company-activision/word-search-ii',
+          'company-amazon/two-sum',
+          'company-amazon/trapping-rain-water',
+          'company-amazon/number-of-islands',
+          'company-amazon/longest-substring-without-repeating-characters',
+          'company-amazon/best-time-to-buy-and-sell-stock',
+          'company-amazon/group-anagrams',
+          'company-amazon/add-two-numbers',
+          'company-amazon/longest-palindromic-substring',
+          'company-amazon/3sum',
+          'company-amazon/merge-intervals',
+          'company-amazon/container-with-most-water',
+          'company-amazon/koko-eating-bananas',
+          'company-amazon/course-schedule',
+          'company-amazon/valid-parentheses',
+          'company-amazon/subarray-sum-equals-k',
+          'company-amazon/longest-common-prefix',
+          'company-amazon/merge-k-sorted-lists',
+          'company-amazon/rotting-oranges',
+          'company-amazon/search-in-rotated-sorted-array',
+          'company-amazon/maximum-subarray',
+          'company-amazon/top-k-frequent-elements',
+          'company-amazon/longest-consecutive-sequence',
+          'company-amazon/palindrome-number',
+          'company-amazon/majority-element',
+          'company-amazon/merge-sorted-array',
+          'company-amazon/word-ladder',
+          'company-amazon/climbing-stairs',
+          'company-amazon/sliding-window-maximum',
+          'company-amazon/minimum-window-substring',
+          'company-amazon/first-missing-positive',
           'company-apple/two-sum',
           'company-apple/merge-intervals',
           'company-apple/best-time-to-buy-and-sell-stock',
@@ -250,6 +280,36 @@ service cloud.firestore {
         : questionKey == 'company-activision/sliding-window-maximum' ? 100
         : questionKey == 'company-activision/binary-tree-maximum-path-sum' ? 100
         : questionKey == 'company-activision/word-search-ii' ? 100
+        : questionKey == 'company-amazon/two-sum' ? 100
+        : questionKey == 'company-amazon/trapping-rain-water' ? 100
+        : questionKey == 'company-amazon/number-of-islands' ? 100
+        : questionKey == 'company-amazon/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-amazon/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-amazon/group-anagrams' ? 100
+        : questionKey == 'company-amazon/add-two-numbers' ? 100
+        : questionKey == 'company-amazon/longest-palindromic-substring' ? 100
+        : questionKey == 'company-amazon/3sum' ? 100
+        : questionKey == 'company-amazon/merge-intervals' ? 100
+        : questionKey == 'company-amazon/container-with-most-water' ? 100
+        : questionKey == 'company-amazon/koko-eating-bananas' ? 100
+        : questionKey == 'company-amazon/course-schedule' ? 100
+        : questionKey == 'company-amazon/valid-parentheses' ? 100
+        : questionKey == 'company-amazon/subarray-sum-equals-k' ? 100
+        : questionKey == 'company-amazon/longest-common-prefix' ? 100
+        : questionKey == 'company-amazon/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-amazon/rotting-oranges' ? 100
+        : questionKey == 'company-amazon/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-amazon/maximum-subarray' ? 100
+        : questionKey == 'company-amazon/top-k-frequent-elements' ? 100
+        : questionKey == 'company-amazon/longest-consecutive-sequence' ? 100
+        : questionKey == 'company-amazon/palindrome-number' ? 100
+        : questionKey == 'company-amazon/majority-element' ? 100
+        : questionKey == 'company-amazon/merge-sorted-array' ? 100
+        : questionKey == 'company-amazon/word-ladder' ? 100
+        : questionKey == 'company-amazon/climbing-stairs' ? 100
+        : questionKey == 'company-amazon/sliding-window-maximum' ? 100
+        : questionKey == 'company-amazon/minimum-window-substring' ? 100
+        : questionKey == 'company-amazon/first-missing-positive' ? 100
         : questionKey == 'company-apple/two-sum' ? 100
         : questionKey == 'company-apple/merge-intervals' ? 100
         : questionKey == 'company-apple/best-time-to-buy-and-sell-stock' ? 100
