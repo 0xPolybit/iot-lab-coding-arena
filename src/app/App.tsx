@@ -18,7 +18,6 @@ import {
   LogOut,
   Settings2,
   ShieldCheck,
-  SunMoon,
   Trophy,
 } from "lucide-react";
 import { AuthProvider } from "../auth/AuthProvider";
@@ -39,7 +38,6 @@ import { routeTrail } from "./titleTrail.js";
 import { TitleTrailProvider } from "./TitleTrailProvider";
 import { useRouteTitleTrail } from "./titleTrailContext";
 import { ThemeProvider } from "./ThemeProvider";
-import { useTheme, type ThemePreference } from "./themeContext";
 import type { UserRole } from "../types/models";
 
 const WeeklyWorkspace = lazy(() =>
@@ -198,7 +196,6 @@ function RouteView({ label, children }: { label: string; children: ReactNode }) 
 function AppShell() {
   const { user, signOut } = useAuth();
   const queryClient = useQueryClient();
-  const { theme, setTheme } = useTheme();
   const { pushToast } = useToast();
   const location = useLocation();
   const [accountOpen, setAccountOpen] = useState(false);
@@ -381,26 +378,6 @@ function AppShell() {
       </TooltipProvider>
 
       <div className="main-column">
-        <header className="topbar">
-          <div className="topbar-actions">
-            <span className="desktop-badge">
-              <span className="status-dot" aria-hidden="true" /> Local runner
-            </span>
-            <label className="theme-control">
-              <SunMoon size={15} aria-hidden="true" />
-              <span className="sr-only">Color theme</span>
-              <select
-                aria-label="Color theme"
-                value={theme}
-                onChange={(event) => setTheme(event.target.value as ThemePreference)}
-              >
-                <option value="system">System</option>
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
-              </select>
-            </label>
-          </div>
-        </header>
         <main className={`page-scroll${isWorkspaceRoute ? " page-scroll-workspace" : ""}`}>
           <Outlet />
         </main>
@@ -433,7 +410,7 @@ function AdminRoute() {
             Access is assigned by IoT Lab administrators and loaded from your Firestore profile.
           </p>
           <Link className="text-action" to="/questions">
-            Return to the problems bank <ChevronRight size={14} />
+            Return to the Problems Bank <ChevronRight size={14} />
           </Link>
         </div>
       </section>
@@ -511,7 +488,7 @@ function AuthenticatedApp() {
           <Route
             path="questions"
             element={
-              <RouteView label="Problems bank">
+              <RouteView label="Problems Bank">
                 <QuestionsPage />
               </RouteView>
             }
@@ -519,7 +496,7 @@ function AuthenticatedApp() {
           <Route
             path="questions/:companySlug"
             element={
-              <RouteView label="Problems bank">
+              <RouteView label="Problems Bank">
                 <CompanyQuestionsPage />
               </RouteView>
             }

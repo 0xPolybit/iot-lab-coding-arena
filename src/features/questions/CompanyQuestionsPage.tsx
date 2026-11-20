@@ -145,7 +145,7 @@ export function CompanyQuestionsPage() {
   return (
     <div className="page-content weekly-questions-page">
       <PageHeading
-        title="Problems bank"
+        title="Problems Bank"
         description="Work through this company's problem set at your own pace. Active coding time breaks leaderboard ties."
         actions={
           <Button variant="secondary" size="sm" onClick={() => void refresh()}>
@@ -161,11 +161,11 @@ export function CompanyQuestionsPage() {
       {sheetsQuery.isSuccess && resolution.status === "unknown" && (
         <EmptyState
           icon={<Building2 size={20} />}
-          title="This company is not in the problems bank"
+          title="This company is not in the Problems Bank"
           description="It may have been removed, or the link may be out of date."
           action={
             <Link className="text-action" to="/questions">
-              Back to the problems bank <ArrowLeft size={13} />
+              Back to the Problems Bank <ArrowLeft size={13} />
             </Link>
           }
         />

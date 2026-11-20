@@ -50,7 +50,7 @@ export function QuestionsPage() {
         <button
           type="button"
           className="problems-bank-refresh"
-          aria-label="Refresh the problems bank"
+          aria-label="Refresh the Problems Bank"
           title="Refresh"
           onClick={() => void sheetsQuery.refetch()}
         >
@@ -66,7 +66,7 @@ export function QuestionsPage() {
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
       )}
-      {sheetsQuery.isPending && <SheetSkeleton label="Loading the problems bank" />}
+      {sheetsQuery.isPending && <SheetSkeleton label="Loading the Problems Bank" />}
 
       {sheetsQuery.isSuccess && groups.length > 0 && (
         <section className="company-sheet-browser" aria-label="Find a company">

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { bankTrail, QUESTIONS_BANK_CRUMB, routeTrail } from "./titleTrail.js";
 
-const bank = { label: "Problems bank", to: "/questions" };
+const bank = { label: "Problems Bank", to: "/questions" };
 
-test("the problems bank route shows the bank as the current crumb", () => {
+test("the Problems Bank route shows the bank as the current crumb", () => {
   assert.deepEqual(routeTrail("/questions"), [bank]);
   assert.deepEqual(routeTrail("/questions/"), [bank]);
 });

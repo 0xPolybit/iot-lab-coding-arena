@@ -1,6 +1,6 @@
 // Crumbs for the window title bar. The last crumb is the current page and is never a link.
 
-export const QUESTIONS_BANK_CRUMB = Object.freeze({ label: "Problems bank", to: "/questions" });
+export const QUESTIONS_BANK_CRUMB = Object.freeze({ label: "Problems Bank", to: "/questions" });
 
 const QUESTION_ROUTE = /^\/(?:sheet|week)\/[^/]+\/question\/[^/]+$/;
 

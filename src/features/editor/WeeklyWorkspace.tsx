@@ -879,7 +879,7 @@ export function WeeklyWorkspace() {
       )}
       {weeksQuery.isPending && (
         <div className="workspace-loading">
-          <span className="context-signal" /> Loading the problems bank…
+          <span className="context-signal" /> Loading the Problems Bank…
         </div>
       )}
       {requestedWeekId && accessibleWeekQuery.isPending && !activeWeek && (
@@ -892,10 +892,10 @@ export function WeeklyWorkspace() {
           <EmptyState
             icon={<FlaskConical size={21} />}
             title="The bench is ready"
-            description="The problems bank has no published sets yet. Ask an administrator to add an interview set."
+            description="The Problems Bank has no published sets yet. Ask an administrator to add an interview set."
             action={
               <Link className="text-action" to="/questions">
-                Browse the problems bank <SquareArrowOutUpRight size={13} />
+                Browse the Problems Bank <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />
@@ -914,7 +914,7 @@ export function WeeklyWorkspace() {
             description="It may be a draft, or it may no longer be available to your account."
             action={
               <Link className="text-action" to="/questions">
-                Return to the problems bank <SquareArrowOutUpRight size={13} />
+                Return to the Problems Bank <SquareArrowOutUpRight size={13} />
               </Link>
             }
           />

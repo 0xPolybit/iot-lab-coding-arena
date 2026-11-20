@@ -600,34 +600,6 @@ textarea:focus-visible {
   flex-direction: column;
 }
 
-.topbar {
-  display: flex;
-  height: 55px;
-  min-height: 55px;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid rgb(var(--bench-line));
-  padding: 0 23px;
-  background: rgb(var(--bench-shell));
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.desktop-badge {
-  gap: 7px;
-  border-color: rgb(var(--bench-line));
-  color: rgb(var(--bench-muted));
-}
-
-.desktop-badge .status-dot {
-  width: 5px;
-  height: 5px;
-}
-
 .page-scroll {
   min-height: 0;
   flex: 1;
@@ -4798,14 +4770,6 @@ textarea:focus-visible {
     justify-content: center;
     padding: 0;
   }
-
-  .topbar {
-    padding: 0 13px;
-  }
-
-  .desktop-badge {
-    display: none;
-  }
 }
 
 @keyframes signal-sweep {
@@ -4848,7 +4812,6 @@ textarea:focus-visible {
 
 .account-trigger:focus-visible,
 .account-signout:focus-visible,
-.theme-control select:focus-visible,
 .toast-dismiss:focus-visible {
   outline: 2px solid rgb(var(--bench-copy));
   outline-offset: 2px;
@@ -5078,21 +5041,6 @@ textarea:focus-visible {
   background: rgb(var(--bench-raised));
 }
 
-.topbar {
-  height: 56px;
-  min-height: 56px;
-  padding: 0 20px;
-}
-
-/* The topbar holds only the runner status and theme; it sits at the right edge. */
-.topbar-actions {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  margin-left: auto;
-  gap: 14px;
-}
-
 .breadcrumb-root {
   color: rgb(var(--bench-muted));
 }
@@ -5104,40 +5052,6 @@ textarea:focus-visible {
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.desktop-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: rgb(var(--bench-muted));
-  font-size: 10px;
-}
-
-.theme-control {
-  display: inline-flex;
-  height: 34px;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid rgb(var(--bench-line));
-  border-radius: 6px;
-  padding: 0 8px;
-  color: rgb(var(--bench-muted));
-  background: rgb(var(--bench-surface));
-}
-
-.theme-control select {
-  max-width: 88px;
-  border: 0;
-  padding: 0 2px;
-  color: rgb(var(--bench-copy));
-  background: transparent;
-  cursor: pointer;
-  font-size: 10px;
-}
-
-.theme-control select:focus-visible {
-  outline-offset: 1px;
 }
 
 .session-loading {
@@ -6414,23 +6328,6 @@ textarea:focus-visible {
 }
 
 @media (max-width: 720px) {
-  .topbar {
-    padding: 0 12px;
-  }
-
-  .topbar-actions {
-    gap: 7px;
-  }
-
-  .desktop-badge {
-    display: none;
-  }
-
-  .theme-control {
-    height: 31px;
-    padding: 0 6px;
-  }
-
   .route-error-state,
   .route-denied {
     margin: 18px 14px;

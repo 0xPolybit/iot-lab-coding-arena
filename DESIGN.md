@@ -255,11 +255,11 @@ The sidebar is always an icon rail: 76px wide on desktop and 64px at 720px and b
 
 ### Window title bar
 
-The window has no native frame, so a 36px strip in the shell fill, with a hairline underneath, carries the merged logo at 16px and the app name. A hairline divider then starts the breadcrumb trail, for example "Problems bank › Google › Two Sum": ancestors are links, and the last crumb is the current page. Long trails truncate with an ellipsis, and the last crumb keeps its width. The crumbs sit outside the drag regions so their links take clicks, and the space after them stays draggable. The minimize, maximize or restore, and close controls sit at the right. Each control is 46px wide: quiet at rest, raised on hover. Close inverts to the inverse tone on hover instead of turning red. The topbar below holds only the runner status and theme control.
+The window has no native frame, so a 36px strip in the shell fill, with a hairline underneath, carries the merged logo at 16px and the app name. A hairline divider then starts the breadcrumb trail, for example "Problems Bank › Google › Two Sum": ancestors are links, and the last crumb is the current page. Long trails truncate with an ellipsis, and the last crumb keeps its width. The crumbs sit outside the drag regions so their links take clicks, and the space after them stays draggable. The minimize, maximize or restore, and close controls sit at the right. Each control is 46px wide: quiet at rest, raised on hover. Close inverts to the inverse tone on hover instead of turning red.
 
-### Problems bank
+### Problems Bank
 
-The student page is named Problems bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. The logo, name and count are centred vertically as one block, and an Archived badge sits in the card's top-right corner without taking layout space, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and problem table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
+The student page is named Problems Bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. The logo, name and count are centred vertically as one block, and an Archived badge sits in the card's top-right corner without taking layout space, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and problem table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
 
 ### Execution and leaderboard
 
