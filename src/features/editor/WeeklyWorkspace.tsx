@@ -28,7 +28,7 @@ import {
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
-import { DifficultyBadge } from "../../components/ui/DifficultyBadge";
+import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { MarkdownPreview } from "../../components/MarkdownPreview";
@@ -698,27 +698,6 @@ export function WeeklyWorkspace() {
     onError: (error: Error) => setRunError(error.message),
   });
 
-  async function chooseQuestion(questionId: string) {
-    if (questionId === activeQuestion?.id) return;
-    try {
-      await flushActiveSession();
-    } catch (error) {
-      setRunError(error instanceof Error ? error.message : "Could not save problem time.");
-      return;
-    }
-    if (routeWeekId) {
-      navigate(
-        `/sheet/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questionId)}`,
-      );
-      return;
-    }
-    const params = new URLSearchParams(searchParams);
-    if (activeWeek) params.set("sheetId", activeWeek.id);
-    params.delete("weekId");
-    params.set("questionId", questionId);
-    setSearchParams(params);
-  }
-
   async function leaveQuestion() {
     try {
       await flushActiveSession();
@@ -953,45 +932,7 @@ export function WeeklyWorkspace() {
             } as CSSProperties
           }
         >
-          <aside
-            ref={problemPanelRef}
-            className="problem-panel"
-            aria-label="Company sheet problems and problem statement"
-          >
-            <div className="question-list-heading">
-              <div>
-                <h2>Problems</h2>
-                <span>{questions.length} in this sheet</span>
-              </div>
-              <Link to={companyLink} aria-label={`Back to ${activeWeek.company} problems`}>
-                <SquareArrowOutUpRight size={14} />
-              </Link>
-            </div>
-            <div
-              className="question-select-list"
-              role="list"
-              aria-label="Problems in this company sheet"
-            >
-              {questions.map((question) => (
-                <button
-                  type="button"
-                  className={`question-select-row${question.id === activeQuestion.id ? " selected" : ""}`}
-                  key={question.id}
-                  onClick={() => chooseQuestion(question.id)}
-                  aria-current={question.id === activeQuestion.id ? "page" : undefined}
-                >
-                  <span className="question-order">{String(question.order).padStart(2, "0")}</span>
-                  <span className="question-select-copy">
-                    <strong>{question.title}</strong>
-                    <small>
-                      {question.difficulty} · {question.points} points
-                    </small>
-                  </span>
-                  {question.id === activeQuestion.id && <span className="active-question-mark" />}
-                </button>
-              ))}
-            </div>
-
+          <aside ref={problemPanelRef} className="problem-panel" aria-label="Problem statement">
             <div className="problem-content">
               <div className="problem-company-line">
                 {activeWeek.companyLogoUrl && (
@@ -1008,7 +949,7 @@ export function WeeklyWorkspace() {
                 <span>{activeWeek.title}</span>
               </div>
               <div className="problem-title-line">
-                <DifficultyBadge difficulty={activeQuestion.difficulty} />
+                <DifficultyDots difficulty={activeQuestion.difficulty} />
                 <span className="question-code">
                   Q-{String(activeQuestion.order).padStart(2, "0")}
                 </span>
@@ -1192,8 +1133,8 @@ export function WeeklyWorkspace() {
                   </div>
                 </details>
                 <Button
-                  variant="secondary"
-                  size="sm"
+                  variant="success"
+                  size="iconSm"
                   disabled={
                     executeMutation.isPending ||
                     !attemptReady ||
@@ -1203,13 +1144,14 @@ export function WeeklyWorkspace() {
                     activeQuestion.examples.length === 0
                   }
                   onClick={() => executeMutation.mutate("run")}
-                  title="Run (Ctrl/Cmd + Enter)"
+                  aria-label="Run"
+                  title="Run"
                 >
-                  <Play size={14} /> Run
+                  <Play size={14} aria-hidden="true" />
                 </Button>
                 <Button
-                  variant="primary"
-                  size="sm"
+                  variant="info"
+                  size="iconSm"
                   disabled={
                     executeMutation.isPending ||
                     !attemptReady ||
@@ -1218,13 +1160,14 @@ export function WeeklyWorkspace() {
                     !draftLoaded
                   }
                   onClick={() => executeMutation.mutate("submit")}
-                  title="Submit (Ctrl/Cmd + Shift + Enter)"
+                  aria-label="Submit"
+                  title="Submit"
                 >
-                  <Send size={14} /> Submit
+                  <Send size={14} aria-hidden="true" />
                 </Button>
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="warning"
+                  size="iconSm"
                   disabled={!draftLoaded}
                   onClick={() => {
                     if (
@@ -1234,9 +1177,10 @@ export function WeeklyWorkspace() {
                     }
                     updateSourceCode(starter);
                   }}
-                  title="Reset to starter code"
+                  aria-label="Reset"
+                  title="Reset"
                 >
-                  <RotateCcw size={14} /> Reset
+                  <RotateCcw size={14} aria-hidden="true" />
                 </Button>
               </div>
             </div>

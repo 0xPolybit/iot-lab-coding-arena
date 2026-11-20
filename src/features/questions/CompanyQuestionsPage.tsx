@@ -16,6 +16,7 @@ import { usePageTitleTrail } from "../../app/titleTrailContext";
 import { bankTrail } from "../../app/titleTrail.js";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Button } from "../../components/ui/Button";
+import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import { PageHeading } from "../../components/PageHeading";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
 import { buildCompanyGroups, companyPath, resolveCompanyPage } from "./companyBank.js";
@@ -301,15 +302,7 @@ export function CompanyQuestionsPage() {
                           <strong>{question.title}</strong>
                         </span>
                       </span>
-                      <span
-                        className={`weekly-question-difficulty difficulty-${question.difficulty}`}
-                        role="img"
-                        aria-label={`Difficulty: ${question.difficulty}`}
-                      >
-                        <span className="weekly-question-dot" aria-hidden="true" />
-                        <span className="weekly-question-dot" aria-hidden="true" />
-                        <span className="weekly-question-dot" aria-hidden="true" />
-                      </span>
+                      <DifficultyDots difficulty={question.difficulty} />
                       <span className={`weekly-question-status state-${visibleStatus}`}>
                         {progress.status === "solved" && attemptsQuery.isSuccess ? (
                           <Check size={13} />

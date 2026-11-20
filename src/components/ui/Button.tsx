@@ -13,11 +13,15 @@ const buttonStyles = cva(
         ghost: "text-muted hover:bg-raised hover:text-copy",
         destructive:
           "border border-line-strong bg-transparent font-semibold text-copy hover:border-copy hover:bg-inverse hover:text-on-inverse",
+        success: "button-success",
+        info: "button-info",
+        warning: "button-warning",
       },
       size: {
         sm: "h-8 px-3 text-xs",
         md: "h-10 px-4 text-sm",
         icon: "size-9",
+        iconSm: "size-8",
       },
     },
     defaultVariants: { variant: "secondary", size: "md" },
