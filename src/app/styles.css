@@ -6351,6 +6351,143 @@ textarea:focus-visible {
   }
 }
 
+.leetcode-dialog-backdrop {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgb(var(--bench-canvas) / 78%);
+  backdrop-filter: blur(5px);
+}
+
+.leetcode-dialog {
+  display: grid;
+  width: min(520px, 100%);
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  border: 1px solid rgb(var(--bench-line-strong));
+  border-radius: 10px;
+  padding: 20px;
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-surface));
+}
+
+.leetcode-dialog-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgb(var(--bench-line));
+  border-radius: 8px;
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-raised));
+}
+
+.leetcode-dialog-copy h2 {
+  margin: 1px 0 7px;
+  color: rgb(var(--bench-copy));
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.leetcode-dialog-copy p {
+  margin: 0;
+  color: rgb(var(--bench-muted));
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.leetcode-dialog-copy .leetcode-dialog-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 10px;
+  color: rgb(var(--bench-faint));
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+}
+
+.leetcode-dialog-meta span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leetcode-dialog-close {
+  justify-self: end;
+  margin: -4px -4px 0 0;
+}
+
+.leetcode-dialog-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid rgb(var(--bench-line));
+  margin-top: 2px;
+  padding-top: 15px;
+}
+
+.leetcode-dialog-actions .button {
+  flex: 0 0 auto;
+}
+
+.leetcode-dialog-feedback {
+  margin-right: auto;
+  color: rgb(var(--bench-muted));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.leetcode-dialog-feedback.is-error,
+.leetcode-dialog-error {
+  color: rgb(var(--metric-attempted));
+}
+
+.leetcode-dialog-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  border: 1px solid rgb(var(--metric-attempted) / 38%);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: rgb(var(--metric-attempted) / 8%);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .leetcode-dialog {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 11px;
+    padding: 17px;
+  }
+
+  .leetcode-dialog-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .leetcode-dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .leetcode-dialog-feedback {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .leetcode-dialog-actions .button {
+    flex: 1 1 auto;
+  }
+}
+
 @media (max-width: 720px) {
   .page-scroll-workspace .workspace-page-heading {
     padding: 12px 12px 8px;

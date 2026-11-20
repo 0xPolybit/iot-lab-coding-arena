@@ -68,6 +68,7 @@ import {
   starterForQuestion,
 } from "../../lib/functionRunner";
 import { ExecutionPanel } from "./ExecutionPanel";
+import { LeetCodeDialog } from "./LeetCodeDialog";
 import type { CompanySheet, ProgrammingLanguage, Question } from "../../types/models";
 import type { JudgeRequest, JudgeResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
@@ -90,7 +91,15 @@ type ExecutionResult = {
   scope: "samples" | "submission";
   sampleCount: number;
   value: JudgeResponse;
+  runId: string;
+  questionSlug: string;
+  questionTitle: string;
 } | null;
+type LeetCodePrompt = {
+  submissionId: string;
+  slug: string;
+  title: string;
+};
 type AttemptLaunchStatus = "confirmation" | "starting" | "ready" | "error";
 type AttemptLaunch = {
   key: string;
@@ -202,6 +211,7 @@ export function WeeklyWorkspace() {
   const [attemptLaunch, setAttemptLaunch] = useState<AttemptLaunch | null>(null);
   const [attemptLaunchError, setAttemptLaunchError] = useState<string | null>(null);
   const [result, setResult] = useState<ExecutionResult>(null);
+  const [leetcodePrompt, setLeetCodePrompt] = useState<LeetCodePrompt | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [problemPanelWidth, setProblemPanelWidth] = useState(() =>
@@ -214,6 +224,7 @@ export function WeeklyWorkspace() {
   const problemPanelRef = useRef<HTMLElement>(null);
   const editorColumnRef = useRef<HTMLElement>(null);
   const attemptCancelButtonRef = useRef<HTMLButtonElement>(null);
+  const promptedSubmissionRef = useRef<string | null>(null);
   const problemResizeRef = useRef(false);
   const executionResizeRef = useRef<{ pointerY: number; height: number } | null>(null);
   const { preferences: editorPreferences, updatePreferences: updateEditorPreferences } =
@@ -363,6 +374,7 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     setResult(null);
+    setLeetCodePrompt(null);
     setRunError(null);
   }, [language, activeQuestion?.id]);
 
@@ -688,13 +700,30 @@ export function WeeklyWorkspace() {
         scope: mode === "run" ? ("samples" as const) : ("submission" as const),
         sampleCount: rawSampleCases.length,
         value: response,
+        runId,
+        questionSlug: activeQuestion.slug,
+        questionTitle: activeQuestion.title,
       };
     },
     onMutate: () => {
       setRunError(null);
       setResult(null);
     },
-    onSuccess: (response) => setResult(response),
+    onSuccess: (response) => {
+      setResult(response);
+      if (
+        response.scope === "submission" &&
+        response.value.status === "ACCEPTED" &&
+        promptedSubmissionRef.current !== response.runId
+      ) {
+        promptedSubmissionRef.current = response.runId;
+        setLeetCodePrompt({
+          submissionId: response.runId,
+          slug: response.questionSlug,
+          title: response.questionTitle,
+        });
+      }
+    },
     onError: (error: Error) => setRunError(error.message),
   });
 
@@ -1394,6 +1423,15 @@ export function WeeklyWorkspace() {
             </div>
           </section>
         </div>
+      )}
+      {leetcodePrompt && (
+        <LeetCodeDialog
+          key={leetcodePrompt.submissionId}
+          slug={leetcodePrompt.slug}
+          title={leetcodePrompt.title}
+          sourceCode={sourceCode}
+          onClose={() => setLeetCodePrompt(null)}
+        />
       )}
     </div>
   );

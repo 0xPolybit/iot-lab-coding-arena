@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .manage(auth::LoginFlowState::default())
         .manage(Arc::new(runner::RunManager::default()))
         .invoke_handler(tauri::generate_handler![
