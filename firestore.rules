@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-google', 'company-riot-games'];
+      return weekId is string && weekId in ['company-activision', 'company-google', 'company-netflix', 'company-riot-games'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -72,6 +72,27 @@ service cloud.firestore {
           'company-google/valid-anagram',
           'company-google/search-insert-position',
           'company-google/top-k-frequent-elements',
+          'company-netflix/longest-substring-without-repeating-characters',
+          'company-netflix/course-schedule-ii',
+          'company-netflix/contains-duplicate-iii',
+          'company-netflix/merge-intervals',
+          'company-netflix/reconstruct-itinerary',
+          'company-netflix/parallel-courses',
+          'company-netflix/meeting-rooms-ii',
+          'company-netflix/word-search',
+          'company-netflix/contains-duplicate-ii',
+          'company-netflix/network-delay-time',
+          'company-netflix/contains-duplicate',
+          'company-netflix/string-to-integer-atoi',
+          'company-netflix/word-break',
+          'company-netflix/koko-eating-bananas',
+          'company-netflix/first-missing-positive',
+          'company-netflix/summary-ranges',
+          'company-netflix/top-k-frequent-elements',
+          'company-netflix/fruit-into-baskets',
+          'company-netflix/all-paths-from-source-to-target',
+          'company-netflix/maximum-length-of-repeated-subarray',
+          'company-netflix/find-peak-element',
           'company-riot-games/teemo-attacking',
           'company-riot-games/sudoku-solver',
           'company-riot-games/better-compression-of-string',
@@ -115,6 +136,27 @@ service cloud.firestore {
         : questionKey == 'company-google/valid-anagram' ? 100
         : questionKey == 'company-google/search-insert-position' ? 100
         : questionKey == 'company-google/top-k-frequent-elements' ? 100
+        : questionKey == 'company-netflix/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-netflix/course-schedule-ii' ? 100
+        : questionKey == 'company-netflix/contains-duplicate-iii' ? 100
+        : questionKey == 'company-netflix/merge-intervals' ? 100
+        : questionKey == 'company-netflix/reconstruct-itinerary' ? 100
+        : questionKey == 'company-netflix/parallel-courses' ? 100
+        : questionKey == 'company-netflix/meeting-rooms-ii' ? 100
+        : questionKey == 'company-netflix/word-search' ? 100
+        : questionKey == 'company-netflix/contains-duplicate-ii' ? 100
+        : questionKey == 'company-netflix/network-delay-time' ? 100
+        : questionKey == 'company-netflix/contains-duplicate' ? 100
+        : questionKey == 'company-netflix/string-to-integer-atoi' ? 100
+        : questionKey == 'company-netflix/word-break' ? 100
+        : questionKey == 'company-netflix/koko-eating-bananas' ? 100
+        : questionKey == 'company-netflix/first-missing-positive' ? 100
+        : questionKey == 'company-netflix/summary-ranges' ? 100
+        : questionKey == 'company-netflix/top-k-frequent-elements' ? 100
+        : questionKey == 'company-netflix/fruit-into-baskets' ? 100
+        : questionKey == 'company-netflix/all-paths-from-source-to-target' ? 100
+        : questionKey == 'company-netflix/maximum-length-of-repeated-subarray' ? 100
+        : questionKey == 'company-netflix/find-peak-element' ? 100
         : questionKey == 'company-riot-games/teemo-attacking' ? 100
         : questionKey == 'company-riot-games/sudoku-solver' ? 100
         : questionKey == 'company-riot-games/better-compression-of-string' ? 100

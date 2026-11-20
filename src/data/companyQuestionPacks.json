@@ -1733,6 +1733,1553 @@
     ]
   },
   {
+    "id": "company-netflix",
+    "title": "Netflix Interview Questions",
+    "company": "Netflix",
+    "companyLogoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFg0lEQVR4nN2a228VVRTGf2vvObRAgUKxxXIp1AAmRk2MPvmiMcZHQmI0RHzxHzH8Gz6ZSNAXjbxqIi8+4ovGBAgitNwK9MKdnpmzlw8zp61AsWtm78PBL5mk5+Tsy3z91rfXWjNCTZxdN3J/o2PDWn8fVBY7i8WOfSws/NdvT67botb9HGrfFusYAFdnEMANCWu+eQAnOpANyCd110uF2gTMhmAfJP7zuuulQm0CgsCc2pQqGt79e3B4b901U6A2AR6YUaMKRMTjjtZdMwVqEwCwgGIOBJX/DwEAM0YvcMLBqdbIO03XjYVGBHjgujUMAJ/RN2bYmIA7wKJxXEA+PQVZk7VjoXEIOJSrxjAQ1dH9A1s/arp2DDQmIEO4ViMMOuL7wgwbE+AF7qty15gTOOXQGbZvarp+UzQnAMgEpo0qENH1Q4Ph46brN0VjAqAKgxqpcVglJyiMamqCKAR4lBy4GYxhgL43zcjOx78vYmxqzXuIgIwyDKa0Yxso4ljPZ49//cIR4EWq2gCMFKDKE2FQUKu0r4UoBEDpA0EDV6ypMbx+uTX85srvclWKHtlANAI8SibCVJ0+gXP/So1zVYoeiSCeAqowuKmBR8axwXHkyxV7KejdSRBRAaUROhEuBZsTOJXxLwa2fdD9XADtFy0EoCTBAxc79jAQkaUwyCszzXuggqgEZCJklI2S2+Z2GYdPU3aZCyAHOpLeCOISQBUKwAVjGIgwNDa4/TCU//nulRrRQyCTUgkX65wG6FEoFdChNwlRVAJg2QceqHLd3if48AIbxwKlD5RXWhVEJ6B7HGYinLeqQMS3BgaOQHUUkj4rjK8ArWoDhKlOsHeNq6QoVy3N8MVTQHl5lFzUnBmK6ltbRZZuPrUPRCcAWAqBlgjnOtbyCA44TwAKJbkKkhDQ9QGvcFkDbWw3cMCX28rRSgXpfCCNAlSrHoGAwl8dGwFDIow7oUDIKZOiVEinAGHpOhvskXzQZeSqZT6gatTQ2pGEAOieBEpLhGtBuWeM40lfhlFOWh9IR0DXB6q/zxkLpHUIE86Rq9JO6APJCPCqSyQ4Vc4ZawOA/d5RJK4Mkyqga4SZCPOqqPCbZY4J58kQ8uo4TEFBMgKgqguqEwGAoN9YxjvgFe8opDoSY2+QxARkyLIXiJAvLn6H2nrnB7yrTgNJEgZpCZDlEtmrMsn9GRX3k2WOMXFs6IZBghhIHgKtFV4AoNIxhQHAPueX6oI6XYZnISkBUBZFXRUA3Hg4f1KVe5Y5DnpHp/KB2CroAQHLJwLA2/BAhO8tc2wWoawQhTzyWZCcgJWFUReiHLfOs1dckvI4PQEs1wZdfLU4+0sQvWqZZ9I7uq0yY231TCQnAJYfm3VxDIIGTljmGEQYTaCCnhCQ8eQrYU5tSRHAPufoVN2iWOgNAZUPrMTu9vzvAf6wzLPLOYjcKe6dAp5SzDkRkwo8VI0S+3sIq6EnBABPKABAH+oJ1PZ21YT4qE+NekbA014L3c3slQCnLPOMOqHlXDQf6B0BqzzotIYBwM6IRvhcFQBw75H8gMoDy1x7xC09Qm+KnhGwGl7l1l0VTlrGbBZhY6Ty+LkTAIDaK8Rx56L0CfuCgPOL8z+ryA3LmF3ORXmPqC8IeB8KRb+1jBkAhiOYYV8QAEAh5grx5ao2aIK+IWBPfuu0qp6xjBlzjqa30DcEAIjYVOCBbQ19sK8IaNM5jto0PSZlw7Qu+oqAyUcLl1Tcr5YxI+LwDY7D3hGwxmzPEb4Oqm3L1COuPgG1R/7YGr6tMI3TaeCKV64H1WuIzBBktiP5nM/DXJuHd/6Eu8eMHe3T0HqJLUPFoNuUBdkkLoxI8NtFZFSFHQrjCjvbhDfagS2vtec217mPfwAOJRjmybblSAAAAABJRU5ErkJggg==",
+    "description": "Company interview practice questions for Netflix.",
+    "questions": [
+      {
+        "id": "longest-substring-without-repeating-characters",
+        "title": "Longest Substring Without Repeating Characters",
+        "slug": "longest-substring-without-repeating-characters",
+        "description": "Given a string, find the maximum length of a contiguous section in which every character appears once. Return that length, or zero when the string is empty.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `s` (string) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["Hash Table", "String", "Sliding Window"],
+        "constraints": [
+          "0 <= s.length <= 10^5",
+          "s contains only English letters, digits, symbols, and spaces."
+        ],
+        "examples": [
+          {
+            "input": "[\"abcabcbb\"]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "input": "[\"bbbbb\"]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "input": "[\"pwwkew\"]\n",
+            "expectedOutput": "3\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "s",
+              "type": "string"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[\"\"]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[\"dvdf\"]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[\"aabca\"]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[\"a  aba\"]\n",
+            "expectedOutput": "3\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 1,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "course-schedule-ii",
+        "title": "Course Schedule II",
+        "slug": "course-schedule-ii",
+        "description": "Courses are numbered from zero, and each prerequisite pair [a, b] means course b must be completed before course a. Return an order that completes every course, or an empty array if the dependencies contain a cycle. For this adapter, depth-first search visits course numbers and outgoing edges in ascending order, then reverses the finishing order; this defines the canonical result when multiple orders are valid.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `numCourses` (integer), `prerequisites` (integer[][]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer[]. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": [
+          "Depth-First Search",
+          "Breadth-First Search",
+          "Graph Theory",
+          "Topological Sort"
+        ],
+        "constraints": [
+          "1 <= numCourses <= 2000",
+          "0 <= prerequisites.length <= numCourses * (numCourses - 1)",
+          "Each prerequisite pair contains exactly two integers.",
+          "0 <= a, b < numCourses",
+          "a != b for every pair.",
+          "No prerequisite pair is repeated."
+        ],
+        "examples": [
+          {
+            "input": "[2,[[1,0]]]\n",
+            "expectedOutput": "[0,1]\n"
+          },
+          {
+            "input": "[4,[[1,0],[2,0],[3,1],[3,2]]]\n",
+            "expectedOutput": "[0,2,1,3]\n"
+          },
+          {
+            "input": "[1,[]]\n",
+            "expectedOutput": "[0]\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "numCourses",
+              "type": "integer"
+            },
+            {
+              "name": "prerequisites",
+              "type": "integer[][]"
+            }
+          ],
+          "returnType": "integer[]"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[3,[[1,0],[2,0]]]\n",
+            "expectedOutput": "[0,2,1]\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[3,[[1,0],[2,1],[0,2]]]\n",
+            "expectedOutput": "[]\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[5,[[1,0],[2,0],[3,1],[3,2],[4,3]]]\n",
+            "expectedOutput": "[0,2,1,3,4]\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[4,[[0,3],[1,0],[3,2],[1,3]]]\n",
+            "expectedOutput": "[2,3,0,1]\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 2,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "contains-duplicate-iii",
+        "title": "Contains Duplicate III",
+        "slug": "contains-duplicate-iii",
+        "description": "Determine whether two different positions are close enough both by index and by value. Return true when their index distance is at most indexDiff and their values differ by at most valueDiff; otherwise return false.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums` (integer[]), `indexDiff` (integer), `valueDiff` (integer) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type boolean. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "hard",
+        "topics": ["Array", "Sliding Window", "Sorting", "Bucket Sort", "Ordered Set"],
+        "constraints": [
+          "2 <= nums.length <= 10^5",
+          "-10^9 <= nums[i] <= 10^9",
+          "1 <= indexDiff <= nums.length",
+          "0 <= valueDiff <= 10^9"
+        ],
+        "examples": [
+          {
+            "input": "[[1,2,3,1],3,0]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[[1,5,9,1,5,9],2,3]\n",
+            "expectedOutput": "false\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums",
+              "type": "integer[]"
+            },
+            {
+              "name": "indexDiff",
+              "type": "integer"
+            },
+            {
+              "name": "valueDiff",
+              "type": "integer"
+            }
+          ],
+          "returnType": "boolean"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[1,3,6,2],2,2]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[-1000000000,1000000000],1,1000000000]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[1,5,9],1,3]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[10,-8,9],2,9]\n",
+            "expectedOutput": "true\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 3,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "merge-intervals",
+        "title": "Merge Intervals",
+        "slug": "merge-intervals",
+        "description": "Each pair gives the inclusive start and end of an interval. Combine every group of intervals that overlap or touch, then return the resulting non-overlapping intervals in increasing start order.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `intervals` (integer[][]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer[][]. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["Array", "Sorting", "Quicksort"],
+        "constraints": [
+          "1 <= intervals.length <= 10^4",
+          "Each interval contains exactly two integers.",
+          "0 <= start <= end <= 10^4"
+        ],
+        "examples": [
+          {
+            "input": "[[[1,3],[2,6],[8,10],[15,18]]]\n",
+            "expectedOutput": "[[1,6],[8,10],[15,18]]\n"
+          },
+          {
+            "input": "[[[1,4],[4,5]]]\n",
+            "expectedOutput": "[[1,5]]\n"
+          },
+          {
+            "input": "[[[4,7],[1,4]]]\n",
+            "expectedOutput": "[[1,7]]\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "intervals",
+              "type": "integer[][]"
+            }
+          ],
+          "returnType": "integer[][]"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[[0,0],[1,4]]]\n",
+            "expectedOutput": "[[0,0],[1,4]]\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[[1,4],[2,3],[5,8]]]\n",
+            "expectedOutput": "[[1,4],[5,8]]\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[[0,0],[0,1]]]\n",
+            "expectedOutput": "[[0,1]]\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[[1,2]]]\n",
+            "expectedOutput": "[[1,2]]\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 4,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "reconstruct-itinerary",
+        "title": "Reconstruct Itinerary",
+        "slug": "reconstruct-itinerary",
+        "description": "Each ticket is a one-way flight between two airports. Build a route that starts at JFK and uses every ticket exactly once. If several complete routes are possible, return the lexicographically smallest airport sequence.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `tickets` (string[][]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type string[]. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "hard",
+        "topics": [
+          "Array",
+          "String",
+          "Depth-First Search",
+          "Graph Theory",
+          "Sorting",
+          "Heap (Priority Queue)",
+          "Eulerian Circuit",
+          "Eulerian Path",
+          "Semi-Eulerian Graph"
+        ],
+        "constraints": [
+          "1 <= tickets.length <= 300",
+          "Each ticket contains exactly two airport codes.",
+          "Each airport code has length 3 and uses uppercase English letters.",
+          "The departure and arrival airports on a ticket differ.",
+          "The tickets are guaranteed to admit a complete route starting at JFK."
+        ],
+        "examples": [
+          {
+            "input": "[[[\"MUC\",\"LHR\"],[\"JFK\",\"MUC\"],[\"SFO\",\"SJC\"],[\"LHR\",\"SFO\"]]]\n",
+            "expectedOutput": "[\"JFK\",\"MUC\",\"LHR\",\"SFO\",\"SJC\"]\n"
+          },
+          {
+            "input": "[[[\"JFK\",\"SFO\"],[\"JFK\",\"ATL\"],[\"SFO\",\"ATL\"],[\"ATL\",\"JFK\"],[\"ATL\",\"SFO\"]]]\n",
+            "expectedOutput": "[\"JFK\",\"ATL\",\"JFK\",\"SFO\",\"ATL\",\"SFO\"]\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "tickets",
+              "type": "string[][]"
+            }
+          ],
+          "returnType": "string[]"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[[\"JFK\",\"KUL\"],[\"JFK\",\"NRT\"],[\"NRT\",\"JFK\"]]]\n",
+            "expectedOutput": "[\"JFK\",\"NRT\",\"JFK\",\"KUL\"]\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[[\"JFK\",\"AAB\"],[\"JFK\",\"AAC\"],[\"AAB\",\"JFK\"],[\"AAC\",\"JFK\"]]]\n",
+            "expectedOutput": "[\"JFK\",\"AAB\",\"JFK\",\"AAC\",\"JFK\"]\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[[\"JFK\",\"AAA\"],[\"AAA\",\"JFK\"]]]\n",
+            "expectedOutput": "[\"JFK\",\"AAA\",\"JFK\"]\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[[\"JFK\",\"AAB\"],[\"ATL\",\"JFK\"],[\"JFK\",\"SFO\"],[\"SFO\",\"ATL\"]]]\n",
+            "expectedOutput": "[\"JFK\",\"SFO\",\"ATL\",\"JFK\",\"AAB\"]\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 5,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "parallel-courses",
+        "title": "Parallel Courses",
+        "slug": "parallel-courses",
+        "description": "Courses are numbered from 1 through n, and each relation [a, b] requires a before b. Each term may include any courses whose prerequisites were completed in earlier terms. Return the minimum number of terms needed to finish all courses, or -1 if a dependency cycle makes completion impossible.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `n` (integer), `relations` (integer[][]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["Graph Theory", "Topological Sort", "Directed Acyclic Graph"],
+        "constraints": [
+          "1 <= n <= 5000",
+          "1 <= relations.length <= 5000",
+          "Each relation contains exactly two integers.",
+          "1 <= a, b <= n",
+          "a != b for every relation.",
+          "No relation pair is repeated."
+        ],
+        "examples": [
+          {
+            "input": "[3,[[1,3],[2,3]]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "input": "[3,[[1,2],[2,3],[3,1]]]\n",
+            "expectedOutput": "-1\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "n",
+              "type": "integer"
+            },
+            {
+              "name": "relations",
+              "type": "integer[][]"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[2,[[1,2]]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[4,[[1,2],[2,3],[3,4]]]\n",
+            "expectedOutput": "4\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[4,[[1,3],[2,4]]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[6,[[6,3],[6,1],[2,4],[3,2],[1,3],[2,6],[5,6],[2,5]]]\n",
+            "expectedOutput": "-1\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 6,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "meeting-rooms-ii",
+        "title": "Meeting Rooms II",
+        "slug": "meeting-rooms-ii",
+        "description": "Each interval describes the start and end time of one meeting. Return the fewest rooms that allow all meetings to take place without overlap; a room can be reused when one meeting ends exactly as another begins.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `intervals` (integer[][]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": [
+          "Array",
+          "Two Pointers",
+          "Greedy",
+          "Sorting",
+          "Heap (Priority Queue)",
+          "Prefix Sum"
+        ],
+        "constraints": [
+          "1 <= intervals.length <= 10^4",
+          "Each interval contains exactly two integers.",
+          "0 <= start < end <= 10^6"
+        ],
+        "examples": [
+          {
+            "input": "[[[0,30],[5,10],[15,20]]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "input": "[[[7,10],[2,4]]]\n",
+            "expectedOutput": "1\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "intervals",
+              "type": "integer[][]"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[[1,5]]]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[[1,10],[2,3],[3,4],[4,5]]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[[1,5],[5,10],[10,15]]]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[[11,12],[11,19],[6,10],[4,10],[10,18],[9,16]]]\n",
+            "expectedOutput": "4\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 7,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "word-search",
+        "title": "Word Search",
+        "slug": "word-search",
+        "description": "Search a rectangular letter board for the given word by moving between horizontally or vertically adjacent cells. A cell may contribute only once to a single match; report whether a matching path exists.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `board` (character[][]), `word` (string) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type boolean. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["Array", "String", "Backtracking", "Depth-First Search", "Matrix"],
+        "constraints": [
+          "m == board.length",
+          "n == board[i].length",
+          "1 <= m, n <= 6",
+          "1 <= word.length <= 15",
+          "The board and word contain only lowercase or uppercase English letters."
+        ],
+        "examples": [
+          {
+            "input": "[[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]],\"ABCCED\"]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]],\"SEE\"]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]],\"ABCB\"]\n",
+            "expectedOutput": "false\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "board",
+              "type": "character[][]"
+            },
+            {
+              "name": "word",
+              "type": "string"
+            }
+          ],
+          "returnType": "boolean"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[[\"a\"]],\"a\"]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[[\"a\",\"b\"],[\"c\",\"d\"]],\"abcd\"]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[[\"A\",\"A\",\"B\"],[\"B\",\"A\",\"A\"]],\"ABAA\"]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[[\"B\",\"c\",\"B\"],[\"B\",\"B\",\"c\"]],\"cccc\"]\n",
+            "expectedOutput": "false\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 8,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "contains-duplicate-ii",
+        "title": "Contains Duplicate II",
+        "slug": "contains-duplicate-ii",
+        "description": "Check whether the array contains equal values at two different positions whose distance is no greater than k. Return true if such a pair exists and false otherwise.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums` (integer[]), `k` (integer) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type boolean. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "easy",
+        "topics": ["Array", "Hash Table", "Sliding Window"],
+        "constraints": ["1 <= nums.length <= 10^5", "-10^9 <= nums[i] <= 10^9", "0 <= k <= 10^5"],
+        "examples": [
+          {
+            "input": "[[1,2,3,1],3]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[[1,0,1,1],1]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[[1,2,3,1,2,3],2]\n",
+            "expectedOutput": "false\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums",
+              "type": "integer[]"
+            },
+            {
+              "name": "k",
+              "type": "integer"
+            }
+          ],
+          "returnType": "boolean"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[1],0]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[1,2,3,1],2]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[2,2],0]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[3],9]\n",
+            "expectedOutput": "false\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 9,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "network-delay-time",
+        "title": "Network Delay Time",
+        "slug": "network-delay-time",
+        "description": "Directed weighted edges describe the time for signals to travel among n nodes labeled from 1 to n. A signal begins at node k; return the earliest time by which every node can receive it, or -1 when some node is unreachable.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `times` (integer[][]), `n` (integer), `k` (integer) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": [
+          "Depth-First Search",
+          "Breadth-First Search",
+          "Graph Theory",
+          "Heap (Priority Queue)",
+          "Shortest Path",
+          "Dijkstra's Algorithm"
+        ],
+        "constraints": [
+          "1 <= k <= n <= 100",
+          "1 <= times.length <= 6000",
+          "Each edge contains exactly three integers.",
+          "1 <= u, v <= n and u != v for each edge.",
+          "0 <= w <= 100 for every edge weight.",
+          "No directed edge pair is repeated."
+        ],
+        "examples": [
+          {
+            "input": "[[[2,1,1],[2,3,1],[3,4,1]],4,2]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "input": "[[[1,2,1]],2,1]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "input": "[[[1,2,1]],2,2]\n",
+            "expectedOutput": "-1\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "times",
+              "type": "integer[][]"
+            },
+            {
+              "name": "n",
+              "type": "integer"
+            },
+            {
+              "name": "k",
+              "type": "integer"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[[1,2,1]],3,1]\n",
+            "expectedOutput": "-1\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[[1,2,0],[2,3,0]],3,1]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[[1,2,4],[1,3,1],[3,2,1],[2,4,2]],4,1]\n",
+            "expectedOutput": "4\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[[1,2,4],[3,1,1],[3,2,9],[2,3,3],[2,1,10],[1,3,1]],3,2]\n",
+            "expectedOutput": "4\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 10,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "contains-duplicate",
+        "title": "Contains Duplicate",
+        "slug": "contains-duplicate",
+        "description": "Return true if any integer occurs at least twice in the array. If all values are distinct, return false.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums` (integer[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type boolean. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "easy",
+        "topics": ["Array", "Hash Table", "Sorting"],
+        "constraints": ["1 <= nums.length <= 10^5", "-10^9 <= nums[i] <= 10^9"],
+        "examples": [
+          {
+            "input": "[[1,2,3,1]]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[[1,2,3,4]]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "input": "[[1,1,1,3,3,4,3,2,4,2]]\n",
+            "expectedOutput": "true\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums",
+              "type": "integer[]"
+            }
+          ],
+          "returnType": "boolean"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[5]]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[0,0]]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[-1,0,1]]\n",
+            "expectedOutput": "false\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[1,-5,1,0,-2,-1,-2,-3,-2,3,-3]]\n",
+            "expectedOutput": "true\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 11,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "string-to-integer-atoi",
+        "title": "String to Integer (atoi)",
+        "slug": "string-to-integer-atoi",
+        "description": "Parse a signed decimal integer from the start of a string after skipping leading ordinary spaces. Stop at the first non-digit after an optional sign, return zero if no digits are read, and clamp the result to the signed 32-bit range.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `s` (string) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["String"],
+        "constraints": [
+          "0 <= s.length <= 200",
+          "s contains only English letters, digits, spaces, plus signs, minus signs, and periods."
+        ],
+        "examples": [
+          {
+            "input": "[\"42\"]\n",
+            "expectedOutput": "42\n"
+          },
+          {
+            "input": "[\" -042\"]\n",
+            "expectedOutput": "-42\n"
+          },
+          {
+            "input": "[\"1337c0d3\"]\n",
+            "expectedOutput": "1337\n"
+          },
+          {
+            "input": "[\"0-1\"]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "input": "[\"words and 987\"]\n",
+            "expectedOutput": "0\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "s",
+              "type": "string"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[\"   +0 123\"]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[\"-2147483649\"]\n",
+            "expectedOutput": "-2147483648\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[\"2147483648\"]\n",
+            "expectedOutput": "2147483647\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[\"+-12\"]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-05",
+            "input": "[\"55\"]\n",
+            "expectedOutput": "55\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 12,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "word-break",
+        "title": "Word Break",
+        "slug": "word-break",
+        "description": "Determine whether the string can be split into consecutive dictionary words. A dictionary word may be reused any number of times, and the complete string must be covered.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `s` (string), `wordDict` (string[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type boolean. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": [
+          "Array",
+          "Hash Table",
+          "String",
+          "Dynamic Programming",
+          "Trie",
+          "Memoization",
+          "Brute-Force Search"
+        ],
+        "constraints": [
+          "1 <= s.length <= 300",
+          "1 <= wordDict.length <= 1000",
+          "1 <= wordDict[i].length <= 20",
+          "s and every dictionary word contain only lowercase English letters.",
+          "All dictionary words are unique."
+        ],
+        "examples": [
+          {
+            "input": "[\"leetcode\",[\"leet\",\"code\"]]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[\"applepenapple\",[\"apple\",\"pen\"]]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "input": "[\"catsandog\",[\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]]\n",
+            "expectedOutput": "false\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "s",
+              "type": "string"
+            },
+            {
+              "name": "wordDict",
+              "type": "string[]"
+            }
+          ],
+          "returnType": "boolean"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[\"a\",[\"a\"]]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[\"cars\",[\"car\",\"ca\",\"rs\"]]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[\"aaaaaaa\",[\"aaaa\",\"aaa\"]]\n",
+            "expectedOutput": "true\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[\"aacc\",[\"aa\",\"b\",\"ba\"]]\n",
+            "expectedOutput": "false\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 13,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "koko-eating-bananas",
+        "title": "Koko Eating Bananas",
+        "slug": "koko-eating-bananas",
+        "description": "Each hour, Koko chooses one pile and eats up to k bananas from it. Find the smallest positive integer speed k that lets her finish every pile within h hours.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `piles` (integer[]), `h` (integer) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["Array", "Binary Search"],
+        "constraints": [
+          "1 <= piles.length <= 10^4",
+          "piles.length <= h <= 10^9",
+          "1 <= piles[i] <= 10^9"
+        ],
+        "examples": [
+          {
+            "input": "[[3,6,7,11],8]\n",
+            "expectedOutput": "4\n"
+          },
+          {
+            "input": "[[30,11,23,4,20],5]\n",
+            "expectedOutput": "30\n"
+          },
+          {
+            "input": "[[30,11,23,4,20],6]\n",
+            "expectedOutput": "23\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "piles",
+              "type": "integer[]"
+            },
+            {
+              "name": "h",
+              "type": "integer"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[1],1]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[2,2,2],3]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[1,1,1,999999999],4]\n",
+            "expectedOutput": "999999999\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[19,11,26,1,29,9,28],9]\n",
+            "expectedOutput": "26\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 14,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "first-missing-positive",
+        "title": "First Missing Positive",
+        "slug": "first-missing-positive",
+        "description": "Given an unsorted integer array, find the smallest positive integer that does not occur in it. The required method runs in linear time and uses constant extra space.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums` (integer[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "hard",
+        "topics": ["Array", "Hash Table"],
+        "constraints": ["1 <= nums.length <= 10^5", "-2^31 <= nums[i] <= 2^31 - 1"],
+        "examples": [
+          {
+            "input": "[[1,2,0]]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "input": "[[3,4,-1,1]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "input": "[[7,8,9,11,12]]\n",
+            "expectedOutput": "1\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums",
+              "type": "integer[]"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[1]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[-1,-2,0]]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[1,2,3,4]]\n",
+            "expectedOutput": "5\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[-4,-2,8]]\n",
+            "expectedOutput": "1\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 15,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "summary-ranges",
+        "title": "Summary Ranges",
+        "slug": "summary-ranges",
+        "description": "The input is a sorted array of distinct integers. Group consecutive values into the smallest set of ranges that covers exactly the input values, and return each range as a string in ascending order.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums` (integer[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type string[]. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "easy",
+        "topics": ["Array"],
+        "constraints": [
+          "0 <= nums.length <= 20",
+          "-2^31 <= nums[i] <= 2^31 - 1",
+          "All values are distinct.",
+          "nums is sorted in ascending order."
+        ],
+        "examples": [
+          {
+            "input": "[[0,1,2,4,5,7]]\n",
+            "expectedOutput": "[\"0->2\",\"4->5\",\"7\"]\n"
+          },
+          {
+            "input": "[[0,2,3,4,6,8,9]]\n",
+            "expectedOutput": "[\"0\",\"2->4\",\"6\",\"8->9\"]\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums",
+              "type": "integer[]"
+            }
+          ],
+          "returnType": "string[]"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[]]\n",
+            "expectedOutput": "[]\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[0]]\n",
+            "expectedOutput": "[\"0\"]\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[1,3,5]]\n",
+            "expectedOutput": "[\"1\",\"3\",\"5\"]\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[-2147483648,-2147483647,-10,-8,-7]]\n",
+            "expectedOutput": "[\"-2147483648->-2147483647\",\"-10\",\"-8->-7\"]\n"
+          },
+          {
+            "id": "judge-05",
+            "input": "[[-9,14]]\n",
+            "expectedOutput": "[\"-9\",\"14\"]\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 16,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "top-k-frequent-elements",
+        "title": "Top K Frequent Elements",
+        "slug": "top-k-frequent-elements",
+        "description": "Return the k values with the greatest occurrence counts. The input guarantees that the selected set is unique; this adapter prints the selected values in ascending numeric order.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums` (integer[]), `k` (integer) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer[]. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": [
+          "Array",
+          "Hash Table",
+          "Divide and Conquer",
+          "Sorting",
+          "Heap (Priority Queue)",
+          "Bucket Sort",
+          "Counting",
+          "Quickselect"
+        ],
+        "constraints": [
+          "1 <= nums.length <= 10^5",
+          "-10^4 <= nums[i] <= 10^4",
+          "1 <= k <= the number of distinct values in nums.",
+          "The set of k most frequent values is guaranteed to be unique."
+        ],
+        "examples": [
+          {
+            "input": "[[1,1,1,2,2,3],2]\n",
+            "expectedOutput": "[1,2]\n"
+          },
+          {
+            "input": "[[1],1]\n",
+            "expectedOutput": "[1]\n"
+          },
+          {
+            "input": "[[1,2,1,2,1,2,3,1,3,2],2]\n",
+            "expectedOutput": "[1,2]\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums",
+              "type": "integer[]"
+            },
+            {
+              "name": "k",
+              "type": "integer"
+            }
+          ],
+          "returnType": "integer[]"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[4,4,1,1,2,2],3]\n",
+            "expectedOutput": "[1,2,4]\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[1,1,1,2,2,3],1]\n",
+            "expectedOutput": "[1]\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[5,-1,5,-1,0],2]\n",
+            "expectedOutput": "[-1,5]\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[0,0,1,2,2,2],2]\n",
+            "expectedOutput": "[0,2]\n"
+          },
+          {
+            "id": "judge-05",
+            "input": "[[3,2,-4,-1,0],5]\n",
+            "expectedOutput": "[-4,-1,0,2,3]\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 17,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "fruit-into-baskets",
+        "title": "Fruit Into Baskets",
+        "slug": "fruit-into-baskets",
+        "description": "Choose a starting tree and collect one fruit from each tree while moving only to the right. Since two baskets can each hold one fruit type, stop when a third type would be needed and return the largest possible collection.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `fruits` (integer[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["Array", "Hash Table", "Sliding Window"],
+        "constraints": ["1 <= fruits.length <= 10^5", "0 <= fruits[i] < fruits.length"],
+        "examples": [
+          {
+            "input": "[[1,2,1]]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "input": "[[0,1,2,2]]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "input": "[[1,2,3,2,2]]\n",
+            "expectedOutput": "4\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "fruits",
+              "type": "integer[]"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[0]]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[2,2,2]]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[0,1,2,3]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[1,2,1,3,3,3,2]]\n",
+            "expectedOutput": "4\n"
+          },
+          {
+            "id": "judge-05",
+            "input": "[[2,6,3,3,2,10,11,1,7,3,7,3]]\n",
+            "expectedOutput": "4\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 18,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "all-paths-from-source-to-target",
+        "title": "All Paths From Source to Target",
+        "slug": "all-paths-from-source-to-target",
+        "description": "Each row lists the outgoing neighbors of a node in a directed acyclic graph. Return every path from node 0 to node n - 1; to make the output deterministic, enumerate paths by depth-first search following each row's neighbor order.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `graph` (integer[][]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer[][]. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": [
+          "Backtracking",
+          "Depth-First Search",
+          "Breadth-First Search",
+          "Graph Theory",
+          "Directed Acyclic Graph"
+        ],
+        "constraints": [
+          "n == graph.length",
+          "2 <= n <= 15",
+          "0 <= graph[i][j] < n",
+          "graph[i][j] != i for every edge.",
+          "Each neighbor appears at most once in each row.",
+          "The graph is guaranteed to be acyclic."
+        ],
+        "examples": [
+          {
+            "input": "[[[1,2],[3],[3],[]]]\n",
+            "expectedOutput": "[[0,1,3],[0,2,3]]\n"
+          },
+          {
+            "input": "[[[4,3,1],[3,2,4],[3],[4],[]]]\n",
+            "expectedOutput": "[[0,4],[0,3,4],[0,1,3,4],[0,1,2,3,4],[0,1,4]]\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "graph",
+              "type": "integer[][]"
+            }
+          ],
+          "returnType": "integer[][]"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[[],[2],[],[]]]\n",
+            "expectedOutput": "[]\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[[1,2],[2,3],[3],[]]]\n",
+            "expectedOutput": "[[0,1,2,3],[0,1,3],[0,2,3]]\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[[1],[2],[3],[],[]]]\n",
+            "expectedOutput": "[]\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[[3],[2,3],[3],[],[5],[],[]]]\n",
+            "expectedOutput": "[]\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 19,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "maximum-length-of-repeated-subarray",
+        "title": "Maximum Length of Repeated Subarray",
+        "slug": "maximum-length-of-repeated-subarray",
+        "description": "Find the longest contiguous sequence of integers that appears in both arrays. Return the length of that shared subarray.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums1` (integer[]), `nums2` (integer[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": [
+          "Array",
+          "Binary Search",
+          "Dynamic Programming",
+          "Sliding Window",
+          "Rolling Hash",
+          "Hash Function"
+        ],
+        "constraints": [
+          "1 <= nums1.length, nums2.length <= 1000",
+          "0 <= nums1[i], nums2[i] <= 100"
+        ],
+        "examples": [
+          {
+            "input": "[[1,2,3,2,1],[3,2,1,4,7]]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "input": "[[0,0,0,0,0],[0,0,0,0,0]]\n",
+            "expectedOutput": "5\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums1",
+              "type": "integer[]"
+            },
+            {
+              "name": "nums2",
+              "type": "integer[]"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[1],[1]]\n",
+            "expectedOutput": "1\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[1,2,3],[4,5,6]]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[1,2,1],[2,1,2]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[3,1,3],[3,4,1,4,4]]\n",
+            "expectedOutput": "1\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 20,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      },
+      {
+        "id": "find-peak-element",
+        "title": "Find Peak Element",
+        "slug": "find-peak-element",
+        "description": "A peak is an element greater than each in-array neighbor; positions outside the array count as negative infinity. Return a peak index. To choose consistently when there are several, use binary search with the lower midpoint: move right when nums[mid] < nums[mid + 1], otherwise move the upper bound to mid.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
+        "inputFormat": "The local harness passes `nums` (integer[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
+        "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
+        "difficulty": "medium",
+        "topics": ["Array", "Binary Search"],
+        "constraints": [
+          "1 <= nums.length <= 1000",
+          "-2^31 <= nums[i] <= 2^31 - 1",
+          "Adjacent values are never equal."
+        ],
+        "examples": [
+          {
+            "input": "[[1,2,3,1]]\n",
+            "expectedOutput": "2\n"
+          },
+          {
+            "input": "[[1,2,1,3,5,6,4]]\n",
+            "expectedOutput": "5\n"
+          }
+        ],
+        "functionSignature": {
+          "mode": "function",
+          "className": "Solution",
+          "methodName": "solve",
+          "parameters": [
+            {
+              "name": "nums",
+              "type": "integer[]"
+            }
+          ],
+          "returnType": "integer"
+        },
+        "judgeTests": [
+          {
+            "id": "judge-01",
+            "input": "[[5]]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[[1,2,3,4]]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "id": "judge-03",
+            "input": "[[4,3,2,1]]\n",
+            "expectedOutput": "0\n"
+          },
+          {
+            "id": "judge-04",
+            "input": "[[1,3,2,4,1]]\n",
+            "expectedOutput": "3\n"
+          },
+          {
+            "id": "judge-05",
+            "input": "[[-2,6]]\n",
+            "expectedOutput": "1\n"
+          }
+        ],
+        "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
+        "order": 21,
+        "points": 100,
+        "timeLimitMs": 3000,
+        "outputLimitBytes": 1048576
+      }
+    ]
+  },
+  {
     "id": "company-riot-games",
     "title": "Riot Games Interview Questions",
     "company": "Riot Games",
