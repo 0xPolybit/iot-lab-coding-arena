@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -540,6 +540,36 @@ service cloud.firestore {
           'company-salesforce/height-checker',
           'company-salesforce/check-whether-two-strings-are-almost-equivalent',
           'company-salesforce/minimum-absolute-difference',
+          'company-samsung/longest-increasing-subsequence',
+          'company-samsung/burst-balloons',
+          'company-samsung/substring-with-concatenation-of-all-words',
+          'company-samsung/trapping-rain-water',
+          'company-samsung/vertical-order-traversal-of-a-binary-tree',
+          'company-samsung/number-of-paths-with-max-score',
+          'company-samsung/minimum-cost-of-a-path-with-special-roads',
+          'company-samsung/minimize-deviation-in-array',
+          'company-samsung/stone-game-ix',
+          'company-samsung/largest-1-bordered-square',
+          'company-samsung/maximum-product-of-two-elements-in-an-array',
+          'company-samsung/number-of-nodes-in-the-sub-tree-with-the-same-label',
+          'company-samsung/find-the-width-of-columns-of-a-grid',
+          'company-samsung/two-sum-iv-input-is-a-bst',
+          'company-samsung/faulty-keyboard',
+          'company-samsung/two-sum',
+          'company-samsung/number-of-islands',
+          'company-samsung/possible-bipartition',
+          'company-samsung/is-graph-bipartite',
+          'company-samsung/subarray-product-less-than-k',
+          'company-samsung/3sum',
+          'company-samsung/maximize-distance-to-closest-person',
+          'company-samsung/rotting-oranges',
+          'company-samsung/divide-two-integers',
+          'company-samsung/generate-parentheses',
+          'company-samsung/rotate-image',
+          'company-samsung/search-in-rotated-sorted-array',
+          'company-samsung/maximum-subarray',
+          'company-samsung/merge-intervals',
+          'company-samsung/merge-sorted-array',
           'company-shopify/walking-robot-simulation',
           'company-shopify/two-sum',
           'company-shopify/paint-house',
@@ -1106,6 +1136,36 @@ service cloud.firestore {
         : questionKey == 'company-salesforce/height-checker' ? 100
         : questionKey == 'company-salesforce/check-whether-two-strings-are-almost-equivalent' ? 100
         : questionKey == 'company-salesforce/minimum-absolute-difference' ? 100
+        : questionKey == 'company-samsung/longest-increasing-subsequence' ? 100
+        : questionKey == 'company-samsung/burst-balloons' ? 100
+        : questionKey == 'company-samsung/substring-with-concatenation-of-all-words' ? 100
+        : questionKey == 'company-samsung/trapping-rain-water' ? 100
+        : questionKey == 'company-samsung/vertical-order-traversal-of-a-binary-tree' ? 100
+        : questionKey == 'company-samsung/number-of-paths-with-max-score' ? 100
+        : questionKey == 'company-samsung/minimum-cost-of-a-path-with-special-roads' ? 100
+        : questionKey == 'company-samsung/minimize-deviation-in-array' ? 100
+        : questionKey == 'company-samsung/stone-game-ix' ? 100
+        : questionKey == 'company-samsung/largest-1-bordered-square' ? 100
+        : questionKey == 'company-samsung/maximum-product-of-two-elements-in-an-array' ? 100
+        : questionKey == 'company-samsung/number-of-nodes-in-the-sub-tree-with-the-same-label' ? 100
+        : questionKey == 'company-samsung/find-the-width-of-columns-of-a-grid' ? 100
+        : questionKey == 'company-samsung/two-sum-iv-input-is-a-bst' ? 100
+        : questionKey == 'company-samsung/faulty-keyboard' ? 100
+        : questionKey == 'company-samsung/two-sum' ? 100
+        : questionKey == 'company-samsung/number-of-islands' ? 100
+        : questionKey == 'company-samsung/possible-bipartition' ? 100
+        : questionKey == 'company-samsung/is-graph-bipartite' ? 100
+        : questionKey == 'company-samsung/subarray-product-less-than-k' ? 100
+        : questionKey == 'company-samsung/3sum' ? 100
+        : questionKey == 'company-samsung/maximize-distance-to-closest-person' ? 100
+        : questionKey == 'company-samsung/rotting-oranges' ? 100
+        : questionKey == 'company-samsung/divide-two-integers' ? 100
+        : questionKey == 'company-samsung/generate-parentheses' ? 100
+        : questionKey == 'company-samsung/rotate-image' ? 100
+        : questionKey == 'company-samsung/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-samsung/maximum-subarray' ? 100
+        : questionKey == 'company-samsung/merge-intervals' ? 100
+        : questionKey == 'company-samsung/merge-sorted-array' ? 100
         : questionKey == 'company-shopify/walking-robot-simulation' ? 100
         : questionKey == 'company-shopify/two-sum' ? 100
         : questionKey == 'company-shopify/paint-house' ? 100
