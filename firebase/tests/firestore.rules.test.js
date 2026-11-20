@@ -17,12 +17,21 @@ const catalogQuestionId = "two-sum";
 const pointsByDifficulty = { easy: 10, medium: 30, hard: 50 };
 const catalog = JSON.parse(await readFile("src/data/companyQuestionPacks.json", "utf8"));
 
-function catalogQuestionPoints(weekId, questionId) {
+function catalogQuestion(weekId, questionId) {
   const question = catalog
     .find((pack) => pack.id === weekId)
     ?.questions.find((item) => item.id === questionId);
   assert.ok(question, `Missing catalog question ${weekId}/${questionId}`);
-  return pointsByDifficulty[question.difficulty];
+  return question;
+}
+
+function catalogQuestionPoints(weekId, questionId) {
+  return pointsByDifficulty[catalogQuestion(weekId, questionId).difficulty];
+}
+
+function catalogQuestionTotalTests(weekId, questionId) {
+  const question = catalogQuestion(weekId, questionId);
+  return question.examples.length + question.judgeTests.length;
 }
 
 const catalogQuestionPointsValue = catalogQuestionPoints(catalogSheetId, catalogQuestionId);
@@ -548,6 +557,122 @@ async function saveJudgedSubmission(firestore, attemptRef, status = "ACCEPTED") 
   return submissionRef;
 }
 
+/**
+ * Mirrors src/firebase/submissions.ts#recordLocalSubmission, including the
+ * attempt transaction and elapsedMs. The client converters strip the model's
+ * `id` field before writing, so the persisted documents never contain it.
+ */
+async function recordClientSubmission(firestore, input, { submissionId } = {}) {
+  const attemptRef = doc(firestore, "attempts", input.attemptId);
+  const submissionRef = doc(collection(firestore, "submissions"));
+  await firestore.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(attemptRef);
+    const attempt = snapshot.exists
+      ? snapshot.data()
+      : {
+          uid: input.uid,
+          weekId: input.weekId,
+          questionId: input.questionId,
+          elapsedMs: 0,
+          solvedAt: null,
+          failedSubmissions: 0,
+          score: 0,
+          scoreAt: null,
+          status: "in_progress",
+          language: input.language,
+          lastSubmissionId: null,
+        };
+    assert.equal(attempt.uid, input.uid);
+    assert.equal(attempt.weekId, input.weekId);
+    assert.equal(attempt.questionId, input.questionId);
+
+    const accepted = input.status === "ACCEPTED";
+    const currentScore = attempt.score ?? 0;
+    const scoreAt =
+      input.score > currentScore || (accepted && !attempt.scoreAt)
+        ? serverTimestamp()
+        : (attempt.scoreAt ?? null);
+    const solvedAt = accepted ? (attempt.solvedAt ?? serverTimestamp()) : attempt.solvedAt;
+    const nextStatus = attempt.status === "solved" || accepted ? "solved" : "in_progress";
+    const elapsedMs = Math.max(attempt.elapsedMs ?? 0, input.elapsedMs);
+
+    transaction.set(submissionRef, {
+      ...(submissionId ? { id: submissionId } : {}),
+      attemptId: input.attemptId,
+      uid: input.uid,
+      weekId: input.weekId,
+      questionId: input.questionId,
+      language: input.language,
+      status: input.status,
+      runtimeMs: 15,
+      elapsedMs,
+      score: input.score,
+      failedTests: input.totalTests - input.passedTests,
+      passedTests: input.passedTests,
+      totalTests: input.totalTests,
+      submittedAt: serverTimestamp(),
+    });
+    const nextAttempt = {
+      elapsedMs,
+      updatedAt: serverTimestamp(),
+      status: nextStatus,
+      solvedAt,
+      failedSubmissions: attempt.failedSubmissions + (accepted ? 0 : 1),
+      score: Math.max(currentScore, input.score),
+      scoreAt,
+      language: input.language,
+      lastSubmissionId: submissionRef.id,
+    };
+    if (snapshot.exists) transaction.update(attemptRef, nextAttempt);
+    else transaction.set(attemptRef, { ...attempt, ...nextAttempt });
+  });
+  return { attemptRef, submissionRef };
+}
+
+function clientSubmissionInput(questionId, status, passedTests) {
+  const totalTests = catalogQuestionTotalTests(catalogSheetId, questionId);
+  return {
+    uid: "guest",
+    attemptId: deterministicAttemptId("guest", catalogSheetId, questionId),
+    questionId,
+    weekId: catalogSheetId,
+    language: "python",
+    status,
+    elapsedMs: 60_000,
+    passedTests,
+    totalTests,
+    score: Math.floor(
+      (catalogQuestionPoints(catalogSheetId, questionId) * passedTests) / totalTests,
+    ),
+  };
+}
+
+async function seedLegacyAttempt(questionId, score, includeStoredId = false) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const admin = context.firestore();
+    await setDoc(
+      doc(admin, "attempts", deterministicAttemptId("guest", catalogSheetId, questionId)),
+      {
+        ...(includeStoredId
+          ? { id: deterministicAttemptId("guest", catalogSheetId, questionId) }
+          : {}),
+        uid: "guest",
+        weekId: catalogSheetId,
+        questionId,
+        elapsedMs: 30_000,
+        solvedAt: null,
+        failedSubmissions: 0,
+        score,
+        scoreAt: score > 0 ? serverTimestamp() : null,
+        status: "in_progress",
+        language: "python",
+        lastSubmissionId: null,
+        updatedAt: serverTimestamp(),
+      },
+    );
+  });
+}
+
 test("an attempt on a repository sheet and question is accepted", async () => {
   const firestore = kiitContext("guest").firestore();
   const attemptId = deterministicAttemptId("guest", catalogSheetId, catalogQuestionId);
@@ -720,6 +845,104 @@ test("accepted submissions award the catalog points for each difficulty", async 
       catalogQuestionPoints(catalogSheetId, questionId),
     );
   }
+});
+
+test("client-judged accepted submissions save for easy, medium and hard questions", async () => {
+  const firestore = kiitContext("guest").firestore();
+  for (const questionId of ["two-sum", "3sum", "trapping-rain-water"]) {
+    const totalTests = catalogQuestionTotalTests(catalogSheetId, questionId);
+    const points = catalogQuestionPoints(catalogSheetId, questionId);
+    const { attemptRef, submissionRef } = await assertSucceeds(
+      recordClientSubmission(firestore, clientSubmissionInput(questionId, "ACCEPTED", totalTests)),
+    );
+    const attempt = (await getDoc(attemptRef)).data();
+    const submission = (await getDoc(submissionRef)).data();
+    assert.equal(attempt.status, "solved");
+    assert.equal(attempt.score, points);
+    assert.equal(attempt.failedSubmissions, 0);
+    assert.equal(attempt.elapsedMs, 60_000);
+    assert.equal(attempt.lastSubmissionId, submissionRef.id);
+    assert.ok(attempt.scoreAt);
+    assert.ok(attempt.solvedAt);
+    assert.equal(submission.status, "ACCEPTED");
+    assert.equal(submission.score, points);
+    assert.equal(submission.passedTests, totalTests);
+    assert.equal(submission.failedTests, 0);
+    assert.equal(submission.elapsedMs, 60_000);
+  }
+});
+
+test("client-judged partial submissions save for easy, medium and hard questions", async () => {
+  const firestore = kiitContext("guest").firestore();
+  for (const questionId of ["two-sum", "3sum", "trapping-rain-water"]) {
+    const totalTests = catalogQuestionTotalTests(catalogSheetId, questionId);
+    const partialScore = Math.floor(catalogQuestionPoints(catalogSheetId, questionId) / totalTests);
+    const { attemptRef, submissionRef } = await assertSucceeds(
+      recordClientSubmission(firestore, clientSubmissionInput(questionId, "WRONG_ANSWER", 1)),
+    );
+    const attempt = (await getDoc(attemptRef)).data();
+    const submission = (await getDoc(submissionRef)).data();
+    assert.equal(attempt.status, "in_progress");
+    assert.equal(attempt.score, partialScore);
+    assert.equal(attempt.failedSubmissions, 1);
+    assert.equal(attempt.solvedAt, null);
+    assert.equal(submission.status, "WRONG_ANSWER");
+    assert.equal(submission.score, partialScore);
+    assert.equal(submission.passedTests, 1);
+    assert.equal(submission.failedTests, totalTests - 1);
+    assert.equal(submission.elapsedMs, 60_000);
+  }
+});
+
+test("a legacy 100-point attempt accepts a new wrong answer", async () => {
+  const firestore = kiitContext("guest").firestore();
+  await seedLegacyAttempt("two-sum", 100);
+  const totalTests = catalogQuestionTotalTests(catalogSheetId, "two-sum");
+  const partialScore = Math.floor(catalogQuestionPoints(catalogSheetId, "two-sum") / totalTests);
+  const { attemptRef, submissionRef } = await assertSucceeds(
+    recordClientSubmission(firestore, clientSubmissionInput("two-sum", "WRONG_ANSWER", 1)),
+  );
+  const attempt = (await getDoc(attemptRef)).data();
+  assert.equal(attempt.score, 100);
+  assert.equal(attempt.failedSubmissions, 1);
+  assert.equal(attempt.status, "in_progress");
+  assert.equal((await getDoc(submissionRef)).data().score, partialScore);
+});
+
+test("a legacy attempt carrying a stored id accepts a new result", async () => {
+  const firestore = kiitContext("guest").firestore();
+  await seedLegacyAttempt("two-sum", 100, true);
+  const { attemptRef } = await assertSucceeds(
+    recordClientSubmission(firestore, clientSubmissionInput("two-sum", "WRONG_ANSWER", 1)),
+  );
+  const attempt = (await getDoc(attemptRef)).data();
+  assert.equal(attempt.id, deterministicAttemptId("guest", catalogSheetId, "two-sum"));
+  assert.equal(attempt.failedSubmissions, 1);
+});
+
+test("a persisted id field must match its document id", async () => {
+  const firestore = kiitContext("guest").firestore();
+  const totalTests = catalogQuestionTotalTests(catalogSheetId, "two-sum");
+  await assertFails(
+    recordClientSubmission(firestore, clientSubmissionInput("two-sum", "ACCEPTED", totalTests), {
+      submissionId: "mismatched-submission-id",
+    }),
+  );
+});
+
+test("an attempt below the new maximum accepts an improved accepted result", async () => {
+  const firestore = kiitContext("guest").firestore();
+  await seedLegacyAttempt("3sum", 20);
+  const totalTests = catalogQuestionTotalTests(catalogSheetId, "3sum");
+  const points = catalogQuestionPoints(catalogSheetId, "3sum");
+  const { attemptRef, submissionRef } = await assertSucceeds(
+    recordClientSubmission(firestore, clientSubmissionInput("3sum", "ACCEPTED", totalTests)),
+  );
+  const attempt = (await getDoc(attemptRef)).data();
+  assert.equal(attempt.score, points);
+  assert.equal(attempt.status, "solved");
+  assert.ok(attempt.solvedAt);
+  assert.equal((await getDoc(submissionRef)).data().score, points);
 });
 
 test("accepted submissions can repeat without counting a solve twice", async () => {

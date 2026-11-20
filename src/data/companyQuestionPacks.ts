@@ -41,4 +41,24 @@ export interface BundledCompanyQuestionPack {
   questions: BundledCompanyQuestion[];
 }
 
+/**
+ * The single client-side point scale. It must match `difficultyPoints` in
+ * scripts/generate-company-question-packs.mjs, which writes both the catalog
+ * and the generated Firestore Rules point function.
+ */
+export const pointsByDifficulty: Record<Difficulty, number> = {
+  easy: 10,
+  medium: 30,
+  hard: 50,
+};
+
+/**
+ * Resume a score from difficulty rather than the fetched catalog's `points`
+ * field: the catalog is refreshed from GitHub at runtime and may lag the
+ * Rules' point scale, which would make an otherwise valid submission fail.
+ */
+export function pointsForDifficulty(difficulty: Difficulty): number {
+  return pointsByDifficulty[difficulty];
+}
+
 export const companyQuestionPacks = sourcePacks as unknown as BundledCompanyQuestionPack[];

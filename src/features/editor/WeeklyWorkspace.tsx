@@ -69,6 +69,7 @@ import {
 } from "../../lib/functionRunner";
 import { ExecutionPanel } from "./ExecutionPanel";
 import { LeetCodeDialog } from "./LeetCodeDialog";
+import { pointsForDifficulty } from "../../data/companyQuestionPacks";
 import type { CompanySheet, ProgrammingLanguage, Question } from "../../types/models";
 import type { JudgeRequest, JudgeResponse } from "../../types/native";
 import { useEditorPreferences } from "./useEditorPreferences";
@@ -654,7 +655,8 @@ export function WeeklyWorkspace() {
             runtimeMs: response.runtimeMs,
             elapsedMs,
             score: Math.floor(
-              (activeQuestion.points * response.passedCount) / Math.max(1, response.totalCount),
+              (pointsForDifficulty(activeQuestion.difficulty) * response.passedCount) /
+                Math.max(1, response.totalCount),
             ),
             failedTests: response.failedTests,
             passedTests: response.passedCount,
