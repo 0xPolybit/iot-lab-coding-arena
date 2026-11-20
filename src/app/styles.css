@@ -1617,7 +1617,7 @@ textarea:focus-visible {
 .compiler-row {
   display: grid;
   min-height: var(--density-compiler-row-height);
-  grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.1fr) auto;
+  grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.1fr) 220px;
   align-items: center;
   gap: 15px;
   border-bottom: 1px solid rgb(var(--bench-line));
@@ -1778,10 +1778,12 @@ textarea:focus-visible {
 }
 
 .compiler-status-cell {
+  min-width: 0;
   justify-content: flex-end;
 }
 
 .compiler-version {
+  min-width: 0;
   overflow: hidden;
   color: rgb(var(--bench-muted));
   font-family: "IBM Plex Mono", monospace;
