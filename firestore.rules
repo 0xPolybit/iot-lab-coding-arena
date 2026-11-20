@@ -60,7 +60,6 @@ service cloud.firestore {
           'company-google/max-consecutive-ones',
           'company-google/merge-sorted-array',
           'company-google/climbing-stairs',
-          'company-google/combine-two-tables',
           'company-google/maximum-subarray',
           'company-google/find-the-index-of-the-first-occurrence-in-a-string',
           'company-google/zigzag-conversion',
@@ -73,129 +72,6 @@ service cloud.firestore {
           'company-google/valid-anagram',
           'company-google/search-insert-position',
           'company-google/top-k-frequent-elements',
-          'company-google/sliding-window-maximum',
-          'company-google/power-of-three',
-          'company-google/minimum-operations-to-reduce-x-to-zero',
-          'company-google/intersection-of-two-arrays',
-          'company-google/find-first-and-last-position-of-element-in-sorted-array',
-          'company-google/two-sum-ii-input-array-is-sorted',
-          'company-google/merge-intervals',
-          'company-google/pascals-triangle',
-          'company-google/jump-game',
-          'company-google/remove-k-digits',
-          'company-google/meeting-rooms-ii',
-          'company-google/longest-palindromic-substring',
-          'company-google/container-with-most-water',
-          'company-google/move-zeroes',
-          'company-google/number-of-islands',
-          'company-google/reverse-string',
-          'company-google/find-minimum-in-rotated-sorted-array',
-          'company-google/can-make-arithmetic-progression-from-sequence',
-          'company-google/invalid-tweets',
-          'company-google/add-binary',
-          'company-google/validate-binary-search-tree',
-          'company-google/minimum-size-subarray-sum',
-          'company-google/reverse-degree-of-a-string',
-          'company-google/maximum-profit-in-job-scheduling',
-          'company-google/generate-parentheses',
-          'company-google/lowest-common-ancestor-of-a-binary-search-tree',
-          'company-google/greatest-common-divisor-of-strings',
-          'company-google/longest-repeating-character-replacement',
-          'company-google/russian-doll-envelopes',
-          'company-google/valid-parenthesis-string',
-          'company-google/score-of-parentheses',
-          'company-google/find-the-safest-path-in-a-grid',
-          'company-google/minimum-insertions-to-balance-a-parentheses-string',
-          'company-google/length-of-last-word',
-          'company-google/meeting-rooms-iii',
-          'company-google/maximum-alternating-sum-of-squares',
-          'company-google/find-the-duplicate-number',
-          'company-google/subarrays-distinct-element-sum-of-squares-i',
-          'company-google/find-target-indices-after-sorting-array',
-          'company-google/remove-duplicates-from-sorted-array',
-          'company-google/subarray-sum-equals-k',
-          'company-google/subarray-product-less-than-k',
-          'company-google/find-customer-referee',
-          'company-google/combination-sum',
-          'company-google/subsets',
-          'company-google/remove-element',
-          'company-google/shuffle-the-array',
-          'company-google/min-stack',
-          'company-google/count-and-say',
-          'company-google/contiguous-array',
-          'company-google/letter-combinations-of-a-phone-number',
-          'company-google/course-schedule',
-          'company-google/string-to-integer-atoi',
-          'company-google/balanced-binary-tree',
-          'company-google/sum-of-two-integers',
-          'company-google/smallest-index-with-digit-sum-equal-to-index',
-          'company-google/lucky-numbers-in-a-matrix',
-          'company-google/partition-array-into-two-arrays-to-minimize-sum-difference',
-          'company-google/last-day-where-you-can-still-cross',
-          'company-google/reverse-substrings-between-each-pair-of-parentheses',
-          'company-google/palindrome-partitioning',
-          'company-google/insert-into-a-binary-search-tree',
-          'company-google/allocate-mailboxes',
-          'company-google/missing-number',
-          'company-google/maximum-nesting-depth-of-two-valid-parentheses-strings',
-          'company-google/swim-in-rising-water',
-          'company-google/first-bad-version',
-          'company-google/time-based-key-value-store',
-          'company-google/find-x-value-of-array-i',
-          'company-google/find-all-numbers-disappeared-in-an-array',
-          'company-google/set-mismatch',
-          'company-google/summary-ranges',
-          'company-google/maximum-subarray-sum-with-one-deletion',
-          'company-google/longest-non-decreasing-subarray-after-replacing-at-most-one-element',
-          'company-google/find-pivot-index',
-          'company-google/best-time-to-buy-and-sell-stock-ii',
-          'company-google/minimum-add-to-make-parentheses-valid',
-          'company-google/diameter-of-binary-tree',
-          'company-google/parse-lisp-expression',
-          'company-google/continuous-subarray-sum',
-          'company-google/largest-3-same-digit-number-in-string',
-          'company-google/kth-ancestor-of-a-tree-node',
-          'company-google/flatten-binary-tree-to-linked-list',
-          'company-google/largest-rectangle-in-histogram',
-          'company-google/evaluate-reverse-polish-notation',
-          'company-google/decode-string',
-          'company-google/course-schedule-ii',
-          'company-google/couples-holding-hands',
-          'company-google/sudoku-solver',
-          'company-google/rotate-array',
-          'company-google/apply-operations-on-array-to-maximize-sum-of-squares',
-          'company-google/rotting-oranges',
-          'company-google/first-unique-character-in-a-string',
-          'company-google/single-number',
-          'company-google/counter',
-          'company-google/employees-earning-more-than-their-managers',
-          'company-google/reverse-linked-list-ii',
-          'company-google/number-of-1-bits',
-          'company-google/partition-equal-subset-sum',
-          'company-google/move-pieces-to-obtain-a-string',
-          'company-google/largest-number',
-          'company-google/insert-delete-getrandom-o1',
-          'company-google/maximal-square',
-          'company-google/combination-sum-ii',
-          'company-google/subarrays-distinct-element-sum-of-squares-ii',
-          'company-google/house-robber',
-          'company-google/find-peak-element',
-          'company-google/range-module',
-          'company-google/reverse-linked-list',
-          'company-google/longest-arithmetic-subsequence-of-given-difference',
-          'company-google/n-queens',
-          'company-google/ransom-note',
-          'company-google/next-greater-element-i',
-          'company-google/recyclable-and-low-fat-products',
-          'company-google/sqrtx',
-          'company-google/basic-calculator',
-          'company-google/daily-temperatures',
-          'company-google/battleships-in-a-board',
-          'company-google/longest-string-chain',
-          'company-google/print-binary-tree',
-          'company-google/verbal-arithmetic-puzzle',
-          'company-google/max-consecutive-ones-iii',
-          'company-google/number-of-visible-people-in-a-queue',
           'company-riot-games/teemo-attacking',
           'company-riot-games/sudoku-solver',
           'company-riot-games/better-compression-of-string',
@@ -227,7 +103,6 @@ service cloud.firestore {
         : questionKey == 'company-google/max-consecutive-ones' ? 100
         : questionKey == 'company-google/merge-sorted-array' ? 100
         : questionKey == 'company-google/climbing-stairs' ? 100
-        : questionKey == 'company-google/combine-two-tables' ? 100
         : questionKey == 'company-google/maximum-subarray' ? 100
         : questionKey == 'company-google/find-the-index-of-the-first-occurrence-in-a-string' ? 100
         : questionKey == 'company-google/zigzag-conversion' ? 100
@@ -240,129 +115,6 @@ service cloud.firestore {
         : questionKey == 'company-google/valid-anagram' ? 100
         : questionKey == 'company-google/search-insert-position' ? 100
         : questionKey == 'company-google/top-k-frequent-elements' ? 100
-        : questionKey == 'company-google/sliding-window-maximum' ? 100
-        : questionKey == 'company-google/power-of-three' ? 100
-        : questionKey == 'company-google/minimum-operations-to-reduce-x-to-zero' ? 100
-        : questionKey == 'company-google/intersection-of-two-arrays' ? 100
-        : questionKey == 'company-google/find-first-and-last-position-of-element-in-sorted-array' ? 100
-        : questionKey == 'company-google/two-sum-ii-input-array-is-sorted' ? 100
-        : questionKey == 'company-google/merge-intervals' ? 100
-        : questionKey == 'company-google/pascals-triangle' ? 100
-        : questionKey == 'company-google/jump-game' ? 100
-        : questionKey == 'company-google/remove-k-digits' ? 100
-        : questionKey == 'company-google/meeting-rooms-ii' ? 100
-        : questionKey == 'company-google/longest-palindromic-substring' ? 100
-        : questionKey == 'company-google/container-with-most-water' ? 100
-        : questionKey == 'company-google/move-zeroes' ? 100
-        : questionKey == 'company-google/number-of-islands' ? 100
-        : questionKey == 'company-google/reverse-string' ? 100
-        : questionKey == 'company-google/find-minimum-in-rotated-sorted-array' ? 100
-        : questionKey == 'company-google/can-make-arithmetic-progression-from-sequence' ? 100
-        : questionKey == 'company-google/invalid-tweets' ? 100
-        : questionKey == 'company-google/add-binary' ? 100
-        : questionKey == 'company-google/validate-binary-search-tree' ? 100
-        : questionKey == 'company-google/minimum-size-subarray-sum' ? 100
-        : questionKey == 'company-google/reverse-degree-of-a-string' ? 100
-        : questionKey == 'company-google/maximum-profit-in-job-scheduling' ? 100
-        : questionKey == 'company-google/generate-parentheses' ? 100
-        : questionKey == 'company-google/lowest-common-ancestor-of-a-binary-search-tree' ? 100
-        : questionKey == 'company-google/greatest-common-divisor-of-strings' ? 100
-        : questionKey == 'company-google/longest-repeating-character-replacement' ? 100
-        : questionKey == 'company-google/russian-doll-envelopes' ? 100
-        : questionKey == 'company-google/valid-parenthesis-string' ? 100
-        : questionKey == 'company-google/score-of-parentheses' ? 100
-        : questionKey == 'company-google/find-the-safest-path-in-a-grid' ? 100
-        : questionKey == 'company-google/minimum-insertions-to-balance-a-parentheses-string' ? 100
-        : questionKey == 'company-google/length-of-last-word' ? 100
-        : questionKey == 'company-google/meeting-rooms-iii' ? 100
-        : questionKey == 'company-google/maximum-alternating-sum-of-squares' ? 100
-        : questionKey == 'company-google/find-the-duplicate-number' ? 100
-        : questionKey == 'company-google/subarrays-distinct-element-sum-of-squares-i' ? 100
-        : questionKey == 'company-google/find-target-indices-after-sorting-array' ? 100
-        : questionKey == 'company-google/remove-duplicates-from-sorted-array' ? 100
-        : questionKey == 'company-google/subarray-sum-equals-k' ? 100
-        : questionKey == 'company-google/subarray-product-less-than-k' ? 100
-        : questionKey == 'company-google/find-customer-referee' ? 100
-        : questionKey == 'company-google/combination-sum' ? 100
-        : questionKey == 'company-google/subsets' ? 100
-        : questionKey == 'company-google/remove-element' ? 100
-        : questionKey == 'company-google/shuffle-the-array' ? 100
-        : questionKey == 'company-google/min-stack' ? 100
-        : questionKey == 'company-google/count-and-say' ? 100
-        : questionKey == 'company-google/contiguous-array' ? 100
-        : questionKey == 'company-google/letter-combinations-of-a-phone-number' ? 100
-        : questionKey == 'company-google/course-schedule' ? 100
-        : questionKey == 'company-google/string-to-integer-atoi' ? 100
-        : questionKey == 'company-google/balanced-binary-tree' ? 100
-        : questionKey == 'company-google/sum-of-two-integers' ? 100
-        : questionKey == 'company-google/smallest-index-with-digit-sum-equal-to-index' ? 100
-        : questionKey == 'company-google/lucky-numbers-in-a-matrix' ? 100
-        : questionKey == 'company-google/partition-array-into-two-arrays-to-minimize-sum-difference' ? 100
-        : questionKey == 'company-google/last-day-where-you-can-still-cross' ? 100
-        : questionKey == 'company-google/reverse-substrings-between-each-pair-of-parentheses' ? 100
-        : questionKey == 'company-google/palindrome-partitioning' ? 100
-        : questionKey == 'company-google/insert-into-a-binary-search-tree' ? 100
-        : questionKey == 'company-google/allocate-mailboxes' ? 100
-        : questionKey == 'company-google/missing-number' ? 100
-        : questionKey == 'company-google/maximum-nesting-depth-of-two-valid-parentheses-strings' ? 100
-        : questionKey == 'company-google/swim-in-rising-water' ? 100
-        : questionKey == 'company-google/first-bad-version' ? 100
-        : questionKey == 'company-google/time-based-key-value-store' ? 100
-        : questionKey == 'company-google/find-x-value-of-array-i' ? 100
-        : questionKey == 'company-google/find-all-numbers-disappeared-in-an-array' ? 100
-        : questionKey == 'company-google/set-mismatch' ? 100
-        : questionKey == 'company-google/summary-ranges' ? 100
-        : questionKey == 'company-google/maximum-subarray-sum-with-one-deletion' ? 100
-        : questionKey == 'company-google/longest-non-decreasing-subarray-after-replacing-at-most-one-element' ? 100
-        : questionKey == 'company-google/find-pivot-index' ? 100
-        : questionKey == 'company-google/best-time-to-buy-and-sell-stock-ii' ? 100
-        : questionKey == 'company-google/minimum-add-to-make-parentheses-valid' ? 100
-        : questionKey == 'company-google/diameter-of-binary-tree' ? 100
-        : questionKey == 'company-google/parse-lisp-expression' ? 100
-        : questionKey == 'company-google/continuous-subarray-sum' ? 100
-        : questionKey == 'company-google/largest-3-same-digit-number-in-string' ? 100
-        : questionKey == 'company-google/kth-ancestor-of-a-tree-node' ? 100
-        : questionKey == 'company-google/flatten-binary-tree-to-linked-list' ? 100
-        : questionKey == 'company-google/largest-rectangle-in-histogram' ? 100
-        : questionKey == 'company-google/evaluate-reverse-polish-notation' ? 100
-        : questionKey == 'company-google/decode-string' ? 100
-        : questionKey == 'company-google/course-schedule-ii' ? 100
-        : questionKey == 'company-google/couples-holding-hands' ? 100
-        : questionKey == 'company-google/sudoku-solver' ? 100
-        : questionKey == 'company-google/rotate-array' ? 100
-        : questionKey == 'company-google/apply-operations-on-array-to-maximize-sum-of-squares' ? 100
-        : questionKey == 'company-google/rotting-oranges' ? 100
-        : questionKey == 'company-google/first-unique-character-in-a-string' ? 100
-        : questionKey == 'company-google/single-number' ? 100
-        : questionKey == 'company-google/counter' ? 100
-        : questionKey == 'company-google/employees-earning-more-than-their-managers' ? 100
-        : questionKey == 'company-google/reverse-linked-list-ii' ? 100
-        : questionKey == 'company-google/number-of-1-bits' ? 100
-        : questionKey == 'company-google/partition-equal-subset-sum' ? 100
-        : questionKey == 'company-google/move-pieces-to-obtain-a-string' ? 100
-        : questionKey == 'company-google/largest-number' ? 100
-        : questionKey == 'company-google/insert-delete-getrandom-o1' ? 100
-        : questionKey == 'company-google/maximal-square' ? 100
-        : questionKey == 'company-google/combination-sum-ii' ? 100
-        : questionKey == 'company-google/subarrays-distinct-element-sum-of-squares-ii' ? 100
-        : questionKey == 'company-google/house-robber' ? 100
-        : questionKey == 'company-google/find-peak-element' ? 100
-        : questionKey == 'company-google/range-module' ? 100
-        : questionKey == 'company-google/reverse-linked-list' ? 100
-        : questionKey == 'company-google/longest-arithmetic-subsequence-of-given-difference' ? 100
-        : questionKey == 'company-google/n-queens' ? 100
-        : questionKey == 'company-google/ransom-note' ? 100
-        : questionKey == 'company-google/next-greater-element-i' ? 100
-        : questionKey == 'company-google/recyclable-and-low-fat-products' ? 100
-        : questionKey == 'company-google/sqrtx' ? 100
-        : questionKey == 'company-google/basic-calculator' ? 100
-        : questionKey == 'company-google/daily-temperatures' ? 100
-        : questionKey == 'company-google/battleships-in-a-board' ? 100
-        : questionKey == 'company-google/longest-string-chain' ? 100
-        : questionKey == 'company-google/print-binary-tree' ? 100
-        : questionKey == 'company-google/verbal-arithmetic-puzzle' ? 100
-        : questionKey == 'company-google/max-consecutive-ones-iii' ? 100
-        : questionKey == 'company-google/number-of-visible-people-in-a-queue' ? 100
         : questionKey == 'company-riot-games/teemo-attacking' ? 100
         : questionKey == 'company-riot-games/sudoku-solver' ? 100
         : questionKey == 'company-riot-games/better-compression-of-string' ? 100

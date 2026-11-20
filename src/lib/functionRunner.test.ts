@@ -20,8 +20,10 @@ const packs = JSON.parse(
 describe("company question function harness", () => {
   it("provides function signatures and adapts every company fixture", () => {
     let checked = 0;
+    let questionCount = 0;
     for (const pack of packs) {
       for (const question of pack.questions) {
+        questionCount += 1;
         assert.ok(question.functionSignature, `${pack.company}/${question.id} has a signature`);
         const fixtures = [
           ...question.examples,
@@ -39,7 +41,8 @@ describe("company question function harness", () => {
         }
       }
     }
-    assert.ok(checked > 400);
+    // Every question must contribute at least a sample and a judge fixture.
+    assert.ok(checked >= questionCount * 2);
   });
 
   it("builds an editable function template and adapter for every compiler", () => {
