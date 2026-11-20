@@ -3,8 +3,6 @@ import { Building2, RefreshCw, Search } from "lucide-react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { PageHeading } from "../../components/PageHeading";
 import type { CompanySheet } from "../../types/models";
 import {
   buildCompanyGroups,
@@ -48,15 +46,22 @@ export function QuestionsPage() {
 
   return (
     <div className="page-content weekly-questions-page">
-      <PageHeading
-        title="Problems bank"
-        description="Browse interview problem sets by company. Work at your own pace; active coding time breaks leaderboard ties."
-        actions={
-          <Button variant="secondary" size="sm" onClick={() => void sheetsQuery.refetch()}>
-            <RefreshCw size={14} /> Refresh
-          </Button>
-        }
-      />
+      <div className="problems-bank-toolbar">
+        <button
+          type="button"
+          className="problems-bank-refresh"
+          aria-label="Refresh the problems bank"
+          title="Refresh"
+          onClick={() => void sheetsQuery.refetch()}
+        >
+          <RefreshCw
+            size={14}
+            strokeWidth={1.6}
+            aria-hidden="true"
+            className={sheetsQuery.isFetching ? "is-refreshing" : undefined}
+          />
+        </button>
+      </div>
 
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
