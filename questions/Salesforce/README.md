@@ -4,7 +4,7 @@
 
 This sheet contains 30 LeetCode questions selected from the Salesforce entries in the liquidslr company-wise list. Each folder has a short original prompt, a JSON stdin/stdout adapter, and paired sample and judge fixtures generated for this repository. These are practice files, not LeetCode's private tests.
 
-Logo source: [Google favicon service](https://www.google.com/s2/favicons?domain=salesforce.com&sz=256). The Salesforce logo remains the company's trademark.
+Logo source: [Salesforce.com logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Salesforce.com_logo.svg), rendered at 480px. The Salesforce logo remains the company's trademark.
 
 Source list: [liquidslr/leetcode-company-wise-problems â€” Salesforce/5. All.csv](https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Salesforce/5.%20All.csv).
 

@@ -4,7 +4,7 @@
 
 This sheet contains 30 LeetCode questions selected from public Electronic Arts interview question lists, because the liquidslr company-wise list for Electronic Arts is empty. Each folder has a short original prompt, a JSON stdin/stdout adapter, and paired sample and judge fixtures generated for this repository. These are practice files, not LeetCode's private tests.
 
-Logo source: [Google favicon service](https://www.google.com/s2/favicons?domain=ea.com&sz=256). The Electronic Arts logo remains the company's trademark.
+Logo source: [Electronic Arts logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electronic-Arts-Logo.svg), rendered at 480px. The Electronic Arts logo remains the company's trademark.
 
 Source list: [liquidslr/leetcode-company-wise-problems — Electronic Arts/5. All.csv](https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Electronic%20Arts/5.%20All.csv). That CSV has no usable rows, so the problems above come from public Electronic Arts-tagged lists, and official statements are linked in each folder.
 
