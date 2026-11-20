@@ -70,7 +70,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -139,7 +139,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -216,7 +216,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -279,7 +279,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -346,7 +346,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -409,7 +409,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -472,7 +472,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -548,7 +548,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -616,7 +616,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -679,7 +679,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -742,7 +742,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -806,7 +806,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -869,7 +869,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -937,7 +937,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1000,7 +1000,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1063,7 +1063,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1126,7 +1126,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1200,7 +1200,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1276,7 +1276,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1340,7 +1340,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1414,7 +1414,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1477,7 +1477,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1545,7 +1545,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1608,7 +1608,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1671,7 +1671,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1741,7 +1741,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1808,7 +1808,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1883,7 +1883,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -1952,7 +1952,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2020,7 +2020,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -2112,7 +2112,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2186,7 +2186,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2263,7 +2263,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2345,7 +2345,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2423,7 +2423,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2504,7 +2504,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2574,7 +2574,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2652,7 +2652,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2726,7 +2726,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2803,7 +2803,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2888,7 +2888,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -2958,7 +2958,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3032,7 +3032,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3106,7 +3106,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3188,7 +3188,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3266,7 +3266,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3344,7 +3344,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3431,7 +3431,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3511,7 +3511,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3592,7 +3592,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3666,7 +3666,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3740,7 +3740,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3823,7 +3823,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3893,7 +3893,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -3969,7 +3969,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4043,7 +4043,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4113,7 +4113,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4187,7 +4187,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4269,7 +4269,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4344,7 +4344,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -4437,7 +4437,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4523,7 +4523,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4624,7 +4624,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4717,7 +4717,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4804,7 +4804,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4879,7 +4879,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -4967,7 +4967,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5045,7 +5045,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5119,7 +5119,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5200,7 +5200,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5278,7 +5278,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5353,7 +5353,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5436,7 +5436,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5513,7 +5513,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5591,7 +5591,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5665,7 +5665,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5743,7 +5743,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5816,7 +5816,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5886,7 +5886,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -5956,7 +5956,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6030,7 +6030,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6109,7 +6109,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6194,7 +6194,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6276,7 +6276,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6355,7 +6355,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6457,7 +6457,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6552,7 +6552,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6626,7 +6626,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6704,7 +6704,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6792,7 +6792,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -6869,7 +6869,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6932,7 +6932,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -6996,7 +6996,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7059,7 +7059,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7122,7 +7122,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7186,7 +7186,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7254,7 +7254,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7317,7 +7317,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7380,7 +7380,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7444,7 +7444,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7507,7 +7507,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7575,7 +7575,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7650,7 +7650,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7713,7 +7713,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7781,7 +7781,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7845,7 +7845,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7916,7 +7916,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -7980,7 +7980,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8048,7 +8048,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8111,7 +8111,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8189,7 +8189,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8252,7 +8252,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8312,7 +8312,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8383,7 +8383,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8460,7 +8460,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8533,7 +8533,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8593,7 +8593,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8668,7 +8668,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8735,7 +8735,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8798,7 +8798,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -8876,7 +8876,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -8940,7 +8940,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9000,7 +9000,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9065,7 +9065,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9133,7 +9133,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9196,7 +9196,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9260,7 +9260,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9324,7 +9324,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9400,7 +9400,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9463,7 +9463,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9523,7 +9523,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9586,7 +9586,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9651,7 +9651,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9721,7 +9721,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9785,7 +9785,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9849,7 +9849,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9922,7 +9922,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -9991,7 +9991,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10055,7 +10055,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10115,7 +10115,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10191,7 +10191,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10255,7 +10255,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10315,7 +10315,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10386,7 +10386,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10446,7 +10446,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10506,7 +10506,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10584,7 +10584,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10652,7 +10652,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10722,7 +10722,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10797,7 +10797,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -10884,7 +10884,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -10957,7 +10957,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11034,7 +11034,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11106,7 +11106,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11171,7 +11171,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11236,7 +11236,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11305,7 +11305,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11370,7 +11370,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11439,7 +11439,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11508,7 +11508,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11585,7 +11585,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11650,7 +11650,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11724,7 +11724,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11800,7 +11800,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11872,7 +11872,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -11944,7 +11944,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12013,7 +12013,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12101,7 +12101,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12174,7 +12174,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12239,7 +12239,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12317,7 +12317,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12386,7 +12386,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12455,7 +12455,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12524,7 +12524,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12601,7 +12601,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12681,7 +12681,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12749,7 +12749,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12814,7 +12814,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12894,7 +12894,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -12959,7 +12959,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -13048,7 +13048,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13136,7 +13136,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13228,7 +13228,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13312,7 +13312,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13397,7 +13397,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13485,7 +13485,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13568,7 +13568,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13653,7 +13653,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13742,7 +13742,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13828,7 +13828,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -13920,7 +13920,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14012,7 +14012,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14097,7 +14097,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14189,7 +14189,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14278,7 +14278,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14375,7 +14375,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14454,7 +14454,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14539,7 +14539,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14630,7 +14630,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14710,7 +14710,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14789,7 +14789,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14881,7 +14881,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -14969,7 +14969,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15062,7 +15062,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15161,7 +15161,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15250,7 +15250,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15330,7 +15330,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15425,7 +15425,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15510,7 +15510,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15611,7 +15611,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -15688,7 +15688,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15760,7 +15760,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15829,7 +15829,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15903,7 +15903,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -15981,7 +15981,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16056,7 +16056,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16128,7 +16128,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16199,7 +16199,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16276,7 +16276,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16340,7 +16340,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16408,7 +16408,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16491,7 +16491,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16551,7 +16551,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16632,7 +16632,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16707,7 +16707,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16772,7 +16772,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16841,7 +16841,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16915,7 +16915,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -16979,7 +16979,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17048,7 +17048,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17122,7 +17122,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17186,7 +17186,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17255,7 +17255,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17320,7 +17320,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17385,7 +17385,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17450,7 +17450,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17523,7 +17523,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17597,7 +17597,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17674,7 +17674,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17746,7 +17746,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -17837,7 +17837,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17907,7 +17907,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -17986,7 +17986,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18068,7 +18068,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18151,7 +18151,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18225,7 +18225,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18299,7 +18299,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18369,7 +18369,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18448,7 +18448,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18518,7 +18518,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18588,7 +18588,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18662,7 +18662,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18769,7 +18769,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18849,7 +18849,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -18931,7 +18931,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19015,7 +19015,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19085,7 +19085,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19159,7 +19159,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19236,7 +19236,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19322,7 +19322,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19404,7 +19404,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19482,7 +19482,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19552,7 +19552,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19638,7 +19638,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19718,7 +19718,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19788,7 +19788,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19862,7 +19862,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -19944,7 +19944,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20017,7 +20017,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20095,7 +20095,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -20189,7 +20189,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20284,7 +20284,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20368,7 +20368,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20449,7 +20449,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20607,7 +20607,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20691,7 +20691,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20776,7 +20776,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20870,7 +20870,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -20949,7 +20949,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21033,7 +21033,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21156,7 +21156,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21265,7 +21265,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21358,7 +21358,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21443,7 +21443,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21557,7 +21557,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21637,7 +21637,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21745,7 +21745,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21848,7 +21848,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -21937,7 +21937,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22027,7 +22027,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22112,7 +22112,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22201,7 +22201,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22281,7 +22281,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22378,7 +22378,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22478,7 +22478,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22584,7 +22584,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22673,7 +22673,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22774,7 +22774,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22859,7 +22859,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -22944,7 +22944,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -23008,7 +23008,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23054,7 +23054,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23103,7 +23103,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23157,7 +23157,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23203,7 +23203,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23244,7 +23244,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23296,7 +23296,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23337,7 +23337,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23382,7 +23382,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23427,7 +23427,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23468,7 +23468,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23514,7 +23514,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23564,7 +23564,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23620,7 +23620,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23674,7 +23674,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23715,7 +23715,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23779,7 +23779,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23820,7 +23820,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23866,7 +23866,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23921,7 +23921,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -23975,7 +23975,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24033,7 +24033,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24083,7 +24083,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24129,7 +24129,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24185,7 +24185,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24234,7 +24234,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24287,7 +24287,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24335,7 +24335,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24390,7 +24390,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24454,7 +24454,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -24535,7 +24535,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24608,7 +24608,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24676,7 +24676,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24748,7 +24748,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24822,7 +24822,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24890,7 +24890,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -24967,7 +24967,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25040,7 +25040,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25117,7 +25117,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25185,7 +25185,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25271,7 +25271,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25354,7 +25354,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25417,7 +25417,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25494,7 +25494,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25562,7 +25562,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25636,7 +25636,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25696,7 +25696,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25773,7 +25773,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25836,7 +25836,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25909,7 +25909,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -25982,7 +25982,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26050,7 +26050,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26121,7 +26121,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26181,7 +26181,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26253,7 +26253,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26321,7 +26321,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26404,7 +26404,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26469,7 +26469,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26541,7 +26541,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26613,7 +26613,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -26702,7 +26702,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26775,7 +26775,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26859,7 +26859,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -26939,7 +26939,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27017,7 +27017,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27092,7 +27092,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27170,7 +27170,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27243,7 +27243,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27329,7 +27329,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27417,7 +27417,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27490,7 +27490,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27564,7 +27564,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27637,7 +27637,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27710,7 +27710,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27784,7 +27784,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27857,7 +27857,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -27945,7 +27945,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28018,7 +28018,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28091,7 +28091,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28165,7 +28165,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28248,7 +28248,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28326,7 +28326,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28407,7 +28407,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28485,7 +28485,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28563,7 +28563,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28636,7 +28636,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28713,7 +28713,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28793,7 +28793,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28866,7 +28866,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -28939,7 +28939,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -29020,7 +29020,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29087,7 +29087,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29150,7 +29150,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29213,7 +29213,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29281,7 +29281,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29349,7 +29349,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29416,7 +29416,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29483,7 +29483,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29547,7 +29547,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29610,7 +29610,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29674,7 +29674,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29742,7 +29742,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29809,7 +29809,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29873,7 +29873,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -29954,7 +29954,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30017,7 +30017,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30084,7 +30084,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30155,7 +30155,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30227,7 +30227,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30294,7 +30294,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30358,7 +30358,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30421,7 +30421,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30481,7 +30481,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30541,7 +30541,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30616,7 +30616,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30680,7 +30680,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30752,7 +30752,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30812,7 +30812,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30875,7 +30875,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -30950,7 +30950,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -31026,7 +31026,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31106,7 +31106,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31179,7 +31179,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31247,7 +31247,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31323,7 +31323,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31394,7 +31394,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31465,7 +31465,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31539,7 +31539,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31607,7 +31607,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31693,7 +31693,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31757,7 +31757,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31837,7 +31837,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31919,7 +31919,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -31991,7 +31991,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32055,7 +32055,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32125,7 +32125,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32212,7 +32212,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32281,7 +32281,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32354,7 +32354,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32428,7 +32428,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32497,7 +32497,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -32580,7 +32580,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32650,7 +32650,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32733,7 +32733,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32810,7 +32810,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32896,7 +32896,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -32974,7 +32974,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33059,7 +33059,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33133,7 +33133,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33203,7 +33203,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33273,7 +33273,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33357,7 +33357,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33431,7 +33431,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33501,7 +33501,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33571,7 +33571,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33645,7 +33645,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33715,7 +33715,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33785,7 +33785,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33855,7 +33855,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -33946,7 +33946,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34024,7 +34024,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34109,7 +34109,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34179,7 +34179,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34253,7 +34253,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34331,7 +34331,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34405,7 +34405,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34491,7 +34491,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34570,7 +34570,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34640,7 +34640,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34714,7 +34714,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34788,7 +34788,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -34880,7 +34880,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -34957,7 +34957,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35027,7 +35027,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35118,7 +35118,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35203,7 +35203,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35280,7 +35280,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35362,7 +35362,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35446,7 +35446,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35524,7 +35524,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35601,7 +35601,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35683,7 +35683,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35757,7 +35757,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35827,7 +35827,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35905,7 +35905,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -35975,7 +35975,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36055,7 +36055,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36133,7 +36133,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36207,7 +36207,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36281,7 +36281,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36363,7 +36363,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36437,7 +36437,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36514,7 +36514,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36592,7 +36592,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36670,7 +36670,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36740,7 +36740,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36810,7 +36810,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36896,7 +36896,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -36970,7 +36970,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37049,7 +37049,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37123,7 +37123,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -37209,7 +37209,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37283,7 +37283,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37357,7 +37357,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37433,7 +37433,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37520,7 +37520,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37598,7 +37598,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37682,7 +37682,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37756,7 +37756,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37838,7 +37838,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37908,7 +37908,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -37986,7 +37986,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38080,7 +38080,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38158,7 +38158,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38246,7 +38246,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38323,7 +38323,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38401,7 +38401,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38475,7 +38475,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38559,7 +38559,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38629,7 +38629,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38707,7 +38707,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38781,7 +38781,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38851,7 +38851,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -38934,7 +38934,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39008,7 +39008,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39104,7 +39104,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39174,7 +39174,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39248,7 +39248,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39327,7 +39327,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39397,7 +39397,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39467,7 +39467,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -39549,7 +39549,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39618,7 +39618,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39682,7 +39682,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39749,7 +39749,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39812,7 +39812,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39891,7 +39891,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -39961,7 +39961,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40035,7 +40035,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40105,7 +40105,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40178,7 +40178,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40251,7 +40251,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40321,7 +40321,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40395,7 +40395,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40469,7 +40469,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40544,7 +40544,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40622,7 +40622,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40701,7 +40701,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40774,7 +40774,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40849,7 +40849,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -40922,7 +40922,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41002,7 +41002,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41091,7 +41091,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41164,7 +41164,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41234,7 +41234,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41311,7 +41311,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41381,7 +41381,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41458,7 +41458,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41528,7 +41528,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41608,7 +41608,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41688,7 +41688,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -41767,7 +41767,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41840,7 +41840,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41910,7 +41910,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -41988,7 +41988,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42066,7 +42066,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42144,7 +42144,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42214,7 +42214,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42288,7 +42288,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42362,7 +42362,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42455,7 +42455,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42542,7 +42542,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42612,7 +42612,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42696,7 +42696,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42770,7 +42770,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42854,7 +42854,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42928,7 +42928,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -42998,7 +42998,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43072,7 +43072,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43146,7 +43146,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43216,7 +43216,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43295,7 +43295,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43369,7 +43369,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43443,7 +43443,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43516,7 +43516,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43590,7 +43590,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43664,7 +43664,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43742,7 +43742,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43812,7 +43812,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43889,7 +43889,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -43963,7 +43963,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -44051,7 +44051,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44121,7 +44121,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44204,7 +44204,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44274,7 +44274,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44358,7 +44358,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44436,7 +44436,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44527,7 +44527,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44601,7 +44601,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44684,7 +44684,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44758,7 +44758,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44832,7 +44832,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -44929,7 +44929,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45004,7 +45004,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45091,7 +45091,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45165,7 +45165,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45243,7 +45243,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45318,7 +45318,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45405,7 +45405,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45490,7 +45490,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45564,7 +45564,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45638,7 +45638,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45717,7 +45717,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45796,7 +45796,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45870,7 +45870,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45930,7 +45930,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -45999,7 +45999,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46083,7 +46083,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46157,7 +46157,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46235,7 +46235,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46327,7 +46327,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -46410,7 +46410,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46483,7 +46483,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46547,7 +46547,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46618,7 +46618,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46685,7 +46685,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46753,7 +46753,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46817,7 +46817,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46881,7 +46881,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -46944,7 +46944,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47004,7 +47004,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47074,7 +47074,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47148,7 +47148,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47215,7 +47215,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47287,7 +47287,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47359,7 +47359,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47429,7 +47429,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47440,7 +47440,7 @@
         "description": "Given an array of integers, choose one non-empty contiguous slice whose elements have the largest possible sum, and return that sum.\n\nImplement the requested function in the solution editor. Inputs are passed as function parameters and the returned value is checked against the test cases.",
         "inputFormat": "The local harness passes `nums` (integer[]) directly to Solution.solve(...). Test fixtures are adapted automatically.",
         "outputFormat": "Return a value of type integer. The harness checks the returned value; do not read stdin or print the answer.",
-        "difficulty": "easy",
+        "difficulty": "medium",
         "topics": ["Array", "Divide and Conquer", "Dynamic Programming"],
         "constraints": ["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4"],
         "examples": [
@@ -47493,7 +47493,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47570,7 +47570,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47630,7 +47630,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47703,7 +47703,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47767,7 +47767,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47831,7 +47831,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47891,7 +47891,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -47951,7 +47951,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48011,7 +48011,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48079,7 +48079,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48150,7 +48150,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48220,7 +48220,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48280,7 +48280,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48355,7 +48355,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -48442,7 +48442,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48512,7 +48512,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48589,7 +48589,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48663,7 +48663,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48742,7 +48742,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48816,7 +48816,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48886,7 +48886,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -48963,7 +48963,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49033,7 +49033,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49107,7 +49107,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49181,7 +49181,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49284,7 +49284,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49354,7 +49354,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49446,7 +49446,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49520,7 +49520,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49603,7 +49603,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49682,7 +49682,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49752,7 +49752,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49838,7 +49838,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -49934,7 +49934,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50009,7 +50009,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50083,7 +50083,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50157,7 +50157,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50243,7 +50243,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50317,7 +50317,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50395,7 +50395,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50465,7 +50465,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50558,7 +50558,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50638,7 +50638,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50718,7 +50718,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -50812,7 +50812,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50897,7 +50897,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -50975,7 +50975,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51049,7 +51049,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51124,7 +51124,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51198,7 +51198,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51288,7 +51288,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51373,7 +51373,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51457,7 +51457,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51542,7 +51542,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51616,7 +51616,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51691,7 +51691,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51764,7 +51764,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51838,7 +51838,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51912,7 +51912,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -51987,7 +51987,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52069,7 +52069,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52134,7 +52134,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52203,7 +52203,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52294,7 +52294,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52369,7 +52369,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52442,7 +52442,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52534,7 +52534,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52615,7 +52615,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52695,7 +52695,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52772,7 +52772,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52850,7 +52850,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -52933,7 +52933,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53009,7 +53009,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53078,7 +53078,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }
@@ -53164,7 +53164,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 1,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53234,7 +53234,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 2,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53311,7 +53311,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 3,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53381,7 +53381,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 4,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53451,7 +53451,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 5,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53529,7 +53529,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 6,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53612,7 +53612,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 7,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53696,7 +53696,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 8,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53788,7 +53788,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 9,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53869,7 +53869,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 10,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -53942,7 +53942,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 11,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54012,7 +54012,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 12,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54082,7 +54082,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 13,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54156,7 +54156,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 14,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54242,7 +54242,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 15,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54325,7 +54325,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 16,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54403,7 +54403,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 17,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54501,7 +54501,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 18,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54571,7 +54571,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 19,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54641,7 +54641,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 20,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54715,7 +54715,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 21,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54789,7 +54789,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 22,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54881,7 +54881,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 23,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -54951,7 +54951,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 24,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -55021,7 +55021,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 25,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -55095,7 +55095,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 26,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -55183,7 +55183,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 27,
-        "points": 100,
+        "points": 30,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -55269,7 +55269,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 28,
-        "points": 100,
+        "points": 50,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -55343,7 +55343,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 29,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       },
@@ -55417,7 +55417,7 @@
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
         "order": 30,
-        "points": 100,
+        "points": 10,
         "timeLimitMs": 3000,
         "outputLimitBytes": 1048576
       }

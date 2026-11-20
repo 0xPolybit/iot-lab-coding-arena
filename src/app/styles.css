@@ -17,6 +17,14 @@
   --bench-focus: 217 217 217;
   --bench-selection: 74 74 74;
   --bench-scrim: 10 10 10;
+  --difficulty-dot-off: 82 82 82;
+  --difficulty-dot-easy: 90 200 130;
+  --difficulty-dot-medium: 225 190 80;
+  --difficulty-dot-hard: 225 110 110;
+  --metric-solved: 92 200 135;
+  --metric-attempted: 224 184 84;
+  --metric-problems: 112 160 240;
+  --metric-rank: 225 190 95;
   --bench-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.07 0 0 0 -0.01'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --bench-accent: linear-gradient(135deg, #2460da 0%, #f6d365 100%);
   --density-settings-row-height: 59px;
@@ -55,6 +63,14 @@
   --bench-focus: 38 38 38;
   --bench-selection: 196 196 196;
   --bench-scrim: 10 10 10;
+  --difficulty-dot-off: 176 176 176;
+  --difficulty-dot-easy: 34 139 84;
+  --difficulty-dot-medium: 176 125 20;
+  --difficulty-dot-hard: 192 57 57;
+  --metric-solved: 30 122 72;
+  --metric-attempted: 154 103 0;
+  --metric-problems: 37 99 205;
+  --metric-rank: 154 112 22;
   --bench-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0 0 0 -0.008'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @supports (background: linear-gradient(in oklch longer hue, red, blue)) {
@@ -5555,17 +5571,27 @@ textarea:focus-visible {
 }
 
 .metric-solved {
-  border-color: rgb(var(--bench-copy) / 0.24);
-  color: rgb(var(--bench-copy));
-  background: rgb(var(--bench-copy) / 0.08);
+  border-color: rgb(var(--metric-solved) / 0.35);
+  color: rgb(var(--metric-solved));
+  background: rgb(var(--metric-solved) / 0.1);
 }
 
 .metric-attempted {
-  color: rgb(var(--bench-muted));
+  border-color: rgb(var(--metric-attempted) / 0.3);
+  color: rgb(var(--metric-attempted));
+  background: rgb(var(--metric-attempted) / 0.08);
+}
+
+.metric-total {
+  border-color: rgb(var(--metric-problems) / 0.3);
+  color: rgb(var(--metric-problems));
+  background: rgb(var(--metric-problems) / 0.08);
 }
 
 .metric-rank {
-  color: rgb(var(--bench-copy));
+  border-color: rgb(var(--metric-rank) / 0.3);
+  color: rgb(var(--metric-rank));
+  background: rgb(var(--metric-rank) / 0.08);
 }
 
 .weekly-question-panel {
@@ -5652,12 +5678,30 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
-.weekly-question-title small {
-  overflow: hidden;
-  color: rgb(var(--bench-faint));
-  font-size: 9px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.weekly-question-difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.weekly-question-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: rgb(var(--difficulty-dot-off));
+}
+
+.difficulty-easy .weekly-question-dot:nth-child(1) {
+  background-color: rgb(var(--difficulty-dot-easy));
+}
+
+.difficulty-medium .weekly-question-dot:nth-child(1),
+.difficulty-medium .weekly-question-dot:nth-child(2) {
+  background-color: rgb(var(--difficulty-dot-medium));
+}
+
+.difficulty-hard .weekly-question-dot {
+  background-color: rgb(var(--difficulty-dot-hard));
 }
 
 .weekly-question-status,

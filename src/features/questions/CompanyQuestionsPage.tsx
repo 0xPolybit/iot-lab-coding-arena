@@ -15,7 +15,6 @@ import { useAuth } from "../../auth/useAuth";
 import { usePageTitleTrail } from "../../app/titleTrailContext";
 import { bankTrail } from "../../app/titleTrail.js";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
-import { DifficultyBadge } from "../../components/ui/DifficultyBadge";
 import { Button } from "../../components/ui/Button";
 import { PageHeading } from "../../components/PageHeading";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
@@ -28,13 +27,6 @@ import {
   useSheetQuestions,
 } from "./useWeeklyQuestions";
 
-const languageNames = {
-  rust: "Rust",
-  cpp: "C++20",
-  python: "Python 3",
-  java: "Java",
-  javascript: "Node.js",
-} as const;
 const emptySheets: CompanySheet[] = [];
 const emptyQuestions: Question[] = [];
 const emptyAttempts: Attempt[] = [];
@@ -307,16 +299,16 @@ export function CompanyQuestionsPage() {
                         </span>
                         <span>
                           <strong>{question.title}</strong>
-                          <small>
-                            {group.company} ·{" "}
-                            {question.allowedLanguages
-                              .map((language) => languageNames[language])
-                              .join(" · ")}
-                          </small>
                         </span>
                       </span>
-                      <span className="weekly-question-difficulty">
-                        <DifficultyBadge difficulty={question.difficulty} />
+                      <span
+                        className={`weekly-question-difficulty difficulty-${question.difficulty}`}
+                        role="img"
+                        aria-label={`Difficulty: ${question.difficulty}`}
+                      >
+                        <span className="weekly-question-dot" aria-hidden="true" />
+                        <span className="weekly-question-dot" aria-hidden="true" />
+                        <span className="weekly-question-dot" aria-hidden="true" />
                       </span>
                       <span className={`weekly-question-status state-${visibleStatus}`}>
                         {progress.status === "solved" && attemptsQuery.isSuccess ? (

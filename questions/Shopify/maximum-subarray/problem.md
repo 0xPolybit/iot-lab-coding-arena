@@ -1,7 +1,7 @@
 # Maximum Subarray
 
 - **LeetCode:** [53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray)
-- **Difficulty:** Easy
+- **Difficulty:** Medium
 - **Topics:** Array, Divide and Conquer, Dynamic Programming
 
 ## Problem

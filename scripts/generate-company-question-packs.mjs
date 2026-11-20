@@ -9,6 +9,7 @@ const rulesPath = fileURLToPath(new URL("../firestore.rules", import.meta.url));
 const generatedRulesStart = "    // BEGIN GENERATED COMPANY CATALOG RULES";
 const generatedRulesEnd = "    // END GENERATED COMPANY CATALOG RULES";
 const supportedLanguages = ["rust", "cpp", "python", "java", "javascript"];
+const difficultyPoints = { easy: 10, medium: 30, hard: 50 };
 const generatedQuestionEntries = () =>
   packs.flatMap((pack) => pack.questions.map((question) => ({ pack, question })));
 
@@ -299,7 +300,7 @@ for (const companyFolder of companyFolders) {
       judgeTests,
       allowedLanguages: supportedLanguages,
       order: questions.length + 1,
-      points: 100,
+      points: difficultyPoints[difficulty],
       timeLimitMs: 3000,
       outputLimitBytes: 1048576,
     });
@@ -328,13 +329,32 @@ const formattedCatalog = await prettier.format(JSON.stringify(packs, null, 2), {
 await writeFile(output, formattedCatalog);
 const rules = await readFile(rulesPath, "utf8");
 const questionEntries = generatedQuestionEntries();
-const pointValues = [...new Set(questionEntries.map(({ question }) => question.points))];
-if (pointValues.length > 1) {
-  throw new Error(
-    `Firestore rules require one points value for every repository question; found ${pointValues.join(", ")}.`,
-  );
+const difficultyBySlug = new Map();
+for (const { pack, question } of questionEntries) {
+  const existing = difficultyBySlug.get(question.id);
+  if (existing && existing.difficulty !== question.difficulty) {
+    throw new Error(
+      `Question slug ${question.id} is ${existing.difficulty} in ${existing.packId} but ${question.difficulty} in ${pack.id}; one slug must have one difficulty.`,
+    );
+  }
+  if (!existing) {
+    difficultyBySlug.set(question.id, {
+      difficulty: question.difficulty,
+      packId: pack.id,
+    });
+  }
 }
-const uniformPoints = pointValues[0] ?? 0;
+const questionIdsAt = (difficulty) => [
+  ...new Set(
+    questionEntries
+      .filter(({ question }) => question.difficulty === difficulty)
+      .map(({ question }) => question.id),
+  ),
+];
+const hardQuestionIds = questionIdsAt("hard");
+const easyQuestionIds = questionIdsAt("easy");
+const rulesIdList = (ids) =>
+  ids.length === 0 ? "[]" : `[\n${ids.map((id) => `            '${id}'`).join(",\n")}\n          ]`;
 const generatedRules = [
   generatedRulesStart,
   "    function isGitHubCompanySheet(weekId) {",
@@ -349,11 +369,14 @@ const generatedRules = [
   "        && questionId.matches('^[a-z0-9]+(-[a-z0-9]+)*$');",
   "    }",
   "",
-  "    // Firestore rules cannot evaluate a per-question points chain this large, so every",
-  "    // repository question must carry the same points value.",
+  "    // Difficulty must be stable per slug, so two de-duplicated slug lists are enough to",
+  "    // resolve points inside the rules 1000-expression budget. Medium is the fallback.",
   "    function githubQuestionPoints(weekId, questionId) {",
-  // Callers check question membership before using this value, so the sheet check suffices.
-  `      return isGitHubCompanySheet(weekId) ? ${uniformPoints} : 0;`,
+  "      return isGitHubCompanySheet(weekId) && questionId is string",
+  `        ? (questionId in ${rulesIdList(hardQuestionIds)} ? 50`,
+  `          : questionId in ${rulesIdList(easyQuestionIds)} ? 10`,
+  "          : 30)",
+  "        : 0;",
   "    }",
   generatedRulesEnd,
 ].join("\n");

@@ -14,6 +14,18 @@ const initialAdminUid = "first-admin";
 const initialAdminEmail = "24052392@kiit.ac.in";
 const catalogSheetId = "company-google";
 const catalogQuestionId = "two-sum";
+const pointsByDifficulty = { easy: 10, medium: 30, hard: 50 };
+const catalog = JSON.parse(await readFile("src/data/companyQuestionPacks.json", "utf8"));
+
+function catalogQuestionPoints(weekId, questionId) {
+  const question = catalog
+    .find((pack) => pack.id === weekId)
+    ?.questions.find((item) => item.id === questionId);
+  assert.ok(question, `Missing catalog question ${weekId}/${questionId}`);
+  return pointsByDifficulty[question.difficulty];
+}
+
+const catalogQuestionPointsValue = catalogQuestionPoints(catalogSheetId, catalogQuestionId);
 
 function doc(parent, ...segments) {
   if (segments.length === 0) return parent.doc();
@@ -502,7 +514,8 @@ async function saveJudgedSubmission(firestore, attemptRef, status = "ACCEPTED") 
   const totalTests = 2;
   const passedTests = accepted ? totalTests : status === "WRONG_ANSWER" ? 1 : 0;
   const failedTests = status === "COMPILE_ERROR" ? 0 : totalTests - passedTests;
-  const score = Math.floor((100 * passedTests) / totalTests);
+  const maxPoints = catalogQuestionPoints(current.weekId, current.questionId);
+  const score = Math.floor((maxPoints * passedTests) / totalTests);
   const scoreAt =
     score > (current.score ?? 0) || (accepted && !current.scoreAt)
       ? serverTimestamp()
@@ -679,9 +692,12 @@ test("a failed local judge submission is atomic and increments failedSubmissions
   const attemptRef = await openAttempt(firestore);
   const submissionRef = await saveJudgedSubmission(firestore, attemptRef, "WRONG_ANSWER");
   assert.equal((await getDoc(attemptRef)).data().failedSubmissions, 1);
-  assert.equal((await getDoc(attemptRef)).data().score, 50);
+  assert.equal((await getDoc(attemptRef)).data().score, Math.floor(catalogQuestionPointsValue / 2));
   assert.equal((await getDoc(submissionRef)).data().status, "WRONG_ANSWER");
-  assert.equal((await getDoc(submissionRef)).data().score, 50);
+  assert.equal(
+    (await getDoc(submissionRef)).data().score,
+    Math.floor(catalogQuestionPointsValue / 2),
+  );
 });
 
 test("compile failures and timeouts are recorded with their local judge statuses", async () => {
@@ -694,6 +710,18 @@ test("compile failures and timeouts are recorded with their local judge statuses
   assert.equal((await getDoc(attemptRef)).data().failedSubmissions, 2);
 });
 
+test("accepted submissions award the catalog points for each difficulty", async () => {
+  const firestore = kiitContext("guest").firestore();
+  for (const questionId of ["two-sum", "3sum", "trapping-rain-water"]) {
+    const attemptRef = await openAttempt(firestore, "guest", catalogSheetId, questionId);
+    await saveJudgedSubmission(firestore, attemptRef, "ACCEPTED");
+    assert.equal(
+      (await getDoc(attemptRef)).data().score,
+      catalogQuestionPoints(catalogSheetId, questionId),
+    );
+  }
+});
+
 test("accepted submissions can repeat without counting a solve twice", async () => {
   const firestore = kiitContext("guest").firestore();
   const attemptRef = await openAttempt(firestore);
@@ -702,7 +730,7 @@ test("accepted submissions can repeat without counting a solve twice", async () 
   const second = await saveJudgedSubmission(firestore, attemptRef, "ACCEPTED");
   const attempt = (await getDoc(attemptRef)).data();
   assert.equal(attempt.status, "solved");
-  assert.equal(attempt.score, 100);
+  assert.equal(attempt.score, catalogQuestionPointsValue);
   assert.equal(attempt.solvedAt.toMillis(), solvedAt);
   assert.equal(attempt.failedSubmissions, 0);
   assert.equal((await getDoc(first)).data().status, "ACCEPTED");
@@ -736,7 +764,7 @@ test("a solved timestamp cannot be overwritten or accrue failed submissions", as
     failedTests: 0,
     passedTests: 2,
     totalTests: 2,
-    score: 100,
+    score: catalogQuestionPointsValue,
     submittedAt: serverTimestamp(),
   });
   await assertFails(overwriteBatch.commit());
