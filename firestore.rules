@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-salesforce', 'company-shopify'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -449,7 +449,37 @@ service cloud.firestore {
           'company-shopify/minimum-window-substring',
           'company-shopify/merge-k-sorted-lists',
           'company-shopify/largest-rectangle-in-histogram',
-          'company-shopify/word-ladder'
+          'company-shopify/word-ladder',
+          'company-tesla/merge-intervals',
+          'company-tesla/best-time-to-buy-and-sell-stock',
+          'company-tesla/reorganize-string',
+          'company-tesla/number-of-islands',
+          'company-tesla/basic-calculator-ii',
+          'company-tesla/minimum-changes-to-make-alternating-binary-string',
+          'company-tesla/trapping-rain-water',
+          'company-tesla/longest-substring-without-repeating-characters',
+          'company-tesla/letter-combinations-of-a-phone-number',
+          'company-tesla/3sum',
+          'company-tesla/valid-parentheses',
+          'company-tesla/rectangle-area',
+          'company-tesla/container-with-most-water',
+          'company-tesla/top-k-frequent-elements',
+          'company-tesla/maximum-subarray',
+          'company-tesla/two-sum',
+          'company-tesla/shortest-bridge',
+          'company-tesla/utf-8-validation',
+          'company-tesla/word-ladder',
+          'company-tesla/find-all-possible-recipes-from-given-supplies',
+          'company-tesla/snakes-and-ladders',
+          'company-tesla/first-missing-positive',
+          'company-tesla/longest-consecutive-sequence',
+          'company-tesla/course-schedule',
+          'company-tesla/rotate-image',
+          'company-tesla/evaluate-reverse-polish-notation',
+          'company-tesla/happy-number',
+          'company-tesla/word-ladder-ii',
+          'company-tesla/median-of-two-sorted-arrays',
+          'company-tesla/basic-calculator'
         ];
     }
 
@@ -866,6 +896,36 @@ service cloud.firestore {
         : questionKey == 'company-shopify/merge-k-sorted-lists' ? 100
         : questionKey == 'company-shopify/largest-rectangle-in-histogram' ? 100
         : questionKey == 'company-shopify/word-ladder' ? 100
+        : questionKey == 'company-tesla/merge-intervals' ? 100
+        : questionKey == 'company-tesla/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-tesla/reorganize-string' ? 100
+        : questionKey == 'company-tesla/number-of-islands' ? 100
+        : questionKey == 'company-tesla/basic-calculator-ii' ? 100
+        : questionKey == 'company-tesla/minimum-changes-to-make-alternating-binary-string' ? 100
+        : questionKey == 'company-tesla/trapping-rain-water' ? 100
+        : questionKey == 'company-tesla/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-tesla/letter-combinations-of-a-phone-number' ? 100
+        : questionKey == 'company-tesla/3sum' ? 100
+        : questionKey == 'company-tesla/valid-parentheses' ? 100
+        : questionKey == 'company-tesla/rectangle-area' ? 100
+        : questionKey == 'company-tesla/container-with-most-water' ? 100
+        : questionKey == 'company-tesla/top-k-frequent-elements' ? 100
+        : questionKey == 'company-tesla/maximum-subarray' ? 100
+        : questionKey == 'company-tesla/two-sum' ? 100
+        : questionKey == 'company-tesla/shortest-bridge' ? 100
+        : questionKey == 'company-tesla/utf-8-validation' ? 100
+        : questionKey == 'company-tesla/word-ladder' ? 100
+        : questionKey == 'company-tesla/find-all-possible-recipes-from-given-supplies' ? 100
+        : questionKey == 'company-tesla/snakes-and-ladders' ? 100
+        : questionKey == 'company-tesla/first-missing-positive' ? 100
+        : questionKey == 'company-tesla/longest-consecutive-sequence' ? 100
+        : questionKey == 'company-tesla/course-schedule' ? 100
+        : questionKey == 'company-tesla/rotate-image' ? 100
+        : questionKey == 'company-tesla/evaluate-reverse-polish-notation' ? 100
+        : questionKey == 'company-tesla/happy-number' ? 100
+        : questionKey == 'company-tesla/word-ladder-ii' ? 100
+        : questionKey == 'company-tesla/median-of-two-sorted-arrays' ? 100
+        : questionKey == 'company-tesla/basic-calculator' ? 100
         : 0;
     }
     // END GENERATED COMPANY CATALOG RULES
