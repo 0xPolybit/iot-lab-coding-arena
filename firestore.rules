@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
+      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -129,6 +129,36 @@ service cloud.firestore {
           'company-apple/number-of-squareful-arrays',
           'company-apple/regular-expression-matching',
           'company-apple/sliding-window-maximum',
+          'company-goldman-sachs/trapping-rain-water',
+          'company-goldman-sachs/median-of-two-sorted-arrays',
+          'company-goldman-sachs/first-unique-character-in-a-string',
+          'company-goldman-sachs/high-five',
+          'company-goldman-sachs/fraction-to-recurring-decimal',
+          'company-goldman-sachs/minimum-path-sum',
+          'company-goldman-sachs/container-with-most-water',
+          'company-goldman-sachs/longest-substring-without-repeating-characters',
+          'company-goldman-sachs/merge-intervals',
+          'company-goldman-sachs/number-of-islands',
+          'company-goldman-sachs/search-in-rotated-sorted-array',
+          'company-goldman-sachs/find-the-winner-of-the-circular-game',
+          'company-goldman-sachs/group-anagrams',
+          'company-goldman-sachs/best-time-to-buy-and-sell-stock',
+          'company-goldman-sachs/find-minimum-in-rotated-sorted-array',
+          'company-goldman-sachs/longest-palindromic-subsequence',
+          'company-goldman-sachs/two-sum',
+          'company-goldman-sachs/decode-ways',
+          'company-goldman-sachs/maximum-subarray',
+          'company-goldman-sachs/car-pooling',
+          'company-goldman-sachs/robot-return-to-origin',
+          'company-goldman-sachs/best-time-to-buy-and-sell-stock-ii',
+          'company-goldman-sachs/pascals-triangle',
+          'company-goldman-sachs/top-k-frequent-elements',
+          'company-goldman-sachs/sliding-window-maximum',
+          'company-goldman-sachs/shortest-subarray-with-sum-at-least-k',
+          'company-goldman-sachs/valid-parentheses',
+          'company-goldman-sachs/binary-tree-maximum-path-sum',
+          'company-goldman-sachs/largest-rectangle-in-histogram',
+          'company-goldman-sachs/move-zeroes',
           'company-google/two-sum',
           'company-google/palindrome-number',
           'company-google/longest-substring-without-repeating-characters',
@@ -425,6 +455,36 @@ service cloud.firestore {
         : questionKey == 'company-apple/number-of-squareful-arrays' ? 100
         : questionKey == 'company-apple/regular-expression-matching' ? 100
         : questionKey == 'company-apple/sliding-window-maximum' ? 100
+        : questionKey == 'company-goldman-sachs/trapping-rain-water' ? 100
+        : questionKey == 'company-goldman-sachs/median-of-two-sorted-arrays' ? 100
+        : questionKey == 'company-goldman-sachs/first-unique-character-in-a-string' ? 100
+        : questionKey == 'company-goldman-sachs/high-five' ? 100
+        : questionKey == 'company-goldman-sachs/fraction-to-recurring-decimal' ? 100
+        : questionKey == 'company-goldman-sachs/minimum-path-sum' ? 100
+        : questionKey == 'company-goldman-sachs/container-with-most-water' ? 100
+        : questionKey == 'company-goldman-sachs/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-goldman-sachs/merge-intervals' ? 100
+        : questionKey == 'company-goldman-sachs/number-of-islands' ? 100
+        : questionKey == 'company-goldman-sachs/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-goldman-sachs/find-the-winner-of-the-circular-game' ? 100
+        : questionKey == 'company-goldman-sachs/group-anagrams' ? 100
+        : questionKey == 'company-goldman-sachs/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-goldman-sachs/find-minimum-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-goldman-sachs/longest-palindromic-subsequence' ? 100
+        : questionKey == 'company-goldman-sachs/two-sum' ? 100
+        : questionKey == 'company-goldman-sachs/decode-ways' ? 100
+        : questionKey == 'company-goldman-sachs/maximum-subarray' ? 100
+        : questionKey == 'company-goldman-sachs/car-pooling' ? 100
+        : questionKey == 'company-goldman-sachs/robot-return-to-origin' ? 100
+        : questionKey == 'company-goldman-sachs/best-time-to-buy-and-sell-stock-ii' ? 100
+        : questionKey == 'company-goldman-sachs/pascals-triangle' ? 100
+        : questionKey == 'company-goldman-sachs/top-k-frequent-elements' ? 100
+        : questionKey == 'company-goldman-sachs/sliding-window-maximum' ? 100
+        : questionKey == 'company-goldman-sachs/shortest-subarray-with-sum-at-least-k' ? 100
+        : questionKey == 'company-goldman-sachs/valid-parentheses' ? 100
+        : questionKey == 'company-goldman-sachs/binary-tree-maximum-path-sum' ? 100
+        : questionKey == 'company-goldman-sachs/largest-rectangle-in-histogram' ? 100
+        : questionKey == 'company-goldman-sachs/move-zeroes' ? 100
         : questionKey == 'company-google/two-sum' ? 100
         : questionKey == 'company-google/palindrome-number' ? 100
         : questionKey == 'company-google/longest-substring-without-repeating-characters' ? 100
