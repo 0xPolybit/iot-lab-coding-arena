@@ -25,6 +25,7 @@
   --metric-attempted: 224 184 84;
   --metric-problems: 112 160 240;
   --metric-rank: 225 190 95;
+  --company-progress-fill: rgb(230 230 230 / 0.07);
   --bench-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.07 0 0 0 -0.01'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --bench-accent: linear-gradient(135deg, #2460da 0%, #f6d365 100%);
   --density-settings-row-height: 59px;
@@ -71,6 +72,7 @@
   --metric-attempted: 154 103 0;
   --metric-problems: 37 99 205;
   --metric-rank: 154 112 22;
+  --company-progress-fill: rgb(27 27 27 / 0.055);
   --bench-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0 0 0 -0.008'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @supports (background: linear-gradient(in oklch longer hue, red, blue)) {
@@ -5310,6 +5312,8 @@ textarea:focus-visible {
 /* A centred column: the logo on top, then the company name and the problem count. */
 .company-sheet-result {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   min-width: 0;
   min-height: 200px;
@@ -5325,6 +5329,28 @@ textarea:focus-visible {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+}
+
+/* Solved progress sits behind the card contents; the fill spans the solved share of the width. */
+.company-sheet-result-progress {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.company-sheet-result-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 0 6px 6px 0;
+  background: var(--company-progress-fill);
+  transition: width 320ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-sheet-result-progress-fill {
+    transition: none;
+  }
 }
 
 .company-sheet-result:hover,

@@ -6,7 +6,7 @@ import type {
   Question,
   User,
 } from "../../types/models";
-import { listMyAttemptsForSheet } from "../../firebase/attempts";
+import { listMyAttempts, listMyAttemptsForSheet } from "../../firebase/attempts";
 import { getLeaderboard } from "../../firebase/leaderboard";
 import {
   countQuestionsForSheet,
@@ -20,6 +20,7 @@ export const companySheetQueryKeys = {
   questions: (sheetId: string) => ["questions", sheetId] as const,
   questionCount: (sheetId: string) => ["sheet-question-count", sheetId] as const,
   attempts: (uid: string, sheetId: string) => ["sheet-attempts", uid, sheetId] as const,
+  myAttempts: (uid: string) => ["my-attempts", uid] as const,
   leaderboard: (sheetId: string) => ["leaderboard", sheetId] as const,
 };
 
@@ -66,6 +67,16 @@ export function useSheetQuestionCounts(sheetIds: string[]) {
     })),
     // Returns the same array while the counts are unchanged, so callers can memoise on it.
     combine: (results) => results.map((result) => result.data),
+  });
+}
+
+/** Every attempt for one user, so a page can summarise several sheets with one query. */
+export function useMyAttempts(uid: User["uid"] | undefined, enabled = true) {
+  return useQuery<Attempt[]>({
+    queryKey: companySheetQueryKeys.myAttempts(uid ?? "signed-out"),
+    queryFn: () => listMyAttempts(uid!),
+    enabled: Boolean(uid && enabled),
+    staleTime: 15_000,
   });
 }
 

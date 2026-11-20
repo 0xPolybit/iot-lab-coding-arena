@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { Building2, RefreshCw, Search } from "lucide-react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
-import type { CompanySheet } from "../../types/models";
+import type { Attempt, CompanySheet } from "../../types/models";
 import {
   buildCompanyGroups,
   companyPath,
@@ -13,9 +14,10 @@ import {
   sheetCompanyPath,
 } from "./companyBank.js";
 import { CompanyResultMark, SheetSkeleton } from "./QuestionsBankParts";
-import { useCompanySheets, useSheetQuestionCounts } from "./useWeeklyQuestions";
+import { useCompanySheets, useMyAttempts, useSheetQuestionCounts } from "./useWeeklyQuestions";
 
 const emptySheets: CompanySheet[] = [];
+const emptyAttempts: Attempt[] = [];
 
 function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -24,6 +26,7 @@ function countLabel(count: number, singular: string, plural: string): string {
 export function QuestionsPage() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState("");
+  const { user } = useAuth();
   const sheetsQuery = useCompanySheets();
   const sheets = sheetsQuery.data ?? emptySheets;
   const groups = useMemo(() => buildCompanyGroups(sheets), [sheets]);
@@ -38,6 +41,33 @@ export function QuestionsPage() {
     () => new Map(sheetIds.map((sheetId, index) => [sheetId, sheetCounts[index]] as const)),
     [sheetIds, sheetCounts],
   );
+  // One attempts query for the whole page; it feeds every card's solved percentage.
+  const attemptsQuery = useMyAttempts(user?.uid);
+  const attempts = attemptsQuery.isSuccess ? attemptsQuery.data : emptyAttempts;
+  const progressByCompany = useMemo(() => {
+    const solvedBySheet = new Map<string, Set<string>>();
+    for (const attempt of attempts) {
+      if (attempt.status !== "solved") continue;
+      const solvedQuestions = solvedBySheet.get(attempt.weekId);
+      if (solvedQuestions) solvedQuestions.add(attempt.questionId);
+      else solvedBySheet.set(attempt.weekId, new Set([attempt.questionId]));
+    }
+
+    return new Map(
+      groups.map((group) => {
+        const total = problemCountForGroup(group, (sheetId) => countBySheet.get(sheetId));
+        let solved = 0;
+        for (const sheet of group.sheets) {
+          solved += solvedBySheet.get(sheet.id)?.size ?? 0;
+        }
+        const percentage =
+          typeof total === "number" && total > 0
+            ? Math.max(0, Math.min(100, Math.round((100 * solved) / total)))
+            : 0;
+        return [group.slug, percentage] as const;
+      }),
+    );
+  }, [attempts, countBySheet, groups]);
 
   // Old /questions?sheet=<id> links move to the company page that owns the sheet.
   const legacySheetId = searchParams.get("sheet") ?? searchParams.get("week");
@@ -86,26 +116,43 @@ export function QuestionsPage() {
           </div>
           {visibleGroups.length > 0 ? (
             <ul className="company-sheet-results" aria-label="Companies">
-              {visibleGroups.map((group) => (
-                <li key={group.slug}>
-                  <Link className="company-sheet-result" to={companyPath(group.slug)}>
-                    <CompanyResultMark company={group.company} logoUrl={group.logoUrl} />
-                    <span className="company-sheet-result-copy">
-                      <strong>{group.company}</strong>
-                      <small>
-                        {problemLabel(
-                          problemCountForGroup(group, (sheetId) => countBySheet.get(sheetId)),
-                        )}
-                      </small>
-                    </span>
-                    {group.archived && (
-                      <span className="company-sheet-result-status">
-                        <Badge tone="quiet">Archived</Badge>
+              {visibleGroups.map((group) => {
+                const percentage = progressByCompany.get(group.slug) ?? 0;
+                return (
+                  <li key={group.slug}>
+                    <Link className="company-sheet-result" to={companyPath(group.slug)}>
+                      <span
+                        className="company-sheet-result-progress"
+                        role="progressbar"
+                        aria-label={`${group.company} solved progress`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={percentage}
+                      >
+                        <span
+                          className="company-sheet-result-progress-fill"
+                          aria-hidden="true"
+                          style={{ width: `${percentage}%` }}
+                        />
                       </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
+                      <CompanyResultMark company={group.company} logoUrl={group.logoUrl} />
+                      <span className="company-sheet-result-copy">
+                        <strong>{group.company}</strong>
+                        <small>
+                          {problemLabel(
+                            problemCountForGroup(group, (sheetId) => countBySheet.get(sheetId)),
+                          )}
+                        </small>
+                      </span>
+                      {group.archived && (
+                        <span className="company-sheet-result-status">
+                          <Badge tone="quiet">Archived</Badge>
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="company-sheet-search-empty" role="status">
