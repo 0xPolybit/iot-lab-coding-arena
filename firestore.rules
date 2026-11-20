@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-riot-games'];
+      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-riot-games', 'company-shopify'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -269,7 +269,37 @@ service cloud.firestore {
           'company-riot-games/minimum-window-substring',
           'company-riot-games/longest-valid-parentheses',
           'company-riot-games/median-of-two-sorted-arrays',
-          'company-riot-games/regular-expression-matching'
+          'company-riot-games/regular-expression-matching',
+          'company-shopify/walking-robot-simulation',
+          'company-shopify/two-sum',
+          'company-shopify/paint-house',
+          'company-shopify/valid-parentheses',
+          'company-shopify/longest-substring-without-repeating-characters',
+          'company-shopify/group-anagrams',
+          'company-shopify/merge-intervals',
+          'company-shopify/product-of-array-except-self',
+          'company-shopify/number-of-islands',
+          'company-shopify/best-time-to-buy-and-sell-stock',
+          'company-shopify/course-schedule',
+          'company-shopify/word-break',
+          'company-shopify/valid-anagram',
+          'company-shopify/merge-two-sorted-lists',
+          'company-shopify/coin-change',
+          'company-shopify/kth-largest-element-in-an-array',
+          'company-shopify/maximum-subarray',
+          'company-shopify/top-k-frequent-elements',
+          'company-shopify/container-with-most-water',
+          'company-shopify/search-in-rotated-sorted-array',
+          'company-shopify/reverse-linked-list',
+          'company-shopify/binary-tree-level-order-traversal',
+          'company-shopify/meeting-rooms-ii',
+          'company-shopify/climbing-stairs',
+          'company-shopify/trapping-rain-water',
+          'company-shopify/sliding-window-maximum',
+          'company-shopify/minimum-window-substring',
+          'company-shopify/merge-k-sorted-lists',
+          'company-shopify/largest-rectangle-in-histogram',
+          'company-shopify/word-ladder'
         ];
     }
 
@@ -506,6 +536,36 @@ service cloud.firestore {
         : questionKey == 'company-riot-games/longest-valid-parentheses' ? 100
         : questionKey == 'company-riot-games/median-of-two-sorted-arrays' ? 100
         : questionKey == 'company-riot-games/regular-expression-matching' ? 100
+        : questionKey == 'company-shopify/walking-robot-simulation' ? 100
+        : questionKey == 'company-shopify/two-sum' ? 100
+        : questionKey == 'company-shopify/paint-house' ? 100
+        : questionKey == 'company-shopify/valid-parentheses' ? 100
+        : questionKey == 'company-shopify/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-shopify/group-anagrams' ? 100
+        : questionKey == 'company-shopify/merge-intervals' ? 100
+        : questionKey == 'company-shopify/product-of-array-except-self' ? 100
+        : questionKey == 'company-shopify/number-of-islands' ? 100
+        : questionKey == 'company-shopify/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-shopify/course-schedule' ? 100
+        : questionKey == 'company-shopify/word-break' ? 100
+        : questionKey == 'company-shopify/valid-anagram' ? 100
+        : questionKey == 'company-shopify/merge-two-sorted-lists' ? 100
+        : questionKey == 'company-shopify/coin-change' ? 100
+        : questionKey == 'company-shopify/kth-largest-element-in-an-array' ? 100
+        : questionKey == 'company-shopify/maximum-subarray' ? 100
+        : questionKey == 'company-shopify/top-k-frequent-elements' ? 100
+        : questionKey == 'company-shopify/container-with-most-water' ? 100
+        : questionKey == 'company-shopify/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-shopify/reverse-linked-list' ? 100
+        : questionKey == 'company-shopify/binary-tree-level-order-traversal' ? 100
+        : questionKey == 'company-shopify/meeting-rooms-ii' ? 100
+        : questionKey == 'company-shopify/climbing-stairs' ? 100
+        : questionKey == 'company-shopify/trapping-rain-water' ? 100
+        : questionKey == 'company-shopify/sliding-window-maximum' ? 100
+        : questionKey == 'company-shopify/minimum-window-substring' ? 100
+        : questionKey == 'company-shopify/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-shopify/largest-rectangle-in-histogram' ? 100
+        : questionKey == 'company-shopify/word-ladder' ? 100
         : 0;
     }
     // END GENERATED COMPANY CATALOG RULES
