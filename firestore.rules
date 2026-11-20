@@ -42,6 +42,33 @@ service cloud.firestore {
           'company-activision/reformat-phone-number',
           'company-activision/decode-string',
           'company-activision/number-of-divisible-triplet-sums',
+          'company-activision/contains-duplicate',
+          'company-activision/valid-anagram',
+          'company-activision/maximum-subarray',
+          'company-activision/best-time-to-buy-and-sell-stock',
+          'company-activision/merge-sorted-array',
+          'company-activision/binary-search',
+          'company-activision/valid-palindrome',
+          'company-activision/group-anagrams',
+          'company-activision/product-of-array-except-self',
+          'company-activision/merge-intervals',
+          'company-activision/search-in-rotated-sorted-array',
+          'company-activision/3sum',
+          'company-activision/longest-consecutive-sequence',
+          'company-activision/number-of-islands',
+          'company-activision/coin-change',
+          'company-activision/word-break',
+          'company-activision/permutations',
+          'company-activision/course-schedule',
+          'company-activision/binary-tree-level-order-traversal',
+          'company-activision/remove-nth-node-from-end-of-list',
+          'company-activision/validate-binary-search-tree',
+          'company-activision/trapping-rain-water',
+          'company-activision/merge-k-sorted-lists',
+          'company-activision/minimum-window-substring',
+          'company-activision/sliding-window-maximum',
+          'company-activision/binary-tree-maximum-path-sum',
+          'company-activision/word-search-ii',
           'company-apple/two-sum',
           'company-apple/merge-intervals',
           'company-apple/best-time-to-buy-and-sell-stock',
@@ -136,6 +163,33 @@ service cloud.firestore {
       return questionKey == 'company-activision/reformat-phone-number' ? 100
         : questionKey == 'company-activision/decode-string' ? 100
         : questionKey == 'company-activision/number-of-divisible-triplet-sums' ? 100
+        : questionKey == 'company-activision/contains-duplicate' ? 100
+        : questionKey == 'company-activision/valid-anagram' ? 100
+        : questionKey == 'company-activision/maximum-subarray' ? 100
+        : questionKey == 'company-activision/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-activision/merge-sorted-array' ? 100
+        : questionKey == 'company-activision/binary-search' ? 100
+        : questionKey == 'company-activision/valid-palindrome' ? 100
+        : questionKey == 'company-activision/group-anagrams' ? 100
+        : questionKey == 'company-activision/product-of-array-except-self' ? 100
+        : questionKey == 'company-activision/merge-intervals' ? 100
+        : questionKey == 'company-activision/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-activision/3sum' ? 100
+        : questionKey == 'company-activision/longest-consecutive-sequence' ? 100
+        : questionKey == 'company-activision/number-of-islands' ? 100
+        : questionKey == 'company-activision/coin-change' ? 100
+        : questionKey == 'company-activision/word-break' ? 100
+        : questionKey == 'company-activision/permutations' ? 100
+        : questionKey == 'company-activision/course-schedule' ? 100
+        : questionKey == 'company-activision/binary-tree-level-order-traversal' ? 100
+        : questionKey == 'company-activision/remove-nth-node-from-end-of-list' ? 100
+        : questionKey == 'company-activision/validate-binary-search-tree' ? 100
+        : questionKey == 'company-activision/trapping-rain-water' ? 100
+        : questionKey == 'company-activision/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-activision/minimum-window-substring' ? 100
+        : questionKey == 'company-activision/sliding-window-maximum' ? 100
+        : questionKey == 'company-activision/binary-tree-maximum-path-sum' ? 100
+        : questionKey == 'company-activision/word-search-ii' ? 100
         : questionKey == 'company-apple/two-sum' ? 100
         : questionKey == 'company-apple/merge-intervals' ? 100
         : questionKey == 'company-apple/best-time-to-buy-and-sell-stock' ? 100
