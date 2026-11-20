@@ -5264,7 +5264,7 @@ textarea:focus-visible {
 .problems-bank-toolbar {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
 .problems-bank-refresh {
@@ -5304,7 +5304,7 @@ textarea:focus-visible {
 .company-sheet-browser {
   display: grid;
   gap: 8px;
-  margin: -8px 0 16px;
+  margin: 0 0 16px;
   border: 1px solid rgb(var(--bench-line));
   border-radius: 8px;
   padding: 9px;
