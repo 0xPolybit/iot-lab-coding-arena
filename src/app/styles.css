@@ -2652,7 +2652,8 @@ textarea:focus-visible {
 }
 
 .admin-form-section {
-  max-width: 850px;
+  max-width: none;
+  width: 100%;
 }
 
 .admin-form-heading {
