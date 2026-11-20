@@ -1,18 +1,40 @@
 import type { ReactNode } from "react";
+import "katex/dist/katex.min.css";
+import { maskMath, renderMathHtml, splitMasked, type MathSpan } from "../lib/mathText";
 
-function renderInline(text: string) {
-  const tokenPattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g;
-  return text.split(tokenPattern).map((part, index) => {
-    if (part.startsWith("`") && part.endsWith("`"))
-      return <code key={index}>{part.slice(1, -1)}</code>;
-    if (part.startsWith("**") && part.endsWith("**"))
-      return <strong key={index}>{part.slice(2, -2)}</strong>;
-    if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
+const inlineTokenPattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g;
+
+function MathNode({ span }: { span: MathSpan }) {
+  return (
+    <span
+      className={span.display ? "math-display" : "math-inline"}
+      dangerouslySetInnerHTML={{ __html: renderMathHtml(span) }}
+    />
+  );
+}
+
+// Text from maskMath may hold math markers; each marker becomes a KaTeX node in its place.
+function renderPlain(text: string, math: MathSpan[], keyPrefix: string): ReactNode[] {
+  return splitMasked(text).map((part, index) =>
+    typeof part === "string" ? part : <MathNode key={`${keyPrefix}-${index}`} span={math[part]} />,
+  );
+}
+
+function renderInline(source: string): ReactNode[] {
+  const { text, math } = maskMath(source);
+  return text.split(inlineTokenPattern).flatMap((part, index) => {
+    // Odd positions hold the matched tokens; even positions hold the plain text between them.
+    if (index % 2 === 0) return renderPlain(part, math, `t${index}`);
+    if (part.startsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("**"))
+      return <strong key={index}>{renderPlain(part.slice(2, -2), math, `s${index}`)}</strong>;
+    if (part.startsWith("*"))
+      return <em key={index}>{renderPlain(part.slice(1, -1), math, `e${index}`)}</em>;
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
     if (link)
       return (
         <a key={index} href={link[2]} target="_blank" rel="noreferrer">
-          {link[1]}
+          {renderPlain(link[1], math, `a${index}`)}
         </a>
       );
     return part;

@@ -13,7 +13,6 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   BookOpenText,
-  Check,
   ChevronDown,
   CircleAlert,
   Clock3,
@@ -27,7 +26,6 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
-import { Badge } from "../../components/ui/Badge";
 import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
@@ -1007,18 +1005,6 @@ export function WeeklyWorkspace() {
     }
   }
 
-  function chooseWeek(weekId: string) {
-    if (routeWeekId) {
-      navigate(`/arena?sheetId=${encodeURIComponent(weekId)}`);
-      return;
-    }
-    const params = new URLSearchParams(searchParams);
-    params.set("sheetId", weekId);
-    params.delete("weekId");
-    params.delete("questionId");
-    setSearchParams(params);
-  }
-
   function handleLanguage(value: string) {
     const nextLanguage = value as ProgrammingLanguage;
     setLanguage(nextLanguage);
@@ -1042,30 +1028,6 @@ export function WeeklyWorkspace() {
             activeWeek
               ? activeWeek.description
               : "Choose a company interview sheet and solve at your own pace."
-          }
-          actions={
-            <div className="workspace-heading-actions">
-              {weeks.length > 0 && (
-                <label className="week-select-wrap">
-                  <span>Sheet</span>
-                  <select
-                    aria-label="Choose a company sheet"
-                    value={activeWeek?.id ?? ""}
-                    onChange={(event) => chooseWeek(event.target.value)}
-                  >
-                    {weeks.map((week) => (
-                      <option key={week.id} value={week.id}>
-                        {week.company} · {week.title}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={13} />
-                </label>
-              )}
-              <Badge tone="quiet">
-                <span className="local-badge-dot" /> Local bench
-              </Badge>
-            </div>
           }
         />
       </div>
@@ -1532,39 +1494,6 @@ export function WeeklyWorkspace() {
               points={activeQuestion.points}
               error={runError}
             />
-            <div className="editor-statusbar">
-              <div className="execution-pipeline" aria-label="Compile, run, and judge">
-                <span className={executeMutation.isPending ? "pipeline-active" : ""}>Compile</span>
-                <ChevronDown size={11} className="pipeline-arrow" aria-hidden="true" />
-                <span className={result?.kind === "judge" ? "pipeline-active" : ""}>Run</span>
-                <ChevronDown size={11} className="pipeline-arrow" aria-hidden="true" />
-                <span className={result?.scope === "submission" ? "pipeline-active" : ""}>
-                  Judge
-                </span>
-              </div>
-              <span className="execution-state-label" role="status" aria-live="polite">
-                <span className={`status-dot${executeMutation.isPending ? " is-running" : ""}`} />
-                {executeMutation.isPending
-                  ? executeMutation.variables === "submit"
-                    ? "Running all test cases"
-                    : "Running sample cases"
-                  : result?.kind === "judge"
-                    ? `${result.value.passedCount}/${result.value.totalCount} ${result.scope === "samples" ? "sample" : "total"} cases passed`
-                    : runError
-                      ? "See test results"
-                      : "Ready to run locally"}
-              </span>
-              <span title="Elapsed time on this problem">
-                <Clock3 size={12} /> {formatElapsed(elapsedSeconds)}
-              </span>
-              <span>{Math.min(Math.max(activeQuestion.timeLimitMs, 100), 10_000)} ms limit</span>
-              <span>{activeQuestion.outputLimitBytes.toLocaleString("en-IN")} byte output cap</span>
-              {result?.scope === "submission" && result.value.status === "ACCEPTED" && (
-                <span className="accepted-label">
-                  <Check size={12} /> Judge accepted
-                </span>
-              )}
-            </div>
           </section>
         </div>
       )}

@@ -22,7 +22,7 @@
     "test:timer": "node --test src/features/editor/timerClock.test.js",
     "test:settings": "node --test src/features/settings/preferences.test.js",
     "test:function-runner": "node --experimental-strip-types --test src/lib/functionRunner.test.ts",
-    "test:unit": "node --experimental-strip-types --test src/auth/authPolicy.test.js src/auth/sessionCache.test.js src/app/navigation.test.js src/app/titleTrail.test.js src/features/questions/sheetSelection.test.js src/features/questions/companyBank.test.js src/features/leaderboard/ranking.test.js src/features/editor/timerClock.test.js src/features/settings/preferences.test.js src/lib/functionRunner.test.ts src/lib/attemptDrafts.test.ts src/features/editor/draftSync.test.ts",
+    "test:unit": "node --experimental-strip-types --test src/auth/authPolicy.test.js src/auth/sessionCache.test.js src/app/navigation.test.js src/app/titleTrail.test.js src/features/questions/sheetSelection.test.js src/features/questions/companyBank.test.js src/features/leaderboard/ranking.test.js src/features/editor/timerClock.test.js src/features/settings/preferences.test.js src/lib/functionRunner.test.ts src/lib/attemptDrafts.test.ts src/features/editor/draftSync.test.ts src/lib/mathText.test.ts",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
@@ -40,6 +40,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "firebase": "^12.1.0",
+    "katex": "^0.19.1",
     "lucide-react": "^0.544.0",
     "monaco-editor": "^0.57.0",
     "react": "^19.1.1",
