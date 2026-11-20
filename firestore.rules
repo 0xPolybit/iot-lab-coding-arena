@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-google', 'company-netflix', 'company-riot-games'];
+      return weekId is string && weekId in ['company-activision', 'company-apple', 'company-google', 'company-netflix', 'company-riot-games'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -42,6 +42,36 @@ service cloud.firestore {
           'company-activision/reformat-phone-number',
           'company-activision/decode-string',
           'company-activision/number-of-divisible-triplet-sums',
+          'company-apple/two-sum',
+          'company-apple/merge-intervals',
+          'company-apple/best-time-to-buy-and-sell-stock',
+          'company-apple/number-of-islands',
+          'company-apple/rotate-array',
+          'company-apple/reverse-linked-list',
+          'company-apple/longest-common-prefix',
+          'company-apple/valid-sudoku',
+          'company-apple/course-schedule',
+          'company-apple/valid-parentheses',
+          'company-apple/valid-palindrome',
+          'company-apple/longest-substring-without-repeating-characters',
+          'company-apple/spiral-matrix',
+          'company-apple/kth-largest-element-in-an-array',
+          'company-apple/subarray-product-less-than-k',
+          'company-apple/product-of-array-except-self',
+          'company-apple/merge-k-sorted-lists',
+          'company-apple/find-first-and-last-position-of-element-in-sorted-array',
+          'company-apple/rotate-image',
+          'company-apple/maximum-subarray',
+          'company-apple/word-ladder',
+          'company-apple/reverse-words-in-a-string',
+          'company-apple/reverse-integer',
+          'company-apple/meeting-rooms-ii',
+          'company-apple/trapping-rain-water',
+          'company-apple/move-zeroes',
+          'company-apple/merge-sorted-array',
+          'company-apple/number-of-squareful-arrays',
+          'company-apple/regular-expression-matching',
+          'company-apple/sliding-window-maximum',
           'company-google/two-sum',
           'company-google/palindrome-number',
           'company-google/longest-substring-without-repeating-characters',
@@ -106,6 +136,36 @@ service cloud.firestore {
       return questionKey == 'company-activision/reformat-phone-number' ? 100
         : questionKey == 'company-activision/decode-string' ? 100
         : questionKey == 'company-activision/number-of-divisible-triplet-sums' ? 100
+        : questionKey == 'company-apple/two-sum' ? 100
+        : questionKey == 'company-apple/merge-intervals' ? 100
+        : questionKey == 'company-apple/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-apple/number-of-islands' ? 100
+        : questionKey == 'company-apple/rotate-array' ? 100
+        : questionKey == 'company-apple/reverse-linked-list' ? 100
+        : questionKey == 'company-apple/longest-common-prefix' ? 100
+        : questionKey == 'company-apple/valid-sudoku' ? 100
+        : questionKey == 'company-apple/course-schedule' ? 100
+        : questionKey == 'company-apple/valid-parentheses' ? 100
+        : questionKey == 'company-apple/valid-palindrome' ? 100
+        : questionKey == 'company-apple/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-apple/spiral-matrix' ? 100
+        : questionKey == 'company-apple/kth-largest-element-in-an-array' ? 100
+        : questionKey == 'company-apple/subarray-product-less-than-k' ? 100
+        : questionKey == 'company-apple/product-of-array-except-self' ? 100
+        : questionKey == 'company-apple/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-apple/find-first-and-last-position-of-element-in-sorted-array' ? 100
+        : questionKey == 'company-apple/rotate-image' ? 100
+        : questionKey == 'company-apple/maximum-subarray' ? 100
+        : questionKey == 'company-apple/word-ladder' ? 100
+        : questionKey == 'company-apple/reverse-words-in-a-string' ? 100
+        : questionKey == 'company-apple/reverse-integer' ? 100
+        : questionKey == 'company-apple/meeting-rooms-ii' ? 100
+        : questionKey == 'company-apple/trapping-rain-water' ? 100
+        : questionKey == 'company-apple/move-zeroes' ? 100
+        : questionKey == 'company-apple/merge-sorted-array' ? 100
+        : questionKey == 'company-apple/number-of-squareful-arrays' ? 100
+        : questionKey == 'company-apple/regular-expression-matching' ? 100
+        : questionKey == 'company-apple/sliding-window-maximum' ? 100
         : questionKey == 'company-google/two-sum' ? 100
         : questionKey == 'company-google/palindrome-number' ? 100
         : questionKey == 'company-google/longest-substring-without-repeating-characters' ? 100
