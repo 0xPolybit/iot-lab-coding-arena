@@ -8,9 +8,9 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { getLeaderboard, getOverallLeaderboard } from "../../firebase/leaderboard";
 import type { LeaderboardStanding, UserRole } from "../../types/models";
-import { CompanyLogo } from "../questions/QuestionsBankParts";
 import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
 import { filterLeaderboardStandings } from "./ranking.js";
+import { SheetPicker } from "./SheetPicker";
 import {
   describeSheetScope,
   keepSelectedSheets,
@@ -208,51 +208,14 @@ export function LeaderboardPage() {
       {sheetsQuery.isSuccess && (
         <>
           <section className="leaderboard-controls" aria-label="Leaderboard controls">
-            <div className="leaderboard-sheet-picker">
-              <div className="leaderboard-sheet-actions">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={sheets.length === 0 || scope.kind === "all"}
-                  onClick={() => setStoredSheetIds(sheetIds)}
-                >
-                  Select all
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={scope.kind === "empty"}
-                  onClick={() => setStoredSheetIds([])}
-                >
-                  Select none
-                </Button>
-              </div>
-              <div className="leaderboard-sheet-grid" role="group" aria-label="Company sheets">
-                {sheets.map((sheet) => {
-                  const label = `${sheet.company} · ${sheet.title}`;
-                  const isSelected = selectedSet.has(sheet.id);
-                  return (
-                    <button
-                      key={sheet.id}
-                      type="button"
-                      className={
-                        isSelected ? "leaderboard-sheet-tile selected" : "leaderboard-sheet-tile"
-                      }
-                      aria-pressed={isSelected}
-                      aria-label={label}
-                      title={label}
-                      onClick={() => toggleSheet(sheet.id)}
-                    >
-                      <CompanyLogo
-                        company={sheet.company}
-                        logoUrl={sheet.companyLogoUrl}
-                        className="leaderboard-sheet-logo"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <SheetPicker
+              sheets={sheets}
+              selectedSet={selectedSet}
+              scope={scope}
+              onToggle={toggleSheet}
+              onSelectAll={() => setStoredSheetIds(sheetIds)}
+              onSelectNone={() => setStoredSheetIds([])}
+            />
             <div className="leaderboard-filters" role="group" aria-label="Filter standings by role">
               {(["all", "member", "guest"] as RoleFilter[]).map((filter) => (
                 <button

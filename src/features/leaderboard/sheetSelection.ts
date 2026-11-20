@@ -92,3 +92,25 @@ export function describeSheetScope(
       };
   }
 }
+
+/**
+ * Text for the picker trigger: "Overall · all 25 sheets", one sheet's heading, "3 of 25 sheets"
+ * for a subset, or "No sheets selected". `sheets` is the full catalogue.
+ */
+export function sheetScopeLabel(
+  scope: SheetScope,
+  sheets: readonly Pick<CompanySheet, "id" | "company" | "title">[],
+): string {
+  switch (scope.kind) {
+    case "empty":
+    case "single":
+      return describeSheetScope(scope, sheets).heading;
+    case "all": {
+      const count = sheets.length;
+      const noun = count === 1 ? "sheet" : "sheets";
+      return `${describeSheetScope(scope, sheets).heading} · all ${count} ${noun}`;
+    }
+    case "some":
+      return describeSheetScope(scope, sheets).context;
+  }
+}

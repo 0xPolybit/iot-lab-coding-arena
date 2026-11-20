@@ -288,7 +288,7 @@ textarea:focus-visible {
   background: rgb(var(--bench-line));
 }
 
-/* The crumb trail. Ancestors truncate first; the last crumb keeps its width up to a cap. */
+/* The crumb trail shrinks with the window; labels can ellipsize around fixed-size chevrons. */
 .titlebar-crumbs {
   display: flex;
   min-width: 0;
@@ -302,6 +302,7 @@ textarea:focus-visible {
   display: flex;
   min-width: 0;
   align-items: center;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -311,20 +312,20 @@ textarea:focus-visible {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   overflow: hidden;
   font-size: 12px;
   white-space: nowrap;
 }
 
-/* An ancestor keeps room for a short label and its separator, so the separator is never clipped. */
 .titlebar-crumb:not(:last-child) {
   flex: 0 1 auto;
-  min-width: calc(4em + 18px);
+  min-width: 0;
 }
 
 .titlebar-crumb:last-child {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .titlebar-crumb .breadcrumb-root,
@@ -335,7 +336,7 @@ textarea:focus-visible {
 }
 
 .titlebar-crumb .breadcrumb-root {
-  min-width: 4em;
+  min-width: 0;
   text-decoration: none;
 }
 
@@ -1225,59 +1226,123 @@ textarea:focus-visible {
   margin: -2px 0 16px;
 }
 
-.leaderboard-sheet-picker {
-  display: grid;
+/* Sheet picker: a trigger that opens a menu of checkbox rows. */
+.sheet-picker {
+  position: relative;
   width: 100%;
-  gap: 8px;
 }
 
-/* Ghost buttons carry 12px of side padding; pull it back so their labels align with the tiles. */
-.leaderboard-sheet-actions {
+.sheet-picker-trigger {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sheet-picker-trigger-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-picker-chevron {
+  flex: 0 0 auto;
+  color: rgb(var(--bench-faint));
+  transition: transform 150ms ease;
+}
+
+.sheet-picker-trigger[aria-expanded="true"] .sheet-picker-chevron {
+  transform: rotate(180deg);
+}
+
+/* The leaderboard panel's treatment: a hairline border and the surface token, with no shadow. */
+.sheet-picker-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  width: min(100%, 440px);
+  overflow: hidden;
+  border: 1px solid rgb(var(--bench-line));
+  border-radius: 7px;
+  background: rgb(var(--bench-surface));
+}
+
+.sheet-picker-panel[hidden] {
+  display: none;
+}
+
+.sheet-picker-actions {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: -12px;
+  border-bottom: 1px solid rgb(var(--bench-line));
+  padding: 4px;
 }
 
-.leaderboard-sheet-grid {
+.sheet-picker-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 6px;
+  max-height: min(340px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
 }
 
-.leaderboard-sheet-tile {
+.sheet-picker-row {
   display: grid;
   width: 100%;
-  min-width: 0;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid rgb(var(--bench-line));
-  border-radius: 6px;
-  padding: 0;
+  min-height: 40px;
+  grid-template-columns: 15px 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 5px;
+  padding: 6px 8px;
   color: rgb(var(--bench-muted));
-  background: rgb(var(--bench-surface));
+  background: transparent;
   cursor: pointer;
-  opacity: 0.4;
+  font-size: 12px;
+  text-align: left;
 }
 
-.leaderboard-sheet-tile:not(.selected):hover {
-  opacity: 0.75;
+.sheet-picker-row:hover {
+  color: rgb(var(--bench-copy));
   background: rgb(var(--bench-raised));
 }
 
-.leaderboard-sheet-tile.selected {
-  opacity: 1;
+.sheet-picker-row[aria-checked="true"] {
+  color: rgb(var(--bench-copy));
+}
+
+.sheet-picker-row:focus-visible {
+  outline: 2px solid rgb(var(--bench-focus));
+  outline-offset: -2px;
+}
+
+.sheet-picker-check {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 1px solid rgb(var(--bench-line-strong));
+  border-radius: 4px;
+  color: rgb(var(--bench-on-inverse));
+}
+
+.sheet-picker-row[aria-checked="true"] .sheet-picker-check {
+  border-color: rgb(var(--bench-inverse));
+  background: rgb(var(--bench-inverse));
 }
 
 /* Logos keep their own colours: no filter is applied to the image. */
-.leaderboard-sheet-logo {
+.sheet-picker-logo {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 
-span.leaderboard-sheet-logo {
+span.sheet-picker-logo {
   display: grid;
   place-items: center;
   border: 1px solid rgb(var(--bench-line-strong));
@@ -1285,9 +1350,21 @@ span.leaderboard-sheet-logo {
   color: rgb(var(--bench-copy));
   background: rgb(var(--bench-raised));
   font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1;
+}
+
+.sheet-picker-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.sheet-picker-empty {
+  padding: 12px 10px;
+  color: rgb(var(--bench-muted));
+  font-size: 12px;
 }
 
 .leaderboard-filters {
@@ -1319,8 +1396,7 @@ span.leaderboard-sheet-logo {
   background: rgb(var(--bench-raised));
 }
 
-.leaderboard-filters button.selected,
-.leaderboard-sheet-tile.selected {
+.leaderboard-filters button.selected {
   color: rgb(var(--bench-copy));
   background: rgb(var(--bench-active));
 }

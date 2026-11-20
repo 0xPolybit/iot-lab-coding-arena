@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   describeSheetScope,
   keepSelectedSheets,
+  sheetScopeLabel,
   sheetSelectionScope,
   toggleSheetSelection,
 } from "./sheetSelection.ts";
@@ -66,4 +67,23 @@ test("describes the heading, detail and badge for each scope", () => {
     context: "0 of 3 sheets",
     badge: "No selection",
   });
+});
+
+test("labels the picker trigger for each scope", () => {
+  assert.equal(sheetScopeLabel({ kind: "all", sheetIds: ids }, sheets), "Overall · all 3 sheets");
+  assert.equal(
+    sheetScopeLabel({ kind: "all", sheetIds: ["solo"] }, [
+      { id: "solo", company: "Amazon", title: "Amazon Interview Questions" },
+    ]),
+    "Overall · all 1 sheet",
+  );
+  assert.equal(
+    sheetScopeLabel({ kind: "single", sheetId: "meta" }, sheets),
+    "Meta · Meta Interview Questions",
+  );
+  assert.equal(
+    sheetScopeLabel({ kind: "some", sheetIds: ["meta", "nvidia"] }, sheets),
+    "2 of 3 sheets",
+  );
+  assert.equal(sheetScopeLabel({ kind: "empty" }, sheets), "No sheets selected");
 });
