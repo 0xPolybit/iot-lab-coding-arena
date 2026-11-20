@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-intuit', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-paypal', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla', 'company-uber', 'company-walmart'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-cisco', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-intuit', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-paypal', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla', 'company-uber', 'company-walmart'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
