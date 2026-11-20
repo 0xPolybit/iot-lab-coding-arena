@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -69,6 +69,36 @@ service cloud.firestore {
           'company-activision/sliding-window-maximum',
           'company-activision/binary-tree-maximum-path-sum',
           'company-activision/word-search-ii',
+          'company-adobe/two-sum',
+          'company-adobe/special-binary-string',
+          'company-adobe/longest-substring-without-repeating-characters',
+          'company-adobe/add-two-numbers',
+          'company-adobe/merge-intervals',
+          'company-adobe/majority-element',
+          'company-adobe/climbing-stairs',
+          'company-adobe/smallest-range-ii',
+          'company-adobe/3sum',
+          'company-adobe/reverse-linked-list',
+          'company-adobe/number-of-increasing-paths-in-a-grid',
+          'company-adobe/add-digits',
+          'company-adobe/nim-game',
+          'company-adobe/preimage-size-of-factorial-zeroes-function',
+          'company-adobe/number-of-subarrays-with-bounded-maximum',
+          'company-adobe/smallest-range-i',
+          'company-adobe/reverse-substrings-between-each-pair-of-parentheses',
+          'company-adobe/count-ways-to-build-rooms-in-an-ant-colony',
+          'company-adobe/plates-between-candles',
+          'company-adobe/divide-intervals-into-minimum-number-of-groups',
+          'company-adobe/minimize-xor',
+          'company-adobe/count-subarrays-where-max-element-appears-at-least-k-times',
+          'company-adobe/minimum-window-substring',
+          'company-adobe/best-time-to-buy-and-sell-stock',
+          'company-adobe/validate-ip-address',
+          'company-adobe/integer-to-roman',
+          'company-adobe/trapping-rain-water',
+          'company-adobe/maximum-product-subarray',
+          'company-adobe/koko-eating-bananas',
+          'company-adobe/number-of-islands',
           'company-amazon/two-sum',
           'company-amazon/trapping-rain-water',
           'company-amazon/number-of-islands',
@@ -425,6 +455,36 @@ service cloud.firestore {
         : questionKey == 'company-activision/sliding-window-maximum' ? 100
         : questionKey == 'company-activision/binary-tree-maximum-path-sum' ? 100
         : questionKey == 'company-activision/word-search-ii' ? 100
+        : questionKey == 'company-adobe/two-sum' ? 100
+        : questionKey == 'company-adobe/special-binary-string' ? 100
+        : questionKey == 'company-adobe/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-adobe/add-two-numbers' ? 100
+        : questionKey == 'company-adobe/merge-intervals' ? 100
+        : questionKey == 'company-adobe/majority-element' ? 100
+        : questionKey == 'company-adobe/climbing-stairs' ? 100
+        : questionKey == 'company-adobe/smallest-range-ii' ? 100
+        : questionKey == 'company-adobe/3sum' ? 100
+        : questionKey == 'company-adobe/reverse-linked-list' ? 100
+        : questionKey == 'company-adobe/number-of-increasing-paths-in-a-grid' ? 100
+        : questionKey == 'company-adobe/add-digits' ? 100
+        : questionKey == 'company-adobe/nim-game' ? 100
+        : questionKey == 'company-adobe/preimage-size-of-factorial-zeroes-function' ? 100
+        : questionKey == 'company-adobe/number-of-subarrays-with-bounded-maximum' ? 100
+        : questionKey == 'company-adobe/smallest-range-i' ? 100
+        : questionKey == 'company-adobe/reverse-substrings-between-each-pair-of-parentheses' ? 100
+        : questionKey == 'company-adobe/count-ways-to-build-rooms-in-an-ant-colony' ? 100
+        : questionKey == 'company-adobe/plates-between-candles' ? 100
+        : questionKey == 'company-adobe/divide-intervals-into-minimum-number-of-groups' ? 100
+        : questionKey == 'company-adobe/minimize-xor' ? 100
+        : questionKey == 'company-adobe/count-subarrays-where-max-element-appears-at-least-k-times' ? 100
+        : questionKey == 'company-adobe/minimum-window-substring' ? 100
+        : questionKey == 'company-adobe/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-adobe/validate-ip-address' ? 100
+        : questionKey == 'company-adobe/integer-to-roman' ? 100
+        : questionKey == 'company-adobe/trapping-rain-water' ? 100
+        : questionKey == 'company-adobe/maximum-product-subarray' ? 100
+        : questionKey == 'company-adobe/koko-eating-bananas' ? 100
+        : questionKey == 'company-adobe/number-of-islands' ? 100
         : questionKey == 'company-amazon/two-sum' ? 100
         : questionKey == 'company-amazon/trapping-rain-water' ? 100
         : questionKey == 'company-amazon/number-of-islands' ? 100
