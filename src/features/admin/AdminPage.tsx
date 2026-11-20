@@ -1,7 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Building2, FileText, ShieldCheck, UsersRound } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
-import { PageHeading } from "../../components/PageHeading";
 import { QuestionManagement } from "./QuestionManagement";
 import { UsersManagement } from "./UsersManagement";
 import { WeeksManagement } from "./WeeksManagement";
@@ -37,15 +36,11 @@ export function AdminPage() {
 
   return (
     <div className="page-content admin-page">
-      <PageHeading
-        title="Admin"
-        description="Manage company interview sheets, problem content, and student access."
-        actions={
-          <Badge tone="strong">
-            <ShieldCheck size={13} /> Admin
-          </Badge>
-        }
-      />
+      <div className="page-toolbar">
+        <Badge tone="strong">
+          <ShieldCheck size={13} /> Admin
+        </Badge>
+      </div>
       <div className="admin-layout">
         <div className="admin-nav-row">
           <nav className="admin-tabs" role="tablist" aria-label="Admin sections">

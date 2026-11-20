@@ -3,7 +3,6 @@ import { ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
-import { PageHeading } from "../../components/PageHeading";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { getLeaderboard, getOverallLeaderboard } from "../../firebase/leaderboard";
@@ -137,20 +136,16 @@ export function LeaderboardPage() {
 
   return (
     <div className="page-content leaderboard-page">
-      <PageHeading
-        title="Leaderboard"
-        description="Compare company sheet scores. Higher scores rank first; equal scores are ordered by less active coding time."
-        actions={
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={leaderboard.isFetching || !sheetsQuery.isSuccess}
-            onClick={() => void leaderboard.refetch()}
-          >
-            <RefreshCw size={13} /> Refresh
-          </Button>
-        }
-      />
+      <div className="page-toolbar">
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={leaderboard.isFetching || !sheetsQuery.isSuccess}
+          onClick={() => void leaderboard.refetch()}
+        >
+          <RefreshCw size={13} /> Refresh
+        </Button>
+      </div>
 
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />

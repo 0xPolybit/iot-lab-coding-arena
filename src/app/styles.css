@@ -5181,6 +5181,14 @@ textarea:focus-visible {
   margin-bottom: 16px;
 }
 
+.page-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 .problems-bank-refresh {
   display: inline-grid;
   width: 30px;
