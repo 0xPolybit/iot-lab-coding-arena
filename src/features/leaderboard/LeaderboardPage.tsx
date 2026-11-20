@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
 import { useState } from "react";
+import iotLabLogo from "../../assets/iot-lab-logo.webp";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
@@ -35,6 +36,16 @@ function displayName(entry: LeaderboardStanding): string {
 
 function RoleBadge({ role }: { role: UserRole | null }) {
   if (!role) return <Badge tone="quiet">Unavailable</Badge>;
+  if (role === "member")
+    return (
+      <img
+        className="lab-member-logo"
+        src={iotLabLogo}
+        alt="IoT Lab member"
+        title="IoT Lab member"
+        loading="lazy"
+      />
+    );
   return <Badge tone={role === "admin" ? "strong" : "quiet"}>{roleLabel[role]}</Badge>;
 }
 

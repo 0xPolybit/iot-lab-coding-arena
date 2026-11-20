@@ -1330,6 +1330,13 @@ textarea:focus-visible {
   border-bottom: 0;
 }
 
+.lab-member-logo {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
 .leaderboard-header {
   min-height: 38px;
   color: rgb(var(--bench-faint));
