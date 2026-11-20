@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -99,6 +99,36 @@ service cloud.firestore {
           'company-adobe/maximum-product-subarray',
           'company-adobe/koko-eating-bananas',
           'company-adobe/number-of-islands',
+          'company-airbnb/text-justification',
+          'company-airbnb/maximum-profit-in-job-scheduling',
+          'company-airbnb/maximum-candies-you-can-get-from-boxes',
+          'company-airbnb/smallest-common-region',
+          'company-airbnb/pour-water',
+          'company-airbnb/trapping-rain-water',
+          'company-airbnb/sliding-puzzle',
+          'company-airbnb/contains-duplicate-ii',
+          'company-airbnb/shortest-uncommon-substring-in-an-array',
+          'company-airbnb/minimum-number-of-vertices-to-reach-all-nodes',
+          'company-airbnb/ip-to-cidr',
+          'company-airbnb/employee-free-time',
+          'company-airbnb/two-sum',
+          'company-airbnb/add-two-numbers',
+          'company-airbnb/valid-parentheses',
+          'company-airbnb/convert-to-base-2',
+          'company-airbnb/single-number',
+          'company-airbnb/reverse-bits',
+          'company-airbnb/house-robber',
+          'company-airbnb/happy-number',
+          'company-airbnb/contains-duplicate',
+          'company-airbnb/maximal-square',
+          'company-airbnb/basic-calculator-ii',
+          'company-airbnb/add-strings',
+          'company-airbnb/robot-bounded-in-circle',
+          'company-airbnb/cheapest-flights-within-k-stops',
+          'company-airbnb/shopping-offers',
+          'company-airbnb/subarray-product-less-than-k',
+          'company-airbnb/shortest-path-in-binary-matrix',
+          'company-airbnb/coin-change',
           'company-amazon/two-sum',
           'company-amazon/trapping-rain-water',
           'company-amazon/number-of-islands',
@@ -605,6 +635,36 @@ service cloud.firestore {
         : questionKey == 'company-adobe/maximum-product-subarray' ? 100
         : questionKey == 'company-adobe/koko-eating-bananas' ? 100
         : questionKey == 'company-adobe/number-of-islands' ? 100
+        : questionKey == 'company-airbnb/text-justification' ? 100
+        : questionKey == 'company-airbnb/maximum-profit-in-job-scheduling' ? 100
+        : questionKey == 'company-airbnb/maximum-candies-you-can-get-from-boxes' ? 100
+        : questionKey == 'company-airbnb/smallest-common-region' ? 100
+        : questionKey == 'company-airbnb/pour-water' ? 100
+        : questionKey == 'company-airbnb/trapping-rain-water' ? 100
+        : questionKey == 'company-airbnb/sliding-puzzle' ? 100
+        : questionKey == 'company-airbnb/contains-duplicate-ii' ? 100
+        : questionKey == 'company-airbnb/shortest-uncommon-substring-in-an-array' ? 100
+        : questionKey == 'company-airbnb/minimum-number-of-vertices-to-reach-all-nodes' ? 100
+        : questionKey == 'company-airbnb/ip-to-cidr' ? 100
+        : questionKey == 'company-airbnb/employee-free-time' ? 100
+        : questionKey == 'company-airbnb/two-sum' ? 100
+        : questionKey == 'company-airbnb/add-two-numbers' ? 100
+        : questionKey == 'company-airbnb/valid-parentheses' ? 100
+        : questionKey == 'company-airbnb/convert-to-base-2' ? 100
+        : questionKey == 'company-airbnb/single-number' ? 100
+        : questionKey == 'company-airbnb/reverse-bits' ? 100
+        : questionKey == 'company-airbnb/house-robber' ? 100
+        : questionKey == 'company-airbnb/happy-number' ? 100
+        : questionKey == 'company-airbnb/contains-duplicate' ? 100
+        : questionKey == 'company-airbnb/maximal-square' ? 100
+        : questionKey == 'company-airbnb/basic-calculator-ii' ? 100
+        : questionKey == 'company-airbnb/add-strings' ? 100
+        : questionKey == 'company-airbnb/robot-bounded-in-circle' ? 100
+        : questionKey == 'company-airbnb/cheapest-flights-within-k-stops' ? 100
+        : questionKey == 'company-airbnb/shopping-offers' ? 100
+        : questionKey == 'company-airbnb/subarray-product-less-than-k' ? 100
+        : questionKey == 'company-airbnb/shortest-path-in-binary-matrix' ? 100
+        : questionKey == 'company-airbnb/coin-change' ? 100
         : questionKey == 'company-amazon/two-sum' ? 100
         : questionKey == 'company-amazon/trapping-rain-water' ? 100
         : questionKey == 'company-amazon/number-of-islands' ? 100
