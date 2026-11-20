@@ -55,7 +55,7 @@ import {
   useSheetQuestions,
   weeklyQuestionKeys,
 } from "../questions/useWeeklyQuestions";
-import { selectFeaturedSheet } from "../questions/weekSelection.js";
+import { selectFeaturedSheet } from "../questions/sheetSelection.js";
 import { buildCompanyGroups, sheetCompanyPath } from "../questions/companyBank.js";
 import { bankTrail } from "../../app/titleTrail.js";
 import { usePageTitleTrail } from "../../app/titleTrailContext";

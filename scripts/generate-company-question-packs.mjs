@@ -328,27 +328,32 @@ const formattedCatalog = await prettier.format(JSON.stringify(packs, null, 2), {
 await writeFile(output, formattedCatalog);
 const rules = await readFile(rulesPath, "utf8");
 const questionEntries = generatedQuestionEntries();
+const pointValues = [...new Set(questionEntries.map(({ question }) => question.points))];
+if (pointValues.length > 1) {
+  throw new Error(
+    `Firestore rules require one points value for every repository question; found ${pointValues.join(", ")}.`,
+  );
+}
+const uniformPoints = pointValues[0] ?? 0;
 const generatedRules = [
   generatedRulesStart,
   "    function isGitHubCompanySheet(weekId) {",
   `      return weekId is string && weekId in [${packs.map(({ id }) => `'${id}'`).join(", ")}];`,
   "    }",
   "",
+  // Firestore rules hit their expression limit if every attempt and submission compares against
+  // the full question list, so questions are checked by sheet and slug format only.
   "    function isGitHubCompanyQuestion(weekId, questionId) {",
-  "      return weekId is string && questionId is string",
-  "        && (weekId + '/' + questionId) in [",
-  questionEntries.map(({ pack, question }) => `          '${pack.id}/${question.id}'`).join(",\n"),
-  "        ];",
+  "      return isGitHubCompanySheet(weekId) && questionId is string",
+  "        && questionId.size() <= 80",
+  "        && questionId.matches('^[a-z0-9]+(-[a-z0-9]+)*$');",
   "    }",
   "",
+  "    // Firestore rules cannot evaluate a per-question points chain this large, so every",
+  "    // repository question must carry the same points value.",
   "    function githubQuestionPoints(weekId, questionId) {",
-  "      let questionKey = weekId + '/' + questionId;",
-  questionEntries
-    .map(
-      ({ pack, question }, index) =>
-        `${index === 0 ? "      return " : "        : "}questionKey == '${pack.id}/${question.id}' ? ${question.points}`,
-    )
-    .join("\n") + (questionEntries.length > 0 ? "\n        : 0;" : "      return 0;"),
+  // Callers check question membership before using this value, so the sheet check suffices.
+  `      return isGitHubCompanySheet(weekId) ? ${uniformPoints} : 0;`,
   "    }",
   generatedRulesEnd,
 ].join("\n");

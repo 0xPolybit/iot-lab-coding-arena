@@ -1,9 +1,9 @@
 import type {
   Attempt,
+  CompanySheet,
   LeaderboardStanding,
   PublicProfile,
   UserRole,
-  Week,
 } from "../../types/models";
 
 export function rankLeaderboardAttempts(
@@ -14,10 +14,9 @@ export function rankLeaderboardAttempts(
 ): LeaderboardStanding[];
 
 export function selectLeaderboardWeek(
-  weeks: Week[],
+  sheets: CompanySheet[],
   requestedWeekId: string,
-  now?: Date,
-): Week | null;
+): CompanySheet | null;
 
 export function filterLeaderboardStandings(
   standings: LeaderboardStanding[],

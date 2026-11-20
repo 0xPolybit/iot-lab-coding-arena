@@ -98,7 +98,7 @@ function RoleConfirmation({
         <span>
           {student.displayName || "This student"} will change from {student.role} to {nextRole}.
           {grantsAdmin
-            ? " This grants access to user roles, weeks, problems, and judge tests."
+            ? " This grants access to the administrator tools, including user roles."
             : " They will lose access to administrative tools."}
         </span>
       </div>
@@ -210,7 +210,6 @@ export function UsersManagement() {
 
       <p className="roles-result-count" aria-live="polite">
         {usersQuery.data ? `${matches.length} of ${usersQuery.data.length} accounts` : " "}
-        <span>Role changes are written with an append-only audit entry.</span>
       </p>
 
       {usersQuery.isPending ? (
@@ -324,7 +323,7 @@ export function UsersManagement() {
       )}
       {roleMutation.isSuccess && (
         <p className="admin-form-success" role="status">
-          Role assignment saved and recorded in the audit log.
+          Role assignment saved.
         </p>
       )}
     </section>

@@ -1,10 +1,5 @@
-import { doc, getDoc, runTransaction, serverTimestamp } from "firebase/firestore";
-import {
-  auditLogsCollection,
-  bootstrapDocument,
-  publicProfileDocument,
-  userDocument,
-} from "./collections";
+import { getDoc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { bootstrapDocument, publicProfileDocument, userDocument } from "./collections";
 import { auth, db } from "./client";
 import type { BootstrapDocument } from "../types/models";
 
@@ -32,7 +27,6 @@ export async function initializeFirstAdministrator(): Promise<void> {
 
   const profileRef = userDocument(currentUser.uid);
   const bootstrapRef = bootstrapDocument();
-  const auditRef = doc(auditLogsCollection());
 
   await runTransaction(db, async (transaction) => {
     const [profileSnapshot, bootstrapSnapshot] = await Promise.all([
@@ -61,16 +55,6 @@ export async function initializeFirstAdministrator(): Promise<void> {
       adminUid: currentUser.uid,
       adminEmail: INITIAL_ADMIN_EMAIL,
       initializedAt: serverTimestamp(),
-      auditLogId: auditRef.id,
-    });
-    transaction.set(auditRef, {
-      id: auditRef.id,
-      actorUid: currentUser.uid,
-      action: "system.bootstrapped",
-      targetPath: "system/bootstrap",
-      targetId: "bootstrap",
-      metadata: { adminEmail: INITIAL_ADMIN_EMAIL },
-      createdAt: serverTimestamp(),
     });
   });
 }

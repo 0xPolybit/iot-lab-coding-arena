@@ -10,42 +10,25 @@ export interface User {
   displayName: string;
   photoURL: string | null;
   role: UserRole;
-  /** Points to the append-only audit record for the latest admin role change. */
-  roleChangeAuditId?: string;
   createdAt: FirestoreDate;
   lastLoginAt: FirestoreDate;
 }
 
-/** Legacy availability states remain readable from previously published weeks. */
-export type CompanySheetStatus =
-  "draft" | "scheduled" | "active" | "completed" | "archived" | "published";
-export type WeekStatus = CompanySheetStatus;
+/** Every sheet comes from the public catalog, so it is always published. */
+export type CompanySheetStatus = "published";
 
-/**
- * A company interview sheet. The collection path remains `weeks/{id}` for
- * compatibility with existing questions, drafts, and attempts.
- */
+/** A company interview sheet, loaded from the GitHub-backed catalog. */
 export interface CompanySheet {
   id: string;
-  /** Legacy ordering field from the weekly contest model. */
-  number?: number;
   title: string;
   company: string;
   companyLogoUrl: string | null;
   description: string;
-  /** Legacy schedule fields remain readable for previously published weeks. */
-  startsAt?: FirestoreDate;
-  endsAt?: FirestoreDate;
   status: CompanySheetStatus;
-  /** Legacy field; time-based standings no longer apply a penalty. */
-  penaltyMinutes?: number;
   createdBy: string;
   createdAt: FirestoreDate;
   updatedAt: FirestoreDate;
 }
-
-/** Compatibility alias for records and paths created by earlier releases. */
-export type Week = CompanySheet;
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -198,36 +181,10 @@ export interface LeaderboardStanding {
   rank: number;
 }
 
-export interface AppSettings {
-  id: "settings";
-  activeWeekId: string | null;
-  allowGuestQuestions: boolean;
-  defaultLanguage: ProgrammingLanguage;
-  updatedAt: FirestoreDate;
-  updatedBy: string;
-}
-
 export interface BootstrapDocument {
   id: "bootstrap";
   initialized: true;
   adminUid: string;
   adminEmail: string;
   initializedAt: FirestoreDate;
-  auditLogId: string;
-}
-
-export interface AuditLog {
-  id: string;
-  actorUid: string;
-  action: string;
-  targetPath: string;
-  targetId: string;
-  metadata: Record<string, string | number | boolean | null>;
-  createdAt: FirestoreDate;
-  targetUid?: string;
-  targetEmail?: string;
-  oldRole?: UserRole;
-  newRole?: UserRole;
-  performedBy?: string;
-  performedAt?: FirestoreDate;
 }

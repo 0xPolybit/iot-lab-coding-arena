@@ -1,4 +1,4 @@
-import { selectFeaturedSheet } from "./weekSelection.js";
+import { selectFeaturedSheet } from "./sheetSelection.js";
 
 // Pure helpers for the questions bank: sheets are grouped by company and each company gets a URL
 // slug. Nothing here reads Firestore or the router.

@@ -102,11 +102,7 @@ export function CompanyQuestionsPage() {
   );
   const group = resolution.status === "found" ? resolution.group : null;
   const selectedSheet = resolution.status === "found" ? resolution.sheet : null;
-  const lifecycle = selectedSheet
-    ? selectedSheet.status === "archived"
-      ? "archived"
-      : "active"
-    : null;
+  const lifecycle = selectedSheet ? "active" : null;
   const questionsQuery = useSheetQuestions(selectedSheet?.id);
   const attemptsQuery = useMySheetAttempts(user?.uid, selectedSheet?.id);
   const leaderboardQuery = useMySheetRank(user?.uid, selectedSheet?.id);
@@ -191,7 +187,6 @@ export function CompanyQuestionsPage() {
                     aria-current={current ? "true" : undefined}
                   >
                     <span>{item.title}</span>
-                    {item.status === "archived" && <Badge tone="quiet">Archived</Badge>}
                   </Link>
                 );
               })}
@@ -204,9 +199,7 @@ export function CompanyQuestionsPage() {
               <div className="competition-identity">
                 <div className="competition-eyebrow">
                   <span>{group.company.toUpperCase()} INTERVIEW SHEET</span>
-                  <Badge tone={lifecycle === "archived" ? "quiet" : "strong"}>
-                    {lifecycle === "archived" ? "Archived · practice" : "Available"}
-                  </Badge>
+                  <Badge tone="strong">Available</Badge>
                 </div>
                 <h2>{selectedSheet.title}</h2>
                 <p>{group.company}</p>
@@ -224,9 +217,7 @@ export function CompanyQuestionsPage() {
               </div>
               <div>
                 <span>Sheet status</span>
-                <strong>
-                  {lifecycle === "archived" ? "Archived for practice" : "Open anytime"}
-                </strong>
+                <strong>Open anytime</strong>
               </div>
               <p>{selectedSheet.description || "Company interview problem set"}</p>
             </div>

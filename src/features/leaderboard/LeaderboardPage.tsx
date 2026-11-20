@@ -181,7 +181,6 @@ export function LeaderboardPage() {
                 {sheets.map((sheet) => (
                   <option key={sheet.id} value={sheet.id}>
                     {sheet.company} · {sheet.title}
-                    {sheet.status === "archived" ? " · archived" : ""}
                   </option>
                 ))}
               </select>
@@ -203,7 +202,7 @@ export function LeaderboardPage() {
             </div>
             <div className="leaderboard-week-context">
               <strong>{selectedSheet?.company ?? "All companies"}</strong>
-              <Badge tone={selectedSheet?.status === "archived" ? "quiet" : "strong"}>
+              <Badge tone={selectedSheet ? "strong" : "quiet"}>
                 {selectedSheet ? "Company sheet" : "Overall"}
               </Badge>
             </div>

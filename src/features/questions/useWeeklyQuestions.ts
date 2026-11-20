@@ -95,18 +95,3 @@ export function useMySheetRank(
     select: (standings) => standings.find((entry) => entry.uid === uid) ?? null,
   });
 }
-
-/** Backward-compatible exports for old route components and local links. */
-export const useCompetitionWeeks = useCompanySheets;
-export const useAccessibleWeek = useAccessibleCompanySheet;
-export const useWeekQuestions = useSheetQuestions;
-export const useMyWeekAttempts = useMySheetAttempts;
-export function useMyWeekRank(
-  uid: User["uid"] | undefined,
-  sheetId: string | undefined,
-  _legacyPenaltyMinutes: number | undefined,
-  enabled = true,
-) {
-  void _legacyPenaltyMinutes;
-  return useMySheetRank(uid, sheetId, enabled);
-}

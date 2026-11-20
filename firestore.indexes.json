@@ -1,14 +1,6 @@
 {
   "indexes": [
     {
-      "collectionGroup": "questions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "published", "order": "ASCENDING" },
-        { "fieldPath": "order", "order": "ASCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "attempts",
       "queryScope": "COLLECTION",
       "fields": [

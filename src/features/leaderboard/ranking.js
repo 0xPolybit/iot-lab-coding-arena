@@ -1,4 +1,4 @@
-import { selectFeaturedWeek } from "../questions/weekSelection.js";
+import { selectFeaturedSheet } from "../questions/sheetSelection.js";
 
 /** @param {import("../../types/models").FirestoreDate} value */
 function toMillis(value) {
@@ -116,12 +116,11 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
 }
 
 /**
- * @param {import("../../types/models").Week[]} weeks
+ * @param {import("../../types/models").CompanySheet[]} sheets
  * @param {string} requestedWeekId
- * @param {Date} now
  */
-export function selectLeaderboardWeek(weeks, requestedWeekId, now = new Date()) {
-  return weeks.find((week) => week.id === requestedWeekId) ?? selectFeaturedWeek(weeks, now);
+export function selectLeaderboardWeek(sheets, requestedWeekId) {
+  return sheets.find((sheet) => sheet.id === requestedWeekId) ?? selectFeaturedSheet(sheets);
 }
 
 /**

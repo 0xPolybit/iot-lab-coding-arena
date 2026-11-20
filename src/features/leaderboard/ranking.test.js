@@ -92,27 +92,24 @@ test("keeps participants with only unsolved attempts at zero solved", () => {
   assert.equal(standings[0].role, "member");
 });
 
-test("switches selected weeks and falls back to the active week", () => {
-  const weeks = [
+test("switches the selected company sheet and falls back to the featured sheet", () => {
+  const sheets = [
     {
       id: "previous",
-      number: 3,
-      startsAt: new Date("2026-09-20T00:00:00Z"),
-      endsAt: new Date("2026-09-27T00:00:00Z"),
+      company: "Riot Games",
+      title: "Riot Games Interview Questions",
       status: "published",
     },
     {
       id: "current",
-      number: 4,
-      startsAt: new Date("2026-10-01T00:00:00Z"),
-      endsAt: new Date("2026-10-08T00:00:00Z"),
+      company: "Google",
+      title: "Google Interview Questions",
       status: "published",
     },
   ];
-  const now = new Date("2026-10-06T12:00:00Z");
 
-  assert.equal(selectLeaderboardWeek(weeks, "previous", now).id, "previous");
-  assert.equal(selectLeaderboardWeek(weeks, "missing", now).id, "current");
+  assert.equal(selectLeaderboardWeek(sheets, "previous").id, "previous");
+  assert.equal(selectLeaderboardWeek(sheets, "missing").id, "current");
 });
 
 test("filters standings by guest/member role while All keeps every role", () => {

@@ -1,6 +1,6 @@
 ---
 name: IoT Lab Coding Arena
-description: A matte, greyscale workspace for local weekly challenge solving, with one golden-hour accent.
+description: A matte, greyscale workspace for local company interview practice, with one golden-hour accent.
 colors:
   canvas: "#111111"
   shell: "#151515"
@@ -259,7 +259,7 @@ The window has no native frame, so a 36px strip in the shell fill, with a hairli
 
 ### Problems Bank
 
-The student page is named Problems Bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. The logo, name and count are centred vertically as one block, and an Archived badge sits in the card's top-right corner without taking layout space, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and problem table, and shows a sheet switcher only when the company has several sheets. Admin screens keep the name Company sheets.
+The student page is named Problems Bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. The logo, name and count are centred vertically as one block, and an Archived badge sits in the card's top-right corner without taking layout space, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and problem table, and shows a sheet switcher only when the company has several sheets. The Admin screen manages users and roles only; company sheet and problem content comes from the public catalog and has no admin screen.
 
 ### Execution and leaderboard
 
@@ -276,7 +276,7 @@ The student page is named Problems Bank. Its grid has one card per company: a ce
 - **Do** keep focus rings neutral and high-contrast in both themes.
 - **Do** keep faint text only on canvas through active.
 - **Do** reserve IBM Plex Mono for code, identifiers, commands, timings, and aligned measurements.
-- **Do** show truthful loading, empty and permission-error states; never invent challenge text, user records, scores or standings.
+- **Do** show truthful loading, empty and permission-error states; never invent problem text, user records, scores or standings.
 
 ### Don't
 

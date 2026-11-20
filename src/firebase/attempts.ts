@@ -158,5 +158,3 @@ export async function listMyAttemptsForSheet(uid: string, sheetId: string): Prom
     .map((snapshot) => snapshot.data())
     .sort((left, right) => attemptSortTime(right) - attemptSortTime(left));
 }
-
-export const listMyAttemptsForWeek = listMyAttemptsForSheet;

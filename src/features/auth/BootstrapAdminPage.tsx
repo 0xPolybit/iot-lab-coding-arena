@@ -98,8 +98,8 @@ export function BootstrapAdminPage() {
               <ShieldCheck size={16} />
             </div>
             <p>
-              The profile promotion, permanent bootstrap lock, and audit entry are written in one
-              Firestore transaction. Future role changes use Admin → Users.
+              The profile promotion and permanent bootstrap lock are written in one Firestore
+              transaction. Future role changes use Admin → Users.
             </p>
           </div>
           <p className="signin-policy">

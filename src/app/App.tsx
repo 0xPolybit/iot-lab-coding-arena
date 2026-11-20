@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   BrowserRouter,
   Link,
@@ -32,7 +32,6 @@ import { useToast } from "../components/toastContext";
 import { BootstrapAdminPage } from "../features/auth/BootstrapAdminPage";
 import { SignInPage } from "../features/auth/SignInPage";
 import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
-import { firebaseAuthConfig } from "../firebase/client";
 import { navigationForRole, type ShellNavId } from "./navigation";
 import { routeTrail } from "./titleTrail.js";
 import { TitleTrailProvider } from "./TitleTrailProvider";
@@ -195,7 +194,6 @@ function RouteView({ label, children }: { label: string; children: ReactNode }) 
 
 function AppShell() {
   const { user, signOut } = useAuth();
-  const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const location = useLocation();
   const [accountOpen, setAccountOpen] = useState(false);
@@ -204,60 +202,6 @@ function AppShell() {
   const isWorkspaceRoute =
     location.pathname === "/arena" ||
     /^\/(?:week|sheet)\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
-  useEffect(() => {
-    if (user?.role !== "admin") return;
-
-    let cancelled = false;
-    const markerKey = `github-company-catalog-cleanup:v1:${firebaseAuthConfig.projectId}:${user.uid}`;
-    const removeLegacyCatalogCopies = async () => {
-      try {
-        try {
-          if (window.localStorage.getItem(markerKey) === "complete") return;
-        } catch {
-          // Continue with the Firestore cleanup if local caching is unavailable.
-        }
-
-        const { removeLegacyCompanyQuestionData } = await import("../firebase/admin");
-        const deletedCount = await removeLegacyCompanyQuestionData();
-        if (cancelled) return;
-        try {
-          window.localStorage.setItem(markerKey, "complete");
-        } catch {
-          // A missing local cache only means the idempotent cleanup can repeat next launch.
-        }
-
-        if (deletedCount === 0) return;
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["company-sheets-catalog"] }),
-          queryClient.invalidateQueries({ queryKey: ["admin-company-sheets"] }),
-          queryClient.invalidateQueries({ queryKey: ["accessible-company-sheet"] }),
-          queryClient.invalidateQueries({ queryKey: ["questions"] }),
-        ]);
-        if (!cancelled) {
-          pushToast({
-            title: "Company problem catalog moved",
-            message: `Removed ${deletedCount} copied problem documents from Firestore. Attempts and submissions were kept.`,
-            tone: "success",
-          });
-        }
-      } catch (error) {
-        if (!cancelled) {
-          pushToast({
-            title: "Old company problem copies could not be removed",
-            message:
-              error instanceof Error ? error.message : "Check your connection and try again.",
-            tone: "error",
-          });
-        }
-      }
-    };
-
-    void removeLegacyCatalogCopies();
-    return () => {
-      cancelled = true;
-    };
-  }, [pushToast, queryClient, user?.role, user?.uid]);
-
   if (!user) return <Navigate to="/signin" replace />;
 
   const navigation = navigationForRole(user.role);
