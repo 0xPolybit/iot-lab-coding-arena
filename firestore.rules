@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-shopify', 'company-tesla'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -390,6 +390,36 @@ service cloud.firestore {
           'company-nvidia/move-zeroes',
           'company-nvidia/integer-to-english-words',
           'company-nvidia/first-missing-positive',
+          'company-oracle/two-sum',
+          'company-oracle/longest-substring-without-repeating-characters',
+          'company-oracle/number-of-islands',
+          'company-oracle/top-k-frequent-elements',
+          'company-oracle/sliding-window-maximum',
+          'company-oracle/valid-parentheses',
+          'company-oracle/meeting-rooms-ii',
+          'company-oracle/search-in-rotated-sorted-array',
+          'company-oracle/merge-intervals',
+          'company-oracle/reverse-linked-list',
+          'company-oracle/remove-all-adjacent-duplicates-in-string-ii',
+          'company-oracle/longest-palindromic-substring',
+          'company-oracle/container-with-most-water',
+          'company-oracle/3sum',
+          'company-oracle/spiral-matrix',
+          'company-oracle/decode-string',
+          'company-oracle/asteroid-collision',
+          'company-oracle/maximum-subarray',
+          'company-oracle/find-valid-pair-of-adjacent-digits-in-string',
+          'company-oracle/koko-eating-bananas',
+          'company-oracle/binary-tree-right-side-view',
+          'company-oracle/valid-anagram',
+          'company-oracle/minimum-absolute-difference',
+          'company-oracle/roman-to-integer',
+          'company-oracle/best-time-to-buy-and-sell-stock',
+          'company-oracle/trapping-rain-water',
+          'company-oracle/word-ladder',
+          'company-oracle/first-missing-positive',
+          'company-oracle/binary-tree-maximum-path-sum',
+          'company-oracle/longest-valid-parentheses',
           'company-riot-games/teemo-attacking',
           'company-riot-games/better-compression-of-string',
           'company-riot-games/game-of-life',
@@ -866,6 +896,36 @@ service cloud.firestore {
         : questionKey == 'company-nvidia/move-zeroes' ? 100
         : questionKey == 'company-nvidia/integer-to-english-words' ? 100
         : questionKey == 'company-nvidia/first-missing-positive' ? 100
+        : questionKey == 'company-oracle/two-sum' ? 100
+        : questionKey == 'company-oracle/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-oracle/number-of-islands' ? 100
+        : questionKey == 'company-oracle/top-k-frequent-elements' ? 100
+        : questionKey == 'company-oracle/sliding-window-maximum' ? 100
+        : questionKey == 'company-oracle/valid-parentheses' ? 100
+        : questionKey == 'company-oracle/meeting-rooms-ii' ? 100
+        : questionKey == 'company-oracle/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-oracle/merge-intervals' ? 100
+        : questionKey == 'company-oracle/reverse-linked-list' ? 100
+        : questionKey == 'company-oracle/remove-all-adjacent-duplicates-in-string-ii' ? 100
+        : questionKey == 'company-oracle/longest-palindromic-substring' ? 100
+        : questionKey == 'company-oracle/container-with-most-water' ? 100
+        : questionKey == 'company-oracle/3sum' ? 100
+        : questionKey == 'company-oracle/spiral-matrix' ? 100
+        : questionKey == 'company-oracle/decode-string' ? 100
+        : questionKey == 'company-oracle/asteroid-collision' ? 100
+        : questionKey == 'company-oracle/maximum-subarray' ? 100
+        : questionKey == 'company-oracle/find-valid-pair-of-adjacent-digits-in-string' ? 100
+        : questionKey == 'company-oracle/koko-eating-bananas' ? 100
+        : questionKey == 'company-oracle/binary-tree-right-side-view' ? 100
+        : questionKey == 'company-oracle/valid-anagram' ? 100
+        : questionKey == 'company-oracle/minimum-absolute-difference' ? 100
+        : questionKey == 'company-oracle/roman-to-integer' ? 100
+        : questionKey == 'company-oracle/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-oracle/trapping-rain-water' ? 100
+        : questionKey == 'company-oracle/word-ladder' ? 100
+        : questionKey == 'company-oracle/first-missing-positive' ? 100
+        : questionKey == 'company-oracle/binary-tree-maximum-path-sum' ? 100
+        : questionKey == 'company-oracle/longest-valid-parentheses' ? 100
         : questionKey == 'company-riot-games/teemo-attacking' ? 100
         : questionKey == 'company-riot-games/better-compression-of-string' ? 100
         : questionKey == 'company-riot-games/game-of-life' ? 100
