@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla', 'company-walmart'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -629,7 +629,37 @@ service cloud.firestore {
           'company-tesla/happy-number',
           'company-tesla/word-ladder-ii',
           'company-tesla/median-of-two-sorted-arrays',
-          'company-tesla/basic-calculator'
+          'company-tesla/basic-calculator',
+          'company-walmart/longest-substring-without-repeating-characters',
+          'company-walmart/number-of-islands',
+          'company-walmart/valid-parentheses',
+          'company-walmart/generate-parentheses',
+          'company-walmart/trapping-rain-water',
+          'company-walmart/merge-intervals',
+          'company-walmart/two-sum',
+          'company-walmart/search-in-rotated-sorted-array',
+          'company-walmart/word-break',
+          'company-walmart/divide-intervals-into-minimum-number-of-groups',
+          'company-walmart/middle-of-the-linked-list',
+          'company-walmart/delete-and-earn',
+          'company-walmart/container-with-most-water',
+          'company-walmart/3sum',
+          'company-walmart/count-good-triplets-in-an-array',
+          'company-walmart/minimum-number-of-operations-to-make-arrays-similar',
+          'company-walmart/minimum-operations-to-make-array-equal-ii',
+          'company-walmart/maximum-number-of-tasks-you-can-assign',
+          'company-walmart/count-elements-with-maximum-frequency',
+          'company-walmart/maximum-length-substring-with-two-occurrences',
+          'company-walmart/find-the-n-th-value-after-k-seconds',
+          'company-walmart/xor-operation-in-an-array',
+          'company-walmart/top-k-frequent-elements',
+          'company-walmart/trapping-rain-water-ii',
+          'company-walmart/sort-colors',
+          'company-walmart/longest-consecutive-sequence',
+          'company-walmart/coin-change',
+          'company-walmart/merge-k-sorted-lists',
+          'company-walmart/first-unique-character-in-a-string',
+          'company-walmart/longest-common-prefix'
         ];
     }
 
@@ -1226,6 +1256,36 @@ service cloud.firestore {
         : questionKey == 'company-tesla/word-ladder-ii' ? 100
         : questionKey == 'company-tesla/median-of-two-sorted-arrays' ? 100
         : questionKey == 'company-tesla/basic-calculator' ? 100
+        : questionKey == 'company-walmart/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-walmart/number-of-islands' ? 100
+        : questionKey == 'company-walmart/valid-parentheses' ? 100
+        : questionKey == 'company-walmart/generate-parentheses' ? 100
+        : questionKey == 'company-walmart/trapping-rain-water' ? 100
+        : questionKey == 'company-walmart/merge-intervals' ? 100
+        : questionKey == 'company-walmart/two-sum' ? 100
+        : questionKey == 'company-walmart/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-walmart/word-break' ? 100
+        : questionKey == 'company-walmart/divide-intervals-into-minimum-number-of-groups' ? 100
+        : questionKey == 'company-walmart/middle-of-the-linked-list' ? 100
+        : questionKey == 'company-walmart/delete-and-earn' ? 100
+        : questionKey == 'company-walmart/container-with-most-water' ? 100
+        : questionKey == 'company-walmart/3sum' ? 100
+        : questionKey == 'company-walmart/count-good-triplets-in-an-array' ? 100
+        : questionKey == 'company-walmart/minimum-number-of-operations-to-make-arrays-similar' ? 100
+        : questionKey == 'company-walmart/minimum-operations-to-make-array-equal-ii' ? 100
+        : questionKey == 'company-walmart/maximum-number-of-tasks-you-can-assign' ? 100
+        : questionKey == 'company-walmart/count-elements-with-maximum-frequency' ? 100
+        : questionKey == 'company-walmart/maximum-length-substring-with-two-occurrences' ? 100
+        : questionKey == 'company-walmart/find-the-n-th-value-after-k-seconds' ? 100
+        : questionKey == 'company-walmart/xor-operation-in-an-array' ? 100
+        : questionKey == 'company-walmart/top-k-frequent-elements' ? 100
+        : questionKey == 'company-walmart/trapping-rain-water-ii' ? 100
+        : questionKey == 'company-walmart/sort-colors' ? 100
+        : questionKey == 'company-walmart/longest-consecutive-sequence' ? 100
+        : questionKey == 'company-walmart/coin-change' ? 100
+        : questionKey == 'company-walmart/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-walmart/first-unique-character-in-a-string' ? 100
+        : questionKey == 'company-walmart/longest-common-prefix' ? 100
         : 0;
     }
     // END GENERATED COMPANY CATALOG RULES
