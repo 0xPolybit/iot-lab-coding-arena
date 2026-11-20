@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-riot-games', 'company-shopify'];
+      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -240,6 +240,36 @@ service cloud.firestore {
           'company-netflix/all-paths-from-source-to-target',
           'company-netflix/maximum-length-of-repeated-subarray',
           'company-netflix/find-peak-element',
+          'company-nvidia/special-binary-string',
+          'company-nvidia/best-time-to-buy-and-sell-stock',
+          'company-nvidia/two-sum',
+          'company-nvidia/longest-substring-without-repeating-characters',
+          'company-nvidia/merge-k-sorted-lists',
+          'company-nvidia/group-anagrams',
+          'company-nvidia/valid-parentheses',
+          'company-nvidia/restore-ip-addresses',
+          'company-nvidia/last-stone-weight',
+          'company-nvidia/maximize-greatness-of-an-array',
+          'company-nvidia/search-in-rotated-sorted-array',
+          'company-nvidia/maximum-subarray',
+          'company-nvidia/number-of-islands',
+          'company-nvidia/minimum-operations-to-reduce-an-integer-to-0',
+          'company-nvidia/fizz-buzz',
+          'company-nvidia/trapping-rain-water',
+          'company-nvidia/container-with-most-water',
+          'company-nvidia/reverse-bits',
+          'company-nvidia/top-k-frequent-elements',
+          'company-nvidia/4sum',
+          'company-nvidia/sliding-window-maximum',
+          'company-nvidia/find-the-original-array-of-prefix-xor',
+          'company-nvidia/rotate-image',
+          'company-nvidia/merge-intervals',
+          'company-nvidia/break-a-palindrome',
+          'company-nvidia/find-the-duplicate-number',
+          'company-nvidia/missing-number',
+          'company-nvidia/move-zeroes',
+          'company-nvidia/integer-to-english-words',
+          'company-nvidia/first-missing-positive',
           'company-riot-games/teemo-attacking',
           'company-riot-games/better-compression-of-string',
           'company-riot-games/game-of-life',
@@ -506,6 +536,36 @@ service cloud.firestore {
         : questionKey == 'company-netflix/all-paths-from-source-to-target' ? 100
         : questionKey == 'company-netflix/maximum-length-of-repeated-subarray' ? 100
         : questionKey == 'company-netflix/find-peak-element' ? 100
+        : questionKey == 'company-nvidia/special-binary-string' ? 100
+        : questionKey == 'company-nvidia/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-nvidia/two-sum' ? 100
+        : questionKey == 'company-nvidia/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-nvidia/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-nvidia/group-anagrams' ? 100
+        : questionKey == 'company-nvidia/valid-parentheses' ? 100
+        : questionKey == 'company-nvidia/restore-ip-addresses' ? 100
+        : questionKey == 'company-nvidia/last-stone-weight' ? 100
+        : questionKey == 'company-nvidia/maximize-greatness-of-an-array' ? 100
+        : questionKey == 'company-nvidia/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-nvidia/maximum-subarray' ? 100
+        : questionKey == 'company-nvidia/number-of-islands' ? 100
+        : questionKey == 'company-nvidia/minimum-operations-to-reduce-an-integer-to-0' ? 100
+        : questionKey == 'company-nvidia/fizz-buzz' ? 100
+        : questionKey == 'company-nvidia/trapping-rain-water' ? 100
+        : questionKey == 'company-nvidia/container-with-most-water' ? 100
+        : questionKey == 'company-nvidia/reverse-bits' ? 100
+        : questionKey == 'company-nvidia/top-k-frequent-elements' ? 100
+        : questionKey == 'company-nvidia/4sum' ? 100
+        : questionKey == 'company-nvidia/sliding-window-maximum' ? 100
+        : questionKey == 'company-nvidia/find-the-original-array-of-prefix-xor' ? 100
+        : questionKey == 'company-nvidia/rotate-image' ? 100
+        : questionKey == 'company-nvidia/merge-intervals' ? 100
+        : questionKey == 'company-nvidia/break-a-palindrome' ? 100
+        : questionKey == 'company-nvidia/find-the-duplicate-number' ? 100
+        : questionKey == 'company-nvidia/missing-number' ? 100
+        : questionKey == 'company-nvidia/move-zeroes' ? 100
+        : questionKey == 'company-nvidia/integer-to-english-words' ? 100
+        : questionKey == 'company-nvidia/first-missing-positive' ? 100
         : questionKey == 'company-riot-games/teemo-attacking' ? 100
         : questionKey == 'company-riot-games/better-compression-of-string' ? 100
         : questionKey == 'company-riot-games/game-of-life' ? 100
