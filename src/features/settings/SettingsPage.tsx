@@ -8,7 +8,6 @@ import packageMetadata from "../../../package.json";
 import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { PageHeading } from "../../components/PageHeading";
 import { useTheme, type ThemePreference } from "../../app/themeContext";
 import { appSettingsDocument } from "../../firebase/collections";
 import { firebaseAuthConfig } from "../../firebase/client";
@@ -169,16 +168,10 @@ export function SettingsPage() {
 
   return (
     <div className="page-content settings-page">
-      <PageHeading
-        title="Settings"
-        description="Tune the workspace for this device and inspect its local toolchain."
-      />
-
       <section className="settings-section" aria-labelledby="settings-profile-title">
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-profile-title">Profile</h2>
-            <p>Your identity comes from your verified Google account and Firestore role.</p>
           </div>
         </div>
         <div className="settings-row settings-profile-row">
@@ -216,7 +209,6 @@ export function SettingsPage() {
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-appearance-title">Appearance</h2>
-            <p>These choices are saved on this device and applied across the workspace.</p>
           </div>
         </div>
         <SettingsRow
@@ -252,7 +244,6 @@ export function SettingsPage() {
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-editor-title">Editor</h2>
-            <p>Monaco reads these preferences when a problem workspace is open.</p>
           </div>
         </div>
         <SettingsRow title="Font size" description="Code text size in pixels.">
@@ -322,7 +313,6 @@ export function SettingsPage() {
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-compilers-title">Compilers</h2>
-            <p>Detected from this machine’s PATH; availability is local to this device.</p>
           </div>
           <Button
             type="button"
@@ -397,7 +387,6 @@ export function SettingsPage() {
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-application-title">Application</h2>
-            <p>Runtime status and the current company sheet.</p>
           </div>
         </div>
         <SettingsRow title="Application version">
@@ -497,10 +486,6 @@ export function SettingsPage() {
         <div className="settings-section-heading">
           <div>
             <h2 id="settings-diagnostics-title">Advanced diagnostics</h2>
-            <p>
-              Local identifiers help when reporting setup issues. Authentication tokens are never
-              displayed.
-            </p>
           </div>
         </div>
         <SettingsRow title="Firebase project ID">
