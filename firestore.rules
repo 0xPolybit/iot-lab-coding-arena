@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
+      return weekId is string && weekId in ['company-activision', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -129,6 +129,36 @@ service cloud.firestore {
           'company-apple/number-of-squareful-arrays',
           'company-apple/regular-expression-matching',
           'company-apple/sliding-window-maximum',
+          'company-electronic-arts/reverse-words-in-a-string',
+          'company-electronic-arts/valid-anagram',
+          'company-electronic-arts/ways-to-make-a-fair-array',
+          'company-electronic-arts/decode-string',
+          'company-electronic-arts/search-insert-position',
+          'company-electronic-arts/word-ladder-ii',
+          'company-electronic-arts/permutation-in-string',
+          'company-electronic-arts/longest-increasing-path-in-a-matrix',
+          'company-electronic-arts/lowest-common-ancestor-of-a-binary-search-tree',
+          'company-electronic-arts/best-time-to-buy-and-sell-stock-ii',
+          'company-electronic-arts/minimum-absolute-difference',
+          'company-electronic-arts/continuous-subarray-sum',
+          'company-electronic-arts/best-time-to-buy-and-sell-stock',
+          'company-electronic-arts/move-pieces-to-obtain-a-string',
+          'company-electronic-arts/kth-largest-element-in-an-array',
+          'company-electronic-arts/minimum-area-rectangle',
+          'company-electronic-arts/shortest-path-in-binary-matrix',
+          'company-electronic-arts/two-sum-ii-input-array-is-sorted',
+          'company-electronic-arts/rotting-oranges',
+          'company-electronic-arts/longest-increasing-subsequence',
+          'company-electronic-arts/course-schedule',
+          'company-electronic-arts/first-unique-character-in-a-string',
+          'company-electronic-arts/product-of-array-except-self',
+          'company-electronic-arts/number-of-islands',
+          'company-electronic-arts/trapping-rain-water',
+          'company-electronic-arts/largest-rectangle-in-histogram',
+          'company-electronic-arts/sliding-window-maximum',
+          'company-electronic-arts/two-sum',
+          'company-electronic-arts/valid-parentheses',
+          'company-electronic-arts/merge-two-sorted-lists',
           'company-goldman-sachs/trapping-rain-water',
           'company-goldman-sachs/median-of-two-sorted-arrays',
           'company-goldman-sachs/first-unique-character-in-a-string',
@@ -455,6 +485,36 @@ service cloud.firestore {
         : questionKey == 'company-apple/number-of-squareful-arrays' ? 100
         : questionKey == 'company-apple/regular-expression-matching' ? 100
         : questionKey == 'company-apple/sliding-window-maximum' ? 100
+        : questionKey == 'company-electronic-arts/reverse-words-in-a-string' ? 100
+        : questionKey == 'company-electronic-arts/valid-anagram' ? 100
+        : questionKey == 'company-electronic-arts/ways-to-make-a-fair-array' ? 100
+        : questionKey == 'company-electronic-arts/decode-string' ? 100
+        : questionKey == 'company-electronic-arts/search-insert-position' ? 100
+        : questionKey == 'company-electronic-arts/word-ladder-ii' ? 100
+        : questionKey == 'company-electronic-arts/permutation-in-string' ? 100
+        : questionKey == 'company-electronic-arts/longest-increasing-path-in-a-matrix' ? 100
+        : questionKey == 'company-electronic-arts/lowest-common-ancestor-of-a-binary-search-tree' ? 100
+        : questionKey == 'company-electronic-arts/best-time-to-buy-and-sell-stock-ii' ? 100
+        : questionKey == 'company-electronic-arts/minimum-absolute-difference' ? 100
+        : questionKey == 'company-electronic-arts/continuous-subarray-sum' ? 100
+        : questionKey == 'company-electronic-arts/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-electronic-arts/move-pieces-to-obtain-a-string' ? 100
+        : questionKey == 'company-electronic-arts/kth-largest-element-in-an-array' ? 100
+        : questionKey == 'company-electronic-arts/minimum-area-rectangle' ? 100
+        : questionKey == 'company-electronic-arts/shortest-path-in-binary-matrix' ? 100
+        : questionKey == 'company-electronic-arts/two-sum-ii-input-array-is-sorted' ? 100
+        : questionKey == 'company-electronic-arts/rotting-oranges' ? 100
+        : questionKey == 'company-electronic-arts/longest-increasing-subsequence' ? 100
+        : questionKey == 'company-electronic-arts/course-schedule' ? 100
+        : questionKey == 'company-electronic-arts/first-unique-character-in-a-string' ? 100
+        : questionKey == 'company-electronic-arts/product-of-array-except-self' ? 100
+        : questionKey == 'company-electronic-arts/number-of-islands' ? 100
+        : questionKey == 'company-electronic-arts/trapping-rain-water' ? 100
+        : questionKey == 'company-electronic-arts/largest-rectangle-in-histogram' ? 100
+        : questionKey == 'company-electronic-arts/sliding-window-maximum' ? 100
+        : questionKey == 'company-electronic-arts/two-sum' ? 100
+        : questionKey == 'company-electronic-arts/valid-parentheses' ? 100
+        : questionKey == 'company-electronic-arts/merge-two-sorted-lists' ? 100
         : questionKey == 'company-goldman-sachs/trapping-rain-water' ? 100
         : questionKey == 'company-goldman-sachs/median-of-two-sorted-arrays' ? 100
         : questionKey == 'company-goldman-sachs/first-unique-character-in-a-string' ? 100
