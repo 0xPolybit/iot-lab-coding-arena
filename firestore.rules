@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-apple', 'company-google', 'company-meta', 'company-netflix', 'company-riot-games'];
+      return weekId is string && weekId in ['company-activision', 'company-apple', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-riot-games'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -159,6 +159,36 @@ service cloud.firestore {
           'company-meta/vertical-order-traversal-of-a-binary-tree',
           'company-meta/valid-number',
           'company-meta/trapping-rain-water',
+          'company-microsoft/two-sum',
+          'company-microsoft/longest-substring-without-repeating-characters',
+          'company-microsoft/best-time-to-buy-and-sell-stock',
+          'company-microsoft/trapping-rain-water',
+          'company-microsoft/median-of-two-sorted-arrays',
+          'company-microsoft/subarray-sum-equals-k',
+          'company-microsoft/3sum',
+          'company-microsoft/maximum-subarray',
+          'company-microsoft/palindrome-number',
+          'company-microsoft/longest-common-prefix',
+          'company-microsoft/number-of-islands',
+          'company-microsoft/merge-intervals',
+          'company-microsoft/valid-parentheses',
+          'company-microsoft/remove-duplicates-from-sorted-array',
+          'company-microsoft/merge-sorted-array',
+          'company-microsoft/container-with-most-water',
+          'company-microsoft/group-anagrams',
+          'company-microsoft/majority-element',
+          'company-microsoft/search-in-rotated-sorted-array',
+          'company-microsoft/next-permutation',
+          'company-microsoft/spiral-matrix',
+          'company-microsoft/rotate-image',
+          'company-microsoft/generate-parentheses',
+          'company-microsoft/sort-colors',
+          'company-microsoft/merge-k-sorted-lists',
+          'company-microsoft/product-of-array-except-self',
+          'company-microsoft/koko-eating-bananas',
+          'company-microsoft/n-queens',
+          'company-microsoft/largest-rectangle-in-histogram',
+          'company-microsoft/sliding-window-maximum',
           'company-netflix/longest-substring-without-repeating-characters',
           'company-netflix/course-schedule-ii',
           'company-netflix/contains-duplicate-iii',
@@ -310,6 +340,36 @@ service cloud.firestore {
         : questionKey == 'company-meta/vertical-order-traversal-of-a-binary-tree' ? 100
         : questionKey == 'company-meta/valid-number' ? 100
         : questionKey == 'company-meta/trapping-rain-water' ? 100
+        : questionKey == 'company-microsoft/two-sum' ? 100
+        : questionKey == 'company-microsoft/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-microsoft/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-microsoft/trapping-rain-water' ? 100
+        : questionKey == 'company-microsoft/median-of-two-sorted-arrays' ? 100
+        : questionKey == 'company-microsoft/subarray-sum-equals-k' ? 100
+        : questionKey == 'company-microsoft/3sum' ? 100
+        : questionKey == 'company-microsoft/maximum-subarray' ? 100
+        : questionKey == 'company-microsoft/palindrome-number' ? 100
+        : questionKey == 'company-microsoft/longest-common-prefix' ? 100
+        : questionKey == 'company-microsoft/number-of-islands' ? 100
+        : questionKey == 'company-microsoft/merge-intervals' ? 100
+        : questionKey == 'company-microsoft/valid-parentheses' ? 100
+        : questionKey == 'company-microsoft/remove-duplicates-from-sorted-array' ? 100
+        : questionKey == 'company-microsoft/merge-sorted-array' ? 100
+        : questionKey == 'company-microsoft/container-with-most-water' ? 100
+        : questionKey == 'company-microsoft/group-anagrams' ? 100
+        : questionKey == 'company-microsoft/majority-element' ? 100
+        : questionKey == 'company-microsoft/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-microsoft/next-permutation' ? 100
+        : questionKey == 'company-microsoft/spiral-matrix' ? 100
+        : questionKey == 'company-microsoft/rotate-image' ? 100
+        : questionKey == 'company-microsoft/generate-parentheses' ? 100
+        : questionKey == 'company-microsoft/sort-colors' ? 100
+        : questionKey == 'company-microsoft/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-microsoft/product-of-array-except-self' ? 100
+        : questionKey == 'company-microsoft/koko-eating-bananas' ? 100
+        : questionKey == 'company-microsoft/n-queens' ? 100
+        : questionKey == 'company-microsoft/largest-rectangle-in-histogram' ? 100
+        : questionKey == 'company-microsoft/sliding-window-maximum' ? 100
         : questionKey == 'company-netflix/longest-substring-without-repeating-characters' ? 100
         : questionKey == 'company-netflix/course-schedule-ii' ? 100
         : questionKey == 'company-netflix/contains-duplicate-iii' ? 100
