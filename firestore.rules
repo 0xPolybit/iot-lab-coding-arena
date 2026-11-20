@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-shopify'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-amazon', 'company-apple', 'company-electronic-arts', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-riot-games', 'company-salesforce', 'company-shopify'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -390,6 +390,36 @@ service cloud.firestore {
           'company-riot-games/longest-valid-parentheses',
           'company-riot-games/median-of-two-sorted-arrays',
           'company-riot-games/regular-expression-matching',
+          'company-salesforce/minimum-operations-to-reduce-an-integer-to-0',
+          'company-salesforce/string-compression',
+          'company-salesforce/time-needed-to-rearrange-a-binary-string',
+          'company-salesforce/closest-equal-element-queries',
+          'company-salesforce/smallest-substring-with-identical-characters-i',
+          'company-salesforce/smallest-substring-with-identical-characters-ii',
+          'company-salesforce/maximum-product-of-three-numbers',
+          'company-salesforce/subarray-product-less-than-k',
+          'company-salesforce/maximum-palindromes-after-operations',
+          'company-salesforce/power-grid-maintenance',
+          'company-salesforce/maximum-number-of-occurrences-of-a-substring',
+          'company-salesforce/remove-adjacent-almost-equal-characters',
+          'company-salesforce/course-schedule-ii',
+          'company-salesforce/distinct-subsequences',
+          'company-salesforce/minimize-maximum-component-cost',
+          'company-salesforce/merge-intervals',
+          'company-salesforce/split-a-string-in-balanced-strings',
+          'company-salesforce/decrypt-string-from-alphabet-to-integer-mapping',
+          'company-salesforce/special-binary-string',
+          'company-salesforce/delete-and-earn',
+          'company-salesforce/count-the-number-of-inversions',
+          'company-salesforce/number-of-islands',
+          'company-salesforce/group-anagrams',
+          'company-salesforce/longest-substring-without-repeating-characters',
+          'company-salesforce/maximum-height-of-a-triangle',
+          'company-salesforce/find-subarray-with-bitwise-or-closest-to-k',
+          'company-salesforce/matrix-similarity-after-cyclic-shifts',
+          'company-salesforce/height-checker',
+          'company-salesforce/check-whether-two-strings-are-almost-equivalent',
+          'company-salesforce/minimum-absolute-difference',
           'company-shopify/walking-robot-simulation',
           'company-shopify/two-sum',
           'company-shopify/paint-house',
@@ -776,6 +806,36 @@ service cloud.firestore {
         : questionKey == 'company-riot-games/longest-valid-parentheses' ? 100
         : questionKey == 'company-riot-games/median-of-two-sorted-arrays' ? 100
         : questionKey == 'company-riot-games/regular-expression-matching' ? 100
+        : questionKey == 'company-salesforce/minimum-operations-to-reduce-an-integer-to-0' ? 100
+        : questionKey == 'company-salesforce/string-compression' ? 100
+        : questionKey == 'company-salesforce/time-needed-to-rearrange-a-binary-string' ? 100
+        : questionKey == 'company-salesforce/closest-equal-element-queries' ? 100
+        : questionKey == 'company-salesforce/smallest-substring-with-identical-characters-i' ? 100
+        : questionKey == 'company-salesforce/smallest-substring-with-identical-characters-ii' ? 100
+        : questionKey == 'company-salesforce/maximum-product-of-three-numbers' ? 100
+        : questionKey == 'company-salesforce/subarray-product-less-than-k' ? 100
+        : questionKey == 'company-salesforce/maximum-palindromes-after-operations' ? 100
+        : questionKey == 'company-salesforce/power-grid-maintenance' ? 100
+        : questionKey == 'company-salesforce/maximum-number-of-occurrences-of-a-substring' ? 100
+        : questionKey == 'company-salesforce/remove-adjacent-almost-equal-characters' ? 100
+        : questionKey == 'company-salesforce/course-schedule-ii' ? 100
+        : questionKey == 'company-salesforce/distinct-subsequences' ? 100
+        : questionKey == 'company-salesforce/minimize-maximum-component-cost' ? 100
+        : questionKey == 'company-salesforce/merge-intervals' ? 100
+        : questionKey == 'company-salesforce/split-a-string-in-balanced-strings' ? 100
+        : questionKey == 'company-salesforce/decrypt-string-from-alphabet-to-integer-mapping' ? 100
+        : questionKey == 'company-salesforce/special-binary-string' ? 100
+        : questionKey == 'company-salesforce/delete-and-earn' ? 100
+        : questionKey == 'company-salesforce/count-the-number-of-inversions' ? 100
+        : questionKey == 'company-salesforce/number-of-islands' ? 100
+        : questionKey == 'company-salesforce/group-anagrams' ? 100
+        : questionKey == 'company-salesforce/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-salesforce/maximum-height-of-a-triangle' ? 100
+        : questionKey == 'company-salesforce/find-subarray-with-bitwise-or-closest-to-k' ? 100
+        : questionKey == 'company-salesforce/matrix-similarity-after-cyclic-shifts' ? 100
+        : questionKey == 'company-salesforce/height-checker' ? 100
+        : questionKey == 'company-salesforce/check-whether-two-strings-are-almost-equivalent' ? 100
+        : questionKey == 'company-salesforce/minimum-absolute-difference' ? 100
         : questionKey == 'company-shopify/walking-robot-simulation' ? 100
         : questionKey == 'company-shopify/two-sum' ? 100
         : questionKey == 'company-shopify/paint-house' ? 100
