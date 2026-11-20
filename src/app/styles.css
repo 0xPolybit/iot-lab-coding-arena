@@ -1225,36 +1225,69 @@ textarea:focus-visible {
   margin: -2px 0 16px;
 }
 
-.leaderboard-week-select {
-  position: relative;
-  display: inline-flex;
-  min-height: 34px;
+.leaderboard-sheet-picker {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+/* Ghost buttons carry 12px of side padding; pull it back so their labels align with the tiles. */
+.leaderboard-sheet-actions {
+  display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 2px;
+  margin-left: -12px;
+}
+
+.leaderboard-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+}
+
+.leaderboard-sheet-tile {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  place-items: center;
   border: 1px solid rgb(var(--bench-line));
-  border-radius: 5px;
-  padding: 0 30px 0 10px;
-  color: rgb(var(--bench-faint));
-  background: rgb(var(--bench-surface));
-  font-size: 10px;
-}
-
-.leaderboard-week-select select {
-  max-width: min(330px, 48vw);
-  appearance: none;
-  border: 0;
+  border-radius: 6px;
   padding: 0;
-  color: rgb(var(--bench-copy));
-  background: transparent;
+  color: rgb(var(--bench-muted));
+  background: rgb(var(--bench-surface));
   cursor: pointer;
-  font-size: 10px;
+  opacity: 0.4;
 }
 
-.leaderboard-week-select > svg {
-  position: absolute;
-  right: 9px;
-  color: rgb(var(--bench-faint));
-  pointer-events: none;
+.leaderboard-sheet-tile:not(.selected):hover {
+  opacity: 0.75;
+  background: rgb(var(--bench-raised));
+}
+
+.leaderboard-sheet-tile.selected {
+  opacity: 1;
+}
+
+/* Logos keep their own colours: no filter is applied to the image. */
+.leaderboard-sheet-logo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+span.leaderboard-sheet-logo {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(var(--bench-line-strong));
+  border-radius: 50%;
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-raised));
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .leaderboard-filters {
@@ -1286,7 +1319,8 @@ textarea:focus-visible {
   background: rgb(var(--bench-raised));
 }
 
-.leaderboard-filters button.selected {
+.leaderboard-filters button.selected,
+.leaderboard-sheet-tile.selected {
   color: rgb(var(--bench-copy));
   background: rgb(var(--bench-active));
 }
@@ -3049,16 +3083,6 @@ textarea:focus-visible {
 
   .leaderboard-controls {
     align-items: stretch;
-  }
-
-  .leaderboard-week-select {
-    width: 100%;
-  }
-
-  .leaderboard-week-select select {
-    max-width: none;
-    min-width: 0;
-    flex: 1;
   }
 
   .leaderboard-week-context {

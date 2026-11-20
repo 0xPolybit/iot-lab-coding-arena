@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 /** The company logo, or its first letter when there is no logo or the logo fails to load. */
-function CompanyLogo({
+export function CompanyLogo({
   company,
   logoUrl,
   className,

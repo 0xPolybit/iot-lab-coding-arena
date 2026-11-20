@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Medal, RefreshCw, Trophy } from "lucide-react";
+import { Medal, RefreshCw, Trophy } from "lucide-react";
 import { useState } from "react";
 import iotLabLogo from "../../assets/iot-lab-logo.webp";
 import { useAuth } from "../../auth/useAuth";
@@ -8,11 +8,18 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { getLeaderboard, getOverallLeaderboard } from "../../firebase/leaderboard";
 import type { LeaderboardStanding, UserRole } from "../../types/models";
+import { CompanyLogo } from "../questions/QuestionsBankParts";
 import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
 import { filterLeaderboardStandings } from "./ranking.js";
+import {
+  describeSheetScope,
+  keepSelectedSheets,
+  sheetSelectionScope,
+  toggleSheetSelection,
+  type SheetScope,
+} from "./sheetSelection";
 
 type RoleFilter = "all" | "member" | "guest";
-type SheetFilter = "all" | string;
 
 const roleLabel: Record<UserRole, string> = {
   guest: "Guest",
@@ -117,23 +124,55 @@ function ParticipantRow({
   );
 }
 
+/** Overall keeps its key, one sheet shares its per-sheet key, other subsets get their own. */
+function scopeQueryKey(scope: SheetScope) {
+  switch (scope.kind) {
+    case "empty":
+      return ["leaderboard", "selection", []] as const;
+    case "all":
+      return ["leaderboard", "overall", scope.sheetIds] as const;
+    case "single":
+      return companySheetQueryKeys.leaderboard(scope.sheetId);
+    case "some":
+      return ["leaderboard", "selection", scope.sheetIds] as const;
+  }
+}
+
+function loadScopeStandings(scope: SheetScope): Promise<LeaderboardStanding[]> {
+  switch (scope.kind) {
+    case "empty":
+      return Promise.resolve([]);
+    case "all":
+    case "some":
+      return getOverallLeaderboard(scope.sheetIds);
+    case "single":
+      return getLeaderboard(scope.sheetId, 0);
+  }
+}
+
 export function LeaderboardPage() {
   const { user } = useAuth();
   const sheetsQuery = useCompanySheets();
   const sheets = sheetsQuery.data ?? [];
-  const [sheetFilter, setSheetFilter] = useState<SheetFilter>("all");
+  const sheetIds = sheets.map((sheet) => sheet.id);
+  // Null until the catalogue first loads. Then every sheet is selected, and later catalogue
+  // changes only drop sheets that have been removed.
+  const [storedSheetIds, setStoredSheetIds] = useState<string[] | null>(null);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
-  const selectedSheet = sheets.find((sheet) => sheet.id === sheetFilter) ?? null;
+  if (storedSheetIds === null && sheetIds.length > 0) setStoredSheetIds(sheetIds);
+  const selectedIds = keepSelectedSheets(sheetIds, storedSheetIds ?? sheetIds);
+  const selectedSet = new Set(selectedIds);
+  const scope = sheetSelectionScope(sheetIds, selectedIds);
+  const copy = describeSheetScope(scope, sheets);
+  // A functional update, so two toggles in a row each build on the last committed selection.
+  const toggleSheet = (sheetId: string) =>
+    setStoredSheetIds((previous) =>
+      toggleSheetSelection(sheetIds, keepSelectedSheets(sheetIds, previous ?? sheetIds), sheetId),
+    );
   const leaderboard = useQuery({
-    queryKey:
-      sheetFilter === "all"
-        ? ["leaderboard", "overall", sheets.map((sheet) => sheet.id)]
-        : companySheetQueryKeys.leaderboard(sheetFilter),
-    queryFn: () =>
-      sheetFilter === "all"
-        ? getOverallLeaderboard(sheets.map((sheet) => sheet.id))
-        : getLeaderboard(sheetFilter, 0),
-    enabled: sheetsQuery.isSuccess,
+    queryKey: scopeQueryKey(scope),
+    queryFn: () => loadScopeStandings(scope),
+    enabled: sheetsQuery.isSuccess && scope.kind !== "empty",
     staleTime: 60_000,
     gcTime: 10 * 60_000,
   });
@@ -145,7 +184,6 @@ export function LeaderboardPage() {
     guest: standings.filter((entry) => entry.role === "guest").length,
   };
   const visibleStandings = filterLeaderboardStandings(standings, roleFilter);
-  const heading = selectedSheet ? `${selectedSheet.company} · ${selectedSheet.title}` : "Overall";
 
   return (
     <div className="page-content leaderboard-page">
@@ -155,7 +193,7 @@ export function LeaderboardPage() {
           size="icon"
           aria-label="Refresh"
           title="Refresh"
-          disabled={leaderboard.isFetching || !sheetsQuery.isSuccess}
+          disabled={scope.kind === "empty" || leaderboard.isFetching || !sheetsQuery.isSuccess}
           onClick={() => void leaderboard.refetch()}
         >
           <RefreshCw size={13} aria-hidden="true" />
@@ -170,22 +208,51 @@ export function LeaderboardPage() {
       {sheetsQuery.isSuccess && (
         <>
           <section className="leaderboard-controls" aria-label="Leaderboard controls">
-            <label className="leaderboard-week-select">
-              <span>Sheet</span>
-              <select
-                aria-label="Choose leaderboard scope"
-                value={sheetFilter}
-                onChange={(event) => setSheetFilter(event.target.value)}
-              >
-                <option value="all">Overall · all company sheets</option>
-                {sheets.map((sheet) => (
-                  <option key={sheet.id} value={sheet.id}>
-                    {sheet.company} · {sheet.title}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} aria-hidden="true" />
-            </label>
+            <div className="leaderboard-sheet-picker">
+              <div className="leaderboard-sheet-actions">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={sheets.length === 0 || scope.kind === "all"}
+                  onClick={() => setStoredSheetIds(sheetIds)}
+                >
+                  Select all
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={scope.kind === "empty"}
+                  onClick={() => setStoredSheetIds([])}
+                >
+                  Select none
+                </Button>
+              </div>
+              <div className="leaderboard-sheet-grid" role="group" aria-label="Company sheets">
+                {sheets.map((sheet) => {
+                  const label = `${sheet.company} · ${sheet.title}`;
+                  const isSelected = selectedSet.has(sheet.id);
+                  return (
+                    <button
+                      key={sheet.id}
+                      type="button"
+                      className={
+                        isSelected ? "leaderboard-sheet-tile selected" : "leaderboard-sheet-tile"
+                      }
+                      aria-pressed={isSelected}
+                      aria-label={label}
+                      title={label}
+                      onClick={() => toggleSheet(sheet.id)}
+                    >
+                      <CompanyLogo
+                        company={sheet.company}
+                        logoUrl={sheet.companyLogoUrl}
+                        className="leaderboard-sheet-logo"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <div className="leaderboard-filters" role="group" aria-label="Filter standings by role">
               {(["all", "member", "guest"] as RoleFilter[]).map((filter) => (
                 <button
@@ -201,22 +268,31 @@ export function LeaderboardPage() {
               ))}
             </div>
             <div className="leaderboard-week-context">
-              <strong>{selectedSheet?.company ?? "All companies"}</strong>
-              <Badge tone={selectedSheet ? "strong" : "quiet"}>
-                {selectedSheet ? "Company sheet" : "Overall"}
+              <strong>{copy.context}</strong>
+              <Badge tone={scope.kind === "single" || scope.kind === "some" ? "strong" : "quiet"}>
+                {copy.badge}
               </Badge>
             </div>
           </section>
 
+          {scope.kind === "empty" && (
+            <EmptyState
+              icon={<Trophy size={20} />}
+              title={copy.heading}
+              description={copy.detail}
+            />
+          )}
           {leaderboard.isError && (
             <ErrorState error={leaderboard.error} retry={() => void leaderboard.refetch()} />
           )}
-          {leaderboard.isPending && <LeaderboardSkeleton />}
+          {leaderboard.isLoading && <LeaderboardSkeleton />}
 
           {leaderboard.isSuccess && standings.length === 0 && (
             <EmptyState
               icon={<Trophy size={20} />}
-              title={sheetFilter === "all" ? "No standings yet" : "No standings for this sheet yet"}
+              title={
+                scope.kind === "single" ? "No standings for this sheet yet" : "No standings yet"
+              }
               description="Students appear after opening a problem. Saved progress is combined across company sheets for the overall ranking."
             />
           )}
@@ -230,17 +306,19 @@ export function LeaderboardPage() {
           )}
 
           {visibleStandings.length > 0 && (
-            <section className="leaderboard-panel" aria-label={`${heading} standings`}>
+            <section className="leaderboard-panel" aria-label={`${copy.heading} standings`}>
               <div className="leaderboard-panel-heading">
                 <div>
-                  <h2>{heading}</h2>
-                  <span>
-                    {selectedSheet ? "Company sheet standings" : "Across all company sheets"}
-                  </span>
+                  <h2>{copy.heading}</h2>
+                  <span>{copy.detail}</span>
                 </div>
                 <span>{visibleStandings.length} participants</span>
               </div>
-              <div className="leaderboard-table" role="table" aria-label={`${heading} leaderboard`}>
+              <div
+                className="leaderboard-table"
+                role="table"
+                aria-label={`${copy.heading} leaderboard`}
+              >
                 <div className="leaderboard-row leaderboard-header" role="row">
                   <span role="columnheader">Rank</span>
                   <span role="columnheader">Student</span>
