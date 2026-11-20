@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla', 'company-walmart'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla', 'company-uber', 'company-walmart'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -630,6 +630,36 @@ service cloud.firestore {
           'company-tesla/word-ladder-ii',
           'company-tesla/median-of-two-sorted-arrays',
           'company-tesla/basic-calculator',
+          'company-uber/bus-routes',
+          'company-uber/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit',
+          'company-uber/number-of-islands-ii',
+          'company-uber/squares-of-a-sorted-array',
+          'company-uber/number-of-islands',
+          'company-uber/kth-smallest-element-in-a-bst',
+          'company-uber/find-the-closest-palindrome',
+          'company-uber/minimum-edge-reversals-so-every-node-is-reachable',
+          'company-uber/word-search',
+          'company-uber/count-paths-that-can-form-a-palindrome-in-a-tree',
+          'company-uber/best-time-to-buy-and-sell-stock',
+          'company-uber/product-of-array-except-self',
+          'company-uber/word-search-ii',
+          'company-uber/find-minimum-time-to-reach-last-room-i',
+          'company-uber/final-prices-with-a-special-discount-in-a-shop',
+          'company-uber/spiral-matrix',
+          'company-uber/the-earliest-moment-when-everyone-become-friends',
+          'company-uber/letter-combinations-of-a-phone-number',
+          'company-uber/valid-sudoku',
+          'company-uber/course-schedule',
+          'company-uber/rotating-the-box',
+          'company-uber/group-anagrams',
+          'company-uber/word-break',
+          'company-uber/meeting-rooms-ii',
+          'company-uber/the-maze',
+          'company-uber/valid-anagram',
+          'company-uber/two-sum',
+          'company-uber/roman-to-integer',
+          'company-uber/merge-strings-alternately',
+          'company-uber/points-that-intersect-with-cars',
           'company-walmart/longest-substring-without-repeating-characters',
           'company-walmart/number-of-islands',
           'company-walmart/valid-parentheses',
@@ -1256,6 +1286,36 @@ service cloud.firestore {
         : questionKey == 'company-tesla/word-ladder-ii' ? 100
         : questionKey == 'company-tesla/median-of-two-sorted-arrays' ? 100
         : questionKey == 'company-tesla/basic-calculator' ? 100
+        : questionKey == 'company-uber/bus-routes' ? 100
+        : questionKey == 'company-uber/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit' ? 100
+        : questionKey == 'company-uber/number-of-islands-ii' ? 100
+        : questionKey == 'company-uber/squares-of-a-sorted-array' ? 100
+        : questionKey == 'company-uber/number-of-islands' ? 100
+        : questionKey == 'company-uber/kth-smallest-element-in-a-bst' ? 100
+        : questionKey == 'company-uber/find-the-closest-palindrome' ? 100
+        : questionKey == 'company-uber/minimum-edge-reversals-so-every-node-is-reachable' ? 100
+        : questionKey == 'company-uber/word-search' ? 100
+        : questionKey == 'company-uber/count-paths-that-can-form-a-palindrome-in-a-tree' ? 100
+        : questionKey == 'company-uber/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-uber/product-of-array-except-self' ? 100
+        : questionKey == 'company-uber/word-search-ii' ? 100
+        : questionKey == 'company-uber/find-minimum-time-to-reach-last-room-i' ? 100
+        : questionKey == 'company-uber/final-prices-with-a-special-discount-in-a-shop' ? 100
+        : questionKey == 'company-uber/spiral-matrix' ? 100
+        : questionKey == 'company-uber/the-earliest-moment-when-everyone-become-friends' ? 100
+        : questionKey == 'company-uber/letter-combinations-of-a-phone-number' ? 100
+        : questionKey == 'company-uber/valid-sudoku' ? 100
+        : questionKey == 'company-uber/course-schedule' ? 100
+        : questionKey == 'company-uber/rotating-the-box' ? 100
+        : questionKey == 'company-uber/group-anagrams' ? 100
+        : questionKey == 'company-uber/word-break' ? 100
+        : questionKey == 'company-uber/meeting-rooms-ii' ? 100
+        : questionKey == 'company-uber/the-maze' ? 100
+        : questionKey == 'company-uber/valid-anagram' ? 100
+        : questionKey == 'company-uber/two-sum' ? 100
+        : questionKey == 'company-uber/roman-to-integer' ? 100
+        : questionKey == 'company-uber/merge-strings-alternately' ? 100
+        : questionKey == 'company-uber/points-that-intersect-with-cars' ? 100
         : questionKey == 'company-walmart/longest-substring-without-repeating-characters' ? 100
         : questionKey == 'company-walmart/number-of-islands' ? 100
         : questionKey == 'company-walmart/valid-parentheses' ? 100
