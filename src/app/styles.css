@@ -2268,7 +2268,7 @@ textarea:focus-visible {
   min-height: 270px;
   flex: 1 1 auto;
   overflow: hidden;
-  background: rgb(var(--bench-surface));
+  background: rgb(var(--bench-canvas));
 }
 
 .execution-panel {
