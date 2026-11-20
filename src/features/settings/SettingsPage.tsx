@@ -10,7 +10,6 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { useTheme, type ThemePreference } from "../../app/themeContext";
 import { appSettingsDocument } from "../../firebase/collections";
-import { firebaseAuthConfig } from "../../firebase/client";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
 import { useToast } from "../../components/toastContext";
 import { useCompanySheets } from "../questions/useWeeklyQuestions";
@@ -182,7 +181,6 @@ export function SettingsPage() {
             />
             <div className="settings-label">
               <strong>{user?.displayName ?? "KIIT student"}</strong>
-              <span>{user?.email ?? "No authenticated account"}</span>
             </div>
           </div>
           <div className="settings-profile-actions">
@@ -488,12 +486,6 @@ export function SettingsPage() {
             <h2 id="settings-diagnostics-title">Advanced diagnostics</h2>
           </div>
         </div>
-        <SettingsRow title="Firebase project ID">
-          <code className="settings-mono-value">{firebaseAuthConfig.projectId}</code>
-        </SettingsRow>
-        <SettingsRow title="Firebase UID">
-          <code className="settings-mono-value">{user?.uid ?? "Unavailable"}</code>
-        </SettingsRow>
         <SettingsRow title="Tauri version">
           <span className="settings-value">
             {runtimeQuery.isError ? "Unavailable" : (runtimeQuery.data?.tauriVersion ?? "Loading…")}
