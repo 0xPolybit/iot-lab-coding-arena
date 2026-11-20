@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla', 'company-uber', 'company-walmart'];
+      return weekId is string && weekId in ['company-activision', 'company-adobe', 'company-airbnb', 'company-amazon', 'company-apple', 'company-bloomberg', 'company-electronic-arts', 'company-flipkart', 'company-goldman-sachs', 'company-google', 'company-meta', 'company-microsoft', 'company-netflix', 'company-nvidia', 'company-oracle', 'company-paypal', 'company-riot-games', 'company-salesforce', 'company-samsung', 'company-shopify', 'company-tesla', 'company-uber', 'company-walmart'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -480,6 +480,36 @@ service cloud.firestore {
           'company-oracle/first-missing-positive',
           'company-oracle/binary-tree-maximum-path-sum',
           'company-oracle/longest-valid-parentheses',
+          'company-paypal/zigzag-conversion',
+          'company-paypal/longest-increasing-subsequence',
+          'company-paypal/find-words-that-can-be-formed-by-characters',
+          'company-paypal/count-vowel-strings-in-ranges',
+          'company-paypal/maximum-number-of-integers-to-choose-from-a-range-i',
+          'company-paypal/maximal-square',
+          'company-paypal/word-search',
+          'company-paypal/product-of-array-except-self',
+          'company-paypal/count-array-pairs-divisible-by-k',
+          'company-paypal/time-needed-to-rearrange-a-binary-string',
+          'company-paypal/count-the-number-of-vowel-strings-in-range',
+          'company-paypal/paint-house-iii',
+          'company-paypal/maximum-sum-obtained-of-any-permutation',
+          'company-paypal/coin-change',
+          'company-paypal/longest-substring-without-repeating-characters',
+          'company-paypal/merge-intervals',
+          'company-paypal/number-of-islands',
+          'company-paypal/search-in-rotated-sorted-array',
+          'company-paypal/best-time-to-buy-and-sell-stock',
+          'company-paypal/asteroid-collision',
+          'company-paypal/maximum-number-of-events-that-can-be-attended',
+          'company-paypal/last-stone-weight',
+          'company-paypal/two-sum',
+          'company-paypal/valid-parentheses',
+          'company-paypal/reaching-points',
+          'company-paypal/trapping-rain-water',
+          'company-paypal/first-missing-positive',
+          'company-paypal/binary-tree-maximum-path-sum',
+          'company-paypal/climbing-stairs',
+          'company-paypal/move-zeroes',
           'company-riot-games/teemo-attacking',
           'company-riot-games/better-compression-of-string',
           'company-riot-games/game-of-life',
@@ -1136,6 +1166,36 @@ service cloud.firestore {
         : questionKey == 'company-oracle/first-missing-positive' ? 100
         : questionKey == 'company-oracle/binary-tree-maximum-path-sum' ? 100
         : questionKey == 'company-oracle/longest-valid-parentheses' ? 100
+        : questionKey == 'company-paypal/zigzag-conversion' ? 100
+        : questionKey == 'company-paypal/longest-increasing-subsequence' ? 100
+        : questionKey == 'company-paypal/find-words-that-can-be-formed-by-characters' ? 100
+        : questionKey == 'company-paypal/count-vowel-strings-in-ranges' ? 100
+        : questionKey == 'company-paypal/maximum-number-of-integers-to-choose-from-a-range-i' ? 100
+        : questionKey == 'company-paypal/maximal-square' ? 100
+        : questionKey == 'company-paypal/word-search' ? 100
+        : questionKey == 'company-paypal/product-of-array-except-self' ? 100
+        : questionKey == 'company-paypal/count-array-pairs-divisible-by-k' ? 100
+        : questionKey == 'company-paypal/time-needed-to-rearrange-a-binary-string' ? 100
+        : questionKey == 'company-paypal/count-the-number-of-vowel-strings-in-range' ? 100
+        : questionKey == 'company-paypal/paint-house-iii' ? 100
+        : questionKey == 'company-paypal/maximum-sum-obtained-of-any-permutation' ? 100
+        : questionKey == 'company-paypal/coin-change' ? 100
+        : questionKey == 'company-paypal/longest-substring-without-repeating-characters' ? 100
+        : questionKey == 'company-paypal/merge-intervals' ? 100
+        : questionKey == 'company-paypal/number-of-islands' ? 100
+        : questionKey == 'company-paypal/search-in-rotated-sorted-array' ? 100
+        : questionKey == 'company-paypal/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-paypal/asteroid-collision' ? 100
+        : questionKey == 'company-paypal/maximum-number-of-events-that-can-be-attended' ? 100
+        : questionKey == 'company-paypal/last-stone-weight' ? 100
+        : questionKey == 'company-paypal/two-sum' ? 100
+        : questionKey == 'company-paypal/valid-parentheses' ? 100
+        : questionKey == 'company-paypal/reaching-points' ? 100
+        : questionKey == 'company-paypal/trapping-rain-water' ? 100
+        : questionKey == 'company-paypal/first-missing-positive' ? 100
+        : questionKey == 'company-paypal/binary-tree-maximum-path-sum' ? 100
+        : questionKey == 'company-paypal/climbing-stairs' ? 100
+        : questionKey == 'company-paypal/move-zeroes' ? 100
         : questionKey == 'company-riot-games/teemo-attacking' ? 100
         : questionKey == 'company-riot-games/better-compression-of-string' ? 100
         : questionKey == 'company-riot-games/game-of-life' ? 100
