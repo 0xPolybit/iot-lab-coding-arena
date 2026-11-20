@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // BEGIN GENERATED COMPANY CATALOG RULES
     function isGitHubCompanySheet(weekId) {
-      return weekId is string && weekId in ['company-activision', 'company-apple', 'company-google', 'company-netflix', 'company-riot-games'];
+      return weekId is string && weekId in ['company-activision', 'company-apple', 'company-google', 'company-meta', 'company-netflix', 'company-riot-games'];
     }
 
     function isGitHubCompanyQuestion(weekId, questionId) {
@@ -129,6 +129,36 @@ service cloud.firestore {
           'company-google/valid-anagram',
           'company-google/search-insert-position',
           'company-google/top-k-frequent-elements',
+          'company-meta/valid-word-abbreviation',
+          'company-meta/valid-palindrome-ii',
+          'company-meta/kth-largest-element-in-an-array',
+          'company-meta/binary-tree-vertical-order-traversal',
+          'company-meta/two-sum',
+          'company-meta/basic-calculator-ii',
+          'company-meta/subarray-sum-equals-k',
+          'company-meta/diameter-of-binary-tree',
+          'company-meta/merge-sorted-array',
+          'company-meta/lowest-common-ancestor-of-a-binary-tree',
+          'company-meta/binary-tree-right-side-view',
+          'company-meta/merge-intervals',
+          'company-meta/best-time-to-buy-and-sell-stock',
+          'company-meta/valid-palindrome',
+          'company-meta/simplify-path',
+          'company-meta/buildings-with-an-ocean-view',
+          'company-meta/top-k-frequent-elements',
+          'company-meta/shortest-path-in-binary-matrix',
+          'company-meta/next-permutation',
+          'company-meta/sum-root-to-leaf-numbers',
+          'company-meta/range-sum-of-bst',
+          'company-meta/max-consecutive-ones-iii',
+          'company-meta/merge-k-sorted-lists',
+          'company-meta/add-two-numbers',
+          'company-meta/find-first-and-last-position-of-element-in-sorted-array',
+          'company-meta/making-a-large-island',
+          'company-meta/minimum-window-substring',
+          'company-meta/vertical-order-traversal-of-a-binary-tree',
+          'company-meta/valid-number',
+          'company-meta/trapping-rain-water',
           'company-netflix/longest-substring-without-repeating-characters',
           'company-netflix/course-schedule-ii',
           'company-netflix/contains-duplicate-iii',
@@ -250,6 +280,36 @@ service cloud.firestore {
         : questionKey == 'company-google/valid-anagram' ? 100
         : questionKey == 'company-google/search-insert-position' ? 100
         : questionKey == 'company-google/top-k-frequent-elements' ? 100
+        : questionKey == 'company-meta/valid-word-abbreviation' ? 100
+        : questionKey == 'company-meta/valid-palindrome-ii' ? 100
+        : questionKey == 'company-meta/kth-largest-element-in-an-array' ? 100
+        : questionKey == 'company-meta/binary-tree-vertical-order-traversal' ? 100
+        : questionKey == 'company-meta/two-sum' ? 100
+        : questionKey == 'company-meta/basic-calculator-ii' ? 100
+        : questionKey == 'company-meta/subarray-sum-equals-k' ? 100
+        : questionKey == 'company-meta/diameter-of-binary-tree' ? 100
+        : questionKey == 'company-meta/merge-sorted-array' ? 100
+        : questionKey == 'company-meta/lowest-common-ancestor-of-a-binary-tree' ? 100
+        : questionKey == 'company-meta/binary-tree-right-side-view' ? 100
+        : questionKey == 'company-meta/merge-intervals' ? 100
+        : questionKey == 'company-meta/best-time-to-buy-and-sell-stock' ? 100
+        : questionKey == 'company-meta/valid-palindrome' ? 100
+        : questionKey == 'company-meta/simplify-path' ? 100
+        : questionKey == 'company-meta/buildings-with-an-ocean-view' ? 100
+        : questionKey == 'company-meta/top-k-frequent-elements' ? 100
+        : questionKey == 'company-meta/shortest-path-in-binary-matrix' ? 100
+        : questionKey == 'company-meta/next-permutation' ? 100
+        : questionKey == 'company-meta/sum-root-to-leaf-numbers' ? 100
+        : questionKey == 'company-meta/range-sum-of-bst' ? 100
+        : questionKey == 'company-meta/max-consecutive-ones-iii' ? 100
+        : questionKey == 'company-meta/merge-k-sorted-lists' ? 100
+        : questionKey == 'company-meta/add-two-numbers' ? 100
+        : questionKey == 'company-meta/find-first-and-last-position-of-element-in-sorted-array' ? 100
+        : questionKey == 'company-meta/making-a-large-island' ? 100
+        : questionKey == 'company-meta/minimum-window-substring' ? 100
+        : questionKey == 'company-meta/vertical-order-traversal-of-a-binary-tree' ? 100
+        : questionKey == 'company-meta/valid-number' ? 100
+        : questionKey == 'company-meta/trapping-rain-water' ? 100
         : questionKey == 'company-netflix/longest-substring-without-repeating-characters' ? 100
         : questionKey == 'company-netflix/course-schedule-ii' ? 100
         : questionKey == 'company-netflix/contains-duplicate-iii' ? 100
