@@ -15,13 +15,12 @@ import { useAuth } from "../../auth/useAuth";
 import { usePageTitleTrail } from "../../app/titleTrailContext";
 import { bankTrail } from "../../app/titleTrail.js";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
-import { Badge } from "../../components/ui/Badge";
 import { DifficultyBadge } from "../../components/ui/DifficultyBadge";
 import { Button } from "../../components/ui/Button";
 import { PageHeading } from "../../components/PageHeading";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
 import { buildCompanyGroups, companyPath, resolveCompanyPage } from "./companyBank.js";
-import { CompanyMark, SheetSkeleton } from "./QuestionsBankParts";
+import { CompanyHeroLogo, SheetSkeleton } from "./QuestionsBankParts";
 import {
   useCompanySheets,
   useMySheetAttempts,
@@ -195,31 +194,8 @@ export function CompanyQuestionsPage() {
 
           <section className={`competition-hero lifecycle-${lifecycle}`}>
             <div className="competition-hero-main">
-              <CompanyMark company={group.company} logoUrl={group.logoUrl} />
-              <div className="competition-identity">
-                <div className="competition-eyebrow">
-                  <span>{group.company.toUpperCase()} INTERVIEW SHEET</span>
-                  <Badge tone="strong">Available</Badge>
-                </div>
-                <h2>{selectedSheet.title}</h2>
-                <p>{group.company}</p>
-              </div>
-              <div className="competition-countdown countdown-active">
-                <Clock3 size={15} aria-hidden="true" />
-                <span>No deadline · time tracked while coding</span>
-              </div>
-            </div>
-
-            <div className="competition-schedule company-sheet-summary">
-              <div>
-                <span>Company</span>
-                <strong>{group.company}</strong>
-              </div>
-              <div>
-                <span>Sheet status</span>
-                <strong>Open anytime</strong>
-              </div>
-              <p>{selectedSheet.description || "Company interview problem set"}</p>
+              <CompanyHeroLogo company={group.company} logoUrl={group.logoUrl} />
+              <h2>{selectedSheet.title}</h2>
             </div>
 
             <div className="competition-metrics" aria-label="Your company sheet progress">

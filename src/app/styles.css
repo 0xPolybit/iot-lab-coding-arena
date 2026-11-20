@@ -5436,18 +5436,6 @@ textarea:focus-visible {
   background: rgb(var(--bench-copy) / 0.075);
 }
 
-.company-sheet-summary {
-  grid-template-columns: minmax(140px, 0.8fr) minmax(180px, 0.8fr) minmax(180px, 1.4fr);
-}
-
-.company-sheet-summary strong {
-  font-family: Inter, sans-serif;
-}
-
-.company-sheet-summary p {
-  margin: 0;
-}
-
 .competition-hero {
   overflow: hidden;
   border: 1px solid rgb(var(--bench-line));
@@ -5459,9 +5447,9 @@ textarea:focus-visible {
 
 .competition-hero-main {
   display: flex;
-  min-height: 118px;
+  min-height: 96px;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding: 20px 22px;
 }
 
@@ -5489,103 +5477,29 @@ textarea:focus-visible {
   background: rgb(var(--bench-surface));
 }
 
-.competition-identity {
-  min-width: 0;
-}
-
-.competition-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: rgb(var(--bench-faint));
+.competition-hero-logo {
+  display: block;
+  width: auto;
+  max-width: 180px;
+  height: 56px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  color: rgb(var(--bench-copy));
   font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 56px;
 }
 
-.competition-eyebrow .badge {
-  padding: 4px 8px;
-  font-family: Inter, sans-serif;
-  letter-spacing: 0;
-  text-transform: capitalize;
-}
-
-.competition-identity h2 {
+.competition-hero-main h2 {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
-  margin: 7px 0 0;
+  margin: 0;
   color: rgb(var(--bench-copy));
   font-size: 20px;
   font-weight: 550;
   letter-spacing: -0.035em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.competition-identity p {
-  margin: 4px 0 0;
-  color: rgb(var(--bench-muted));
-  font-size: 11px;
-}
-
-.competition-countdown {
-  display: flex;
-  min-height: 34px;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  border: 1px solid rgb(var(--bench-copy) / 0.24);
-  border-radius: 6px;
-  padding: 0 11px;
-  color: rgb(var(--bench-copy));
-  background: rgb(var(--bench-copy) / 0.07);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  white-space: nowrap;
-}
-
-.countdown-completed,
-.countdown-archived {
-  border-color: rgb(var(--bench-line-strong));
-  color: rgb(var(--bench-muted));
-  background: rgb(var(--bench-raised));
-}
-
-.competition-schedule {
-  display: grid;
-  grid-template-columns: minmax(180px, 0.8fr) minmax(180px, 0.8fr) minmax(160px, 1.4fr);
-  align-items: center;
-  gap: 14px;
-  border-top: 1px solid rgb(var(--bench-line));
-  padding: 13px 22px;
-  background: rgb(var(--bench-canvas) / 0.34);
-}
-
-.competition-schedule > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.competition-schedule span {
-  color: rgb(var(--bench-faint));
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.competition-schedule strong {
-  color: rgb(var(--bench-copy));
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  font-weight: 400;
-}
-
-.competition-schedule p {
-  overflow: hidden;
-  margin: 0;
-  color: rgb(var(--bench-muted));
-  font-size: 10px;
-  line-height: 1.55;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5957,7 +5871,6 @@ textarea:focus-visible {
 
   .competition-hero-main {
     min-height: auto;
-    flex-wrap: wrap;
     gap: 12px;
     padding: 16px;
   }
@@ -5967,31 +5880,15 @@ textarea:focus-visible {
     height: 46px;
   }
 
-  .competition-identity {
-    flex: 1 1 calc(100% - 60px);
+  .competition-hero-logo {
+    max-width: 120px;
+    height: 44px;
+    font-size: 32px;
+    line-height: 44px;
   }
 
-  .competition-identity h2 {
+  .competition-hero-main h2 {
     font-size: 17px;
-  }
-
-  .competition-countdown {
-    margin-left: 58px;
-  }
-
-  .competition-schedule {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px 8px;
-    padding: 12px 16px;
-  }
-
-  .competition-schedule p {
-    grid-column: 1 / -1;
-    white-space: normal;
-  }
-
-  .competition-schedule strong {
-    font-size: 9px;
   }
 
   .competition-metrics {
