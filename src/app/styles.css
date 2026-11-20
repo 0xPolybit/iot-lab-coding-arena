@@ -5576,35 +5576,6 @@ textarea:focus-visible {
   background: rgb(var(--bench-surface));
 }
 
-.weekly-question-panel-heading {
-  display: flex;
-  min-height: 66px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 17px;
-}
-
-.panel-kicker {
-  color: rgb(var(--bench-faint));
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.12em;
-}
-
-.weekly-question-panel-heading h2 {
-  margin: 4px 0 0;
-  color: rgb(var(--bench-copy));
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.question-count-label {
-  color: rgb(var(--bench-faint));
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-}
-
 .weekly-question-table {
   border-top: 1px solid rgb(var(--bench-line));
 }

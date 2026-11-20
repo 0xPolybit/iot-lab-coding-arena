@@ -270,15 +270,6 @@ export function CompanyQuestionsPage() {
             />
           ) : (
             <section className="weekly-question-panel">
-              <div className="weekly-question-panel-heading">
-                <div>
-                  <span className="panel-kicker">INTERVIEW PRACTICE</span>
-                  <h2>{group.company} problems</h2>
-                </div>
-                <span className="question-count-label">
-                  {questions.length} {questions.length === 1 ? "problem" : "problems"}
-                </span>
-              </div>
               <div className="weekly-question-table" aria-label={`${selectedSheet.title} problems`}>
                 <div className="weekly-question-header" aria-hidden="true">
                   <span>Problem</span>
