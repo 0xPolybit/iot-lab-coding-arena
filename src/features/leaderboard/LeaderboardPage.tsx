@@ -36,17 +36,19 @@ function displayName(entry: LeaderboardStanding): string {
 
 function RoleBadge({ role }: { role: UserRole | null }) {
   if (!role) return <Badge tone="quiet">Unavailable</Badge>;
-  if (role === "member")
+  if (role === "member" || role === "admin") {
+    const labLabel = role === "admin" ? "IoT Lab admin" : "IoT Lab member";
     return (
       <img
         className="lab-member-logo"
         src={iotLabLogo}
-        alt="IoT Lab member"
-        title="IoT Lab member"
+        alt={labLabel}
+        title={labLabel}
         loading="lazy"
       />
     );
-  return <Badge tone={role === "admin" ? "strong" : "quiet"}>{roleLabel[role]}</Badge>;
+  }
+  return <Badge tone="quiet">{roleLabel[role]}</Badge>;
 }
 
 function LeaderboardSkeleton() {
