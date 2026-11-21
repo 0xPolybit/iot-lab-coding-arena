@@ -1438,24 +1438,11 @@ span.sheet-picker-logo {
 
 .leaderboard-panel-heading {
   display: flex;
-  min-height: 54px;
+  min-height: 38px;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   border-bottom: 1px solid rgb(var(--bench-line));
   padding: 0 17px;
-}
-
-.leaderboard-panel-heading h2 {
-  margin: 0;
-  color: rgb(var(--bench-copy));
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.leaderboard-panel-heading > div {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
 }
 
 .leaderboard-panel-heading span {
@@ -1467,7 +1454,7 @@ span.sheet-picker-logo {
 .leaderboard-row {
   display: grid;
   min-height: var(--density-leaderboard-row-height);
-  grid-template-columns: 66px minmax(180px, 1fr) 105px 100px 85px minmax(135px, 160px);
+  grid-template-columns: 66px minmax(180px, 1fr) 100px 85px minmax(135px, 160px);
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid rgb(var(--bench-line));
@@ -1476,13 +1463,6 @@ span.sheet-picker-logo {
 
 .leaderboard-row:last-child {
   border-bottom: 0;
-}
-
-.lab-member-logo {
-  display: block;
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
 }
 
 .leaderboard-header {
@@ -1627,15 +1607,6 @@ span.sheet-picker-logo {
   font-variant-numeric: normal;
   font-weight: 400;
   white-space: nowrap;
-}
-
-.leaderboard-integrity-note {
-  margin: 0;
-  border-top: 1px solid rgb(var(--bench-line));
-  padding: 10px 16px 12px;
-  color: rgb(var(--bench-faint));
-  font-size: 9px;
-  line-height: 1.5;
 }
 
 .leaderboard-row.current-user {
@@ -3115,20 +3086,11 @@ span.sheet-picker-logo {
     font-size: 8px;
   }
 
-  .leaderboard-row > :nth-child(3) {
-    display: none;
-  }
-
-  .leaderboard-header > :nth-child(3) {
-    display: none;
-  }
-
   .leaderboard-user {
     gap: 6px;
     font-size: 9px;
   }
 
-  .leaderboard-user-copy small,
   .leaderboard-score small,
   .leaderboard-solved small,
   .leaderboard-user .badge {
@@ -3167,17 +3129,6 @@ span.sheet-picker-logo {
 
   .leaderboard-panel-heading {
     padding: 0 11px;
-  }
-
-  .leaderboard-panel-heading > div {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .leaderboard-integrity-note {
-    padding-right: 11px;
-    padding-left: 11px;
   }
 
   .settings-row {

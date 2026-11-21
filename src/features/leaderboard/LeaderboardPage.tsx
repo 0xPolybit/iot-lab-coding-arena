@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Medal, RefreshCw, Trophy } from "lucide-react";
 import { useState } from "react";
-import iotLabLogo from "../../assets/iot-lab-logo.webp";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
@@ -39,23 +38,6 @@ function formatDuration(milliseconds: number): string {
 
 function displayName(entry: LeaderboardStanding): string {
   return entry.displayName || "KIIT student";
-}
-
-function RoleBadge({ role }: { role: UserRole | null }) {
-  if (!role) return <Badge tone="quiet">Unavailable</Badge>;
-  if (role === "member" || role === "admin") {
-    const labLabel = role === "admin" ? "IoT Lab admin" : "IoT Lab member";
-    return (
-      <img
-        className="lab-member-logo"
-        src={iotLabLogo}
-        alt={labLabel}
-        title={labLabel}
-        loading="lazy"
-      />
-    );
-  }
-  return <Badge tone="quiet">{roleLabel[role]}</Badge>;
 }
 
 function LeaderboardSkeleton() {
@@ -104,9 +86,6 @@ function ParticipantRow({
           </strong>
           <small>{entry.role ? roleLabel[entry.role] : "Profile unavailable"}</small>
         </span>
-      </span>
-      <span className="leaderboard-role-cell" role="cell">
-        <RoleBadge role={entry.role} />
       </span>
       <span className="leaderboard-score" role="cell">
         {entry.score.toLocaleString("en-IN")}
@@ -271,10 +250,6 @@ export function LeaderboardPage() {
           {visibleStandings.length > 0 && (
             <section className="leaderboard-panel" aria-label={`${copy.heading} standings`}>
               <div className="leaderboard-panel-heading">
-                <div>
-                  <h2>{copy.heading}</h2>
-                  <span>{copy.detail}</span>
-                </div>
                 <span>{visibleStandings.length} participants</span>
               </div>
               <div
@@ -285,7 +260,6 @@ export function LeaderboardPage() {
                 <div className="leaderboard-row leaderboard-header" role="row">
                   <span role="columnheader">Rank</span>
                   <span role="columnheader">Student</span>
-                  <span role="columnheader">Role</span>
                   <span role="columnheader">Score</span>
                   <span role="columnheader">Solved</span>
                   <span role="columnheader">Elapsed time</span>
@@ -299,10 +273,6 @@ export function LeaderboardPage() {
                   />
                 ))}
               </div>
-              <p className="leaderboard-integrity-note">
-                Local judge results and elapsed time are reported by each desktop client. Standings
-                support progress tracking and are not tamper-proof.
-              </p>
             </section>
           )}
         </>
