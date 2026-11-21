@@ -413,8 +413,8 @@ textarea:focus-visible {
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: 8px;
   overflow: hidden;
@@ -4960,42 +4960,22 @@ textarea:focus-visible {
 
 .session-loading {
   display: flex;
-  width: min(420px, calc(100vw - 40px));
-  min-height: 142px;
+  width: 88px;
+  min-height: 0;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin: 0 auto;
-  padding: 22px;
-  border: 1px solid rgb(var(--bench-line));
-  border-radius: 8px;
-  background: rgb(var(--bench-surface));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
   position: absolute;
   inset: calc(50% + var(--titlebar-height) / 2) auto auto 50%;
   transform: translate(-50%, -50%);
 }
 
-.session-loading-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.session-loading-copy strong {
-  color: rgb(var(--bench-copy));
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.session-loading-copy span {
-  color: rgb(var(--bench-muted));
-  font-size: 11px;
-}
-
 .loading-track {
   display: block;
-  width: 100%;
+  width: 72px;
   height: 2px;
   overflow: hidden;
   border-radius: 2px;

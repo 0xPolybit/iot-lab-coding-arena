@@ -93,13 +93,14 @@ const roleTone: Record<UserRole, "quiet" | "default" | "strong"> = {
 
 function SessionLoadingScreen() {
   return (
-    <main className="session-loading" role="status" aria-live="polite">
+    <main
+      className="session-loading"
+      role="status"
+      aria-label="Loading your workspace"
+      aria-live="polite"
+    >
       <div className="brand-mark" aria-hidden="true">
         <BrandLogo />
-      </div>
-      <div className="session-loading-copy">
-        <strong>Restoring your workspace</strong>
-        <span>Checking your KIIT account and lab access</span>
       </div>
       <span className="loading-track" aria-hidden="true">
         <span />
