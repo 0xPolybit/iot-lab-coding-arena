@@ -5,7 +5,7 @@ import {
   buildActivityGrid,
   type ActivityDay,
   type ActivityLevel,
-} from "./activityGrid";
+} from "./activityGridModel";
 
 interface ActivityGridProps {
   submissions: readonly Submission[];
