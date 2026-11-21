@@ -15,9 +15,7 @@ import { useAuth } from "../../auth/useAuth";
 import { usePageTitleTrail } from "../../app/titleTrailContext";
 import { bankTrail } from "../../app/titleTrail.js";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
-import { Button } from "../../components/ui/Button";
 import { DifficultyDots } from "../../components/ui/DifficultyDots";
-import { PageHeading } from "../../components/PageHeading";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
 import { buildCompanyGroups, companyPath, resolveCompanyPage } from "./companyBank.js";
 import { CompanyHeroLogo, SheetSkeleton } from "./QuestionsBankParts";
@@ -132,21 +130,17 @@ export function CompanyQuestionsPage() {
 
   return (
     <div className="page-content weekly-questions-page">
-      <PageHeading
-        title="Problems Bank"
-        description="Work through this company's problem set at your own pace. Active coding time breaks leaderboard ties."
-        actions={
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label="Refresh"
-            title="Refresh"
-            onClick={() => void refresh()}
-          >
-            <RefreshCw size={14} aria-hidden="true" />
-          </Button>
-        }
-      />
+      <div className="problems-bank-toolbar">
+        <button
+          type="button"
+          className="problems-bank-refresh"
+          aria-label="Refresh this company sheet"
+          title="Refresh"
+          onClick={() => void refresh()}
+        >
+          <RefreshCw size={14} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+      </div>
 
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
