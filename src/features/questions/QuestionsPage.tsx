@@ -5,6 +5,7 @@ import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
 import type { Attempt, CompanySheet } from "../../types/models";
+import { canonicalQuestionKey, questionIdsForSheet } from "../../data/companyQuestionPacks";
 import {
   buildCompanyGroups,
   companyPath,
@@ -45,20 +46,20 @@ export function QuestionsPage() {
   const attemptsQuery = useMyAttempts(user?.uid);
   const attempts = attemptsQuery.isSuccess ? attemptsQuery.data : emptyAttempts;
   const progressByCompany = useMemo(() => {
-    const solvedBySheet = new Map<string, Set<string>>();
-    for (const attempt of attempts) {
-      if (attempt.status !== "solved") continue;
-      const solvedQuestions = solvedBySheet.get(attempt.weekId);
-      if (solvedQuestions) solvedQuestions.add(attempt.questionId);
-      else solvedBySheet.set(attempt.weekId, new Set([attempt.questionId]));
-    }
+    const solvedQuestionKeys = new Set(
+      attempts
+        .filter((attempt) => attempt.status === "solved")
+        .map((attempt) => canonicalQuestionKey(attempt.weekId, attempt.questionId)),
+    );
 
     return new Map(
       groups.map((group) => {
         const total = problemCountForGroup(group, (sheetId) => countBySheet.get(sheetId));
         let solved = 0;
         for (const sheet of group.sheets) {
-          solved += solvedBySheet.get(sheet.id)?.size ?? 0;
+          solved += questionIdsForSheet(sheet.id).filter((questionId) =>
+            solvedQuestionKeys.has(canonicalQuestionKey(sheet.id, questionId)),
+          ).length;
         }
         const percentage =
           typeof total === "number" && total > 0

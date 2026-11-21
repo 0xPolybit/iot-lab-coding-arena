@@ -519,6 +519,9 @@ export function WeeklyWorkspace() {
             queryClient.invalidateQueries({
               queryKey: weeklyQuestionKeys.attempts(session.uid, session.weekId),
             }),
+            queryClient.invalidateQueries({
+              queryKey: weeklyQuestionKeys.myAttempts(session.uid),
+            }),
             queryClient.invalidateQueries({ queryKey: ["leaderboard"] }),
           ]),
         )
@@ -707,6 +710,9 @@ export function WeeklyWorkspace() {
         queryClient.invalidateQueries({
           queryKey: weeklyQuestionKeys.attempts(session.uid, session.weekId),
         }),
+        queryClient.invalidateQueries({
+          queryKey: weeklyQuestionKeys.myAttempts(session.uid),
+        }),
         queryClient.invalidateQueries({ queryKey: ["leaderboard"] }),
       ]);
     } catch (error) {
@@ -852,6 +858,9 @@ export function WeeklyWorkspace() {
           setTimerStartedAt(nextStartedAt);
           await queryClient.invalidateQueries({
             queryKey: weeklyQuestionKeys.attempts(user.uid, activeQuestion.weekId),
+          });
+          await queryClient.invalidateQueries({
+            queryKey: weeklyQuestionKeys.myAttempts(user.uid),
           });
           await queryClient.invalidateQueries({
             queryKey: ["leaderboard"],

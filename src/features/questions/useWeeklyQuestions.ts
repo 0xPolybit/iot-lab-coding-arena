@@ -29,6 +29,7 @@ export const weeklyQuestionKeys = {
   weeks: companySheetQueryKeys.catalog,
   questions: companySheetQueryKeys.questions,
   attempts: companySheetQueryKeys.attempts,
+  myAttempts: companySheetQueryKeys.myAttempts,
   leaderboard: companySheetQueryKeys.leaderboard,
 };
 

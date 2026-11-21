@@ -17,11 +17,12 @@ import { bankTrail } from "../../app/titleTrail.js";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
+import { equivalentQuestionSheetIds } from "../../data/companyQuestionPacks";
 import { buildCompanyGroups, companyPath, resolveCompanyPage } from "./companyBank.js";
 import { CompanyHeroLogo, SheetSkeleton } from "./QuestionsBankParts";
 import {
   useCompanySheets,
-  useMySheetAttempts,
+  useMyAttempts,
   useMySheetRank,
   useSheetQuestions,
 } from "./useWeeklyQuestions";
@@ -44,10 +45,14 @@ function elapsedLabel(milliseconds: number | null): string {
   return `${minutes}m`;
 }
 
-function questionState(questionId: string, attempts: Attempt[], now: number) {
-  const matching = attempts.filter((attempt) => attempt.questionId === questionId);
+function questionState(sheetId: string, questionId: string, attempts: Attempt[], now: number) {
+  const equivalentSheets = equivalentQuestionSheetIds(sheetId, questionId);
+  const matching = attempts.filter(
+    (attempt) => attempt.questionId === questionId && equivalentSheets.includes(attempt.weekId),
+  );
   const solved = matching.find((attempt) => attempt.status === "solved");
-  const inProgress = matching.find((attempt) => attempt.status === "in_progress");
+  const localAttempts = matching.filter((attempt) => attempt.weekId === sheetId);
+  const inProgress = localAttempts.find((attempt) => attempt.status === "in_progress");
 
   if (solved) {
     const duration =
@@ -58,7 +63,7 @@ function questionState(questionId: string, attempts: Attempt[], now: number) {
           : null;
     return { status: "solved" as const, elapsedMs: duration };
   }
-  if (matching.length === 0) return { status: "not_started" as const, elapsedMs: null };
+  if (localAttempts.length === 0) return { status: "not_started" as const, elapsedMs: null };
   if (inProgress) {
     return {
       status: "attempted" as const,
@@ -94,16 +99,19 @@ export function CompanyQuestionsPage() {
   const selectedSheet = resolution.status === "found" ? resolution.sheet : null;
   const lifecycle = selectedSheet ? "active" : null;
   const questionsQuery = useSheetQuestions(selectedSheet?.id);
-  const attemptsQuery = useMySheetAttempts(user?.uid, selectedSheet?.id);
+  const attemptsQuery = useMyAttempts(user?.uid);
   const leaderboardQuery = useMySheetRank(user?.uid, selectedSheet?.id);
   const questions = questionsQuery.data ?? emptyQuestions;
   const attempts = attemptsQuery.data ?? emptyAttempts;
   const questionProgress = useMemo(
     () =>
       new Map(
-        questions.map((question) => [question.id, questionState(question.id, attempts, now)]),
+        questions.map((question) => [
+          question.id,
+          questionState(selectedSheet?.id ?? "", question.id, attempts, now),
+        ]),
       ),
-    [attempts, now, questions],
+    [attempts, now, questions, selectedSheet?.id],
   );
   const solvedCount = [...questionProgress.values()].filter(
     (item) => item.status === "solved",

@@ -64,3 +64,63 @@ export function pointsForDifficulty(difficulty: Difficulty): number {
 }
 
 export const companyQuestionPacks = sourcePacks as unknown as BundledCompanyQuestionPack[];
+
+const questionIdsBySheet = new Map(
+  companyQuestionPacks.map((pack) => [pack.id, pack.questions.map((question) => question.id)]),
+);
+
+const questionOccurrences = new Map<
+  string,
+  Array<{ sheetId: string; normalizedTitle: string; difficulty: Difficulty }>
+>();
+for (const pack of companyQuestionPacks) {
+  for (const question of pack.questions) {
+    const occurrences = questionOccurrences.get(question.id) ?? [];
+    occurrences.push({
+      sheetId: pack.id,
+      normalizedTitle: question.title
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim(),
+      difficulty: question.difficulty,
+    });
+    questionOccurrences.set(question.id, occurrences);
+  }
+}
+
+const equivalentSheetsByQuestionId = new Map<string, string[]>();
+for (const [questionId, occurrences] of questionOccurrences) {
+  const firstOccurrence = occurrences[0];
+  if (
+    occurrences.length > 1 &&
+    occurrences.every(
+      (occurrence) =>
+        occurrence.normalizedTitle === firstOccurrence.normalizedTitle &&
+        occurrence.difficulty === firstOccurrence.difficulty,
+    )
+  ) {
+    equivalentSheetsByQuestionId.set(
+      questionId,
+      occurrences.map((occurrence) => occurrence.sheetId),
+    );
+  }
+}
+
+/** Canonical slugs identify the same interview problem across company packs. */
+export function questionIdsForSheet(sheetId: string): string[] {
+  return questionIdsBySheet.get(sheetId) ?? [];
+}
+
+/** Sheets eligible to share completion for this question in the current sheet. */
+export function equivalentQuestionSheetIds(sheetId: string, questionId: string): string[] {
+  const equivalentSheets = equivalentSheetsByQuestionId.get(questionId);
+  return equivalentSheets?.includes(sheetId) ? equivalentSheets : [sheetId];
+}
+
+/** A stable key for progress and standings, scoped to a sheet unless copies match safely. */
+export function canonicalQuestionKey(sheetId: string, questionId: string): string {
+  return equivalentQuestionSheetIds(sheetId, questionId).length > 1
+    ? questionId
+    : `${sheetId}/${questionId}`;
+}

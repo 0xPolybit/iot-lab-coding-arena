@@ -9,6 +9,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 import type { Attempt, FirestoreDate, ProgrammingLanguage } from "../types/models";
+import { equivalentQuestionSheetIds } from "../data/companyQuestionPacks";
 import { attemptsCollection } from "./collections";
 import { auth, db } from "./client";
 import { withFirestoreTimeout } from "../lib/async";
@@ -42,7 +43,7 @@ export function firestoreDateToMillis(value: FirestoreDate): number {
   return value instanceof Date ? value.getTime() : value.toMillis();
 }
 
-/** Read the accumulated attempt without creating a document or changing its timer. */
+/** Read this attempt, or a solved copy from an equivalent company sheet. */
 export async function getAttempt(input: {
   uid: string;
   weekId: string;
@@ -54,11 +55,30 @@ export async function getAttempt(input: {
     getDocFromServer(doc(attemptsCollection(), attemptId)),
     "Loading problem progress",
   );
-  if (!snapshot.exists()) return null;
+  const attempt = snapshot.exists() ? snapshot.data() : null;
+  if (attempt) {
+    assertAttemptIdentity(attempt, input);
+    if (attempt.status === "solved") return attempt;
+  }
 
-  const attempt = snapshot.data();
-  assertAttemptIdentity(attempt, input);
-  return attempt;
+  const equivalentSheetIds = equivalentQuestionSheetIds(input.weekId, input.questionId);
+  if (equivalentSheetIds.length === 1) return attempt;
+
+  const solvedCopy = (await listMyAttempts(input.uid))
+    .filter(
+      (candidate) =>
+        candidate.questionId === input.questionId &&
+        candidate.status === "solved" &&
+        candidate.solvedAt !== null &&
+        equivalentSheetIds.includes(candidate.weekId),
+    )
+    .sort(
+      (left, right) =>
+        (right.score ?? 0) - (left.score ?? 0) ||
+        elapsedMsForAttempt(left) - elapsedMsForAttempt(right),
+    )[0];
+
+  return solvedCopy ?? attempt;
 }
 
 /**
