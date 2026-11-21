@@ -249,9 +249,6 @@ export function LeaderboardPage() {
 
           {visibleStandings.length > 0 && (
             <section className="leaderboard-panel" aria-label={`${copy.heading} standings`}>
-              <div className="leaderboard-panel-heading">
-                <span>{visibleStandings.length} participants</span>
-              </div>
               <div
                 className="leaderboard-table"
                 role="table"
