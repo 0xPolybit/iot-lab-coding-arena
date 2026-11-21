@@ -1012,6 +1012,7 @@ export function WeeklyWorkspace() {
   }
 
   const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
+  const showCodingWorkspace = Boolean(activeQuestion && activeWeek && attemptReady);
   const trailTitle = routeQuestionId ? (activeQuestion?.title ?? "Problem") : "Workspace";
   usePageTitleTrail(
     activeWeek
@@ -1021,16 +1022,18 @@ export function WeeklyWorkspace() {
 
   return (
     <div className="workspace-page">
-      <div className="workspace-page-heading">
-        <PageHeading
-          title={activeWeek ? activeWeek.title : "Workspace"}
-          description={
-            activeWeek
-              ? activeWeek.description
-              : "Choose a company interview sheet and solve at your own pace."
-          }
-        />
-      </div>
+      {!showCodingWorkspace && (
+        <div className="workspace-page-heading">
+          <PageHeading
+            title={activeWeek ? activeWeek.title : "Workspace"}
+            description={
+              activeWeek
+                ? activeWeek.description
+                : "Choose a company interview sheet and solve at your own pace."
+            }
+          />
+        </div>
+      )}
 
       {queryError && (
         <div className="workspace-query-error">
