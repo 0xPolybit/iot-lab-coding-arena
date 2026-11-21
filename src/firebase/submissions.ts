@@ -2,7 +2,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  orderBy,
   query,
   runTransaction,
   serverTimestamp,
@@ -152,16 +151,10 @@ export async function listMySubmissions(uid: string): Promise<Submission[]> {
     throw new Error("You can only view submissions for your own account.");
   }
 
-  const base = submissionsCollection();
-  const [results, legacyResults] = await Promise.all([
-    getDocs(query(base, where("uid", "==", uid), orderBy("submittedAt", "desc"))),
-    getDocs(query(base, where("uid", "==", uid), orderBy("createdAt", "desc"))),
-  ]);
+  const results = await getDocs(
+    query(submissionsCollection(), where("uid", "==", uid)),
+  );
   const submissions = results.docs.map((snapshot) => snapshot.data());
-  const currentIds = new Set(submissions.map((submission) => submission.id));
-  for (const snapshot of legacyResults.docs) {
-    if (!currentIds.has(snapshot.id)) submissions.push(snapshot.data());
-  }
   return submissions.sort((left, right) => {
     const leftTime = left.submittedAt ?? left.createdAt;
     const rightTime = right.submittedAt ?? right.createdAt;
