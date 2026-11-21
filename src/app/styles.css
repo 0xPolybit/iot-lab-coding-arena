@@ -1603,6 +1603,100 @@ span.sheet-picker-logo {
   max-width: 1080px;
 }
 
+.profile-page {
+  max-width: 1080px;
+}
+
+.profile-page-heading {
+  align-items: center;
+}
+
+.profile-section {
+  border-top: 1px solid rgb(var(--bench-line));
+  border-bottom: 1px solid rgb(var(--bench-line));
+  padding: 20px 0 22px;
+}
+
+.profile-section > h2 {
+  margin: 0 0 18px;
+  color: rgb(var(--bench-copy));
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.profile-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.profile-avatar {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgb(var(--bench-line-strong));
+  border-radius: 50%;
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-raised));
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-identity-copy {
+  min-width: 0;
+}
+
+.profile-identity-copy h3 {
+  overflow: hidden;
+  margin: 0;
+  color: rgb(var(--bench-copy));
+  font-size: 15px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-identity-copy p {
+  overflow: hidden;
+  margin: 5px 0 0;
+  color: rgb(var(--bench-muted));
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+  margin: 0;
+  border-top: 1px solid rgb(var(--bench-line));
+  padding-top: 15px;
+}
+
+.profile-facts dt {
+  margin-bottom: 6px;
+  color: rgb(var(--bench-muted));
+  font-size: 10px;
+}
+
+.profile-facts dd {
+  margin: 0;
+  color: rgb(var(--bench-copy));
+  font-size: 11px;
+}
+
 .settings-section {
   border-top: 1px solid rgb(var(--bench-line));
   padding: 20px 0 23px;
@@ -4647,7 +4741,6 @@ span.sheet-picker-logo {
 }
 
 .account-trigger:focus-visible,
-.account-signout:focus-visible,
 .toast-dismiss:focus-visible {
   outline: 2px solid rgb(var(--bench-copy));
   outline-offset: 2px;
@@ -4735,13 +4828,9 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
-.account-menu {
-  position: relative;
-  min-width: 0;
-}
-
 .account-trigger {
   display: flex;
+  width: 100%;
   min-width: 0;
   min-height: 56px;
   align-items: center;
@@ -4749,19 +4838,17 @@ textarea:focus-visible {
   border: 1px solid transparent;
   border-radius: 7px;
   padding: 7px 6px;
+  color: inherit;
   cursor: pointer;
-  list-style: none;
+  text-align: left;
+  text-decoration: none;
   transition:
     background-color 150ms ease,
     border-color 150ms ease;
 }
 
-.account-trigger::-webkit-details-marker {
-  display: none;
-}
-
 .account-trigger:hover,
-.account-menu[open] .account-trigger {
+.account-trigger[aria-current="page"] {
   border-color: rgb(var(--bench-line));
   background: rgb(var(--bench-raised));
 }
@@ -4804,77 +4891,6 @@ textarea:focus-visible {
   margin-top: 3px;
   padding: 3px 7px;
   font-size: 9px;
-}
-
-.account-chevron {
-  flex: 0 0 auto;
-  color: rgb(var(--bench-faint));
-  transition: transform 150ms ease;
-}
-
-.account-menu[open] .account-chevron {
-  transform: rotate(180deg);
-}
-
-.account-popover {
-  position: absolute;
-  z-index: 60;
-  bottom: calc(100% + 8px);
-  left: 0;
-  width: min(100%, 270px);
-  border: 1px solid rgb(var(--bench-line-strong));
-  border-radius: 8px;
-  padding: 8px;
-  background: rgb(var(--bench-surface));
-}
-
-.account-popover-identity {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  padding: 8px 8px 11px;
-}
-
-.account-popover-identity strong {
-  overflow: hidden;
-  color: rgb(var(--bench-copy));
-  font-size: 12px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-popover-identity > span {
-  overflow: hidden;
-  color: rgb(var(--bench-muted));
-  font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-popover-identity .badge {
-  margin-top: 3px;
-}
-
-.account-signout {
-  display: flex;
-  width: 100%;
-  min-height: 36px;
-  align-items: center;
-  gap: 9px;
-  border: 0;
-  border-radius: 5px;
-  padding: 0 9px;
-  color: rgb(var(--bench-muted));
-  background: transparent;
-  cursor: pointer;
-  font-size: 11px;
-  text-align: left;
-}
-
-.account-signout:hover {
-  color: rgb(var(--bench-copy));
-  background: rgb(var(--bench-raised));
 }
 
 .breadcrumb-root {
@@ -5989,8 +6005,7 @@ textarea:focus-visible {
 .sidebar .nav-caption,
 .sidebar .nav-link > span,
 .sidebar .local-note,
-.sidebar .account-copy,
-.sidebar .account-chevron {
+.sidebar .account-copy {
   display: none;
 }
 
@@ -6020,16 +6035,6 @@ textarea:focus-visible {
 .sidebar .account-trigger {
   justify-content: center;
   padding: 7px 5px;
-}
-
-.sidebar .account-popover {
-  bottom: 0;
-  left: calc(100% + 9px);
-  width: 262px;
-}
-
-.sidebar .account-popover-identity {
-  display: flex;
 }
 
 /* Rail labels. Radix portals this to the body, so z-index must clear the sidebar and toasts (100). */
@@ -6075,8 +6080,7 @@ textarea:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .account-trigger,
-  .account-chevron {
+  .account-trigger {
     transition-duration: 0.01ms !important;
   }
 

@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   BrowserRouter,
@@ -12,10 +12,8 @@ import {
 import {
   Activity,
   BookOpenText,
-  ChevronDown,
   ChevronRight,
   Code2,
-  LogOut,
   Settings2,
   ShieldCheck,
   Trophy,
@@ -28,7 +26,6 @@ import { Tooltip, TooltipProvider } from "../components/ui/Tooltip";
 import { BrandLogo } from "../components/BrandLogo";
 import { TitleBar } from "../components/TitleBar";
 import { ToastProvider } from "../components/ToastProvider";
-import { useToast } from "../components/toastContext";
 import { BootstrapAdminPage } from "../features/auth/BootstrapAdminPage";
 import { SignInPage } from "../features/auth/SignInPage";
 import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
@@ -61,6 +58,9 @@ const LeaderboardPage = lazy(() =>
 );
 const SettingsPage = lazy(() =>
   import("../features/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })),
+);
+const ProfilePage = lazy(() =>
+  import("../features/profile/ProfilePage").then((module) => ({ default: module.ProfilePage })),
 );
 const AdminPage = lazy(() =>
   import("../features/admin/AdminPage").then((module) => ({ default: module.AdminPage })),
@@ -194,10 +194,8 @@ function RouteView({ label, children }: { label: string; children: ReactNode }) 
 }
 
 function AppShell() {
-  const { user, signOut } = useAuth();
-  const { pushToast } = useToast();
+  const { user } = useAuth();
   const location = useLocation();
-  const [accountOpen, setAccountOpen] = useState(false);
   // Fallback crumbs for this route; a page replaces them with its own once its data loads.
   useRouteTitleTrail(routeTrail(location.pathname));
   const isWorkspaceRoute =
@@ -207,18 +205,6 @@ function AppShell() {
 
   const navigation = navigationForRole(user.role);
   const currentRole = roleLabel[user.role];
-
-  async function handleSignOut() {
-    try {
-      await signOut();
-    } catch (error) {
-      pushToast({
-        title: "Could not sign out",
-        message: error instanceof Error ? error.message : "Please try again.",
-        tone: "error",
-      });
-    }
-  }
 
   return (
     <div className="app-frame">
@@ -272,51 +258,32 @@ function AppShell() {
               </span>
             </div>
 
-            <details
-              className="account-menu"
-              onToggle={(event) => setAccountOpen(event.currentTarget.open)}
-            >
-              <Tooltip label={user.displayName} disabled={accountOpen}>
-                <summary
-                  className="account-trigger"
-                  aria-label={`Account options for ${user.displayName}`}
-                >
-                  {user.photoURL ? (
-                    <img
-                      className="avatar"
-                      src={user.photoURL}
-                      alt="Google profile avatar"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <span className="avatar avatar-initial" aria-label="Google profile avatar">
-                      {user.displayName.slice(0, 1).toUpperCase()}
-                    </span>
-                  )}
-                  <span className="account-copy">
-                    <strong>{user.displayName}</strong>
-                    <span>{user.email}</span>
-                    <Badge tone={roleTone[user.role]}>{currentRole}</Badge>
+            <Tooltip label={`Profile: ${user.displayName}`}>
+              <Link
+                className="account-trigger"
+                to="/profile"
+                aria-label={`View profile for ${user.displayName}`}
+                aria-current={location.pathname === "/profile" ? "page" : undefined}
+              >
+                {user.photoURL ? (
+                  <img
+                    className="avatar"
+                    src={user.photoURL}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="avatar avatar-initial" aria-hidden="true">
+                    {user.displayName.slice(0, 1).toUpperCase()}
                   </span>
-                  <ChevronDown className="account-chevron" size={14} aria-hidden="true" />
-                </summary>
-              </Tooltip>
-              <div className="account-popover">
-                <div className="account-popover-identity">
+                )}
+                <span className="account-copy">
                   <strong>{user.displayName}</strong>
                   <span>{user.email}</span>
                   <Badge tone={roleTone[user.role]}>{currentRole}</Badge>
-                </div>
-                <button
-                  className="account-signout"
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                >
-                  <LogOut size={15} aria-hidden="true" />
-                  <span>Sign out</span>
-                </button>
-              </div>
-            </details>
+                </span>
+              </Link>
+            </Tooltip>
           </div>
         </aside>
       </TooltipProvider>
@@ -458,6 +425,14 @@ function AuthenticatedApp() {
             element={
               <RouteView label="Settings">
                 <SettingsPage />
+              </RouteView>
+            }
+          />
+          <Route
+            path="profile"
+            element={
+              <RouteView label="Profile">
+                <ProfilePage />
               </RouteView>
             }
           />
