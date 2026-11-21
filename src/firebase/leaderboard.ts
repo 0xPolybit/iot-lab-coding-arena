@@ -217,7 +217,9 @@ export async function getOverallLeaderboard(sheetIds: string[]): Promise<Leaderb
   );
   const targetAttempts = attempts;
   const profiles = await getPublicProfiles(targetAttempts.map(({ uid }) => uid));
-  return rankLeaderboardAttempts(attempts, profiles, null, 0);
+  return rankLeaderboardAttempts(attempts, profiles, null, 0, (attempt) =>
+    canonicalQuestionKey(attempt.weekId, attempt.questionId),
+  );
 }
 
 async function hydrateLegacyScores(attempts: Attempt[]): Promise<Attempt[]> {

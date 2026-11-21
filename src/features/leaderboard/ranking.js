@@ -24,9 +24,17 @@ function accumulatedElapsedMs(attempt) {
  * @param {Map<string, import("../../types/models").PublicProfile>} profiles
  * @param {string | null} weekId Sheet ID to scope standings to, or null for all sheets.
  * @param {number} penaltyMinutes Legacy parameter retained for callers; score ranking uses elapsed time only.
+ * @param {(attempt: import("../../types/models").Attempt) => string} [sharedElapsedKey]
+ *   Optional key used to count elapsed time once for interconnected questions across sheets.
  * @returns {import("../../types/models").LeaderboardStanding[]}
  */
-export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinutes) {
+export function rankLeaderboardAttempts(
+  attempts,
+  profiles,
+  weekId,
+  penaltyMinutes,
+  sharedElapsedKey,
+) {
   void penaltyMinutes;
   /** @type {Map<string, Map<string, import("../../types/models").Attempt>>} */
   const attemptsByUser = new Map();
@@ -86,12 +94,21 @@ export function rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinut
       (attempt) => attempt.status === "solved" && attempt.solvedAt !== null,
     );
     let score = 0;
-    let totalElapsedMs = 0;
+    const elapsedByQuestion = new Map();
 
-    for (const attempt of questions.values()) {
+    for (const [questionKey, attempt] of questions) {
       score += Math.max(0, Math.floor(attempt.score ?? 0));
-      totalElapsedMs += accumulatedElapsedMs(attempt);
+      const elapsedKey = sharedElapsedKey ? sharedElapsedKey(attempt) : questionKey;
+      const elapsedMs = accumulatedElapsedMs(attempt);
+      const previousElapsedMs = elapsedByQuestion.get(elapsedKey);
+      if (previousElapsedMs === undefined || elapsedMs < previousElapsedMs) {
+        elapsedByQuestion.set(elapsedKey, elapsedMs);
+      }
     }
+    const totalElapsedMs = [...elapsedByQuestion.values()].reduce(
+      (total, elapsedMs) => total + elapsedMs,
+      0,
+    );
 
     return {
       uid,

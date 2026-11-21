@@ -11,6 +11,7 @@ export function rankLeaderboardAttempts(
   profiles: ReadonlyMap<string, PublicProfile>,
   weekId: string | null,
   penaltyMinutes: number,
+  sharedElapsedKey?: (attempt: Attempt) => string,
 ): LeaderboardStanding[];
 
 export function selectLeaderboardWeek(
