@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../../auth/useAuth";
 import { useToast } from "../../components/toastContext";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
+import { listMySubmissions } from "../../firebase/submissions";
 import type { FirestoreDate, UserRole } from "../../types/models";
+import { ActivityGrid } from "./ActivityGrid";
 
 const roleLabel: Record<UserRole, string> = {
   guest: "Guest",
@@ -58,6 +61,15 @@ export function ProfilePage() {
   const { user, signOut } = useAuth();
   const { pushToast } = useToast();
   const [signingOut, setSigningOut] = useState(false);
+  const activityQuery = useQuery({
+    queryKey: ["profile-activity", user?.uid ?? "signed-out"],
+    queryFn: () => {
+      if (!user) throw new Error("Sign in to view practice activity.");
+      return listMySubmissions(user.uid);
+    },
+    enabled: Boolean(user?.uid),
+    staleTime: 0,
+  });
 
   if (!user) return null;
 
@@ -116,6 +128,13 @@ export function ProfilePage() {
           </div>
         </dl>
       </section>
+
+      <ActivityGrid
+        submissions={activityQuery.data ?? []}
+        isLoading={activityQuery.isPending}
+        error={activityQuery.isError && !activityQuery.data ? activityQuery.error : null}
+        onRetry={() => void activityQuery.refetch()}
+      />
     </div>
   );
 }
