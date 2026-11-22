@@ -2,41 +2,48 @@
 
 ![Meta logo](logo.png)
 
-This sheet contains 30 LeetCode questions selected from the Meta entries in the liquidslr company-wise list. Each folder has a short original prompt, a JSON stdin/stdout adapter, and paired sample and judge fixtures generated for this repository. These are practice files, not LeetCode's private tests.
+This sheet contains 37 LeetCode questions for Meta interview practice. It combines company-tagged problems where available with unique supplemental questions to reduce overlap across sheets. Each folder includes a short prompt excerpt, a JSON function adapter, and public-example practice fixtures. Full statements and constraints link to LeetCode; these are not private judge tests.
 
 Logo source: [Google favicon service](https://www.google.com/s2/favicons?domain=facebook.com&sz=256). The Meta logo remains the company's trademark.
 
 Source list: [liquidslr/leetcode-company-wise-problems — Meta/5. All.csv](https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Meta/5.%20All.csv).
 
-|   # | Question                                                                                                                      | Difficulty | Topics                                                                                                    |
-| --: | ----------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
-|   1 | [Valid Word Abbreviation](valid-word-abbreviation/problem.md)                                                                 | Easy       | Two Pointers, String                                                                                      |
-|   2 | [Valid Palindrome II](valid-palindrome-ii/problem.md)                                                                         | Easy       | Two Pointers, String, Greedy                                                                              |
-|   3 | [Kth Largest Element in an Array](kth-largest-element-in-an-array/problem.md)                                                 | Medium     | Array, Divide and Conquer, Sorting, Heap (Priority Queue), Quickselect                                    |
-|   4 | [Binary Tree Vertical Order Traversal](binary-tree-vertical-order-traversal/problem.md)                                       | Medium     | Hash Table, Tree, Depth-First Search, Breadth-First Search, Sorting, Binary Tree                          |
-|   5 | [Two Sum](two-sum/problem.md)                                                                                                 | Easy       | Array, Hash Table                                                                                         |
-|   6 | [Basic Calculator II](basic-calculator-ii/problem.md)                                                                         | Medium     | Math, String, Stack                                                                                       |
-|   7 | [Subarray Sum Equals K](subarray-sum-equals-k/problem.md)                                                                     | Medium     | Array, Hash Table, Prefix Sum                                                                             |
-|   8 | [Diameter of Binary Tree](diameter-of-binary-tree/problem.md)                                                                 | Easy       | Tree, Depth-First Search, Binary Tree, DP on Trees                                                        |
-|   9 | [Merge Sorted Array](merge-sorted-array/problem.md)                                                                           | Easy       | Array, Two Pointers, Sorting                                                                              |
-|  10 | [Lowest Common Ancestor of a Binary Tree](lowest-common-ancestor-of-a-binary-tree/problem.md)                                 | Medium     | Tree, Depth-First Search, Binary Tree, Binary Lifting, Lowest Common Ancestor                             |
-|  11 | [Binary Tree Right Side View](binary-tree-right-side-view/problem.md)                                                         | Medium     | Tree, Depth-First Search, Breadth-First Search, Binary Tree                                               |
-|  12 | [Merge Intervals](merge-intervals/problem.md)                                                                                 | Medium     | Array, Sorting, Quicksort                                                                                 |
-|  13 | [Best Time to Buy and Sell Stock](best-time-to-buy-and-sell-stock/problem.md)                                                 | Easy       | Array, Dynamic Programming                                                                                |
-|  14 | [Valid Palindrome](valid-palindrome/problem.md)                                                                               | Easy       | Two Pointers, String                                                                                      |
-|  15 | [Simplify Path](simplify-path/problem.md)                                                                                     | Medium     | String, Stack                                                                                             |
-|  16 | [Buildings With an Ocean View](buildings-with-an-ocean-view/problem.md)                                                       | Medium     | Array, Stack, Monotonic Stack                                                                             |
-|  17 | [Top K Frequent Elements](top-k-frequent-elements/problem.md)                                                                 | Medium     | Array, Hash Table, Divide and Conquer, Sorting, Heap (Priority Queue), Bucket Sort, Counting, Quickselect |
-|  18 | [Shortest Path in Binary Matrix](shortest-path-in-binary-matrix/problem.md)                                                   | Medium     | Array, Breadth-First Search, Matrix                                                                       |
-|  19 | [Next Permutation](next-permutation/problem.md)                                                                               | Medium     | Array, Two Pointers                                                                                       |
-|  20 | [Sum Root to Leaf Numbers](sum-root-to-leaf-numbers/problem.md)                                                               | Medium     | Tree, Depth-First Search, Binary Tree                                                                     |
-|  21 | [Range Sum of BST](range-sum-of-bst/problem.md)                                                                               | Easy       | Tree, Depth-First Search, Binary Search Tree, Binary Tree                                                 |
-|  22 | [Max Consecutive Ones III](max-consecutive-ones-iii/problem.md)                                                               | Medium     | Array, Binary Search, Sliding Window, Prefix Sum                                                          |
-|  23 | [Merge k Sorted Lists](merge-k-sorted-lists/problem.md)                                                                       | Hard       | Linked List, Divide and Conquer, Heap (Priority Queue), Merge Sort, Tournament Sort                       |
-|  24 | [Add Two Numbers](add-two-numbers/problem.md)                                                                                 | Medium     | Linked List, Math, Recursion                                                                              |
-|  25 | [Find First and Last Position of Element in Sorted Array](find-first-and-last-position-of-element-in-sorted-array/problem.md) | Medium     | Array, Binary Search                                                                                      |
-|  26 | [Making A Large Island](making-a-large-island/problem.md)                                                                     | Hard       | Array, Depth-First Search, Breadth-First Search, Union-Find, Matrix                                       |
-|  27 | [Minimum Window Substring](minimum-window-substring/problem.md)                                                               | Hard       | Hash Table, String, Sliding Window                                                                        |
-|  28 | [Vertical Order Traversal of a Binary Tree](vertical-order-traversal-of-a-binary-tree/problem.md)                             | Hard       | Hash Table, Tree, Depth-First Search, Breadth-First Search, Sorting, Binary Tree                          |
-|  29 | [Valid Number](valid-number/problem.md)                                                                                       | Hard       | String                                                                                                    |
-|  30 | [Trapping Rain Water](trapping-rain-water/problem.md)                                                                         | Hard       | Array, Two Pointers, Dynamic Programming, Stack, Monotonic Stack                                          |
+| # | Question | Difficulty | Topics |
+| --: | --- | --- | --- |
+| 1 | [Shortest Distance to a Character](shortest-distance-to-a-character/problem.md) | easy | Array, Two Pointers, String |
+| 2 | [Valid Palindrome II](valid-palindrome-ii/problem.md) | easy | Two Pointers, String, Greedy |
+| 3 | [Kth Largest Element in an Array](kth-largest-element-in-an-array/problem.md) | medium | Array, Divide and Conquer, Sorting, Heap (Priority Queue), Quickselect |
+| 4 | [Reduce Array Size to The Half](reduce-array-size-to-the-half/problem.md) | medium | Array, Hash Table, Greedy, Sorting, Heap (Priority Queue) |
+| 5 | [Two Sum](two-sum/problem.md) | easy | Array, Hash Table |
+| 6 | [Basic Calculator II](basic-calculator-ii/problem.md) | medium | Math, String, Stack |
+| 7 | [Subarray Sum Equals K](subarray-sum-equals-k/problem.md) | medium | Array, Hash Table, Prefix Sum |
+| 8 | [Diameter of Binary Tree](diameter-of-binary-tree/problem.md) | easy | Tree, Depth-First Search, Binary Tree, DP on Trees |
+| 9 | [Merge Sorted Array](merge-sorted-array/problem.md) | easy | Array, Two Pointers, Sorting |
+| 10 | [Lowest Common Ancestor of a Binary Tree](lowest-common-ancestor-of-a-binary-tree/problem.md) | medium | Tree, Depth-First Search, Binary Tree, Binary Lifting, Lowest Common Ancestor |
+| 11 | [Binary Tree Right Side View](binary-tree-right-side-view/problem.md) | medium | Tree, Depth-First Search, Breadth-First Search, Binary Tree |
+| 12 | [Merge Intervals](merge-intervals/problem.md) | medium | Array, Sorting, Quicksort |
+| 13 | [Best Time to Buy and Sell Stock](best-time-to-buy-and-sell-stock/problem.md) | easy | Array, Dynamic Programming |
+| 14 | [Valid Palindrome](valid-palindrome/problem.md) | easy | Two Pointers, String |
+| 15 | [Simplify Path](simplify-path/problem.md) | medium | String, Stack |
+| 16 | [Validate Stack Sequences](validate-stack-sequences/problem.md) | medium | Array, Stack, Simulation |
+| 17 | [Shortest Path in Binary Matrix](shortest-path-in-binary-matrix/problem.md) | medium | Array, Breadth-First Search, Matrix |
+| 18 | [Sum Root to Leaf Numbers](sum-root-to-leaf-numbers/problem.md) | medium | Tree, Depth-First Search, Binary Tree |
+| 19 | [Range Sum of BST](range-sum-of-bst/problem.md) | easy | Tree, Depth-First Search, Binary Search Tree, Binary Tree |
+| 20 | [Max Consecutive Ones III](max-consecutive-ones-iii/problem.md) | medium | Array, Binary Search, Sliding Window, Prefix Sum |
+| 21 | [Making A Large Island](making-a-large-island/problem.md) | hard | Array, Depth-First Search, Breadth-First Search, Union-Find, Matrix |
+| 22 | [Valid Number](valid-number/problem.md) | hard | String |
+| 23 | [Interval List Intersections](interval-list-intersections/problem.md) | medium | Array, Two Pointers, Line Sweep |
+| 24 | [Custom Sort String](custom-sort-string/problem.md) | medium | Hash Table, String, Sorting |
+| 25 | [Minimum Add to Make Parentheses Valid](minimum-add-to-make-parentheses-valid/problem.md) | medium | String, Stack, Greedy |
+| 26 | [Maximum Swap](maximum-swap/problem.md) | medium | Math, Greedy |
+| 27 | [Kth Missing Positive Number](kth-missing-positive-number/problem.md) | easy | Array, Binary Search |
+| 28 | [Goat Latin](goat-latin/problem.md) | easy | String |
+| 29 | [Expression Add Operators](expression-add-operators/problem.md) | hard | Math, String, Backtracking |
+| 30 | [Sliding Window Median](sliding-window-median/problem.md) | hard | Array, Hash Table, Sliding Window, Heap (Priority Queue) |
+| 31 | [Kth Smallest Element in a Sorted Matrix](kth-smallest-element-in-a-sorted-matrix/problem.md) | medium | Array, Binary Search, Sorting, Heap (Priority Queue), Matrix |
+| 32 | [Toeplitz Matrix](toeplitz-matrix/problem.md) | easy | Array, Matrix |
+| 33 | [Friends Of Appropriate Ages](friends-of-appropriate-ages/problem.md) | medium | Array, Two Pointers, Binary Search, Sorting |
+| 34 | [Remove Invalid Parentheses](remove-invalid-parentheses/problem.md) | hard | String, Backtracking, Breadth-First Search |
+| 35 | [Multiply Strings](multiply-strings/problem.md) | medium | Math, String, Simulation |
+| 36 | [Maximum Average Subarray I](maximum-average-subarray-i/problem.md) | easy | Array, Sliding Window |
+| 37 | [Peak Index in a Mountain Array](peak-index-in-a-mountain-array/problem.md) | medium | Array, Binary Search |

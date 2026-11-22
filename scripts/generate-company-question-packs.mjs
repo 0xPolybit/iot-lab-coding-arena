@@ -91,6 +91,7 @@ async function readPairs(directory, files, prefix) {
 }
 
 function signatureFor(markdown, company, folder) {
+  const methodName = markdown.match(/^\s*-\s*\*\*Method:\*\*\s*`?([A-Za-z_$][\w$]*)`?/m)?.[1];
   const argumentBlock = section(markdown, "Input");
   const returnMatch = argumentBlock.match(/Return type:\s*([^\r\n]+)/i);
   const parameterBlock = argumentBlock.split(/Function arguments:\s*/i)[1] ?? "";
@@ -101,7 +102,7 @@ function signatureFor(markdown, company, folder) {
     return {
       mode: "function",
       className: "Solution",
-      methodName: "solve",
+      methodName: methodName ?? "solve",
       parameters,
       returnType: returnMatch[1].trim().replace(/\.$/, ""),
     };
@@ -435,8 +436,37 @@ const questionIdsAt = (difficulty) => [
 ];
 const hardQuestionIds = questionIdsAt("hard");
 const easyQuestionIds = questionIdsAt("easy");
-const rulesIdList = (ids) =>
-  ids.length === 0 ? "[]" : `[\n${ids.map((id) => `            '${id}'`).join(",\n")}\n          ]`;
+// Firestore rules cap one regular expression at 4096 characters, and every entry in a list
+// membership test costs one expression from the 1000-expression budget. Each difficulty list is
+// therefore matched by anchored alternations, split into chunks under a safe length. Slugs only
+// contain [a-z0-9-], so they need no regex escaping; the format check enforces that.
+const regexChunkLimit = 4000;
+const slugFormat = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const anchoredAlternation = (slugs) => `'^(?:${slugs.join("|")})$'`;
+function alternationChunks(slugs) {
+  const chunks = [];
+  let current = [];
+  for (const slug of slugs) {
+    if (!slugFormat.test(slug)) {
+      throw new Error(`Question slug cannot be matched in the rules: ${slug}`);
+    }
+    const candidate = [...current, slug];
+    if (current.length > 0 && anchoredAlternation(candidate).length > regexChunkLimit) {
+      chunks.push(current);
+      current = [slug];
+    } else {
+      current = candidate;
+    }
+  }
+  if (current.length > 0) chunks.push(current);
+  return chunks;
+}
+const difficultyMatch = (slugs) =>
+  slugs.length === 0
+    ? "false"
+    : alternationChunks(slugs)
+        .map((chunk) => `questionId.matches(${anchoredAlternation(chunk)})`)
+        .join(" || ");
 const generatedRules = [
   generatedRulesStart,
   "    function isGitHubCompanySheet(weekId) {",
@@ -451,12 +481,13 @@ const generatedRules = [
   "        && questionId.matches('^[a-z0-9]+(-[a-z0-9]+)*$');",
   "    }",
   "",
-  "    // Difficulty must be stable per slug, so two de-duplicated slug lists are enough to",
-  "    // resolve points inside the rules 1000-expression budget. Medium is the fallback.",
+  "    // Difficulty must be stable per slug. Hard and easy slugs are matched by anchored regular",
+  "    // expressions, because a list membership test costs one expression per slug and would",
+  "    // exhaust the rules 1000-expression budget. Medium is the fallback.",
   "    function githubQuestionPoints(weekId, questionId) {",
   "      return isGitHubCompanySheet(weekId) && questionId is string",
-  `        ? (questionId in ${rulesIdList(hardQuestionIds)} ? 50`,
-  `          : questionId in ${rulesIdList(easyQuestionIds)} ? 10`,
+  `        ? ((${difficultyMatch(hardQuestionIds)}) ? 50`,
+  `          : (${difficultyMatch(easyQuestionIds)}) ? 10`,
   "          : 30)",
   "        : 0;",
   "    }",

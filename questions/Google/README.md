@@ -2,47 +2,53 @@
 
 ![Google G icon](logo.png)
 
-This sheet contains the 30 questions selected from the 154 listed in Google's “Thirty Days” CSV snapshot. Each folder has a short prompt excerpt, a documented JSON stdin/stdout adapter, and paired sample and local-judge fixtures. Sample fixtures come from public examples; the local judge fixtures are additional public examples where available, with the final example reused only for problems that publish no additional example. These files are generated for practice and are not LeetCode's private tests.
+This sheet contains 42 LeetCode questions for Google interview practice. It combines company-tagged problems where available with unique supplemental questions to reduce overlap across sheets. Each folder includes a short prompt excerpt, a JSON function adapter, and public-example practice fixtures. Full statements and constraints link to LeetCode; these are not private judge tests.
 
 Logo source: [Google favicon service](https://www.google.com/s2/favicons?domain=google.com&sz=256).
 
 Source list: [liquidslr/leetcode-company-wise-problems — Google/1. Thirty Days.csv](https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Google/1.%20Thirty%20Days.csv). The source CSV snapshot is included as [source.csv](source.csv). Problem prompts are brief excerpts; consult each linked LeetCode page for complete wording and updated constraints.
 
-|   # | Question                                                                                                            | Difficulty | Topics                                                                                                                |
-| --: | ------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-|   1 | [Two Sum](two-sum/problem.md)                                                                                       | Easy       | Array, Hash Table                                                                                                     |
-|   2 | [Palindrome Number](palindrome-number/problem.md)                                                                   | Easy       | Math                                                                                                                  |
-|   3 | [Longest Substring Without Repeating Characters](longest-substring-without-repeating-characters/problem.md)         | Medium     | Hash Table, String, Sliding Window                                                                                    |
-|   4 | [Add Two Numbers](add-two-numbers/problem.md)                                                                       | Medium     | Linked List, Math, Recursion                                                                                          |
-|   5 | [3Sum](3sum/problem.md)                                                                                             | Medium     | Array, Two Pointers, Sorting                                                                                          |
-|   6 | [Trapping Rain Water](trapping-rain-water/problem.md)                                                               | Hard       | Array, Two Pointers, Dynamic Programming, Stack, Monotonic Stack                                                      |
-|   7 | [Median of Two Sorted Arrays](median-of-two-sorted-arrays/problem.md)                                               | Hard       | Array, Binary Search, Divide and Conquer                                                                              |
-|   8 | [Best Time to Buy and Sell Stock](best-time-to-buy-and-sell-stock/problem.md)                                       | Easy       | Array, Dynamic Programming                                                                                            |
-|   9 | [Longest Common Prefix](longest-common-prefix/problem.md)                                                           | Easy       | Array, String, Trie                                                                                                   |
-|  10 | [Add Two Integers](add-two-integers/problem.md)                                                                     | Easy       | Math                                                                                                                  |
-|  11 | [Concatenation of Array](concatenation-of-array/problem.md)                                                         | Easy       | Array, Simulation                                                                                                     |
-|  12 | [Reverse Integer](reverse-integer/problem.md)                                                                       | Medium     | Math                                                                                                                  |
-|  13 | [Group Anagrams](group-anagrams/problem.md)                                                                         | Medium     | Array, Hash Table, String, Sorting                                                                                    |
-|  14 | [Valid Parentheses](valid-parentheses/problem.md)                                                                   | Easy       | String, Stack, Bracket Sequences                                                                                      |
-|  15 | [Koko Eating Bananas](koko-eating-bananas/problem.md)                                                               | Medium     | Array, Binary Search                                                                                                  |
-|  16 | [Max Consecutive Ones](max-consecutive-ones/problem.md)                                                             | Easy       | Array                                                                                                                 |
-|  17 | [Merge Sorted Array](merge-sorted-array/problem.md)                                                                 | Easy       | Array, Two Pointers, Sorting                                                                                          |
-|  18 | [Climbing Stairs](climbing-stairs/problem.md)                                                                       | Easy       | Math, Dynamic Programming, Memoization                                                                                |
-|  19 | [Maximum Subarray](maximum-subarray/problem.md)                                                                     | Medium     | Array, Divide and Conquer, Dynamic Programming                                                                        |
-|  20 | [Find the Index of the First Occurrence in a String](find-the-index-of-the-first-occurrence-in-a-string/problem.md) | Easy       | Two Pointers, String, String Matching, Z Algorithm, Knuth–Morris–Pratt Algorithm, Boyer–Moore String-Search Algorithm |
-|  21 | [Zigzag Conversion](zigzag-conversion/problem.md)                                                                   | Medium     | String                                                                                                                |
-|  22 | [Minimum Sum of Squared Difference](minimum-sum-of-squared-difference/problem.md)                                   | Medium     | Array, Binary Search, Greedy, Sorting, Heap (Priority Queue)                                                          |
-|  23 | [Roman to Integer](roman-to-integer/problem.md)                                                                     | Easy       | Hash Table, Math, String                                                                                              |
-|  24 | [Longest Consecutive Sequence](longest-consecutive-sequence/problem.md)                                             | Medium     | Array, Hash Table, Union-Find                                                                                         |
-|  25 | [Search in Rotated Sorted Array](search-in-rotated-sorted-array/problem.md)                                         | Medium     | Array, Binary Search                                                                                                  |
-|  26 | [Split Array Largest Sum](split-array-largest-sum/problem.md)                                                       | Hard       | Array, Binary Search, Dynamic Programming, Greedy, Prefix Sum                                                         |
-|  27 | [Majority Element](majority-element/problem.md)                                                                     | Easy       | Array, Hash Table, Divide and Conquer, Sorting, Counting, Boyer–Moore Majority Vote Algorithm                         |
-|  28 | [Valid Anagram](valid-anagram/problem.md)                                                                           | Easy       | Hash Table, String, Sorting                                                                                           |
-|  29 | [Search Insert Position](search-insert-position/problem.md)                                                         | Easy       | Array, Binary Search                                                                                                  |
-|  30 | [Top K Frequent Elements](top-k-frequent-elements/problem.md)                                                       | Medium     | Array, Hash Table, Divide and Conquer, Sorting, Heap (Priority Queue), Bucket Sort, Counting, Quickselect             |
-
-## Local input format
-
-Algorithm questions receive one JSON array of arguments in the linked method's parameter order. Design questions receive a JSON object with operations and arguments; table questions receive a JSON object with headers and rows. Print one compact JSON result. This adapter makes arrays, trees, linked lists, and operation sequences unambiguous across languages.
-
-For every question, sample-NN.in pairs with sample-NN.out; judge-NN.in pairs with judge-NN.out.
+| # | Question | Difficulty | Topics |
+| --: | --- | --- | --- |
+| 1 | [Two Sum](two-sum/problem.md) | easy | Array, Hash Table |
+| 2 | [Palindrome Number](palindrome-number/problem.md) | easy | Math |
+| 3 | [Longest Substring Without Repeating Characters](longest-substring-without-repeating-characters/problem.md) | medium | Hash Table, String, Sliding Window |
+| 4 | [Add Two Numbers](add-two-numbers/problem.md) | medium | Linked List, Math, Recursion |
+| 5 | [3Sum](3sum/problem.md) | medium | Array, Two Pointers, Sorting |
+| 6 | [Trapping Rain Water](trapping-rain-water/problem.md) | hard | Array, Two Pointers, Dynamic Programming, Stack, Monotonic Stack |
+| 7 | [Median of Two Sorted Arrays](median-of-two-sorted-arrays/problem.md) | hard | Array, Binary Search, Divide and Conquer |
+| 8 | [Best Time to Buy and Sell Stock](best-time-to-buy-and-sell-stock/problem.md) | easy | Array, Dynamic Programming |
+| 9 | [Longest Common Prefix](longest-common-prefix/problem.md) | easy | Array, String, Trie |
+| 10 | [Add Two Integers](add-two-integers/problem.md) | easy | Math |
+| 11 | [Concatenation of Array](concatenation-of-array/problem.md) | easy | Array, Simulation |
+| 12 | [Reverse Integer](reverse-integer/problem.md) | medium | Math |
+| 13 | [Group Anagrams](group-anagrams/problem.md) | medium | Array, Hash Table, String, Sorting |
+| 14 | [Valid Parentheses](valid-parentheses/problem.md) | easy | String, Stack, Bracket Sequences |
+| 15 | [Koko Eating Bananas](koko-eating-bananas/problem.md) | medium | Array, Binary Search |
+| 16 | [Max Consecutive Ones](max-consecutive-ones/problem.md) | easy | Array |
+| 17 | [Merge Sorted Array](merge-sorted-array/problem.md) | easy | Array, Two Pointers, Sorting |
+| 18 | [Find the Index of the First Occurrence in a String](find-the-index-of-the-first-occurrence-in-a-string/problem.md) | easy | Two Pointers, String, String Matching, Z Algorithm, Knuth–Morris–Pratt Algorithm, Boyer–Moore String-Search Algorithm |
+| 19 | [Minimum Sum of Squared Difference](minimum-sum-of-squared-difference/problem.md) | medium | Array, Binary Search, Greedy, Sorting, Heap (Priority Queue) |
+| 20 | [Roman to Integer](roman-to-integer/problem.md) | easy | Hash Table, Math, String |
+| 21 | [Split Array Largest Sum](split-array-largest-sum/problem.md) | hard | Array, Binary Search, Dynamic Programming, Greedy, Prefix Sum |
+| 22 | [Search Insert Position](search-insert-position/problem.md) | easy | Array, Binary Search |
+| 23 | [Power of Three](power-of-three/problem.md) | easy | Math, Recursion |
+| 24 | [Minimum Operations to Reduce X to Zero](minimum-operations-to-reduce-x-to-zero/problem.md) | medium | Array, Hash Table, Binary Search, Sliding Window, Prefix Sum |
+| 25 | [Intersection of Two Arrays](intersection-of-two-arrays/problem.md) | easy | Array, Hash Table, Two Pointers, Binary Search, Sorting |
+| 26 | [Can Make Arithmetic Progression From Sequence](can-make-arithmetic-progression-from-sequence/problem.md) | easy | Array, Sorting |
+| 27 | [Add Binary](add-binary/problem.md) | easy | Math, String, Bit Manipulation, Simulation |
+| 28 | [Minimum Size Subarray Sum](minimum-size-subarray-sum/problem.md) | medium | Array, Binary Search, Sliding Window, Prefix Sum |
+| 29 | [Reverse Degree of a String](reverse-degree-of-a-string/problem.md) | easy | String, Simulation |
+| 30 | [Greatest Common Divisor of Strings](greatest-common-divisor-of-strings/problem.md) | easy | Math, String |
+| 31 | [Longest Repeating Character Replacement](longest-repeating-character-replacement/problem.md) | medium | Hash Table, String, Sliding Window |
+| 32 | [Valid Parenthesis String](valid-parenthesis-string/problem.md) | medium | String, Dynamic Programming, Stack, Greedy |
+| 33 | [Score of Parentheses](score-of-parentheses/problem.md) | medium | String, Stack |
+| 34 | [Minimum Insertions to Balance a Parentheses String](minimum-insertions-to-balance-a-parentheses-string/problem.md) | medium | String, Stack, Greedy |
+| 35 | [Length of Last Word](length-of-last-word/problem.md) | easy | String |
+| 36 | [Meeting Rooms III](meeting-rooms-iii/problem.md) | hard | Array, Hash Table, Sorting, Heap (Priority Queue), Simulation |
+| 37 | [Subarrays Distinct Element Sum of Squares I](subarrays-distinct-element-sum-of-squares-i/problem.md) | easy | Array, Hash Table |
+| 38 | [Find Target Indices After Sorting Array](find-target-indices-after-sorting-array/problem.md) | easy | Array, Binary Search, Sorting |
+| 39 | [Shuffle the Array](shuffle-the-array/problem.md) | easy | Array |
+| 40 | [Sum of Two Integers](sum-of-two-integers/problem.md) | medium | Math, Bit Manipulation |
+| 41 | [Smallest Index With Digit Sum Equal to Index](smallest-index-with-digit-sum-equal-to-index/problem.md) | easy | Array, Math |
+| 42 | [Last Day Where You Can Still Cross](last-day-where-you-can-still-cross/problem.md) | hard | Array, Binary Search, Depth-First Search, Breadth-First Search, Union Find, Matrix |
