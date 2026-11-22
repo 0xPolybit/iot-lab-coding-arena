@@ -33,7 +33,11 @@ function encodeValue(type: TypeNode, value: unknown): string[] {
         : Array.isArray(value)
           ? value
           : [];
-    return [String(values.length), ...values.map((item) => (item == null ? "x" : String(item)))];
+    // Array.from visits heap holes as undefined ("x"); map skips them and breaks the count.
+    return [
+      String(values.length),
+      ...Array.from(values, (item) => (item == null ? "x" : String(item))),
+    ];
   }
   if (type.kind === "array") {
     const values = Array.isArray(value) ? value : [];

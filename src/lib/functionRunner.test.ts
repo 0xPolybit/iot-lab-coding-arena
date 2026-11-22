@@ -185,4 +185,21 @@ describe("company question function harness", () => {
     assert.ok(classProgram.includes("const solution = new Solution();"));
     assert.ok(classProgram.includes("const _result = solution.twoSum(nums, target);"));
   });
+
+  it("encodes null holes in tree inputs as tokens so the count matches the stream", () => {
+    const signature: FunctionSignature = {
+      mode: "function",
+      className: "Solution",
+      methodName: "maxDepth",
+      parameters: [{ name: "root", type: "TreeNode" }],
+      returnType: "integer",
+    };
+    // Heap slots: [1, null, 2, <hole>, <hole>, 3]. The holes sit under the null and encode as "x".
+    const encoded = encodeFunctionInput("[[1,null,2,3]]", signature);
+    assert.equal(encoded, "6 1 x 2 x x 3\n");
+
+    // The Python harness reads the leading count, then exactly that many node tokens.
+    const [count, ...nodeTokens] = encoded.trim().split(/\s+/);
+    assert.equal(nodeTokens.length, Number(count));
+  });
 });
