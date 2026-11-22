@@ -1,0 +1,213 @@
+/* About dialog: the sidebar trigger and its popup. The trigger takes the .nav-link rail metrics from
+   styles.css, so only the button resets live here. Colours come from the --bench-* tokens. */
+
+.about-trigger {
+  background: transparent;
+  cursor: pointer;
+}
+
+.about-trigger[aria-expanded="true"] {
+  border-color: rgb(var(--bench-line-strong));
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-active));
+}
+
+/* The backdrop scrolls when the dialog is taller than the window, so the dialog never clips. */
+.about-backdrop {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: flex;
+  overflow-y: auto;
+  padding: 16px;
+  background: rgb(var(--bench-canvas) / 78%);
+  backdrop-filter: blur(5px);
+}
+
+.about-dialog {
+  box-sizing: border-box;
+  display: grid;
+  width: min(440px, 100%);
+  gap: 18px;
+  margin: auto;
+  border: 1px solid rgb(var(--bench-line-strong));
+  border-radius: 10px;
+  padding: 20px;
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-surface));
+}
+
+.about-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.about-heading {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.about-heading h2 {
+  margin: 0 0 6px;
+  color: rgb(var(--bench-copy));
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.about-version {
+  margin: 0;
+  color: rgb(var(--bench-muted));
+  font-size: 12px;
+}
+
+.about-close {
+  margin: -4px -4px 0 0;
+}
+
+.about-selectable {
+  color: rgb(var(--bench-copy));
+  font-family: "IBM Plex Mono", monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.about-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgb(var(--bench-line));
+  border-radius: 8px;
+  padding: 12px;
+  background: rgb(var(--bench-shell));
+}
+
+.about-status-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgb(var(--bench-line-strong));
+  border-radius: 8px;
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-raised));
+}
+
+/* The golden-hour gradient is used only for the one state that asks the user to act. */
+.about-status[data-state="available"] .about-status-icon {
+  border-color: transparent;
+  color: rgb(var(--bench-on-accent));
+  background: var(--bench-accent);
+}
+
+.about-status[data-state="unavailable"] .about-status-icon {
+  color: rgb(var(--bench-muted));
+}
+
+.about-status-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+
+.about-status-copy strong {
+  color: rgb(var(--bench-copy));
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.about-status-copy span {
+  color: rgb(var(--bench-muted));
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.about-retry {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.about-spin {
+  animation: about-spin 900ms linear infinite;
+}
+
+@keyframes about-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.about-description {
+  margin: 0;
+  color: rgb(var(--bench-muted));
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.about-facts {
+  margin: 0;
+  border-top: 1px solid rgb(var(--bench-line));
+}
+
+.about-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid rgb(var(--bench-line));
+  padding: 10px 0;
+}
+
+.about-fact dt {
+  color: rgb(var(--bench-faint));
+  font-size: 12px;
+}
+
+.about-fact dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+}
+
+.about-section-title {
+  margin: 0 0 8px;
+  color: rgb(var(--bench-faint));
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.about-credits ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-credits li {
+  color: rgb(var(--bench-copy));
+  font-size: 13px;
+}
+
+@media (max-width: 420px) {
+  .about-dialog {
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .about-fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

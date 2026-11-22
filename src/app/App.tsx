@@ -23,6 +23,7 @@ import { useAuth } from "../auth/useAuth";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Tooltip, TooltipProvider } from "../components/ui/Tooltip";
+import { AboutDialog } from "../components/about/AboutDialog";
 import { BrandLogo } from "../components/BrandLogo";
 import { TitleBar } from "../components/TitleBar";
 import { ToastProvider } from "../components/ToastProvider";
@@ -219,6 +220,7 @@ function AppShell() {
               return (
                 <div className={`nav-group nav-group-${group}`} key={group}>
                   <div className="nav-caption">{label}</div>
+                  {group === "account" && <AboutDialog />}
                   {items.map((item) => {
                     const Icon = navIcons[item.id];
                     const isWeeklyRoute =
