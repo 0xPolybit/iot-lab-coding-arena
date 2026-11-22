@@ -288,8 +288,11 @@ textarea:focus-visible {
   background: rgb(var(--bench-line));
 }
 
-/* The crumb trail shrinks with the window; labels can ellipsize around fixed-size chevrons. */
+/* The crumb trail shrinks with the window; labels can ellipsize around fixed-size chevrons. One gap
+   token spaces each chevron the same distance from the label before it and the label after it. */
 .titlebar-crumbs {
+  --titlebar-crumb-gap: 4px;
+  --titlebar-crumb-chevron: 12px;
   display: flex;
   min-width: 0;
   flex: 0 1 auto;
@@ -302,7 +305,7 @@ textarea:focus-visible {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 4px;
+  gap: var(--titlebar-crumb-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -312,15 +315,17 @@ textarea:focus-visible {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 4px;
+  gap: var(--titlebar-crumb-gap);
   overflow: hidden;
   font-size: 12px;
   white-space: nowrap;
 }
 
+/* Link crumbs give up width first, down to their whole chevron, so the current crumb keeps room
+   to ellipsize. */
 .titlebar-crumb:not(:last-child) {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 0 100 auto;
+  min-width: calc(var(--titlebar-crumb-chevron) + var(--titlebar-crumb-gap));
 }
 
 .titlebar-crumb:last-child {
@@ -330,13 +335,13 @@ textarea:focus-visible {
 
 .titlebar-crumb .breadcrumb-root,
 .titlebar-crumb .breadcrumb-current {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .titlebar-crumb .breadcrumb-root {
-  min-width: 0;
   text-decoration: none;
 }
 
@@ -350,7 +355,10 @@ textarea:focus-visible {
 }
 
 .titlebar-crumb-separator {
-  flex: 0 0 auto;
+  display: inline-flex;
+  width: var(--titlebar-crumb-chevron);
+  height: var(--titlebar-crumb-chevron);
+  flex: 0 0 var(--titlebar-crumb-chevron);
   color: rgb(var(--bench-faint));
 }
 
