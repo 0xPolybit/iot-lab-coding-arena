@@ -117,6 +117,15 @@ function bootstrapBatch(firestore, uid = initialAdminUid, email = initialAdminEm
   return batch;
 }
 
+function seedReleaseDocument(version = "0.2.0") {
+  return testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "system", "release"), {
+      version,
+      updatedAt: serverTimestamp(),
+    });
+  });
+}
+
 before(async () => {
   testEnv = await initializeTestEnvironment({
     projectId,
@@ -1148,4 +1157,45 @@ test("accumulated elapsed time never decreases", async () => {
   await assertFails(updateDoc(attemptRef, { elapsedMs: 4_000, updatedAt: serverTimestamp() }));
   await assertSucceeds(updateDoc(attemptRef, { elapsedMs: 6_000, updatedAt: serverTimestamp() }));
   assert.equal((await getDoc(attemptRef)).data().elapsedMs, 6_000);
+});
+
+test("a signed-in KIIT user can read the published release version", async () => {
+  await seedReleaseDocument("0.2.0");
+  const reference = doc(kiitContext("guest").firestore(), "system", "release");
+  const snapshot = await assertSucceeds(getDoc(reference));
+  assert.equal(snapshot.data()?.version, "0.2.0");
+});
+
+test("signed-out visitors cannot read the release version", async () => {
+  await seedReleaseDocument();
+  const reference = doc(testEnv.unauthenticatedContext().firestore(), "system", "release");
+  await assertFails(getDoc(reference));
+});
+
+test("a signed-in account outside KIIT cannot read the release version", async () => {
+  await seedReleaseDocument();
+  const firestore = testEnv
+    .authenticatedContext("gmail", { email: "student@gmail.com", email_verified: true })
+    .firestore();
+  await assertFails(getDoc(doc(firestore, "system", "release")));
+});
+
+test("no signed-in user can create, update or delete the release version", async () => {
+  const guest = doc(kiitContext("guest").firestore(), "system", "release");
+  const admin = doc(kiitContext("admin").firestore(), "system", "release");
+  const forged = { version: "9.9.9", updatedAt: new Date("2026-11-01T00:00:00.000Z") };
+  await assertFails(setDoc(guest, forged));
+  await assertFails(setDoc(admin, forged));
+
+  await seedReleaseDocument("0.2.0");
+  await assertFails(updateDoc(guest, { version: "9.9.9" }));
+  await assertFails(updateDoc(admin, { version: "9.9.9" }));
+  await assertFails(guest.delete());
+  await assertFails(admin.delete());
+  assert.equal((await getDoc(guest)).data()?.version, "0.2.0");
+});
+
+test("signed-in users cannot list the system collection to find the release version", async () => {
+  await seedReleaseDocument();
+  await assertFails(kiitContext("guest").firestore().collection("system").get());
 });

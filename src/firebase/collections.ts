@@ -6,6 +6,7 @@ import {
   bootstrapConverter,
   leaderboardEntryConverter,
   publicProfileConverter,
+  releaseConverter,
   submissionConverter,
   userConverter,
 } from "./converters";
@@ -39,3 +40,5 @@ export const leaderboardEntryDocument = (sheetId: string, uid: string) =>
 
 export const bootstrapDocument = () =>
   doc(db, "system", "bootstrap").withConverter(bootstrapConverter);
+
+export const releaseDocument = () => doc(db, "system", "release").withConverter(releaseConverter);

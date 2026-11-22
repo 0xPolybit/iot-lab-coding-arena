@@ -639,5 +639,11 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if false;
     }
+
+    match /system/release {
+      allow get: if isKiitUser();
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
   }
 }

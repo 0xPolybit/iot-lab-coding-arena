@@ -201,3 +201,10 @@ export interface BootstrapDocument {
   adminEmail: string;
   initializedAt: FirestoreDate;
 }
+
+/** Set by the owner in the Firebase console. Clients only read it. */
+export interface ReleaseDocument {
+  id: "release";
+  version: string;
+  updatedAt: FirestoreDate;
+}

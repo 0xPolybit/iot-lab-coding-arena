@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import packageMetadata from "../../../package.json";
+import { getLatestReleaseVersion } from "../../firebase/release";
 import { isUpdateAvailable } from "../../lib/appVersion";
 import { BrandLogo } from "../BrandLogo";
 import { Button } from "../ui/Button";
@@ -21,9 +22,6 @@ import "./AboutDialog.css";
 // productName in src-tauri/tauri.conf.json.
 const APP_NAME = "IoT Lab Coding Arena";
 const BROWSER_PREVIEW = "Browser preview";
-const LATEST_RELEASE_URL =
-  "https://api.github.com/repos/0xPolybit/iot-lab-coding-arena/releases/latest";
-const RELEASE_TIMEOUT_MS = 10_000;
 const DESCRIPTION =
   "IoT Lab Coding Arena is where KIIT students practice company interview problems from company-specific sheets. Solutions compile and run on this device through a local judge, and attempts and progress are saved to Firestore. The leaderboard ranks standings from saved scores and elapsed coding time, so it shows practice progress rather than authoritative results.";
 const CREDITS = ["Swastik Biswas", "Himanshi Saxena", "Kushagra"];
@@ -47,26 +45,6 @@ async function loadRuntimeInfo(): Promise<RuntimeInfo> {
   return { appVersion, tauriVersion };
 }
 
-// Reads the tag of the newest published release (GitHub omits drafts and prereleases here). A
-// plain timer is used instead of AbortSignal.timeout or AbortSignal.any, which older WebKitGTK
-// builds on Linux do not provide.
-async function fetchLatestReleaseTag(): Promise<string> {
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), RELEASE_TIMEOUT_MS);
-  try {
-    const response = await fetch(LATEST_RELEASE_URL, {
-      headers: { Accept: "application/vnd.github+json" },
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`GitHub responded with ${response.status}.`);
-    const tagName = ((await response.json()) as { tag_name?: unknown } | null)?.tag_name;
-    if (typeof tagName !== "string") throw new Error("The latest release has no version tag.");
-    return tagName;
-  } finally {
-    window.clearTimeout(timer);
-  }
-}
-
 function resolveUpdateCheck(
   runningVersion: string | undefined,
   runtimeFailed: boolean,
@@ -74,11 +52,11 @@ function resolveUpdateCheck(
 ): UpdateCheck {
   if (runtimeFailed) return { state: "unavailable" };
   if (!runningVersion || release.isFetching) return { state: "checking" };
-  // A failed refresh reports an error even when an older tag is still cached.
+  // A failed refresh reports an error even when an older version is still cached.
   if (release.isError || release.data === undefined) return { state: "unavailable" };
   const newer = isUpdateAvailable(runningVersion, release.data);
   if (newer === null) return { state: "unavailable" };
-  const latest = release.data.replace(/^v/i, "");
+  const latest = release.data;
   return newer
     ? { state: "available", latest, running: runningVersion }
     : { state: "current", latest };
@@ -90,13 +68,13 @@ function statusCopy(check: UpdateCheck): { Icon: LucideIcon; title: string; deta
       return {
         Icon: LoaderCircle,
         title: "Checking for updates…",
-        detail: "Comparing with the latest published release.",
+        detail: "Comparing with the latest published version.",
       };
     case "current":
       return {
         Icon: CircleCheck,
         title: "You are on the latest version.",
-        detail: `Latest published release: ${check.latest}.`,
+        detail: `Latest published version: ${check.latest}.`,
       };
     case "available":
       return {
@@ -148,7 +126,7 @@ export function AboutDialog() {
 
   const releaseQuery = useQuery({
     queryKey: ["about-latest-release"],
-    queryFn: fetchLatestReleaseTag,
+    queryFn: getLatestReleaseVersion,
     enabled: open,
     staleTime: 10 * 60_000,
     retry: false,
