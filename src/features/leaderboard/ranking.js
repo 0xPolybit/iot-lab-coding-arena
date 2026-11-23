@@ -25,7 +25,8 @@ function accumulatedElapsedMs(attempt) {
  * @param {string | null} weekId Sheet ID to scope standings to, or null for all sheets.
  * @param {number} penaltyMinutes Legacy parameter retained for callers; score ranking uses elapsed time only.
  * @param {(attempt: import("../../types/models").Attempt) => string} [sharedElapsedKey]
- *   Optional key used to count elapsed time once for interconnected questions across sheets.
+ *   Optional key that makes interconnected questions across sheets count once: for score, solved
+ *   count and elapsed time in overall standings.
  * @returns {import("../../types/models").LeaderboardStanding[]}
  */
 export function rankLeaderboardAttempts(
@@ -54,7 +55,9 @@ export function rankLeaderboardAttempts(
 
     const questionKey =
       weekId === null || weekId === "all"
-        ? `${attempt.weekId}/${attempt.questionId}`
+        ? sharedElapsedKey
+          ? sharedElapsedKey(attempt)
+          : `${attempt.weekId}/${attempt.questionId}`
         : attempt.questionId;
     const current = questions.get(questionKey);
     const attemptIsSolved = attempt.status === "solved" && attempt.solvedAt !== null;

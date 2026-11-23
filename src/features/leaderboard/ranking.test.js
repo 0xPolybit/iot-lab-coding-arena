@@ -132,3 +132,21 @@ test("filters standings by guest/member role while All keeps every role", () => 
     ["guest"],
   );
 });
+
+test("overall standings count a problem shared by two sheets once", () => {
+  // "two-sum" is one problem in both sheets, so it maps to one key; "b" stays per sheet.
+  const sharedKey = (entry) =>
+    entry.questionId === "two-sum" ? "two-sum" : `${entry.weekId}/${entry.questionId}`;
+  const attempts = [
+    { ...attempt("student", "two-sum", 4), weekId: "week-2" },
+    { ...attempt("student", "two-sum", 4), weekId: "week-1" },
+    attempt("student", "b", 6),
+  ];
+  const profiles = new Map([["student", profile("student", "Student")]]);
+
+  const [standing] = rankLeaderboardAttempts(attempts, profiles, null, 0, sharedKey);
+
+  assert.equal(standing.score, 200);
+  assert.equal(standing.solvedCount, 2);
+  assert.equal(standing.totalElapsedMs, 10 * 60_000);
+});
