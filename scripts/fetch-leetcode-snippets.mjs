@@ -190,7 +190,8 @@ for (const slug of slugs) {
 const failedBySlug = new Map(failed.map((failure) => [failure.slug, failure]));
 cache._failed = [
   ...(cache._failed ?? []).filter(
-    (failure) => !cache[failure.slug] && !failedBySlug.has(failure.slug),
+    (failure) =>
+      slugs.includes(failure.slug) && !cache[failure.slug] && !failedBySlug.has(failure.slug),
   ),
   ...failed,
 ];

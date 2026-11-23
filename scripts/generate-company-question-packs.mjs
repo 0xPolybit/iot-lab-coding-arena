@@ -67,6 +67,10 @@ function foldersInReadmeOrder(readme) {
     .map((path) => decodeURIComponent(path.replace(/\\/g, "/").split("/")[0]));
 }
 
+// Markdown is read as LF so parsing and the description rewrite see the same text on a CRLF
+// checkout (Windows) and an LF checkout (Linux CI).
+const readMarkdown = async (path) => (await readFile(path, "utf8")).replace(/\r\n/g, "\n");
+
 async function readPairs(directory, files, prefix) {
   const names = files
     .map((name) => name.match(new RegExp(`^${prefix}-(\\d+)\\.in$`)))
@@ -254,7 +258,7 @@ for (const companyFolder of companyFolders) {
   if (questionFolders.length === 0) continue;
 
   const companyReadme = companyFiles.includes("README.md")
-    ? await readFile(join(base, "README.md"), "utf8")
+    ? await readMarkdown(join(base, "README.md"))
     : "";
   const order = new Map(
     foldersInReadmeOrder(companyReadme).map((folder, index) => [folder, index]),
@@ -270,7 +274,7 @@ for (const companyFolder of companyFolders) {
   for (const folder of questionFolders) {
     const directoryPath = join(base, folder);
     const [markdown, fileNames] = await Promise.all([
-      readFile(join(directoryPath, "problem.md"), "utf8"),
+      readMarkdown(join(directoryPath, "problem.md")),
       readdir(directoryPath),
     ]);
     const title = markdown.match(/^#\s+(.+)$/m)?.[1]?.trim();
@@ -504,9 +508,12 @@ if (updatedRules !== rules) await writeFile(rulesPath, updatedRules);
 console.log(
   `Generated ${packs.reduce((total, pack) => total + pack.questions.length, 0)} questions across ${packs.length} company sheets.`,
 );
-const failedCount = Array.isArray(leetcodeSnippets._failed) ? leetcodeSnippets._failed.length : 0;
+// Recomputed from the current catalog on every run, so slugs left in the snippet cache after a
+// catalog change never inflate the count.
+const catalogSlugs = [...new Set(questionEntries.map(({ question }) => question.id))];
+const failedSlugs = catalogSlugs.filter((slug) => !snippetEntries.get(slug)?.snippets);
 console.log(
-  `LeetCode snippets: ${snippetStats.withAnySnippet} questions matched, ${snippetStats.withAllFive} with all five, ${snippetStats.withMethodName} with a method name, ${snippetStats.fallbackQuestions} using at least one generated starter, ${failedCount} fetch/name failures.`,
+  `LeetCode snippets: ${snippetStats.withAnySnippet} questions matched, ${snippetStats.withAllFive} with all five, ${snippetStats.withMethodName} with a method name, ${snippetStats.fallbackQuestions} using at least one generated starter, ${failedSlugs.length} fetch/name failures.`,
 );
 console.log(
   `Per language: ${supportedLanguages.map((language) => `${language}=${snippetStats.snippetsByLanguage[language]} (fallbacks ${snippetStats.fallbackLanguages[language]})`).join(", ")}.`,
