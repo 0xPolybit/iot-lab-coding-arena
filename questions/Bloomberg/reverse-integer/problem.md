@@ -24,7 +24,6 @@ Return type: integer.
 
 Print the function result as one compact JSON value. For in-place questions, print the resulting mutated value.
 
-
 ## Constraints
 
 - `-2^31 <= x <= 2^31 - 1`

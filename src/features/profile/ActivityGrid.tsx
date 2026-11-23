@@ -1,11 +1,7 @@
 import { useMemo } from "react";
 import { ErrorState } from "../../components/EmptyState";
 import type { Submission } from "../../types/models";
-import {
-  buildActivityGrid,
-  type ActivityDay,
-  type ActivityLevel,
-} from "./activityGridModel";
+import { buildActivityGrid, type ActivityDay, type ActivityLevel } from "./activityGridModel";
 
 interface ActivityGridProps {
   submissions: readonly Submission[];

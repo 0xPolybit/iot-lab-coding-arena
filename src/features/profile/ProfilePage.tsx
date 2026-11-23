@@ -44,12 +44,7 @@ function ProfileAvatar({ name, photoURL }: { name: string; photoURL: string | nu
   return (
     <span className="profile-avatar" aria-hidden="true">
       {photoURL && !failed ? (
-        <img
-          src={photoURL}
-          alt=""
-          referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
-        />
+        <img src={photoURL} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
       ) : (
         initials
       )}

@@ -25,7 +25,6 @@ Return type: boolean.
 
 Print the function result as one compact JSON value. For in-place questions, print the resulting mutated value.
 
-
 ## Constraints
 
 - `1 <= m, n <= 6`

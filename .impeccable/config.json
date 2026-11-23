@@ -13,9 +13,7 @@
       {
         "rule": "side-tab",
         "value": "*",
-        "files": [
-          "src/app/styles.css"
-        ],
+        "files": ["src/app/styles.css"],
         "createdAt": "2026-11-19T12:31:01.624Z",
         "reason": "user confirmed silencing side-tab for styles.css; the four error and warning stripes are sanctioned by DESIGN.md's state table, and the two callouts use the Warning treatment (muted bar on a raised surface)"
       }

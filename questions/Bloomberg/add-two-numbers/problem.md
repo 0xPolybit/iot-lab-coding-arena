@@ -25,7 +25,6 @@ Return type: ListNode.
 
 Print the function result as one compact JSON value. For in-place questions, print the resulting mutated value.
 
-
 ## Constraints
 
 - `1 <= number of nodes in each list <= 100`

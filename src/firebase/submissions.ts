@@ -151,9 +151,7 @@ export async function listMySubmissions(uid: string): Promise<Submission[]> {
     throw new Error("You can only view submissions for your own account.");
   }
 
-  const results = await getDocs(
-    query(submissionsCollection(), where("uid", "==", uid)),
-  );
+  const results = await getDocs(query(submissionsCollection(), where("uid", "==", uid)));
   const submissions = results.docs.map((snapshot) => snapshot.data());
   return submissions.sort((left, right) => {
     const leftTime = left.submittedAt ?? left.createdAt;

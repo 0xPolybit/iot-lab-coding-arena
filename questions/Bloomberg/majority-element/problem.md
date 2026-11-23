@@ -24,7 +24,6 @@ Return type: integer.
 
 Print the function result as one compact JSON value. For in-place questions, print the resulting mutated value.
 
-
 ## Constraints
 
 - `1 <= nums.length <= 5 * 10^4`

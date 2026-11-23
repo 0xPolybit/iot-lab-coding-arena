@@ -268,12 +268,7 @@ function AppShell() {
                 aria-current={location.pathname === "/profile" ? "page" : undefined}
               >
                 {user.photoURL ? (
-                  <img
-                    className="avatar"
-                    src={user.photoURL}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                  />
+                  <img className="avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
                 ) : (
                   <span className="avatar avatar-initial" aria-hidden="true">
                     {user.displayName.slice(0, 1).toUpperCase()}
