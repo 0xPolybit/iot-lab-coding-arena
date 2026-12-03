@@ -19,6 +19,7 @@ import {
   Clock3,
   Code2,
   FlaskConical,
+  LoaderCircle,
   Play,
   RotateCcw,
   Send,
@@ -257,6 +258,7 @@ export function WeeklyWorkspace() {
   const resumeTimerOnPageShowRef = useRef(false);
   const [attemptLaunch, setAttemptLaunch] = useState<AttemptLaunch | null>(null);
   const [attemptLaunchError, setAttemptLaunchError] = useState<string | null>(null);
+  const [isLeavingQuestion, setIsLeavingQuestion] = useState(false);
   const [result, setResult] = useState<ExecutionResult>(null);
   const [leetcodePrompt, setLeetCodePrompt] = useState<LeetCodePrompt | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
@@ -270,7 +272,9 @@ export function WeeklyWorkspace() {
   const [timerNow, setTimerNow] = useState(Date.now());
   const problemPanelRef = useRef<HTMLElement>(null);
   const editorColumnRef = useRef<HTMLElement>(null);
+  const attemptDialogRef = useRef<HTMLElement | null>(null);
   const attemptCancelButtonRef = useRef<HTMLButtonElement>(null);
+  const leavingQuestionRef = useRef(false);
   const promptedSubmissionRef = useRef<string | null>(null);
   const problemResizeRef = useRef(false);
   const executionResizeRef = useRef<{ pointerY: number; height: number } | null>(null);
@@ -466,6 +470,8 @@ export function WeeklyWorkspace() {
     setElapsedBaseMs(0);
     setTimerStartedAt(null);
     setAttemptLaunchError(null);
+    setIsLeavingQuestion(false);
+    leavingQuestionRef.current = false;
     setDraftNotice(null);
     if (!attemptKey) {
       setAttemptLaunch(null);
@@ -476,8 +482,12 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     if (!attemptDialogVisible) return;
-    attemptCancelButtonRef.current?.focus();
-  }, [attemptDialogVisible, attemptLaunchStatus]);
+    if (attemptLaunchStatus === "starting" || isLeavingQuestion) {
+      attemptDialogRef.current?.focus();
+    } else {
+      attemptCancelButtonRef.current?.focus();
+    }
+  }, [attemptDialogVisible, attemptLaunchStatus, isLeavingQuestion]);
 
   useEffect(() => {
     saveDefaultLanguage(language);
@@ -907,16 +917,21 @@ export function WeeklyWorkspace() {
   });
 
   async function leaveQuestion() {
+    if (leavingQuestionRef.current) return;
+    leavingQuestionRef.current = true;
+    setIsLeavingQuestion(true);
     const draftSave = saveDraftsNow();
     try {
       await flushActiveSession();
+      await draftSave;
+      const weekId = activeWeek?.id ?? routeWeekId;
+      navigate(sheetCompanyPath(bankGroups, weekId) ?? "/questions", { replace: true });
     } catch (error) {
       setRunError(error instanceof Error ? error.message : "Could not save problem time.");
-      return;
+    } finally {
+      leavingQuestionRef.current = false;
+      setIsLeavingQuestion(false);
     }
-    await draftSave;
-    const weekId = activeWeek?.id ?? routeWeekId;
-    navigate(sheetCompanyPath(bankGroups, weekId) ?? "/questions", { replace: true });
   }
 
   async function confirmQuestionOpen(retry = false) {
@@ -926,6 +941,7 @@ export function WeeklyWorkspace() {
       !attemptWeekId ||
       !attemptQuestionId ||
       !activeQuestion ||
+      isLeavingQuestion ||
       (attemptLaunchStatus !== "confirmation" && !(retry && attemptLaunchStatus === "error"))
     ) {
       return;
@@ -1012,9 +1028,11 @@ export function WeeklyWorkspace() {
 
   function handleAttemptDialogKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     event.stopPropagation();
-    if (event.key === "Escape" && attemptLaunchStatus !== "starting") {
+    if (event.key === "Escape") {
       event.preventDefault();
-      leaveQuestion();
+      if (attemptLaunchStatus !== "starting" && !isLeavingQuestion) {
+        void leaveQuestion();
+      }
       return;
     }
     if (event.key !== "Tab") return;
@@ -1023,7 +1041,11 @@ export function WeeklyWorkspace() {
       event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])");
     const first = buttons.item(0);
     const last = buttons.item(buttons.length - 1);
-    if (!first || !last) return;
+    if (!first || !last) {
+      event.preventDefault();
+      event.currentTarget.focus();
+      return;
+    }
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last.focus();
@@ -1160,10 +1182,18 @@ export function WeeklyWorkspace() {
                 variant="ghost"
                 size="sm"
                 className="problem-back-button"
+                disabled={isLeavingQuestion}
+                aria-busy={isLeavingQuestion}
                 onClick={() => void leaveQuestion()}
               >
-                <ArrowLeft size={14} aria-hidden="true" />
-                Back to {activeWeek.company} problem sheet
+                {isLeavingQuestion ? (
+                  <LoaderCircle className="attempt-warning-spinner" size={14} aria-hidden="true" />
+                ) : (
+                  <ArrowLeft size={14} aria-hidden="true" />
+                )}
+                {isLeavingQuestion
+                  ? "Saving & returning…"
+                  : `Back to ${activeWeek.company} problem sheet`}
               </Button>
               <div className="problem-company-line">
                 {activeWeek.companyLogoUrl && (
@@ -1541,12 +1571,14 @@ export function WeeklyWorkspace() {
       {attemptDialogVisible && (
         <div className="attempt-warning-backdrop">
           <section
+            ref={attemptDialogRef}
             className="attempt-warning-dialog"
             role="alertdialog"
             aria-modal="true"
-            aria-busy={attemptLaunchStatus === "starting"}
+            aria-busy={attemptLaunchStatus === "starting" || isLeavingQuestion}
             aria-labelledby="attempt-warning-title"
             aria-describedby="attempt-warning-description"
+            tabIndex={-1}
             onKeyDown={handleAttemptDialogKeyDown}
           >
             <div
@@ -1557,18 +1589,22 @@ export function WeeklyWorkspace() {
             </div>
             <div className="attempt-warning-copy">
               <h2 id="attempt-warning-title">
-                {attemptLaunchStatus === "starting"
-                  ? "Starting your timer"
-                  : attemptLaunchStatus === "error"
-                    ? "Timer unavailable"
-                    : "Start this problem?"}
+                {isLeavingQuestion
+                  ? "Returning to company sheet"
+                  : attemptLaunchStatus === "starting"
+                    ? "Starting your timer"
+                    : attemptLaunchStatus === "error"
+                      ? "Timer unavailable"
+                      : "Start this problem?"}
               </h2>
-              <p id="attempt-warning-description">
-                {attemptLaunchStatus === "starting"
-                  ? "Loading your saved problem time."
-                  : attemptLaunchStatus === "error"
-                    ? (attemptLaunchError ?? "The problem timer could not be started.")
-                    : "Time is counted only while this problem workspace is open. It pauses when you leave, and the accumulated time is saved when you close or submit. Elapsed time counts toward leaderboard scoring."}
+              <p id="attempt-warning-description" aria-live="polite" aria-atomic="true">
+                {isLeavingQuestion
+                  ? "Saving your active time and latest code before returning to the sheet."
+                  : attemptLaunchStatus === "starting"
+                    ? "Loading your saved problem time and code. The timer starts as the workspace opens."
+                    : attemptLaunchStatus === "error"
+                      ? (attemptLaunchError ?? "The problem timer could not be started.")
+                      : "Time is counted only while this problem workspace is open. It pauses when you leave, and the accumulated time is saved when you close or submit. Elapsed time counts toward leaderboard scoring."}
               </p>
               {attemptLaunchStatus === "error" && (
                 <p>Please check your connection and try again.</p>
@@ -1579,24 +1615,45 @@ export function WeeklyWorkspace() {
                 ref={attemptCancelButtonRef}
                 type="button"
                 variant="ghost"
-                disabled={attemptLaunchStatus === "starting"}
-                onClick={leaveQuestion}
+                disabled={attemptLaunchStatus === "starting" || isLeavingQuestion}
+                aria-busy={isLeavingQuestion}
+                onClick={() => void leaveQuestion()}
               >
-                Back to problems
+                {isLeavingQuestion && (
+                  <LoaderCircle className="attempt-warning-spinner" size={14} aria-hidden="true" />
+                )}
+                {isLeavingQuestion ? "Saving & returning…" : "Back to problems"}
               </Button>
               <Button
                 type="button"
                 variant="primary"
-                disabled={attemptLaunchStatus === "starting"}
+                disabled={attemptLaunchStatus === "starting" || isLeavingQuestion}
+                aria-busy={attemptLaunchStatus === "starting"}
                 onClick={() => void confirmQuestionOpen(attemptLaunchStatus === "error")}
               >
-                {attemptLaunchStatus === "starting"
-                  ? "Starting timer…"
-                  : attemptLaunchStatus === "error"
-                    ? "Try again"
-                    : "Start timer & open"}
+                {attemptLaunchStatus === "starting" ? (
+                  <>
+                    <LoaderCircle
+                      className="attempt-warning-spinner"
+                      size={14}
+                      aria-hidden="true"
+                    />{" "}
+                    Starting timer…
+                  </>
+                ) : attemptLaunchStatus === "error" ? (
+                  "Try again"
+                ) : (
+                  "Start timer & open"
+                )}
               </Button>
             </div>
+            {(attemptLaunchStatus === "starting" || isLeavingQuestion) && (
+              <div
+                className="attempt-warning-progress"
+                role="progressbar"
+                aria-label={isLeavingQuestion ? "Saving before returning" : "Opening problem"}
+              />
+            )}
           </section>
         </div>
       )}
