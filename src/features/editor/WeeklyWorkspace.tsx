@@ -934,7 +934,7 @@ export function WeeklyWorkspace() {
     setAttemptLaunch({ key: attemptKey, status: "starting" });
     try {
       const attemptId = deterministicAttemptId(attemptUserId, attemptWeekId, attemptQuestionId);
-      const [attempt, savedDrafts] = await Promise.all([
+      const [attempt, currentDrafts] = await Promise.all([
         getAttempt({
           uid: attemptUserId,
           weekId: attemptWeekId,
@@ -944,6 +944,24 @@ export function WeeklyWorkspace() {
       ]);
       // The learner may have left this problem while its saved progress was loading.
       if (attemptKeyRef.current !== attemptKey) return;
+      let draftAttemptId = attempt?.status === "solved" && attempt.id ? attempt.id : attemptId;
+      let savedDrafts = currentDrafts;
+      let draftLoadNotice: string | null = null;
+      if (draftAttemptId !== attemptId) {
+        try {
+          const solvedDrafts = await getAttemptDrafts({
+            uid: attemptUserId,
+            attemptId: draftAttemptId,
+          });
+          if (attemptKeyRef.current !== attemptKey) return;
+          // Prefer the solved copy, while retaining current-sheet drafts for missing languages.
+          savedDrafts = { ...currentDrafts, ...solvedDrafts };
+        } catch {
+          draftAttemptId = attemptId;
+          draftLoadNotice =
+            "The saved solution from the linked company sheet could not be loaded. Showing this sheet’s draft instead.";
+        }
+      }
       const storedElapsedMs = elapsedMsForAttempt(attempt);
       // A total left by a window that closed before its save landed wins if it is larger.
       const accumulatedMs = Math.max(storedElapsedMs, loadPendingElapsed(attemptId) ?? 0);
@@ -969,13 +987,13 @@ export function WeeklyWorkspace() {
         uid: attemptUserId,
         weekId: attemptWeekId,
         questionId: attemptQuestionId,
-        attemptId,
+        attemptId: draftAttemptId,
         languages: [...activeQuestion.allowedLanguages],
         hasFunctionSignature: Boolean(activeQuestion.functionSignature),
         baseline,
       };
       setRemoteDrafts({ attemptKey, drafts: savedDrafts });
-      setDraftNotice(null);
+      setDraftNotice(draftLoadNotice);
       setActiveAttemptId(attemptId);
       setElapsedBaseMs(accumulatedMs);
       setTimerStartedAt(startedAtMs);
