@@ -12,6 +12,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
+  ArrowLeft,
   BookOpenText,
   ChevronDown,
   CircleAlert,
@@ -1154,6 +1155,16 @@ export function WeeklyWorkspace() {
         >
           <aside ref={problemPanelRef} className="problem-panel" aria-label="Problem statement">
             <div className="problem-content">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="problem-back-button"
+                onClick={() => void leaveQuestion()}
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                Back to {activeWeek.company} problem sheet
+              </Button>
               <div className="problem-company-line">
                 {activeWeek.companyLogoUrl && (
                   <img

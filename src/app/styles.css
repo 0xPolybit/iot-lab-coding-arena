@@ -2344,6 +2344,18 @@ span.sheet-picker-logo {
   padding: 18px 16px 22px;
 }
 
+.problem-content .problem-back-button {
+  min-height: 28px;
+  margin: -5px 0 8px -7px;
+  padding-inline: 7px;
+  color: rgb(var(--bench-muted));
+  font-size: 10px;
+}
+
+.problem-content .problem-back-button:hover {
+  color: rgb(var(--bench-copy));
+}
+
 .problem-title-line {
   display: flex;
   align-items: center;
