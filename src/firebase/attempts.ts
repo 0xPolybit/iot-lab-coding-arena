@@ -192,13 +192,3 @@ export async function listMyAttempts(uid: string): Promise<Attempt[]> {
     .map((snapshot) => snapshot.data())
     .sort((left, right) => attemptSortTime(right) - attemptSortTime(left));
 }
-
-export async function listMyAttemptsForSheet(uid: string, sheetId: string): Promise<Attempt[]> {
-  assertCurrentUser(uid);
-  const results = await getDocs(
-    query(attemptsCollection(), where("uid", "==", uid), where("weekId", "==", sheetId)),
-  );
-  return results.docs
-    .map((snapshot) => snapshot.data())
-    .sort((left, right) => attemptSortTime(right) - attemptSortTime(left));
-}

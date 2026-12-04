@@ -31,8 +31,6 @@ export const acceptedSolutionDocument = (uid: string, submissionId: string) =>
 
 export const submissionsCollection = () =>
   collection(db, "submissions").withConverter(submissionConverter);
-export const submissionDocument = (submissionId: string) =>
-  doc(submissionsCollection(), submissionId);
 
 /** Leaderboard entries are stored per company sheet ID. */
 export const leaderboardEntriesCollection = (sheetId: string) =>

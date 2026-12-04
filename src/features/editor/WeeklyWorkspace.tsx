@@ -62,7 +62,7 @@ import { selectFeaturedSheet } from "../questions/sheetSelection.js";
 import { buildCompanyGroups, sheetCompanyPath } from "../questions/companyBank.js";
 import { bankTrail } from "../../app/titleTrail.js";
 import { usePageTitleTrail } from "../../app/titleTrailContext";
-import { starterCode } from "./starterCode";
+import { starterCode } from "../../lib/starterCode";
 import { validateLocalJudgeCases } from "../../lib/judgeLimits";
 import {
   buildFunctionProgram,
@@ -548,9 +548,6 @@ export function WeeklyWorkspace() {
         .then(() =>
           Promise.all([
             queryClient.invalidateQueries({
-              queryKey: weeklyQuestionKeys.attempts(session.uid, session.weekId),
-            }),
-            queryClient.invalidateQueries({
               queryKey: weeklyQuestionKeys.myAttempts(session.uid),
             }),
             queryClient.invalidateQueries({ queryKey: ["leaderboard"] }),
@@ -740,9 +737,6 @@ export function WeeklyWorkspace() {
       await persistTimerSession(session, elapsedMs);
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: weeklyQuestionKeys.attempts(session.uid, session.weekId),
-        }),
-        queryClient.invalidateQueries({
           queryKey: weeklyQuestionKeys.myAttempts(session.uid),
         }),
         queryClient.invalidateQueries({ queryKey: ["leaderboard"] }),
@@ -901,9 +895,6 @@ export function WeeklyWorkspace() {
           };
           setElapsedBaseMs(accepted ? elapsedMs : continuedElapsedMs);
           setTimerStartedAt(nextStartedAt);
-          await queryClient.invalidateQueries({
-            queryKey: weeklyQuestionKeys.attempts(user.uid, activeQuestion.weekId),
-          });
           await queryClient.invalidateQueries({
             queryKey: weeklyQuestionKeys.myAttempts(user.uid),
           });

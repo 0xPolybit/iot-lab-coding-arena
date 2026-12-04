@@ -1,6 +1,5 @@
 import {
   doc,
-  getDoc,
   getDocs,
   orderBy,
   query,
@@ -15,12 +14,7 @@ import type {
   Submission,
 } from "../types/models";
 import { elapsedMsForAttempt, maxAttemptElapsedMs } from "./attempts";
-import {
-  acceptedSolutionDocument,
-  attemptDocument,
-  submissionDocument,
-  submissionsCollection,
-} from "./collections";
+import { acceptedSolutionDocument, attemptDocument, submissionsCollection } from "./collections";
 import { auth, db } from "./client";
 import { maxAcceptedSolutionSourceBytes } from "./acceptedSolutions";
 import { getActivityDateRange } from "../lib/activityDateRange";
@@ -210,9 +204,4 @@ export async function listMySubmissions(uid: string): Promise<Submission[]> {
     submittedAtResults.docs.map((snapshot) => snapshot.data()),
     legacyCreatedAtResults.docs.map((snapshot) => snapshot.data()),
   );
-}
-
-export async function getSubmission(submissionId: string): Promise<Submission | null> {
-  const snapshot = await getDoc(submissionDocument(submissionId));
-  return snapshot.exists() ? snapshot.data() : null;
 }

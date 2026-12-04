@@ -90,12 +90,6 @@ export async function countQuestionsForSheet(sheetId: string): Promise<number> {
   return findPack(sheetId)?.questions.length ?? 0;
 }
 
-export async function getQuestion(sheetId: string, questionId: string): Promise<Question | null> {
-  const pack = findPack(sheetId);
-  const question = pack?.questions.find((entry) => entry.id === questionId);
-  return pack && question ? toQuestion(pack.id, question) : null;
-}
-
 /** Judge tests come from the repository catalog, as the local judge needs them on the device. */
 export async function listJudgeTestsForQuestion(
   sheetId: string,

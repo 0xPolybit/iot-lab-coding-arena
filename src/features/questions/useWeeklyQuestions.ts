@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import type { Attempt, CompanySheet, Question, User } from "../../types/models";
-import { listMyAttempts, listMyAttemptsForSheet } from "../../firebase/attempts";
+import { listMyAttempts } from "../../firebase/attempts";
 import {
   countQuestionsForSheet,
   getCompanySheet,
@@ -13,7 +13,6 @@ export const companySheetQueryKeys = {
   catalog: ["company-sheets-catalog"] as const,
   questions: (sheetId: string) => ["questions", sheetId] as const,
   questionCount: (sheetId: string) => ["sheet-question-count", sheetId] as const,
-  attempts: (uid: string, sheetId: string) => ["sheet-attempts", uid, sheetId] as const,
   myAttempts: (uid: string) => ["my-attempts", uid] as const,
   leaderboard: (sheetId: string) => ["leaderboard", sheetId] as const,
   myRank: (uid: string, sheetId: string) => ["my-leaderboard-rank", uid, sheetId] as const,
@@ -23,7 +22,6 @@ export const companySheetQueryKeys = {
 export const weeklyQuestionKeys = {
   weeks: companySheetQueryKeys.catalog,
   questions: companySheetQueryKeys.questions,
-  attempts: companySheetQueryKeys.attempts,
   myAttempts: companySheetQueryKeys.myAttempts,
   leaderboard: companySheetQueryKeys.leaderboard,
 };
@@ -72,19 +70,6 @@ export function useMyAttempts(uid: User["uid"] | undefined, enabled = true) {
     queryKey: companySheetQueryKeys.myAttempts(uid ?? "signed-out"),
     queryFn: () => listMyAttempts(uid!),
     enabled: Boolean(uid && enabled),
-    staleTime: 15_000,
-  });
-}
-
-export function useMySheetAttempts(
-  uid: User["uid"] | undefined,
-  sheetId: string | undefined,
-  enabled = true,
-) {
-  return useQuery<Attempt[]>({
-    queryKey: companySheetQueryKeys.attempts(uid ?? "signed-out", sheetId ?? "none"),
-    queryFn: () => listMyAttemptsForSheet(uid!, sheetId!),
-    enabled: Boolean(uid && sheetId && enabled),
     staleTime: 15_000,
   });
 }
