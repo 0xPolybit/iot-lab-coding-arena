@@ -1,10 +1,12 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as prettier from "prettier";
 
 const root = fileURLToPath(new URL("../questions/", import.meta.url));
 const output = new URL("../src/data/companyQuestionPacks.json", import.meta.url);
+const versionOutput = new URL("../src/data/companyQuestionCatalogVersion.json", import.meta.url);
 const snippetsPath = fileURLToPath(new URL("../src/data/leetcodeSnippets.json", import.meta.url));
 const rulesPath = fileURLToPath(new URL("../firestore.rules", import.meta.url));
 const generatedRulesStart = "    // BEGIN GENERATED COMPANY CATALOG RULES";
@@ -456,13 +458,42 @@ for (const companyFolder of companyFolders) {
   });
 }
 
+const packIds = new Set();
+for (const pack of packs) {
+  if (!/^company-[a-z0-9-]+$/.test(pack.id) || packIds.has(pack.id)) {
+    throw new Error(`Company sheet ID is invalid or duplicated: ${pack.id}`);
+  }
+  packIds.add(pack.id);
+  const questionIds = new Set();
+  for (const question of pack.questions) {
+    if (
+      !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(question.id) ||
+      question.id.length > 80 ||
+      questionIds.has(question.id)
+    ) {
+      throw new Error(`Question ID is invalid or duplicated: ${pack.id}/${question.id}`);
+    }
+    questionIds.add(question.id);
+  }
+}
+
 await mkdir(fileURLToPath(new URL("../src/data/", import.meta.url)), { recursive: true });
+const catalogVersion = createHash("sha256").update(JSON.stringify(packs)).digest("hex");
 const catalogPrettierConfig = (await prettier.resolveConfig(fileURLToPath(output))) ?? {};
 const formattedCatalog = await prettier.format(JSON.stringify(packs, null, 2), {
   ...catalogPrettierConfig,
   parser: "json",
 });
 await writeFile(output, formattedCatalog);
+const versionPrettierConfig =
+  (await prettier.resolveConfig(fileURLToPath(versionOutput))) ?? catalogPrettierConfig;
+await writeFile(
+  versionOutput,
+  await prettier.format(JSON.stringify({ version: catalogVersion }, null, 2), {
+    ...versionPrettierConfig,
+    parser: "json",
+  }),
+);
 const rules = await readFile(rulesPath, "utf8");
 const questionEntries = generatedQuestionEntries();
 const difficultyBySlug = new Map();
@@ -480,19 +511,9 @@ for (const { pack, question } of questionEntries) {
     });
   }
 }
-const questionIdsAt = (difficulty) => [
-  ...new Set(
-    questionEntries
-      .filter(({ question }) => question.difficulty === difficulty)
-      .map(({ question }) => question.id),
-  ),
-];
-const hardQuestionIds = questionIdsAt("hard");
-const easyQuestionIds = questionIdsAt("easy");
-// Firestore rules cap one regular expression at 4096 characters, and every entry in a list
-// membership test costs one expression from the 1000-expression budget. Each difficulty list is
-// therefore matched by anchored alternations, split into chunks under a safe length. Slugs only
-// contain [a-z0-9-], so they need no regex escaping; the format check enforces that.
+// Firestore rules cap one regular expression at 4096 characters. Each company has a small exact
+// question set, so point lookup is generated per sheet and doubles as the question allowlist.
+// Slugs only contain [a-z0-9-], so they need no regex escaping; the format check enforces that.
 const regexChunkLimit = 4000;
 const slugFormat = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const anchoredAlternation = (slugs) => `'^(?:${slugs.join("|")})$'`;
@@ -520,29 +541,32 @@ const difficultyMatch = (slugs) =>
     : alternationChunks(slugs)
         .map((chunk) => `questionId.matches(${anchoredAlternation(chunk)})`)
         .join(" || ");
+const pointsMatchForQuestions = (questions) => {
+  const matchDifficulty = (difficulty) =>
+    difficultyMatch(
+      questions.filter((question) => question.difficulty === difficulty).map((q) => q.id),
+    );
+  return `(${matchDifficulty("hard")} ? 50 : (${matchDifficulty("easy")} ? 10 : (${matchDifficulty("medium")} ? 30 : 0)))`;
+};
 const generatedRules = [
   generatedRulesStart,
+  `    // Catalog SHA-256: ${catalogVersion}`,
   "    function isGitHubCompanySheet(weekId) {",
   `      return weekId is string && weekId in [${packs.map(({ id }) => `'${id}'`).join(", ")}];`,
   "    }",
   "",
-  // Firestore rules hit their expression limit if every attempt and submission compares against
-  // the full question list, so questions are checked by sheet and slug format only.
+  // Points are exact per sheet/question; zero means the question is not in this catalog snapshot.
+  // This rejects retired questions even when the slug remains active in another company pack.
   "    function isGitHubCompanyQuestion(weekId, questionId) {",
   "      return isGitHubCompanySheet(weekId) && questionId is string",
   "        && questionId.size() <= 80",
-  "        && questionId.matches('^[a-z0-9]+(-[a-z0-9]+)*$');",
+  "        && githubQuestionPoints(weekId, questionId) > 0;",
   "    }",
   "",
-  "    // Difficulty must be stable per slug. Hard and easy slugs are matched by anchored regular",
-  "    // expressions, because a list membership test costs one expression per slug and would",
-  "    // exhaust the rules 1000-expression budget. Medium is the fallback.",
   "    function githubQuestionPoints(weekId, questionId) {",
-  "      return isGitHubCompanySheet(weekId) && questionId is string",
-  `        ? ((${difficultyMatch(hardQuestionIds)}) ? 50`,
-  `          : (${difficultyMatch(easyQuestionIds)}) ? 10`,
-  "          : 30)",
-  "        : 0;",
+  `      return weekId is string && questionId is string ? (${packs
+    .map(({ id, questions }) => `weekId == '${id}' ? ${pointsMatchForQuestions(questions)} :`)
+    .join(" ")} 0) : 0;`,
   "    }",
   generatedRulesEnd,
 ].join("\n");

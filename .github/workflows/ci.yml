@@ -23,6 +23,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm generate:company-packs
+      - run: pnpm verify:catalog
+      - run: git diff --exit-code -- src/data/companyQuestionPacks.json src/data/companyQuestionCatalogVersion.json firestore.rules
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck

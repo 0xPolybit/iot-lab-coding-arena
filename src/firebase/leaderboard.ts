@@ -23,6 +23,7 @@ import type {
 } from "../types/models";
 import {
   canonicalQuestionKey,
+  companyQuestionPacks,
   equivalentQuestionSheetIds,
   questionIdsForSheet,
 } from "../data/companyQuestionPacks";
@@ -40,6 +41,7 @@ import {
   selectLeaderboardQuestionAttempts,
   accumulatedElapsedMs,
 } from "../features/leaderboard/ranking.js";
+import { filterAttemptsToCatalog } from "../features/leaderboard/catalogFilter.js";
 
 const attemptPageSize = 500;
 const profileBatchSize = 30;
@@ -497,10 +499,9 @@ export async function publishLeaderboardSnapshot(): Promise<LeaderboardSnapshotM
   const sheetIdSet = new Set(sheetIds);
   const storedAttempts = await listAttemptsForLeaderboardSheets(sheetIds);
   const hydratedAttempts = await hydrateLegacyScores(storedAttempts);
-  const attempts = addSolvedCopiesForSheets(hydratedAttempts, sheetIds).filter(
-    (attempt) =>
-      sheetIdSet.has(attempt.weekId) &&
-      questionIdsForSheet(attempt.weekId).includes(attempt.questionId),
+  const currentCatalogAttempts = filterAttemptsToCatalog(hydratedAttempts, companyQuestionPacks);
+  const attempts = addSolvedCopiesForSheets(currentCatalogAttempts, sheetIds).filter((attempt) =>
+    sheetIdSet.has(attempt.weekId),
   );
   const participants = new Set(attempts.map((attempt) => attempt.uid));
   if (participants.size > maxLeaderboardSnapshotParticipants) {

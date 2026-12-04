@@ -807,6 +807,37 @@ test("an attempt on a sheet outside the catalog is rejected", async () => {
   );
 });
 
+test("a retired Activision 3Sum attempt cannot be recreated", async () => {
+  const firestore = kiitContext("guest").firestore();
+  await assertFails(openAttempt(firestore, "guest", "company-activision", "3sum"));
+});
+
+test("historical retired attempts stay readable but cannot be updated or deleted", async () => {
+  const owner = kiitContext("guest").firestore();
+  const attemptId = deterministicAttemptId("guest", "company-activision", "3sum");
+  const attemptRef = doc(owner, "attempts", attemptId);
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "attempts", attemptId), {
+      id: attemptId,
+      uid: "guest",
+      weekId: "company-activision",
+      questionId: "3sum",
+      elapsedMs: 60_000,
+      solvedAt: new Date("2025-01-01T00:00:00.000Z"),
+      failedSubmissions: 0,
+      score: 50,
+      scoreAt: new Date("2025-01-01T00:00:00.000Z"),
+      status: "solved",
+      language: "python",
+      updatedAt: new Date("2025-01-01T00:00:00.000Z"),
+    });
+  });
+
+  await assertSucceeds(getDoc(attemptRef));
+  await assertFails(updateDoc(attemptRef, { elapsedMs: 120_000, updatedAt: serverTimestamp() }));
+  assert.equal((await getDoc(attemptRef)).data().score, 50);
+});
+
 test("KIIT guests and members have identical attempt access", async () => {
   for (const uid of ["guest", "member"]) {
     const firestore = kiitContext(uid).firestore();

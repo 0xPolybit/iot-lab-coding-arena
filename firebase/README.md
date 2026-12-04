@@ -7,3 +7,25 @@ Firestore paths, converters, query services, admin writes, and rules are documen
 Run the rules tests with `pnpm test:rules`. The emulator uses a `demo-` project ID so test requests cannot reach the configured Firebase project. Deploy only the reviewed rules and indexes with `firebase deploy --only firestore:rules,firestore:indexes`.
 
 This app uses only Firebase Authentication, Firestore, and Firestore Security Rules on Firebase Spark. Do not add Cloud Functions, custom claims, Admin SDK access, or paid server dependencies.
+
+## Company catalog and Firestore Rules release order
+
+The editor, examples, judge fixtures, duplicate-question mapping, and accepted question pairs in
+Firestore Rules use one checked-in snapshot: `src/data/companyQuestionPacks.json`. The app never
+fetches the catalog from GitHub at runtime. `pnpm generate:company-packs` builds that snapshot,
+`src/data/companyQuestionCatalogVersion.json`, and the exact sheet/question allowlist in
+`firestore.rules` from the repository's `questions/` fixtures. `pnpm verify:catalog` checks that all
+three artifacts carry the same SHA-256 catalog version and that sheet/question IDs are valid and
+unique.
+
+For a catalog change, generate and review the JSON, version manifest, and Rules together in one
+commit. Run the catalog, unit, and Firestore emulator checks. Deploy `firestore.rules` from that
+commit and wait for the deployment to finish before publishing a desktop release built from the
+same commit. Do not publish an app with a newer bundled catalog while the deployed Rules still
+describe an older catalog. Rules validate exact sheet/question pairs, so a remote-only question or
+a retired question cannot create or update an attempt or submission once the new Rules are active.
+
+Retired attempt and submission documents remain in Firestore for historical records. Existing
+owners can still read their historical attempts, but cannot update them or submit more results for
+retired questions. The leaderboard publisher filters those records against the pinned catalog, so
+they do not appear as standings. No historical backend records are deleted.
