@@ -231,7 +231,7 @@ export function CompanyQuestionsPage() {
                 </span>
                 <span>
                   <strong>
-                    {leaderboardQuery.isPending ? "—" : (leaderboardQuery.data?.rank ?? "—")}
+                    {leaderboardQuery.isPending ? "—" : (leaderboardQuery.data ?? "—")}
                   </strong>
                   <small>Sheet rank</small>
                 </span>

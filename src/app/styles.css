@@ -1434,6 +1434,13 @@ span.sheet-picker-logo {
   font-weight: 500;
 }
 
+.leaderboard-snapshot-freshness {
+  margin: 10px 0 0;
+  color: rgb(var(--bench-faint));
+  font-size: 10px;
+  text-align: right;
+}
+
 .leaderboard-loading {
   display: flex;
   min-height: 72px;
@@ -3888,6 +3895,41 @@ span.sheet-picker-logo {
 
 .admin-section-content {
   min-width: 0;
+}
+
+.admin-leaderboard-publish {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid rgb(var(--bench-line));
+  background: rgb(var(--bench-surface));
+}
+
+.admin-leaderboard-publish h2 {
+  margin: 0;
+  color: rgb(var(--bench-copy));
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-leaderboard-publish p {
+  max-width: 680px;
+  margin: 5px 0 0;
+  color: rgb(var(--bench-muted));
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.admin-leaderboard-publish .admin-publish-feedback {
+  color: rgb(var(--bench-muted));
+}
+
+.admin-leaderboard-publish .admin-publish-feedback.is-error {
+  color: rgb(var(--bench-danger));
 }
 
 .admin-management {

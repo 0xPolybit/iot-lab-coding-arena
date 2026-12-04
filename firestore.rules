@@ -529,6 +529,52 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function validLeaderboardSnapshotMetadata(data) {
+      return data.keys().hasAll([
+          'id', 'scopeId', 'schemaVersion', 'generation', 'participantCount', 'sheetIds', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'scopeId', 'schemaVersion', 'generation', 'participantCount', 'sheetIds', 'updatedAt'
+        ])
+        && data.id == 'overall'
+        && data.scopeId == 'overall'
+        && data.schemaVersion == 1
+        && data.generation is string
+        && data.generation.size() > 0
+        && data.generation.size() <= 80
+        && data.generation.matches('^[a-z0-9-]+$')
+        && data.participantCount is int
+        && data.participantCount >= 0
+        && data.participantCount <= 1000
+        && data.sheetIds is list
+        && data.sheetIds.size() > 0
+        && data.sheetIds.size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function validLeaderboardSnapshotEntry(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'photoURL', 'role', 'questionStats', 'sheetRanks', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'photoURL', 'role', 'questionStats', 'sheetRanks', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 120
+        && (data.photoURL == null
+          || (data.photoURL is string
+            && data.photoURL.size() <= 2048
+            && data.photoURL.matches('^https://.*$')))
+        && (data.role == null || data.role in ['guest', 'member', 'admin'])
+        && data.questionStats is list
+        && data.questionStats.size() <= 1000
+        && data.sheetRanks is map
+        && data.sheetRanks.keys().size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
     match /users/{uid} {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
@@ -705,6 +751,26 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
 
       allow delete: if isAdmin();
+    }
+
+    match /leaderboards/overall {
+      allow get: if isKiitUser();
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && validLeaderboardSnapshotMetadata(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /generations/{generation}/entries/{uid} {
+        allow get: if isKiitUser();
+        allow list: if isKiitUser()
+          && request.query.limit is int
+          && request.query.limit <= 1000;
+        allow create, update: if isAdmin()
+          && validLeaderboardSnapshotEntry(request.resource.data, uid)
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
     }
 
     match /system/bootstrap {

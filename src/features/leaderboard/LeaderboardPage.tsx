@@ -5,8 +5,8 @@ import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { getLeaderboard, getOverallLeaderboard } from "../../firebase/leaderboard";
-import type { LeaderboardStanding, UserRole } from "../../types/models";
+import { getLeaderboardSnapshot } from "../../firebase/leaderboard";
+import type { LeaderboardSnapshotResult, LeaderboardStanding, UserRole } from "../../types/models";
 import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
 import { filterLeaderboardStandings } from "./ranking.js";
 import { SheetPicker } from "./SheetPicker";
@@ -117,16 +117,23 @@ function scopeQueryKey(scope: SheetScope) {
   }
 }
 
-function loadScopeStandings(scope: SheetScope): Promise<LeaderboardStanding[]> {
+function loadScopeSnapshot(scope: SheetScope): Promise<LeaderboardSnapshotResult> {
   switch (scope.kind) {
     case "empty":
-      return Promise.resolve([]);
+      return Promise.resolve({ standings: [], updatedAt: null, available: true });
     case "all":
     case "some":
-      return getOverallLeaderboard(scope.sheetIds);
+      return getLeaderboardSnapshot(scope.sheetIds);
     case "single":
-      return getLeaderboard(scope.sheetId, 0);
+      return getLeaderboardSnapshot([scope.sheetId]);
   }
+}
+
+function formatSnapshotDate(value: NonNullable<LeaderboardSnapshotResult["updatedAt"]>): string {
+  const date = value instanceof Date ? value : value.toDate();
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
+    date,
+  );
 }
 
 export function LeaderboardPage() {
@@ -150,13 +157,14 @@ export function LeaderboardPage() {
     );
   const leaderboard = useQuery({
     queryKey: scopeQueryKey(scope),
-    queryFn: () => loadScopeStandings(scope),
+    queryFn: () => loadScopeSnapshot(scope),
     enabled: sheetsQuery.isSuccess && scope.kind !== "empty",
     staleTime: 60_000,
     gcTime: 10 * 60_000,
   });
 
-  const standings = leaderboard.data ?? [];
+  const snapshot = leaderboard.data ?? { standings: [], updatedAt: null, available: false };
+  const standings = snapshot.standings;
   const counts = {
     all: standings.length,
     member: standings.filter((entry) => entry.role === "member").length,
@@ -217,6 +225,12 @@ export function LeaderboardPage() {
             </div>
           </section>
 
+          {leaderboard.isSuccess && snapshot.available && snapshot.updatedAt && (
+            <p className="leaderboard-snapshot-freshness" role="status">
+              Standings last published {formatSnapshotDate(snapshot.updatedAt)}
+            </p>
+          )}
+
           {scope.kind === "empty" && (
             <EmptyState
               icon={<Trophy size={20} />}
@@ -233,9 +247,17 @@ export function LeaderboardPage() {
             <EmptyState
               icon={<Trophy size={20} />}
               title={
-                scope.kind === "single" ? "No standings for this sheet yet" : "No standings yet"
+                snapshot.available
+                  ? scope.kind === "single"
+                    ? "No standings for this sheet yet"
+                    : "No standings yet"
+                  : "Standings have not been published yet"
               }
-              description="Students appear after opening a problem. Saved progress is combined across company sheets for the overall ranking."
+              description={
+                snapshot.available
+                  ? "Students appear after opening a problem. Saved progress is combined across company sheets for the overall ranking."
+                  : "An administrator must publish the compact standings snapshot before it can be displayed."
+              }
             />
           )}
 

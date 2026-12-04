@@ -1,23 +1,305 @@
-import { documentId, getDocs, limit, orderBy, query, startAfter, where } from "firebase/firestore";
-import type { Attempt, LeaderboardStanding } from "../types/models";
+import {
+  documentId,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  startAfter,
+  where,
+  writeBatch,
+} from "firebase/firestore";
 import type { QueryDocumentSnapshot } from "firebase/firestore";
+import type {
+  Attempt,
+  LeaderboardQuestionStat,
+  LeaderboardSnapshotEntry,
+  LeaderboardSnapshotMetadata,
+  LeaderboardSnapshotResult,
+  PublicProfile,
+  UserRole,
+} from "../types/models";
 import {
   canonicalQuestionKey,
   equivalentQuestionSheetIds,
   questionIdsForSheet,
 } from "../data/companyQuestionPacks";
-import { elapsedMsForAttempt } from "./attempts";
-import { attemptsCollection, publicProfilesCollection } from "./collections";
-import { listQuestionsForSheet } from "./questions";
-import { rankLeaderboardAttempts } from "../features/leaderboard/ranking.js";
+import { elapsedMsForAttempt, maxAttemptElapsedMs } from "./attempts";
+import {
+  attemptsCollection,
+  leaderboardSnapshotDocument,
+  leaderboardSnapshotEntriesCollection,
+  leaderboardSnapshotEntryDocument,
+  publicProfilesCollection,
+} from "./collections";
+import { listCompanySheets, listQuestionsForSheet } from "./questions";
+import {
+  rankLeaderboardAttempts,
+  selectLeaderboardQuestionAttempts,
+  accumulatedElapsedMs,
+} from "../features/leaderboard/ranking.js";
 
 const attemptPageSize = 500;
 const profileBatchSize = 30;
+export const maxLeaderboardSnapshotParticipants = 1_000;
+export const maxLeaderboardSnapshotSheets = 100;
+export const maxLeaderboardSnapshotQuestionsPerParticipant = 1_000;
+const maxSnapshotEntryBytes = 500_000;
+
+function assertSnapshotUpdatedAt(value: unknown): value is Date | { toMillis: () => number } {
+  return (
+    value instanceof Date ||
+    (typeof value === "object" &&
+      value !== null &&
+      "toMillis" in value &&
+      typeof value.toMillis === "function")
+  );
+}
+
+function isUserRole(value: unknown): value is UserRole {
+  return value === "guest" || value === "member" || value === "admin";
+}
+
+function isLeaderboardSnapshotMetadata(value: unknown): value is LeaderboardSnapshotMetadata {
+  if (typeof value !== "object" || value === null) return false;
+  const metadata = value as Record<string, unknown>;
+  return (
+    Object.keys(metadata).length === 7 &&
+    metadata.id === "overall" &&
+    metadata.scopeId === "overall" &&
+    metadata.schemaVersion === 1 &&
+    typeof metadata.generation === "string" &&
+    /^[a-z0-9-]{1,80}$/.test(metadata.generation) &&
+    Number.isSafeInteger(metadata.participantCount) &&
+    (metadata.participantCount as number) >= 0 &&
+    (metadata.participantCount as number) <= maxLeaderboardSnapshotParticipants &&
+    Array.isArray(metadata.sheetIds) &&
+    metadata.sheetIds.length <= maxLeaderboardSnapshotSheets &&
+    metadata.sheetIds.every(
+      (sheetId) => typeof sheetId === "string" && /^company-[a-z0-9-]{1,72}$/.test(sheetId),
+    ) &&
+    new Set(metadata.sheetIds).size === metadata.sheetIds.length &&
+    assertSnapshotUpdatedAt(metadata.updatedAt)
+  );
+}
+
+function isQuestionStat(value: unknown, sheetIds: Set<string>): value is LeaderboardQuestionStat {
+  if (typeof value !== "object" || value === null) return false;
+  const stat = value as Record<string, unknown>;
+  return (
+    Object.keys(stat).length === 6 &&
+    typeof stat.sheetId === "string" &&
+    sheetIds.has(stat.sheetId) &&
+    typeof stat.questionId === "string" &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(stat.questionId) &&
+    questionIdsForSheet(stat.sheetId).includes(stat.questionId) &&
+    typeof stat.canonicalKey === "string" &&
+    stat.canonicalKey.length <= 160 &&
+    stat.canonicalKey === canonicalQuestionKey(stat.sheetId, stat.questionId) &&
+    Number.isSafeInteger(stat.score) &&
+    (stat.score as number) >= 0 &&
+    (stat.score as number) <= 50 &&
+    Number.isSafeInteger(stat.elapsedMs) &&
+    (stat.elapsedMs as number) >= 0 &&
+    (stat.elapsedMs as number) <= maxAttemptElapsedMs &&
+    typeof stat.solved === "boolean"
+  );
+}
+
+function isLeaderboardSnapshotEntry(
+  value: unknown,
+  uid: string,
+  sheetIds: Set<string>,
+): value is LeaderboardSnapshotEntry {
+  if (typeof value !== "object" || value === null) return false;
+  const entry = value as Record<string, unknown>;
+  if (
+    Object.keys(entry).length !== 7 ||
+    entry.uid !== uid ||
+    typeof entry.displayName !== "string" ||
+    entry.displayName.length < 1 ||
+    entry.displayName.length > 120 ||
+    !(
+      entry.photoURL === null ||
+      (typeof entry.photoURL === "string" &&
+        entry.photoURL.length <= 2048 &&
+        entry.photoURL.startsWith("https://"))
+    ) ||
+    !(entry.role === null || isUserRole(entry.role)) ||
+    !Array.isArray(entry.questionStats) ||
+    entry.questionStats.length > maxLeaderboardSnapshotQuestionsPerParticipant ||
+    typeof entry.sheetRanks !== "object" ||
+    entry.sheetRanks === null ||
+    Array.isArray(entry.sheetRanks) ||
+    !assertSnapshotUpdatedAt(entry.updatedAt)
+  ) {
+    return false;
+  }
+  const questionStats = entry.questionStats as unknown[];
+  if (
+    !questionStats.every((stat) => isQuestionStat(stat, sheetIds)) ||
+    new Set(
+      questionStats.map((stat) => {
+        const questionStat = stat as LeaderboardQuestionStat;
+        return `${questionStat.sheetId}/${questionStat.questionId}`;
+      }),
+    ).size !== questionStats.length
+  ) {
+    return false;
+  }
+  const sheetRanks = entry.sheetRanks as Record<string, unknown>;
+  if (
+    Object.keys(sheetRanks).length > maxLeaderboardSnapshotSheets ||
+    Object.entries(sheetRanks).some(
+      ([sheetId, rank]) =>
+        !sheetIds.has(sheetId) ||
+        !Number.isSafeInteger(rank) ||
+        (rank as number) < 1 ||
+        (rank as number) > maxLeaderboardSnapshotParticipants,
+    )
+  ) {
+    return false;
+  }
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength <= maxSnapshotEntryBytes;
+}
+
+function requireSnapshotMetadata(value: unknown): LeaderboardSnapshotMetadata {
+  if (!isLeaderboardSnapshotMetadata(value)) {
+    throw new Error(
+      "The published leaderboard snapshot has an invalid format. Ask an admin to republish it.",
+    );
+  }
+  return value;
+}
+
+function assertSnapshotCoversSheets(
+  metadata: LeaderboardSnapshotMetadata,
+  sheetIds: string[],
+): void {
+  const included = new Set(metadata.sheetIds);
+  if (sheetIds.some((sheetId) => !included.has(sheetId))) {
+    throw new Error(
+      "The leaderboard snapshot is missing a selected company sheet. Ask an admin to republish it.",
+    );
+  }
+}
+
+async function readLeaderboardSnapshotMetadata(): Promise<LeaderboardSnapshotMetadata | null> {
+  const snapshot = await getDoc(leaderboardSnapshotDocument());
+  return snapshot.exists() ? requireSnapshotMetadata(snapshot.data()) : null;
+}
+
+async function listSnapshotEntries(
+  metadata: LeaderboardSnapshotMetadata,
+): Promise<LeaderboardSnapshotEntry[]> {
+  if (metadata.participantCount === 0) return [];
+  const result = await getDocs(
+    query(
+      leaderboardSnapshotEntriesCollection(metadata.generation),
+      orderBy(documentId(), "asc"),
+      limit(maxLeaderboardSnapshotParticipants),
+    ),
+  );
+  if (result.size !== metadata.participantCount) {
+    throw new Error(
+      "The published leaderboard snapshot is incomplete. Ask an admin to republish it.",
+    );
+  }
+  const sheetIds = new Set(metadata.sheetIds);
+  return result.docs.map((snapshot) => {
+    const entry = snapshot.data();
+    if (!isLeaderboardSnapshotEntry(entry, snapshot.id, sheetIds)) {
+      throw new Error(
+        "A published leaderboard entry has an invalid format. Ask an admin to republish it.",
+      );
+    }
+    return entry;
+  });
+}
+
+function attemptsFromSnapshot(
+  entries: LeaderboardSnapshotEntry[],
+  sheetIds: Set<string>,
+): Attempt[] {
+  const attempts: Attempt[] = [];
+  for (const entry of entries) {
+    for (const stat of entry.questionStats) {
+      if (!sheetIds.has(stat.sheetId)) continue;
+      const solvedAt = stat.solved ? new Date(1) : null;
+      attempts.push({
+        uid: entry.uid,
+        id: `${entry.uid}~${stat.sheetId}~${stat.questionId}`,
+        weekId: stat.sheetId,
+        questionId: stat.questionId,
+        elapsedMs: stat.elapsedMs,
+        solvedAt,
+        failedSubmissions: 0,
+        score: stat.score,
+        scoreAt: solvedAt,
+        status: stat.solved ? "solved" : "in_progress",
+        language: "python",
+      });
+    }
+  }
+  return attempts;
+}
+
+function profilesFromSnapshot(entries: LeaderboardSnapshotEntry[]): Map<string, PublicProfile> {
+  return new Map(
+    entries.map((entry) => [
+      entry.uid,
+      {
+        uid: entry.uid,
+        displayName: entry.displayName,
+        photoURL: entry.photoURL,
+        role: entry.role ?? "guest",
+        updatedAt: entry.updatedAt,
+      },
+    ]),
+  );
+}
+
+/** Read a shared compact snapshot and rank the requested subset on-device. */
+export async function getLeaderboardSnapshot(
+  sheetIds: string[],
+): Promise<LeaderboardSnapshotResult> {
+  const targetSheetIds = [...new Set(sheetIds)];
+  if (targetSheetIds.length === 0) return { standings: [], updatedAt: null, available: true };
+  const metadata = await readLeaderboardSnapshotMetadata();
+  if (!metadata) return { standings: [], updatedAt: null, available: false };
+  assertSnapshotCoversSheets(metadata, targetSheetIds);
+  const entries = await listSnapshotEntries(metadata);
+  const selectedSheets = new Set(targetSheetIds);
+  const attempts = attemptsFromSnapshot(entries, selectedSheets);
+  const profiles = profilesFromSnapshot(entries);
+  const standings = rankLeaderboardAttempts(attempts, profiles, null, 0, (attempt) =>
+    canonicalQuestionKey(attempt.weekId, attempt.questionId),
+  );
+  return { standings, updatedAt: metadata.updatedAt, available: true };
+}
+
+/** Read only the signed-in student's precomputed rank for one sheet. */
+export async function getMyLeaderboardRank(uid: string, sheetId: string): Promise<number | null> {
+  const metadata = await readLeaderboardSnapshotMetadata();
+  if (!metadata) return null;
+  assertSnapshotCoversSheets(metadata, [sheetId]);
+  const snapshot = await getDoc(leaderboardSnapshotEntryDocument(metadata.generation, uid));
+  if (!snapshot.exists()) return null;
+  const entry = snapshot.data();
+  if (!isLeaderboardSnapshotEntry(entry, uid, new Set(metadata.sheetIds))) {
+    throw new Error(
+      "Your published leaderboard entry has an invalid format. Ask an admin to republish it.",
+    );
+  }
+  return entry.sheetRanks[sheetId] ?? null;
+}
 
 async function listAttemptsForSheets(sheetIds: string[]): Promise<Attempt[]> {
   const attempts: Attempt[] = [];
   // Firestore `in` accepts at most 30 values. Chunking sheet IDs avoids a
-  // collection-wide attempt scan and keeps all reads inside visible sheet scopes.
+  // collection-wide attempt scan and keeps the admin publish within visible sheet scopes.
   for (let offset = 0; offset < sheetIds.length; offset += profileBatchSize) {
     const sheetBatch = sheetIds.slice(offset, offset + profileBatchSize);
     let cursor: QueryDocumentSnapshot<Attempt> | null = null;
@@ -168,7 +450,7 @@ function addSolvedCopiesForSheets(attempts: Attempt[], targetSheetIds: string[])
   return [...attempts, ...copies];
 }
 
-async function getPublicProfiles(uids: string[]) {
+async function getPublicProfiles(uids: string[]): Promise<Map<string, PublicProfile>> {
   const uniqueUids = [...new Set(uids)];
   const batches = Array.from({ length: Math.ceil(uniqueUids.length / profileBatchSize) }, (_, i) =>
     uniqueUids.slice(i * profileBatchSize, (i + 1) * profileBatchSize),
@@ -185,41 +467,126 @@ async function getPublicProfiles(uids: string[]) {
   );
 }
 
-export async function getLeaderboardEntry(
-  weekId: string,
-  uid: string,
-  penaltyMinutes = 0,
-): Promise<LeaderboardStanding | null> {
-  const standings = await getLeaderboard(weekId, penaltyMinutes);
-  return standings.find((entry) => entry.uid === uid) ?? null;
+function validateSnapshotQuestionStats(
+  stats: LeaderboardQuestionStat[],
+  sheetIds: Set<string>,
+): void {
+  if (stats.length > maxLeaderboardSnapshotQuestionsPerParticipant) {
+    throw new Error(
+      `A participant has more than ${maxLeaderboardSnapshotQuestionsPerParticipant} active question records; no snapshot was published.`,
+    );
+  }
+  if (!stats.every((stat) => isQuestionStat(stat, sheetIds))) {
+    throw new Error(
+      "A question record is outside the validated snapshot format; no snapshot was published.",
+    );
+  }
 }
 
-export async function getLeaderboard(
-  weekId: string,
-  penaltyMinutes: number,
-): Promise<LeaderboardStanding[]> {
-  const storedAttempts = await listAttemptsForLeaderboardSheets([weekId]);
+/**
+ * Admin-triggered, Spark-compatible publisher. Writes a fresh immutable generation first,
+ * then switches the single metadata pointer only after every bounded entry is ready.
+ */
+export async function publishLeaderboardSnapshot(): Promise<LeaderboardSnapshotMetadata> {
+  const sheetIds = [...new Set((await listCompanySheets()).map((sheet) => sheet.id))];
+  if (sheetIds.length === 0 || sheetIds.length > maxLeaderboardSnapshotSheets) {
+    throw new Error(
+      `The active company catalog must contain 1–${maxLeaderboardSnapshotSheets} sheets to publish standings.`,
+    );
+  }
+  const sheetIdSet = new Set(sheetIds);
+  const storedAttempts = await listAttemptsForLeaderboardSheets(sheetIds);
   const hydratedAttempts = await hydrateLegacyScores(storedAttempts);
-  const attempts = addSolvedCopiesForSheets(hydratedAttempts, [weekId]);
-  const targetAttempts = attempts.filter((attempt) => attempt.weekId === weekId);
-  const profiles = await getPublicProfiles(targetAttempts.map(({ uid }) => uid));
-  return rankLeaderboardAttempts(attempts, profiles, weekId, penaltyMinutes);
-}
+  const attempts = addSolvedCopiesForSheets(hydratedAttempts, sheetIds).filter(
+    (attempt) =>
+      sheetIdSet.has(attempt.weekId) &&
+      questionIdsForSheet(attempt.weekId).includes(attempt.questionId),
+  );
+  const participants = new Set(attempts.map((attempt) => attempt.uid));
+  if (participants.size > maxLeaderboardSnapshotParticipants) {
+    throw new Error(
+      `There are more than ${maxLeaderboardSnapshotParticipants} participants; no leaderboard snapshot was published.`,
+    );
+  }
+  const profiles = await getPublicProfiles([...participants]);
+  const questionStatsByUid = new Map<string, LeaderboardQuestionStat[]>();
+  for (const sheetId of sheetIds) {
+    const selectedAttempts = selectLeaderboardQuestionAttempts(attempts, sheetId);
+    for (const [uid, questions] of selectedAttempts) {
+      const stats = questionStatsByUid.get(uid) ?? [];
+      for (const attempt of questions.values()) {
+        stats.push({
+          sheetId,
+          questionId: attempt.questionId,
+          canonicalKey: canonicalQuestionKey(sheetId, attempt.questionId),
+          score: Math.max(0, Math.floor(attempt.score ?? 0)),
+          elapsedMs: accumulatedElapsedMs(attempt),
+          solved: attempt.status === "solved" && attempt.solvedAt !== null,
+        });
+      }
+      questionStatsByUid.set(uid, stats);
+    }
+  }
 
-export async function getOverallLeaderboard(sheetIds: string[]): Promise<LeaderboardStanding[]> {
-  if (sheetIds.length === 0) return [];
-  const targetSheetIds = [...new Set(sheetIds)];
-  const targetSheetIdSet = new Set(targetSheetIds);
-  const storedAttempts = await listAttemptsForLeaderboardSheets(targetSheetIds);
-  const hydratedAttempts = await hydrateLegacyScores(storedAttempts);
-  const attempts = addSolvedCopiesForSheets(hydratedAttempts, targetSheetIds).filter((attempt) =>
-    targetSheetIdSet.has(attempt.weekId),
-  );
-  const targetAttempts = attempts;
-  const profiles = await getPublicProfiles(targetAttempts.map(({ uid }) => uid));
-  return rankLeaderboardAttempts(attempts, profiles, null, 0, (attempt) =>
-    canonicalQuestionKey(attempt.weekId, attempt.questionId),
-  );
+  const rankBySheetAndUid = new Map<string, Map<string, number>>();
+  for (const sheetId of sheetIds) {
+    const ranks = new Map(
+      rankLeaderboardAttempts(attempts, profiles, sheetId, 0).map(({ uid, rank }) => [uid, rank]),
+    );
+    rankBySheetAndUid.set(sheetId, ranks);
+  }
+
+  const generation = `${Date.now().toString(36)}-${crypto.randomUUID()}`;
+  const entries = [...questionStatsByUid].map(([uid, questionStats]) => {
+    validateSnapshotQuestionStats(questionStats, sheetIdSet);
+    const profile = profiles.get(uid);
+    const sheetRanks = Object.fromEntries(
+      sheetIds.flatMap((sheetId) => {
+        const rank = rankBySheetAndUid.get(sheetId)?.get(uid);
+        return rank === undefined ? [] : [[sheetId, rank]];
+      }),
+    );
+    const entry: LeaderboardSnapshotEntry = {
+      uid,
+      displayName: profile?.displayName || "KIIT student",
+      photoURL: profile?.photoURL ?? null,
+      role: profile?.role ?? null,
+      questionStats,
+      sheetRanks,
+      updatedAt: new Date(),
+    };
+    if (!isLeaderboardSnapshotEntry(entry, uid, sheetIdSet)) {
+      throw new Error(
+        "A participant entry exceeds the validated leaderboard snapshot shape; no snapshot was published.",
+      );
+    }
+    return entry;
+  });
+
+  const batchSize = 450;
+  for (let offset = 0; offset < entries.length; offset += batchSize) {
+    const batch = writeBatch(leaderboardSnapshotDocument().firestore);
+    for (const entry of entries.slice(offset, offset + batchSize)) {
+      const { uid, ...data } = entry;
+      batch.set(leaderboardSnapshotEntryDocument(generation, uid), {
+        ...data,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  }
+
+  const metadata = {
+    id: "overall" as const,
+    scopeId: "overall" as const,
+    schemaVersion: 1 as const,
+    generation,
+    participantCount: entries.length,
+    sheetIds,
+    updatedAt: serverTimestamp(),
+  };
+  await setDoc(leaderboardSnapshotDocument(), metadata);
+  return { ...metadata, updatedAt: new Date() };
 }
 
 async function hydrateLegacyScores(attempts: Attempt[]): Promise<Attempt[]> {

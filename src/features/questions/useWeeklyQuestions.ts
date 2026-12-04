@@ -1,19 +1,13 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import type {
-  Attempt,
-  CompanySheet,
-  LeaderboardStanding,
-  Question,
-  User,
-} from "../../types/models";
+import type { Attempt, CompanySheet, Question, User } from "../../types/models";
 import { listMyAttempts, listMyAttemptsForSheet } from "../../firebase/attempts";
-import { getLeaderboard } from "../../firebase/leaderboard";
 import {
   countQuestionsForSheet,
   getCompanySheet,
   listCompanySheets,
   listQuestionsForSheet,
 } from "../../firebase/questions";
+import { getMyLeaderboardRank } from "../../firebase/leaderboard";
 
 export const companySheetQueryKeys = {
   catalog: ["company-sheets-catalog"] as const,
@@ -22,6 +16,7 @@ export const companySheetQueryKeys = {
   attempts: (uid: string, sheetId: string) => ["sheet-attempts", uid, sheetId] as const,
   myAttempts: (uid: string) => ["my-attempts", uid] as const,
   leaderboard: (sheetId: string) => ["leaderboard", sheetId] as const,
+  myRank: (uid: string, sheetId: string) => ["my-leaderboard-rank", uid, sheetId] as const,
 };
 
 /** Compatibility key name retained for older editor and cache invalidation code. */
@@ -99,11 +94,10 @@ export function useMySheetRank(
   sheetId: string | undefined,
   enabled = true,
 ) {
-  return useQuery<LeaderboardStanding[], Error, LeaderboardStanding | null>({
-    queryKey: companySheetQueryKeys.leaderboard(sheetId ?? "none"),
-    queryFn: () => getLeaderboard(sheetId!, 0),
+  return useQuery<number | null>({
+    queryKey: companySheetQueryKeys.myRank(uid ?? "signed-out", sheetId ?? "none"),
+    queryFn: () => getMyLeaderboardRank(uid!, sheetId!),
     enabled: Boolean(uid && sheetId && enabled),
     staleTime: 60_000,
-    select: (standings) => standings.find((entry) => entry.uid === uid) ?? null,
   });
 }

@@ -192,6 +192,54 @@ test("unverified KIIT accounts are rejected", async () => {
   await assertFails(getDoc(doc(firestore, "users", "guest")));
 });
 
+test("compact leaderboard snapshots are bounded, admin-published and readable by KIIT users", async () => {
+  const admin = kiitContext("admin").firestore();
+  const guest = kiitContext("guest").firestore();
+  const metadata = {
+    id: "overall",
+    scopeId: "overall",
+    schemaVersion: 1,
+    generation: "test-generation-1",
+    participantCount: 1,
+    sheetIds: [catalogSheetId],
+    updatedAt: serverTimestamp(),
+  };
+  const entry = {
+    uid: "guest",
+    displayName: "Guest",
+    photoURL: null,
+    role: "guest",
+    questionStats: [],
+    sheetRanks: { [catalogSheetId]: 1 },
+    updatedAt: serverTimestamp(),
+  };
+
+  await assertSucceeds(setDoc(doc(admin, "leaderboards", "overall"), metadata));
+  await assertSucceeds(
+    setDoc(
+      doc(admin, "leaderboards", "overall/generations/test-generation-1/entries/guest"),
+      entry,
+    ),
+  );
+  await assertSucceeds(getDoc(doc(guest, "leaderboards", "overall")));
+  await assertSucceeds(
+    getDoc(doc(guest, "leaderboards", "overall/generations/test-generation-1/entries/guest")),
+  );
+  await assertFails(
+    setDoc(doc(guest, "leaderboards", "overall"), {
+      ...metadata,
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    setDoc(doc(admin, "leaderboards", "overall/generations/test-generation-2/entries/guest"), {
+      ...entry,
+      questionStats: Array.from({ length: 1001 }, () => ({})),
+      updatedAt: serverTimestamp(),
+    }),
+  );
+});
+
 test("KIIT guests can create only a guest profile", async () => {
   const firestore = kiitContext("new-guest").firestore();
   const profileBatch = writeBatch(firestore);

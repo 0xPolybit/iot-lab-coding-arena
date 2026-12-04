@@ -14,6 +14,14 @@ export function rankLeaderboardAttempts(
   sharedElapsedKey?: (attempt: Attempt) => string,
 ): LeaderboardStanding[];
 
+export function accumulatedElapsedMs(attempt: Attempt): number;
+
+export function selectLeaderboardQuestionAttempts(
+  attempts: Attempt[],
+  weekId: string | null,
+  sharedQuestionKey?: (attempt: Attempt) => string,
+): Map<string, Map<string, Attempt>>;
+
 export function selectLeaderboardWeek(
   sheets: CompanySheet[],
   requestedWeekId: string,

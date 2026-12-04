@@ -194,6 +194,41 @@ export interface LeaderboardEntry {
   updatedAt: FirestoreDate;
 }
 
+export interface LeaderboardQuestionStat {
+  sheetId: string;
+  questionId: string;
+  canonicalKey: string;
+  score: number;
+  elapsedMs: number;
+  solved: boolean;
+}
+
+export interface LeaderboardSnapshotEntry {
+  uid: string;
+  displayName: string;
+  photoURL: string | null;
+  role: UserRole | null;
+  questionStats: LeaderboardQuestionStat[];
+  sheetRanks: Record<string, number>;
+  updatedAt: FirestoreDate;
+}
+
+export interface LeaderboardSnapshotMetadata {
+  id: "overall";
+  scopeId: "overall";
+  schemaVersion: 1;
+  generation: string;
+  participantCount: number;
+  sheetIds: string[];
+  updatedAt: FirestoreDate;
+}
+
+export interface LeaderboardSnapshotResult {
+  standings: LeaderboardStanding[];
+  updatedAt: FirestoreDate | null;
+  available: boolean;
+}
+
 /** Public, non-sensitive identity fields used by sheet and overall standings. */
 export interface PublicProfile {
   uid: string;

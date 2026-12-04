@@ -6,7 +6,7 @@ function toMillis(value) {
 }
 
 /** @param {import("../../types/models").Attempt} attempt */
-function accumulatedElapsedMs(attempt) {
+export function accumulatedElapsedMs(attempt) {
   if (typeof attempt.elapsedMs === "number" && Number.isFinite(attempt.elapsedMs)) {
     return Math.max(0, attempt.elapsedMs);
   }
@@ -37,60 +37,7 @@ export function rankLeaderboardAttempts(
   sharedElapsedKey,
 ) {
   void penaltyMinutes;
-  /** @type {Map<string, Map<string, import("../../types/models").Attempt>>} */
-  const attemptsByUser = new Map();
-
-  for (const attempt of attempts) {
-    if (
-      (weekId && weekId !== "all" && attempt.weekId !== weekId) ||
-      !attempt.uid ||
-      !attempt.questionId
-    )
-      continue;
-    let questions = attemptsByUser.get(attempt.uid);
-    if (!questions) {
-      questions = new Map();
-      attemptsByUser.set(attempt.uid, questions);
-    }
-
-    const questionKey =
-      weekId === null || weekId === "all"
-        ? sharedElapsedKey
-          ? sharedElapsedKey(attempt)
-          : `${attempt.weekId}/${attempt.questionId}`
-        : attempt.questionId;
-    const current = questions.get(questionKey);
-    const attemptIsSolved = attempt.status === "solved" && attempt.solvedAt !== null;
-    const currentIsSolved = current?.status === "solved" && current.solvedAt !== null;
-    const attemptScore = Math.max(0, Math.floor(attempt.score ?? 0));
-    const currentScore = Math.max(0, Math.floor(current?.score ?? 0));
-    const attemptScoredAt = attempt.scoreAt ?? (attemptIsSolved ? attempt.solvedAt : null);
-    const currentScoredAt = current?.scoreAt ?? (currentIsSolved ? current.solvedAt : null);
-    const attemptElapsed =
-      attempt.elapsedMs !== undefined
-        ? accumulatedElapsedMs(attempt)
-        : attemptScoredAt && attempt.startedAt
-          ? Math.max(0, toMillis(attemptScoredAt) - toMillis(attempt.startedAt))
-          : Number.POSITIVE_INFINITY;
-    const currentElapsed =
-      current?.elapsedMs !== undefined
-        ? accumulatedElapsedMs(current)
-        : currentScoredAt && current?.startedAt
-          ? Math.max(0, toMillis(currentScoredAt) - toMillis(current.startedAt))
-          : Number.POSITIVE_INFINITY;
-    if (
-      !current ||
-      attemptScore > currentScore ||
-      (attemptScore === currentScore && attemptElapsed < currentElapsed) ||
-      (attemptScore === currentScore &&
-        attemptElapsed === currentElapsed &&
-        attemptIsSolved &&
-        !currentIsSolved)
-    ) {
-      questions.set(questionKey, attempt);
-    }
-  }
-
+  const attemptsByUser = selectLeaderboardQuestionAttempts(attempts, weekId, sharedElapsedKey);
   const standings = [...attemptsByUser].map(([uid, questions]) => {
     const profile = profiles.get(uid);
     const solvedAttempts = [...questions.values()].filter(
@@ -133,6 +80,64 @@ export function rankLeaderboardAttempts(
   });
 
   return standings.map((entry, index) => ({ ...entry, rank: index + 1 }));
+}
+
+/** Select the same best attempt per user/question that the standings calculation uses. */
+export function selectLeaderboardQuestionAttempts(attempts, weekId, sharedQuestionKey) {
+  /** @type {Map<string, Map<string, import("../../types/models").Attempt>>} */
+  const attemptsByUser = new Map();
+
+  for (const attempt of attempts) {
+    if (
+      (weekId && weekId !== "all" && attempt.weekId !== weekId) ||
+      !attempt.uid ||
+      !attempt.questionId
+    )
+      continue;
+    let questions = attemptsByUser.get(attempt.uid);
+    if (!questions) {
+      questions = new Map();
+      attemptsByUser.set(attempt.uid, questions);
+    }
+
+    const questionKey =
+      weekId === null || weekId === "all"
+        ? sharedQuestionKey
+          ? sharedQuestionKey(attempt)
+          : `${attempt.weekId}/${attempt.questionId}`
+        : attempt.questionId;
+    const current = questions.get(questionKey);
+    const attemptIsSolved = attempt.status === "solved" && attempt.solvedAt !== null;
+    const currentIsSolved = current?.status === "solved" && current.solvedAt !== null;
+    const attemptScore = Math.max(0, Math.floor(attempt.score ?? 0));
+    const currentScore = Math.max(0, Math.floor(current?.score ?? 0));
+    const attemptScoredAt = attempt.scoreAt ?? (attemptIsSolved ? attempt.solvedAt : null);
+    const currentScoredAt = current?.scoreAt ?? (currentIsSolved ? current.solvedAt : null);
+    const attemptElapsed =
+      attempt.elapsedMs !== undefined
+        ? accumulatedElapsedMs(attempt)
+        : attemptScoredAt && attempt.startedAt
+          ? Math.max(0, toMillis(attemptScoredAt) - toMillis(attempt.startedAt))
+          : Number.POSITIVE_INFINITY;
+    const currentElapsed =
+      current?.elapsedMs !== undefined
+        ? accumulatedElapsedMs(current)
+        : currentScoredAt && current?.startedAt
+          ? Math.max(0, toMillis(currentScoredAt) - toMillis(current.startedAt))
+          : Number.POSITIVE_INFINITY;
+    if (
+      !current ||
+      attemptScore > currentScore ||
+      (attemptScore === currentScore && attemptElapsed < currentElapsed) ||
+      (attemptScore === currentScore &&
+        attemptElapsed === currentElapsed &&
+        attemptIsSolved &&
+        !currentIsSolved)
+    ) {
+      questions.set(questionKey, attempt);
+    }
+  }
+  return attemptsByUser;
 }
 
 /**
