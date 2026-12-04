@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { KIIT_ACCOUNT_ERROR, isKiitEmail, isVerifiedKiitGoogleIdentity } from "../auth/authPolicy";
+import { createSessionRequestGuard } from "../auth/sessionRequestGuard.ts";
 import type { User } from "../types/models";
 import { auth, firebaseAuthConfig } from "./client";
 import { syncUserProfile } from "./users";
@@ -55,13 +56,14 @@ export async function refreshStudentProfile(): Promise<User | null> {
   return auth.currentUser ? resolveAppUser(auth.currentUser) : null;
 }
 
-export async function signInStudent(): Promise<void> {
+export async function signInStudent(): Promise<User> {
   await authPersistenceReady;
-  if (auth.currentUser) return;
 
   let credential: LoopbackCredential | null = null;
   let providerCredential: ReturnType<typeof GoogleAuthProvider.credential> | null = null;
   try {
+    if (auth.currentUser) return await resolveAppUser(auth.currentUser);
+
     let firebaseUser: FirebaseUser;
     if (isTauri()) {
       credential = await invoke<LoopbackCredential>("auth_start_google_login", {
@@ -83,6 +85,7 @@ export async function signInStudent(): Promise<void> {
       await signOut(auth);
       throw new Error(KIIT_ACCOUNT_ERROR);
     }
+    return await resolveAppUser(firebaseUser);
   } catch (error) {
     if (credential) {
       credential.idToken = "";
@@ -105,7 +108,9 @@ export function watchFirebaseSession(
   onError: (error: Error) => void,
 ): () => void {
   let cancelled = false;
+  let currentFirebaseUid: string | null = null;
   let unsubscribe: () => void = () => {};
+  const requestGuard = createSessionRequestGuard();
 
   void authPersistenceReady
     .then(() => {
@@ -113,9 +118,15 @@ export function watchFirebaseSession(
       unsubscribe = onIdTokenChanged(
         auth,
         (firebaseUser) => {
+          if (firebaseUser?.uid !== (auth.currentUser?.uid ?? null)) return;
+          const requestId = requestGuard.begin();
+          const nextUid = firebaseUser?.uid ?? null;
+          const identityChanged = nextUid !== currentFirebaseUid;
+          currentFirebaseUid = nextUid;
+          if (identityChanged) onUser(null);
           void (async () => {
             if (!firebaseUser) {
-              onUser(null);
+              if (!identityChanged) onUser(null);
               return;
             }
             if (
@@ -125,24 +136,44 @@ export function watchFirebaseSession(
                 providerIds: firebaseUser.providerData.map(({ providerId }) => providerId),
               })
             ) {
-              await signOut(auth);
               onError(new Error(KIIT_ACCOUNT_ERROR));
+              if (auth.currentUser?.uid === firebaseUser.uid) await signOut(auth);
               return;
             }
-            onUser(await resolveAppUser(firebaseUser));
+            const appUser = await resolveAppUser(firebaseUser);
+            if (
+              !cancelled &&
+              requestGuard.isCurrent(requestId) &&
+              auth.currentUser?.uid === firebaseUser.uid
+            ) {
+              onUser(appUser);
+            }
           })().catch((error: unknown) => {
-            onError(error instanceof Error ? error : new Error("Unable to restore your session."));
+            if (
+              !cancelled &&
+              requestGuard.isCurrent(requestId) &&
+              auth.currentUser?.uid === firebaseUser?.uid
+            ) {
+              onError(
+                error instanceof Error ? error : new Error("Unable to restore your session."),
+              );
+            }
           });
         },
-        onError,
+        (error) => {
+          if (!cancelled) onError(error);
+        },
       );
     })
     .catch((error: unknown) => {
-      onError(error instanceof Error ? error : new Error("Unable to restore your session."));
+      if (!cancelled) {
+        onError(error instanceof Error ? error : new Error("Unable to restore your session."));
+      }
     });
 
   return () => {
     cancelled = true;
+    requestGuard.invalidate();
     unsubscribe();
   };
 }

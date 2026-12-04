@@ -973,6 +973,16 @@ textarea:focus-visible {
   text-underline-offset: 3px;
 }
 
+.signin-switch-account {
+  display: flex;
+  margin: 10px auto 0;
+}
+
+.signin-switch-account:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
 /* Muted action tones for the coding toolbar. They reuse the metric palette so light and dark themes
    keep the same meaning without saturated fills. */
 .button-success {

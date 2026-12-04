@@ -5,8 +5,9 @@ import { Button } from "../../components/ui/Button";
 import { useAuth } from "../../auth/useAuth";
 
 export function SignInPage() {
-  const { error: sessionError, signIn, clearError } = useAuth();
+  const { error: sessionError, signIn, signOut, clearError } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [switchingAccount, setSwitchingAccount] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSignIn() {
@@ -21,6 +22,23 @@ export function SignInPage() {
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleSwitchAccount() {
+    setSwitchingAccount(true);
+    setError(null);
+    clearError();
+    try {
+      await signOut();
+    } catch (signOutError) {
+      setError(
+        signOutError instanceof Error
+          ? signOutError.message
+          : "Could not sign out of this account.",
+      );
+    } finally {
+      setSwitchingAccount(false);
     }
   }
 
@@ -92,6 +110,16 @@ export function SignInPage() {
             </span>
             {!busy && <ArrowRight size={16} className="google-arrow" />}
           </Button>
+          {(error || sessionError) && (
+            <button
+              type="button"
+              className="text-action signin-switch-account"
+              onClick={() => void handleSwitchAccount()}
+              disabled={busy || switchingAccount}
+            >
+              {switchingAccount ? "Signing out…" : "Switch account"}
+            </button>
+          )}
           <div className="signin-separator">
             <span /> <span>ACCOUNT ACCESS</span> <span />
           </div>
