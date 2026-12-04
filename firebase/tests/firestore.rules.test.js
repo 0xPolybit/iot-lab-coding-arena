@@ -562,6 +562,23 @@ async function saveJudgedSubmission(firestore, attemptRef, status = "ACCEPTED") 
     score,
     submittedAt: serverTimestamp(),
   });
+  if (accepted) {
+    batch.set(doc(firestore, "users", current.uid, "acceptedSolutions", submissionRef.id), {
+      submissionId: submissionRef.id,
+      attemptId: attemptRef.id,
+      uid: current.uid,
+      weekId: current.weekId,
+      questionId: current.questionId,
+      language: "python",
+      status: "ACCEPTED",
+      sourceCode: "def solution(): return 42",
+      runtimeMs: 15,
+      score,
+      passedTests,
+      totalTests,
+      submittedAt: serverTimestamp(),
+    });
+  }
   await batch.commit();
   return submissionRef;
 }
@@ -621,6 +638,23 @@ async function recordClientSubmission(firestore, input, { submissionId } = {}) {
       totalTests: input.totalTests,
       submittedAt: serverTimestamp(),
     });
+    if (accepted) {
+      transaction.set(doc(firestore, "users", input.uid, "acceptedSolutions", submissionRef.id), {
+        submissionId: submissionRef.id,
+        attemptId: input.attemptId,
+        uid: input.uid,
+        weekId: input.weekId,
+        questionId: input.questionId,
+        language: input.language,
+        status: "ACCEPTED",
+        sourceCode: input.sourceCode,
+        runtimeMs: 15,
+        score: input.score,
+        passedTests: input.passedTests,
+        totalTests: input.totalTests,
+        submittedAt: serverTimestamp(),
+      });
+    }
     const nextAttempt = {
       elapsedMs,
       updatedAt: serverTimestamp(),
@@ -646,6 +680,7 @@ function clientSubmissionInput(questionId, status, passedTests) {
     questionId,
     weekId: catalogSheetId,
     language: "python",
+    sourceCode: "def solution(): return 42",
     status,
     elapsedMs: 60_000,
     passedTests,
@@ -878,6 +913,12 @@ test("client-judged accepted submissions save for easy, medium and hard question
     assert.equal(submission.passedTests, totalTests);
     assert.equal(submission.failedTests, 0);
     assert.equal(submission.elapsedMs, 60_000);
+    const accepted = await getDoc(
+      doc(firestore, "users", "guest", "acceptedSolutions", submissionRef.id),
+    );
+    assert.equal(accepted.data().sourceCode, "def solution(): return 42");
+    assert.equal(accepted.data().language, "python");
+    assert.equal(accepted.data().submissionId, submissionRef.id);
   }
 });
 
@@ -967,6 +1008,50 @@ test("accepted submissions can repeat without counting a solve twice", async () 
   assert.equal(attempt.failedSubmissions, 0);
   assert.equal((await getDoc(first)).data().status, "ACCEPTED");
   assert.equal((await getDoc(second)).data().status, "ACCEPTED");
+});
+
+test("accepted source snapshots are private, atomic and immutable", async () => {
+  const owner = kiitContext("guest").firestore();
+  const attemptRef = await openAttempt(owner);
+  const submissionRef = await saveJudgedSubmission(owner, attemptRef, "ACCEPTED");
+  const acceptedRef = doc(owner, "users", "guest", "acceptedSolutions", submissionRef.id);
+  const memberRef = doc(
+    kiitContext("member").firestore(),
+    "users",
+    "guest",
+    "acceptedSolutions",
+    submissionRef.id,
+  );
+  const adminRef = doc(
+    kiitContext("admin").firestore(),
+    "users",
+    "guest",
+    "acceptedSolutions",
+    submissionRef.id,
+  );
+
+  await assertSucceeds(getDoc(acceptedRef));
+  await assertFails(getDoc(memberRef));
+  await assertFails(getDoc(adminRef));
+  await assertFails(updateDoc(acceptedRef, { sourceCode: "changed" }));
+  await assertFails(acceptedRef.delete());
+  await assertFails(
+    setDoc(doc(owner, "users", "guest", "acceptedSolutions", "unlinked"), {
+      submissionId: "unlinked",
+      attemptId: attemptRef.id,
+      uid: "guest",
+      weekId: catalogSheetId,
+      questionId: catalogQuestionId,
+      language: "python",
+      status: "ACCEPTED",
+      sourceCode: "unlinked solution",
+      runtimeMs: 15,
+      score: catalogQuestionPointsValue,
+      passedTests: 2,
+      totalTests: 2,
+      submittedAt: serverTimestamp(),
+    }),
+  );
 });
 
 test("a solved timestamp cannot be overwritten or accrue failed submissions", async () => {

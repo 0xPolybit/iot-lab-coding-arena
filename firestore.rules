@@ -297,6 +297,77 @@ service cloud.firestore {
       return /databases/$(database)/documents/submissions/$(submissionId);
     }
 
+    function acceptedSolutionPath(uid, submissionId) {
+      return /databases/$(database)/documents/users/$(uid)/acceptedSolutions/$(submissionId);
+    }
+
+    function acceptedSolutionMatchesSubmission(uid, submissionId, submission) {
+      let path = acceptedSolutionPath(uid, submissionId);
+      return existsAfter(path)
+        && getAfter(path).data.submissionId == submissionId
+        && getAfter(path).data.attemptId == submission.attemptId
+        && getAfter(path).data.uid == submission.uid
+        && getAfter(path).data.weekId == submission.weekId
+        && getAfter(path).data.questionId == submission.questionId
+        && getAfter(path).data.language == submission.language
+        && getAfter(path).data.status == 'ACCEPTED'
+        && getAfter(path).data.runtimeMs == submission.runtimeMs
+        && getAfter(path).data.score == submission.score
+        && getAfter(path).data.passedTests == submission.passedTests
+        && getAfter(path).data.totalTests == submission.totalTests
+        && getAfter(path).data.submittedAt == submission.submittedAt;
+    }
+
+    function validAcceptedSolution(data, uid, submissionId) {
+      return data.keys().hasAll([
+          'submissionId', 'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status',
+          'sourceCode', 'runtimeMs', 'score', 'passedTests', 'totalTests', 'submittedAt'
+        ])
+        && data.keys().hasOnly([
+          'submissionId', 'attemptId', 'uid', 'weekId', 'questionId', 'language', 'status',
+          'sourceCode', 'runtimeMs', 'score', 'passedTests', 'totalTests', 'submittedAt'
+        ])
+        && data.submissionId == submissionId
+        && data.uid == uid
+        && data.attemptId is string
+        && data.weekId is string
+        && data.questionId is string
+        && data.language in ['rust', 'cpp', 'python', 'java', 'javascript']
+        && data.status == 'ACCEPTED'
+        && data.sourceCode is string
+        && data.sourceCode.size() <= 500000
+        && data.runtimeMs is int
+        && data.runtimeMs >= 0
+        && data.runtimeMs <= 600000
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 100000
+        && data.passedTests is int
+        && data.passedTests > 0
+        && data.passedTests <= 50
+        && data.totalTests is int
+        && data.totalTests == data.passedTests
+        && data.submittedAt == request.time
+        && existsAfter(submissionPath(submissionId))
+        && getAfter(submissionPath(submissionId)).data.status == 'ACCEPTED'
+        && getAfter(submissionPath(submissionId)).data.attemptId == data.attemptId
+        && getAfter(submissionPath(submissionId)).data.uid == uid
+        && getAfter(submissionPath(submissionId)).data.weekId == data.weekId
+        && getAfter(submissionPath(submissionId)).data.questionId == data.questionId
+        && getAfter(submissionPath(submissionId)).data.language == data.language
+        && getAfter(submissionPath(submissionId)).data.runtimeMs == data.runtimeMs
+        && getAfter(submissionPath(submissionId)).data.score == data.score
+        && getAfter(submissionPath(submissionId)).data.passedTests == data.passedTests
+        && getAfter(submissionPath(submissionId)).data.totalTests == data.totalTests
+        && getAfter(submissionPath(submissionId)).data.submittedAt == data.submittedAt
+        && existsAfter(attemptPath(data.attemptId))
+        && getAfter(attemptPath(data.attemptId)).data.uid == uid
+        && getAfter(attemptPath(data.attemptId)).data.weekId == data.weekId
+        && getAfter(attemptPath(data.attemptId)).data.questionId == data.questionId
+        && getAfter(attemptPath(data.attemptId)).data.lastSubmissionId == submissionId
+        && getAfter(attemptPath(data.attemptId)).data.status == 'solved';
+    }
+
     function matchesAttemptId(attemptId, data) {
       return data.uid is string
         && data.weekId is string
@@ -354,7 +425,9 @@ service cloud.firestore {
                 && after.status == 'in_progress'
                 && after.solvedAt == null
                 && after.failedSubmissions == 1)))
-        );
+        )
+        && (data.status != 'ACCEPTED'
+          || acceptedSolutionMatchesSubmission(data.uid, submissionId, data));
     }
 
     function attemptUpdateIsAtomic(attemptId, data) {
@@ -503,6 +576,15 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow create, update: if isOwner(uid) && validDraftDocument(request.resource.data);
         allow delete: if false;
+      }
+
+      // Accepted source snapshots are immutable and private to their owner.
+      match /acceptedSolutions/{submissionId} {
+        allow get: if isOwner(uid);
+        allow list: if false;
+        allow create: if isOwner(uid)
+          && validAcceptedSolution(request.resource.data, uid, submissionId);
+        allow update, delete: if false;
       }
     }
 

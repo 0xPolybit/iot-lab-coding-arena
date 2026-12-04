@@ -32,10 +32,7 @@ export interface CompanySheet {
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-export type OutputComparisonStrategy =
-  | "unordered-outer"
-  | "unordered-deep"
-  | "gray-code";
+export type OutputComparisonStrategy = "unordered-outer" | "unordered-deep" | "gray-code";
 
 export type ProgrammingLanguage = "rust" | "cpp" | "python" | "java" | "javascript";
 
@@ -114,6 +111,23 @@ export interface AttemptDraftDocument {
   attemptId: string;
   drafts: AttemptDrafts;
   updatedAt?: FirestoreDate;
+}
+
+/** Immutable owner-only source snapshot paired with the accepted local-judge result. */
+export interface AcceptedSolutionSnapshot {
+  submissionId: string;
+  attemptId: string;
+  uid: string;
+  weekId: string;
+  questionId: string;
+  language: ProgrammingLanguage;
+  status: "ACCEPTED";
+  sourceCode: string;
+  runtimeMs: number;
+  score: number;
+  passedTests: number;
+  totalTests: number;
+  submittedAt: FirestoreDate;
 }
 
 export interface Attempt {

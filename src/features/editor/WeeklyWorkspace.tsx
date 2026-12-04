@@ -41,6 +41,7 @@ import {
   saveAttemptElapsed,
 } from "../../firebase/attempts";
 import { getAttemptDrafts, saveAttemptDrafts } from "../../firebase/drafts";
+import { getAcceptedSolution } from "../../firebase/acceptedSolutions";
 import { maxAttemptDraftLength } from "../../lib/attemptDrafts";
 import { listJudgeTestsForQuestion } from "../../firebase/questions";
 import { recordLocalSubmission } from "../../firebase/submissions";
@@ -73,6 +74,7 @@ import { ExecutionPanel } from "./ExecutionPanel";
 import { LeetCodeDialog } from "./LeetCodeDialog";
 import { pointsForDifficulty } from "../../data/companyQuestionPacks";
 import type {
+  AcceptedSolutionSnapshot,
   AttemptDrafts,
   CompanySheet,
   ProgrammingLanguage,
@@ -92,6 +94,7 @@ import {
 } from "./workspaceStorage";
 import { collectDraftChanges, draftSaveIntervalMs } from "./draftSync";
 import { elapsedActiveSeconds } from "./timerClock.js";
+import { resolveSolvedSource } from "./acceptedSolutionRestore";
 
 const CodeEditor = lazy(() =>
   import("./CodeEditor").then((module) => ({ default: module.CodeEditor })),
@@ -126,6 +129,11 @@ type TimerSession = {
   accumulatedMs: number;
   startedAtMs: number | null;
   language: ProgrammingLanguage;
+};
+type RestoredSolution = {
+  attemptKey: string;
+  language: ProgrammingLanguage;
+  sourceCode: string;
 };
 
 /** Everything a draft save needs, captured when the problem opens for this visit. */
@@ -240,6 +248,7 @@ export function WeeklyWorkspace() {
     attemptKey: string;
     drafts: AttemptDrafts;
   } | null>(null);
+  const [restoredSolution, setRestoredSolution] = useState<RestoredSolution | null>(null);
   const [draftNotice, setDraftNotice] = useState<string | null>(null);
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [elapsedBaseMs, setElapsedBaseMs] = useState(0);
@@ -320,6 +329,7 @@ export function WeeklyWorkspace() {
       : null;
   attemptKeyRef.current = attemptKey;
   const remoteForAttempt = remoteDrafts?.attemptKey === attemptKey ? remoteDrafts.drafts : null;
+  const restoredForAttempt = restoredSolution?.attemptKey === attemptKey ? restoredSolution : null;
   const currentAttemptLaunch = attemptLaunch?.key === attemptKey ? attemptLaunch : null;
   const attemptLaunchStatus = attemptKey ? (currentAttemptLaunch?.status ?? "confirmation") : null;
   const attemptReady = attemptLaunchStatus === "ready";
@@ -387,11 +397,17 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     if (!draftKey) return;
-    // Text kept on this device is the newest copy, so it wins; the account copy fills the gap.
+    // The solved source wins first; local and account drafts remain editable fallbacks.
     const localDraft = loadDraft(draftKey);
-    let savedCode = localDraft ?? remoteForAttempt?.[language] ?? null;
+    const restoredCode =
+      restoredForAttempt?.language === language ? restoredForAttempt.sourceCode : null;
+    let savedCode = restoredCode ?? localDraft ?? remoteForAttempt?.[language] ?? null;
     let saveState: typeof draftSaveState =
-      savedCode === null ? "starter" : localDraft === null ? "synced" : "saved";
+      savedCode === null
+        ? "starter"
+        : restoredCode !== null || localDraft !== null
+          ? "saved"
+          : "synced";
     if (
       savedCode &&
       activeQuestion?.functionSignature &&
@@ -406,7 +422,14 @@ export function WeeklyWorkspace() {
     }
     setDraft({ key: draftKey, code: savedCode ?? starter, dirty: false });
     setDraftSaveState(saveState);
-  }, [activeQuestion?.functionSignature, draftKey, language, remoteForAttempt, starter]);
+  }, [
+    activeQuestion?.functionSignature,
+    draftKey,
+    language,
+    remoteForAttempt,
+    restoredForAttempt,
+    starter,
+  ]);
 
   useEffect(() => {
     if (!draftKey || draft?.key !== draftKey || !draft.dirty) return;
@@ -471,6 +494,7 @@ export function WeeklyWorkspace() {
     setTimerStartedAt(null);
     setAttemptLaunchError(null);
     setIsLeavingQuestion(false);
+    setRestoredSolution(null);
     leavingQuestionRef.current = false;
     setDraftNotice(null);
     if (!attemptKey) {
@@ -488,10 +512,6 @@ export function WeeklyWorkspace() {
       attemptCancelButtonRef.current?.focus();
     }
   }, [attemptDialogVisible, attemptLaunchStatus, isLeavingQuestion]);
-
-  useEffect(() => {
-    saveDefaultLanguage(language);
-  }, [language]);
 
   useEffect(() => {
     const resetPanels = () => {
@@ -687,6 +707,7 @@ export function WeeklyWorkspace() {
   }, []);
 
   function updateSourceCode(code: string) {
+    if (restoredForAttempt?.language === language) setRestoredSolution(null);
     if (draftKey) setDraft({ key: draftKey, code, dirty: true });
   }
 
@@ -765,6 +786,8 @@ export function WeeklyWorkspace() {
       }
       if (!isTauri()) throw new Error("Run and judging are available in the Tauri desktop app.");
       if (!activeQuestion) throw new Error("Choose a published problem first.");
+      const submittedLanguage = language;
+      const submittedSourceCode = sourceCode;
       const rawSampleCases: JudgeRequest["testCases"] = activeQuestion.examples.map(
         ({ input, expectedOutput, timeLimitMs }) => ({
           input,
@@ -817,10 +840,10 @@ export function WeeklyWorkspace() {
         response = await invoke<JudgeResponse>("judge_submission", {
           request: {
             runId,
-            language,
+            language: submittedLanguage,
             sourceCode: signature
-              ? buildFunctionProgram(sourceCode, signature, language)
-              : sourceCode,
+              ? buildFunctionProgram(submittedSourceCode, signature, submittedLanguage)
+              : submittedSourceCode,
             testCases,
             timeoutMs: activeQuestion.timeLimitMs,
             outputLimitBytes: activeQuestion.outputLimitBytes,
@@ -841,7 +864,8 @@ export function WeeklyWorkspace() {
             attemptId,
             questionId: activeQuestion.id,
             weekId: activeQuestion.weekId,
-            language,
+            language: submittedLanguage,
+            sourceCode: submittedSourceCode,
             status: response.status,
             runtimeMs: response.runtimeMs,
             elapsedMs,
@@ -861,7 +885,7 @@ export function WeeklyWorkspace() {
             attemptId,
             accumulatedMs: elapsedMs,
             startedAtMs: null,
-            language,
+            language: submittedLanguage,
           };
           const continuedElapsedMs = Math.max(elapsedMs, sessionElapsedMs(session));
           const accepted = response.status === "ACCEPTED";
@@ -870,7 +894,7 @@ export function WeeklyWorkspace() {
             ...session,
             accumulatedMs: accepted ? elapsedMs : continuedElapsedMs,
             startedAtMs: nextStartedAt,
-            language,
+            language: submittedLanguage,
           };
           setElapsedBaseMs(accepted ? elapsedMs : continuedElapsedMs);
           setTimerStartedAt(nextStartedAt);
@@ -986,6 +1010,22 @@ export function WeeklyWorkspace() {
             "The saved solution from the linked company sheet could not be loaded. Showing this sheet’s draft instead.";
         }
       }
+      let acceptedSnapshot: AcceptedSolutionSnapshot | null = null;
+      if (attempt?.status === "solved" && attempt.lastSubmissionId) {
+        try {
+          acceptedSnapshot = await getAcceptedSolution({
+            uid: attemptUserId,
+            submissionId: attempt.lastSubmissionId,
+          });
+        } catch {
+          draftLoadNotice ??=
+            "The accepted source could not be loaded. Showing the saved code draft instead.";
+        }
+        if (attemptKeyRef.current !== attemptKey) return;
+      }
+      const solutionSource = resolveSolvedSource(attempt, acceptedSnapshot, savedDrafts);
+      const solutionToRestore = solutionSource ? { attemptKey, ...solutionSource } : null;
+      if (solutionSource) setLanguage(solutionSource.language);
       const storedElapsedMs = elapsedMsForAttempt(attempt);
       // A total left by a window that closed before its save landed wins if it is larger.
       const accumulatedMs = Math.max(storedElapsedMs, loadPendingElapsed(attemptId) ?? 0);
@@ -999,7 +1039,7 @@ export function WeeklyWorkspace() {
         attemptId,
         accumulatedMs,
         startedAtMs,
-        language,
+        language: solutionSource?.language ?? language,
       };
       const baseline: AttemptDrafts = {};
       for (const allowed of activeQuestion.allowedLanguages) {
@@ -1011,11 +1051,14 @@ export function WeeklyWorkspace() {
         uid: attemptUserId,
         weekId: attemptWeekId,
         questionId: attemptQuestionId,
-        attemptId: draftAttemptId,
+        // Draft edits for a linked solved sheet belong to this sheet's new workspace copy.
+        // The immutable accepted snapshot remains attached to the original submission.
+        attemptId,
         languages: [...activeQuestion.allowedLanguages],
         hasFunctionSignature: Boolean(activeQuestion.functionSignature),
         baseline,
       };
+      setRestoredSolution(solutionToRestore);
       setRemoteDrafts({ attemptKey, drafts: savedDrafts });
       setDraftNotice(draftLoadNotice);
       setActiveAttemptId(attemptId);

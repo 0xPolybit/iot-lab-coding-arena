@@ -14,8 +14,14 @@ import type {
   Submission,
 } from "../types/models";
 import { elapsedMsForAttempt, maxAttemptElapsedMs } from "./attempts";
-import { attemptDocument, submissionDocument, submissionsCollection } from "./collections";
+import {
+  acceptedSolutionDocument,
+  attemptDocument,
+  submissionDocument,
+  submissionsCollection,
+} from "./collections";
 import { auth, db } from "./client";
+import { maxAcceptedSolutionSourceBytes } from "./acceptedSolutions";
 
 export interface LocalSubmissionInput {
   uid: string;
@@ -23,6 +29,7 @@ export interface LocalSubmissionInput {
   questionId: string;
   weekId: string;
   language: ProgrammingLanguage;
+  sourceCode: string;
   status: JudgeSubmissionStatus;
   runtimeMs: number;
   elapsedMs: number;
@@ -57,6 +64,12 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
     (input.status !== "ACCEPTED" && input.status !== "COMPILE_ERROR" && input.failedTests === 0)
   ) {
     throw new Error("The local judge returned invalid test totals.");
+  }
+  if (
+    input.status === "ACCEPTED" &&
+    new TextEncoder().encode(input.sourceCode).byteLength > maxAcceptedSolutionSourceBytes
+  ) {
+    throw new Error("The accepted solution is too large to save to your account.");
   }
 
   const attemptRef = attemptDocument(input.attemptId);
@@ -123,6 +136,23 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
       totalTests: input.totalTests,
       submittedAt: serverTimestamp(),
     });
+    if (accepted) {
+      transaction.set(acceptedSolutionDocument(input.uid, submissionRef.id), {
+        submissionId: submissionRef.id,
+        attemptId: input.attemptId,
+        uid: input.uid,
+        weekId: input.weekId,
+        questionId: input.questionId,
+        language: input.language,
+        status: "ACCEPTED",
+        sourceCode: input.sourceCode,
+        runtimeMs: Math.max(0, Math.floor(input.runtimeMs)),
+        score: input.score,
+        passedTests: input.passedTests,
+        totalTests: input.totalTests,
+        submittedAt: serverTimestamp(),
+      });
+    }
     const nextAttempt = {
       elapsedMs,
       updatedAt: serverTimestamp(),

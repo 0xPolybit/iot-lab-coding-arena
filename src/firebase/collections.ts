@@ -26,6 +26,8 @@ export const draftsCollection = (uid: string) =>
   collection(db, "users", uid, "drafts").withConverter(attemptDraftConverter);
 export const draftDocument = (uid: string, attemptId: string) =>
   doc(draftsCollection(uid), attemptId);
+export const acceptedSolutionDocument = (uid: string, submissionId: string) =>
+  doc(db, "users", uid, "acceptedSolutions", submissionId);
 
 export const submissionsCollection = () =>
   collection(db, "submissions").withConverter(submissionConverter);
