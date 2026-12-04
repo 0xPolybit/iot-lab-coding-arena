@@ -2,6 +2,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  orderBy,
   query,
   runTransaction,
   serverTimestamp,
@@ -22,6 +23,8 @@ import {
 } from "./collections";
 import { auth, db } from "./client";
 import { maxAcceptedSolutionSourceBytes } from "./acceptedSolutions";
+import { getActivityDateRange } from "../lib/activityDateRange";
+import { mergeSubmissionRanges } from "../lib/submissionHistory";
 
 export interface LocalSubmissionInput {
   uid: string;
@@ -181,17 +184,32 @@ export async function listMySubmissions(uid: string): Promise<Submission[]> {
     throw new Error("You can only view submissions for your own account.");
   }
 
-  const results = await getDocs(query(submissionsCollection(), where("uid", "==", uid)));
-  const submissions = results.docs.map((snapshot) => snapshot.data());
-  return submissions.sort((left, right) => {
-    const leftTime = left.submittedAt ?? left.createdAt;
-    const rightTime = right.submittedAt ?? right.createdAt;
-    if (!leftTime) return 1;
-    if (!rightTime) return -1;
-    const leftMillis = leftTime instanceof Date ? leftTime.getTime() : leftTime.toMillis();
-    const rightMillis = rightTime instanceof Date ? rightTime.getTime() : rightTime.toMillis();
-    return rightMillis - leftMillis;
-  });
+  const { start, endExclusive } = getActivityDateRange();
+  const collection = submissionsCollection();
+  const [submittedAtResults, legacyCreatedAtResults] = await Promise.all([
+    getDocs(
+      query(
+        collection,
+        where("uid", "==", uid),
+        where("submittedAt", ">=", start),
+        where("submittedAt", "<", endExclusive),
+        orderBy("submittedAt", "desc"),
+      ),
+    ),
+    getDocs(
+      query(
+        collection,
+        where("uid", "==", uid),
+        where("createdAt", ">=", start),
+        where("createdAt", "<", endExclusive),
+        orderBy("createdAt", "desc"),
+      ),
+    ),
+  ]);
+  return mergeSubmissionRanges(
+    submittedAtResults.docs.map((snapshot) => snapshot.data()),
+    legacyCreatedAtResults.docs.map((snapshot) => snapshot.data()),
+  );
 }
 
 export async function getSubmission(submissionId: string): Promise<Submission | null> {

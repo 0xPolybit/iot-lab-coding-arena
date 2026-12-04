@@ -1,4 +1,5 @@
 import type { FirestoreDate, Submission } from "../../types/models";
+import { getActivityDateRange } from "../../lib/activityDateRange.ts";
 
 export type ActivityLevel = 0 | 1 | 2 | 3 | 4;
 
@@ -42,9 +43,7 @@ export function buildActivityGrid(
   submissions: readonly Submission[],
   now = new Date(),
 ): ActivityGridData {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const rangeStart = new Date(today);
-  rangeStart.setDate(rangeStart.getDate() - 364);
+  const { today, start: rangeStart } = getActivityDateRange(now);
   const gridStart = new Date(rangeStart);
   gridStart.setDate(gridStart.getDate() - gridStart.getDay());
 

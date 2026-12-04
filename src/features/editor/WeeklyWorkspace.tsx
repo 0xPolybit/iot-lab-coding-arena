@@ -877,6 +877,9 @@ export function WeeklyWorkspace() {
             passedTests: response.passedCount,
             totalTests: response.totalCount,
           });
+          void queryClient.invalidateQueries({
+            queryKey: ["profile-activity", user.uid],
+          });
           const session = timerSessionRef.current ?? {
             key: `${user.uid}~${activeQuestion.weekId}~${activeQuestion.id}`,
             uid: user.uid,
