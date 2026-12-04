@@ -73,6 +73,10 @@ function kiitContext(uid, email = `${uid}@kiit.ac.in`) {
   return testEnv.authenticatedContext(uid, {
     email: authenticatedEmail,
     email_verified: true,
+    firebase: {
+      sign_in_provider: "google.com",
+      identities: { "google.com": [uid] },
+    },
   });
 }
 
@@ -188,6 +192,20 @@ test("other university accounts are rejected", async () => {
 test("unverified KIIT accounts are rejected", async () => {
   const firestore = testEnv
     .authenticatedContext("unverified", { email: "student@kiit.ac.in", email_verified: false })
+    .firestore();
+  await assertFails(getDoc(doc(firestore, "users", "guest")));
+});
+
+test("verified KIIT accounts authenticated with a non-Google provider are rejected", async () => {
+  const firestore = testEnv
+    .authenticatedContext("password-kiit", {
+      email: "student@kiit.ac.in",
+      email_verified: true,
+      firebase: {
+        sign_in_provider: "password",
+        identities: { email: ["student@kiit.ac.in"] },
+      },
+    })
     .firestore();
   await assertFails(getDoc(doc(firestore, "users", "guest")));
 });

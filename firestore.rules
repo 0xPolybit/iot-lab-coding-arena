@@ -10,7 +10,8 @@ service cloud.firestore {
       return isSignedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email is string
-        && request.auth.token.email.matches('(?i)^.+@kiit\\.ac\\.in$');
+        && request.auth.token.email.matches('(?i)^.+@kiit\\.ac\\.in$')
+        && request.auth.token.firebase.identities['google.com'] is list;
     }
 
     function isOwner(uid) {
