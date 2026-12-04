@@ -115,7 +115,7 @@ type LeetCodePrompt = {
   slug: string;
   title: string;
 };
-type AttemptLaunchStatus = "confirmation" | "starting" | "ready" | "error";
+type AttemptLaunchStatus = "starting" | "ready" | "error";
 type AttemptLaunch = {
   key: string;
   status: AttemptLaunchStatus;
@@ -257,6 +257,8 @@ export function WeeklyWorkspace() {
   const flushActiveSessionRef = useRef<() => Promise<void>>(async () => undefined);
   const allowWindowCloseRef = useRef(false);
   const attemptKeyRef = useRef<string | null>(null);
+  const autoStartedKeyRef = useRef<string | null>(null);
+  const startAttemptRef = useRef<() => Promise<void>>(async () => undefined);
   const draftContextRef = useRef<DraftSyncContext | null>(null);
   const draftQueueRef = useRef<Promise<void>>(Promise.resolve());
   const draftNoticeVisitRef = useRef<string | null>(null);
@@ -331,7 +333,7 @@ export function WeeklyWorkspace() {
   const remoteForAttempt = remoteDrafts?.attemptKey === attemptKey ? remoteDrafts.drafts : null;
   const restoredForAttempt = restoredSolution?.attemptKey === attemptKey ? restoredSolution : null;
   const currentAttemptLaunch = attemptLaunch?.key === attemptKey ? attemptLaunch : null;
-  const attemptLaunchStatus = attemptKey ? (currentAttemptLaunch?.status ?? "confirmation") : null;
+  const attemptLaunchStatus = attemptKey ? (currentAttemptLaunch?.status ?? "starting") : null;
   const attemptReady = attemptLaunchStatus === "ready";
   const attemptDialogVisible = Boolean(activeQuestion && activeWeek && attemptKey) && !attemptReady;
   const compilerQuery = useCompilerAvailability();
@@ -501,7 +503,14 @@ export function WeeklyWorkspace() {
       setAttemptLaunch(null);
       return;
     }
-    setAttemptLaunch({ key: attemptKey, status: "confirmation" });
+    setAttemptLaunch({ key: attemptKey, status: "starting" });
+  }, [attemptKey]);
+
+  useEffect(() => {
+    // StrictMode runs effects twice on mount; one load per problem key.
+    if (autoStartedKeyRef.current === attemptKey) return;
+    autoStartedKeyRef.current = attemptKey;
+    if (attemptKey) void startAttemptRef.current();
   }, [attemptKey]);
 
   useEffect(() => {
@@ -959,16 +968,9 @@ export function WeeklyWorkspace() {
     }
   }
 
-  async function confirmQuestionOpen(retry = false) {
-    if (
-      !attemptKey ||
-      !attemptUserId ||
-      !attemptWeekId ||
-      !attemptQuestionId ||
-      !activeQuestion ||
-      isLeavingQuestion ||
-      (attemptLaunchStatus !== "confirmation" && !(retry && attemptLaunchStatus === "error"))
-    ) {
+  async function confirmQuestionOpen() {
+    // No leave check: the auto-start closure is stale in the commit that opens a new problem.
+    if (!attemptKey || !attemptUserId || !attemptWeekId || !attemptQuestionId || !activeQuestion) {
       return;
     }
 
@@ -1069,6 +1071,7 @@ export function WeeklyWorkspace() {
       setAttemptLaunch({ key: attemptKey, status: "error" });
     }
   }
+  startAttemptRef.current = confirmQuestionOpen;
 
   function handleAttemptDialogKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     event.stopPropagation();
@@ -1635,20 +1638,16 @@ export function WeeklyWorkspace() {
               <h2 id="attempt-warning-title">
                 {isLeavingQuestion
                   ? "Returning to company sheet"
-                  : attemptLaunchStatus === "starting"
-                    ? "Starting your timer"
-                    : attemptLaunchStatus === "error"
-                      ? "Timer unavailable"
-                      : "Start this problem?"}
+                  : attemptLaunchStatus === "error"
+                    ? "Timer unavailable"
+                    : "Starting timer…"}
               </h2>
               <p id="attempt-warning-description" aria-live="polite" aria-atomic="true">
                 {isLeavingQuestion
                   ? "Saving your active time and latest code before returning to the sheet."
-                  : attemptLaunchStatus === "starting"
-                    ? "Loading your saved problem time and code. The timer starts as the workspace opens."
-                    : attemptLaunchStatus === "error"
-                      ? (attemptLaunchError ?? "The problem timer could not be started.")
-                      : "Time is counted only while this problem workspace is open. It pauses when you leave, and the accumulated time is saved when you close or submit. Elapsed time counts toward leaderboard scoring."}
+                  : attemptLaunchStatus === "error"
+                    ? (attemptLaunchError ?? "The problem timer could not be started.")
+                    : null}
               </p>
               {attemptLaunchStatus === "error" && (
                 <p>Please check your connection and try again.</p>
@@ -1668,28 +1667,16 @@ export function WeeklyWorkspace() {
                 )}
                 {isLeavingQuestion ? "Saving & returning…" : "Back to problems"}
               </Button>
-              <Button
-                type="button"
-                variant="primary"
-                disabled={attemptLaunchStatus === "starting" || isLeavingQuestion}
-                aria-busy={attemptLaunchStatus === "starting"}
-                onClick={() => void confirmQuestionOpen(attemptLaunchStatus === "error")}
-              >
-                {attemptLaunchStatus === "starting" ? (
-                  <>
-                    <LoaderCircle
-                      className="attempt-warning-spinner"
-                      size={14}
-                      aria-hidden="true"
-                    />{" "}
-                    Starting timer…
-                  </>
-                ) : attemptLaunchStatus === "error" ? (
-                  "Try again"
-                ) : (
-                  "Start timer & open"
-                )}
-              </Button>
+              {attemptLaunchStatus === "error" && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={isLeavingQuestion}
+                  onClick={() => void confirmQuestionOpen()}
+                >
+                  Try again
+                </Button>
+              )}
             </div>
             {(attemptLaunchStatus === "starting" || isLeavingQuestion) && (
               <div
