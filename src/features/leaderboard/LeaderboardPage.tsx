@@ -1,12 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { Medal, RefreshCw, Trophy } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { getLeaderboardSnapshot } from "../../firebase/leaderboard";
-import type { LeaderboardSnapshotResult, LeaderboardStanding, UserRole } from "../../types/models";
+import {
+  canUseLeaderboardBootstrap,
+  getLeaderboardSnapshot,
+  loadLeaderboardBootstrap,
+  rankLeaderboardBootstrap,
+} from "../../firebase/leaderboard";
+import type {
+  CompanySheet,
+  LeaderboardSnapshotResult,
+  LeaderboardStanding,
+  UserRole,
+} from "../../types/models";
 import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
 import { filterLeaderboardStandings } from "./ranking.js";
 import { SheetPicker } from "./SheetPicker";
@@ -19,6 +29,7 @@ import {
 } from "./sheetSelection";
 
 type RoleFilter = "all" | "member" | "guest";
+const emptySheets: CompanySheet[] = [];
 
 const roleLabel: Record<UserRole, string> = {
   guest: "Guest",
@@ -139,14 +150,17 @@ function formatSnapshotDate(value: NonNullable<LeaderboardSnapshotResult["update
 export function LeaderboardPage() {
   const { user } = useAuth();
   const sheetsQuery = useCompanySheets();
-  const sheets = sheetsQuery.data ?? [];
-  const sheetIds = sheets.map((sheet) => sheet.id);
+  const sheets = sheetsQuery.data ?? emptySheets;
+  const sheetIds = useMemo(() => sheets.map((sheet) => sheet.id), [sheets]);
   // Null until the catalogue first loads. Then every sheet is selected, and later catalogue
   // changes only drop sheets that have been removed.
   const [storedSheetIds, setStoredSheetIds] = useState<string[] | null>(null);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   if (storedSheetIds === null && sheetIds.length > 0) setStoredSheetIds(sheetIds);
-  const selectedIds = keepSelectedSheets(sheetIds, storedSheetIds ?? sheetIds);
+  const selectedIds = useMemo(
+    () => keepSelectedSheets(sheetIds, storedSheetIds ?? sheetIds),
+    [sheetIds, storedSheetIds],
+  );
   const selectedSet = new Set(selectedIds);
   const scope = sheetSelectionScope(sheetIds, selectedIds);
   const copy = describeSheetScope(scope, sheets);
@@ -159,12 +173,36 @@ export function LeaderboardPage() {
     queryKey: scopeQueryKey(scope),
     queryFn: () => loadScopeSnapshot(scope),
     enabled: sheetsQuery.isSuccess && scope.kind !== "empty",
+    retry: (failureCount, error) => failureCount < 1 && !canUseLeaderboardBootstrap(error),
     staleTime: 60_000,
     gcTime: 10 * 60_000,
   });
 
-  const snapshot = leaderboard.data ?? { standings: [], updatedAt: null, available: false };
-  const standings = snapshot.standings;
+  const snapshot = leaderboard.data;
+  const useBootstrap =
+    scope.kind !== "empty" &&
+    sheetsQuery.isSuccess &&
+    !snapshot?.available &&
+    (snapshot?.available === false || canUseLeaderboardBootstrap(leaderboard.error));
+  const bootstrap = useQuery({
+    queryKey: ["leaderboard-bootstrap", user?.uid, sheetIds],
+    queryFn: () => loadLeaderboardBootstrap(sheetIds),
+    enabled: useBootstrap,
+    staleTime: 5 * 60_000,
+  });
+  const liveStandings = useMemo(
+    () =>
+      useBootstrap && bootstrap.data ? rankLeaderboardBootstrap(bootstrap.data, selectedIds) : [],
+    [useBootstrap, bootstrap.data, selectedIds],
+  );
+  const standings = snapshot?.available ? snapshot.standings : liveStandings;
+  const standingsError = useBootstrap ? bootstrap.error : leaderboard.error;
+  const standingsLoading = useBootstrap ? bootstrap.isLoading : leaderboard.isLoading;
+  const standingsReady = snapshot?.available || (useBootstrap && bootstrap.isSuccess);
+  const refreshStandings = async () => {
+    const result = await leaderboard.refetch();
+    if (useBootstrap && !result.data?.available) await bootstrap.refetch();
+  };
   const counts = {
     all: standings.length,
     member: standings.filter((entry) => entry.role === "member").length,
@@ -180,8 +218,13 @@ export function LeaderboardPage() {
           size="icon"
           aria-label="Refresh"
           title="Refresh"
-          disabled={scope.kind === "empty" || leaderboard.isFetching || !sheetsQuery.isSuccess}
-          onClick={() => void leaderboard.refetch()}
+          disabled={
+            scope.kind === "empty" ||
+            leaderboard.isFetching ||
+            (useBootstrap && bootstrap.isFetching) ||
+            !sheetsQuery.isSuccess
+          }
+          onClick={() => void refreshStandings()}
         >
           <RefreshCw size={13} aria-hidden="true" />
         </Button>
@@ -225,9 +268,14 @@ export function LeaderboardPage() {
             </div>
           </section>
 
-          {leaderboard.isSuccess && snapshot.available && snapshot.updatedAt && (
+          {snapshot?.available && snapshot.updatedAt && (
             <p className="leaderboard-snapshot-freshness" role="status">
               Standings last published {formatSnapshotDate(snapshot.updatedAt)}
+            </p>
+          )}
+          {useBootstrap && bootstrap.isSuccess && (
+            <p className="leaderboard-snapshot-freshness" role="status">
+              Showing saved attempts while the published standings are unavailable.
             </p>
           )}
 
@@ -238,30 +286,22 @@ export function LeaderboardPage() {
               description={copy.detail}
             />
           )}
-          {leaderboard.isError && (
-            <ErrorState error={leaderboard.error} retry={() => void leaderboard.refetch()} />
+          {standingsError && (
+            <ErrorState error={standingsError} retry={() => void refreshStandings()} />
           )}
-          {leaderboard.isLoading && <LeaderboardSkeleton />}
+          {standingsLoading && <LeaderboardSkeleton />}
 
-          {leaderboard.isSuccess && standings.length === 0 && (
+          {standingsReady && standings.length === 0 && (
             <EmptyState
               icon={<Trophy size={20} />}
               title={
-                snapshot.available
-                  ? scope.kind === "single"
-                    ? "No standings for this sheet yet"
-                    : "No standings yet"
-                  : "Standings have not been published yet"
+                scope.kind === "single" ? "No standings for this sheet yet" : "No standings yet"
               }
-              description={
-                snapshot.available
-                  ? "Students appear after opening a problem. Saved progress is combined across company sheets for the overall ranking."
-                  : "An administrator must publish the compact standings snapshot before it can be displayed."
-              }
+              description="Students appear after saving progress on a problem."
             />
           )}
 
-          {leaderboard.isSuccess && standings.length > 0 && visibleStandings.length === 0 && (
+          {standingsReady && standings.length > 0 && visibleStandings.length === 0 && (
             <EmptyState
               icon={<Trophy size={20} />}
               title={`No ${roleFilter === "member" ? "members" : "guests"} in these standings`}

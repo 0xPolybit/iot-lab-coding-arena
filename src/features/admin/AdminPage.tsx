@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -6,7 +6,11 @@ import { publishLeaderboardSnapshot } from "../../firebase/leaderboard";
 import { UsersManagement } from "./UsersManagement";
 
 export function AdminPage() {
-  const publishSnapshot = useMutation({ mutationFn: publishLeaderboardSnapshot });
+  const queryClient = useQueryClient();
+  const publishSnapshot = useMutation({
+    mutationFn: publishLeaderboardSnapshot,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["leaderboard"] }),
+  });
 
   return (
     <div className="page-content admin-page">

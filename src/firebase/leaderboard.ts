@@ -2,6 +2,7 @@ import {
   documentId,
   getDoc,
   getDocs,
+  getDocsFromServer,
   limit,
   orderBy,
   query,
@@ -35,7 +36,7 @@ import {
   leaderboardSnapshotEntryDocument,
   publicProfilesCollection,
 } from "./collections";
-import { listCompanySheets, listQuestionsForSheet } from "./questions";
+import { listCompanySheets } from "./questions";
 import {
   rankLeaderboardAttempts,
   selectLeaderboardQuestionAttempts,
@@ -167,9 +168,11 @@ function isLeaderboardSnapshotEntry(
   return new TextEncoder().encode(JSON.stringify(value)).byteLength <= maxSnapshotEntryBytes;
 }
 
+class InvalidLeaderboardSnapshot extends Error {}
+
 function requireSnapshotMetadata(value: unknown): LeaderboardSnapshotMetadata {
   if (!isLeaderboardSnapshotMetadata(value)) {
-    throw new Error(
+    throw new InvalidLeaderboardSnapshot(
       "The published leaderboard snapshot has an invalid format. Ask an admin to republish it.",
     );
   }
@@ -182,7 +185,7 @@ function assertSnapshotCoversSheets(
 ): void {
   const included = new Set(metadata.sheetIds);
   if (sheetIds.some((sheetId) => !included.has(sheetId))) {
-    throw new Error(
+    throw new InvalidLeaderboardSnapshot(
       "The leaderboard snapshot is missing a selected company sheet. Ask an admin to republish it.",
     );
   }
@@ -191,6 +194,16 @@ function assertSnapshotCoversSheets(
 async function readLeaderboardSnapshotMetadata(): Promise<LeaderboardSnapshotMetadata | null> {
   const snapshot = await getDoc(leaderboardSnapshotDocument());
   return snapshot.exists() ? requireSnapshotMetadata(snapshot.data()) : null;
+}
+
+export function canUseLeaderboardBootstrap(error: unknown): boolean {
+  return (
+    error instanceof InvalidLeaderboardSnapshot ||
+    (typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "permission-denied")
+  );
 }
 
 async function listSnapshotEntries(
@@ -205,7 +218,7 @@ async function listSnapshotEntries(
     ),
   );
   if (result.size !== metadata.participantCount) {
-    throw new Error(
+    throw new InvalidLeaderboardSnapshot(
       "The published leaderboard snapshot is incomplete. Ask an admin to republish it.",
     );
   }
@@ -213,7 +226,7 @@ async function listSnapshotEntries(
   return result.docs.map((snapshot) => {
     const entry = snapshot.data();
     if (!isLeaderboardSnapshotEntry(entry, snapshot.id, sheetIds)) {
-      throw new Error(
+      throw new InvalidLeaderboardSnapshot(
         "A published leaderboard entry has an invalid format. Ask an admin to republish it.",
       );
     }
@@ -280,6 +293,44 @@ export async function getLeaderboardSnapshot(
     canonicalQuestionKey(attempt.weekId, attempt.questionId),
   );
   return { standings, updatedAt: metadata.updatedAt, available: true };
+}
+
+/** Bootstrap from one bounded query while no shared snapshot is available. */
+export async function loadLeaderboardBootstrap(sheetIds: string[]) {
+  if (sheetIds.length === 0) return { attempts: [], profiles: new Map<string, PublicProfile>() };
+  const publishRequired = new Error(
+    "Ask an administrator to publish standings for this catalog from the Admin page.",
+  );
+  if (sheetIds.length > profileBatchSize) throw publishRequired;
+
+  const result = await getDocsFromServer(
+    query(
+      attemptsCollection(),
+      where("weekId", "in", sheetIds),
+      orderBy(documentId(), "asc"),
+      limit(attemptPageSize),
+    ),
+  );
+  // A full page may be incomplete. Never calculate ranks from a partial population.
+  if (result.size >= attemptPageSize) throw publishRequired;
+  const stored = result.docs.map((snapshot) => snapshot.data());
+  const current = normalizeCatalogAttempts(stored);
+  const attempts = addSolvedCopiesForSheets(current, sheetIds);
+  return { attempts, profiles: await getPublicProfiles(attempts.map(({ uid }) => uid)) };
+}
+
+export function rankLeaderboardBootstrap(
+  data: Awaited<ReturnType<typeof loadLeaderboardBootstrap>>,
+  sheetIds: string[],
+) {
+  const selected = new Set(sheetIds);
+  return rankLeaderboardAttempts(
+    data.attempts.filter((attempt) => selected.has(attempt.weekId)),
+    data.profiles,
+    null,
+    0,
+    (attempt) => canonicalQuestionKey(attempt.weekId, attempt.questionId),
+  );
 }
 
 /** Read only the signed-in student's precomputed rank for one sheet. */
@@ -498,8 +549,7 @@ export async function publishLeaderboardSnapshot(): Promise<LeaderboardSnapshotM
   }
   const sheetIdSet = new Set(sheetIds);
   const storedAttempts = await listAttemptsForLeaderboardSheets(sheetIds);
-  const hydratedAttempts = await hydrateLegacyScores(storedAttempts);
-  const currentCatalogAttempts = filterAttemptsToCatalog(hydratedAttempts, companyQuestionPacks);
+  const currentCatalogAttempts = normalizeCatalogAttempts(storedAttempts);
   const attempts = addSolvedCopiesForSheets(currentCatalogAttempts, sheetIds).filter((attempt) =>
     sheetIdSet.has(attempt.weekId),
   );
@@ -568,9 +618,8 @@ export async function publishLeaderboardSnapshot(): Promise<LeaderboardSnapshotM
   for (let offset = 0; offset < entries.length; offset += batchSize) {
     const batch = writeBatch(leaderboardSnapshotDocument().firestore);
     for (const entry of entries.slice(offset, offset + batchSize)) {
-      const { uid, ...data } = entry;
-      batch.set(leaderboardSnapshotEntryDocument(generation, uid), {
-        ...data,
+      batch.set(leaderboardSnapshotEntryDocument(generation, entry.uid), {
+        ...entry,
         updatedAt: serverTimestamp(),
       });
     }
@@ -590,31 +639,20 @@ export async function publishLeaderboardSnapshot(): Promise<LeaderboardSnapshotM
   return { ...metadata, updatedAt: new Date() };
 }
 
-async function hydrateLegacyScores(attempts: Attempt[]): Promise<Attempt[]> {
-  const legacySheetIds = [
-    ...new Set(
-      attempts
-        .filter((attempt) => attempt.status === "solved" && attempt.score === undefined)
-        .map((attempt) => attempt.weekId),
-    ),
-  ];
-  if (legacySheetIds.length === 0) return attempts;
-
-  const questionsBySheet = await Promise.all(
-    legacySheetIds.map(async (sheetId) => [sheetId, await listQuestionsForSheet(sheetId)] as const),
-  );
+function normalizeCatalogAttempts(attempts: Attempt[]): Attempt[] {
   const questionPoints = new Map(
-    questionsBySheet.flatMap(([sheetId, questions]) =>
-      questions.map((question) => [`${sheetId}/${question.id}`, question.points] as const),
+    companyQuestionPacks.flatMap(({ id, questions }) =>
+      questions.map((question) => [`${id}/${question.id}`, question.points] as const),
     ),
   );
-  return attempts.map((attempt) =>
-    attempt.status === "solved" && attempt.score === undefined
-      ? {
-          ...attempt,
-          score: questionPoints.get(`${attempt.weekId}/${attempt.questionId}`) ?? 0,
-          scoreAt: attempt.solvedAt,
-        }
-      : attempt,
-  );
+  return filterAttemptsToCatalog(attempts, companyQuestionPacks).map((attempt) => {
+    const points = questionPoints.get(`${attempt.weekId}/${attempt.questionId}`) ?? 0;
+    if (attempt.status === "solved" && attempt.score === undefined) {
+      return { ...attempt, score: points, scoreAt: attempt.solvedAt };
+    }
+    if (attempt.score !== undefined && attempt.score > points) {
+      return { ...attempt, score: points };
+    }
+    return attempt;
+  });
 }
