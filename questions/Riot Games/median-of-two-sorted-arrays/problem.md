@@ -19,7 +19,7 @@ Function arguments:
 - `nums1`: integer[]
 - `nums2`: integer[]
 
-Return type: string.
+Return type: double.
 
 ## Output
 

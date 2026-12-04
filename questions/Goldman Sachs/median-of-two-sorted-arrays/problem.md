@@ -6,7 +6,7 @@
 
 ## Problem
 
-Two arrays are already sorted in non-decreasing order. Consider every value from both arrays as one combined multiset and find its median. To keep the output an integer, report twice the median: with an odd count that is two times the middle element, and with an even count it is the sum of the two middle elements. At least one number is present across the two arrays.
+Two arrays are already sorted in non-decreasing order. Consider every value from both arrays as one combined multiset and return its median. With an odd count, use the middle value; with an even count, return the average of the two middle values. At least one number is present across the two arrays.
 
 This repository uses a JSON stdin/stdout adapter so the original function or data-structure task can run in the desktop arena. This short prompt excerpt is linked above; consult the original page for diagrams and additional notes.
 
@@ -19,7 +19,7 @@ Function arguments:
 - `nums1`: integer[]
 - `nums2`: integer[]
 
-Return type: integer.
+Return type: double.
 
 ## Output
 

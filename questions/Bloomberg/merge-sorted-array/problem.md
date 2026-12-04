@@ -6,7 +6,7 @@
 
 ## Problem
 
-Two non-decreasing integer arrays are given. The first array has room for both: its first m slots hold real values and its last n slots are zero placeholders. Merge the n values of the second array into the first one so the first array becomes sorted, then report the merged array.
+Merge the first m values of nums1 and all n values of nums2 in place. nums1 has room for all m + n values; do not return a value.
 
 This repository uses a JSON stdin/stdout adapter so the original function or data-structure task can run in the desktop arena. This short prompt excerpt is linked above; consult the original page for diagrams and additional notes.
 
@@ -21,7 +21,7 @@ Function arguments:
 - `nums2`: integer[]
 - `n`: integer
 
-Return type: integer[].
+Return type: void.
 
 ## Output
 

@@ -95,6 +95,36 @@ async function readPairs(directory, files, prefix) {
 }
 
 function signatureFor(markdown, company, folder) {
+  // These canonical LeetCode APIs are in-place/real-valued even though older company
+  // copies of their repository prompt described the output differently. Keep the
+  // generated harness contract aligned with the cached editor snippets.
+  if (folder === "merge-sorted-array") {
+    return {
+      mode: "function",
+      className: "Solution",
+      methodName: "merge",
+      parameters: [
+        { name: "nums1", type: "integer[]" },
+        { name: "m", type: "integer" },
+        { name: "nums2", type: "integer[]" },
+        { name: "n", type: "integer" },
+      ],
+      returnType: "void",
+    };
+  }
+  if (folder === "median-of-two-sorted-arrays") {
+    return {
+      mode: "function",
+      className: "Solution",
+      methodName: "findMedianSortedArrays",
+      parameters: [
+        { name: "nums1", type: "integer[]" },
+        { name: "nums2", type: "integer[]" },
+      ],
+      returnType: "double",
+    };
+  }
+
   const methodName = markdown.match(/^\s*-\s*\*\*Method:\*\*\s*`?([A-Za-z_$][\w$]*)`?/m)?.[1];
   const argumentBlock = section(markdown, "Input");
   const returnMatch = argumentBlock.match(/Return type:\s*([^\r\n]+)/i);

@@ -6,7 +6,7 @@
 
 ## Problem
 
-The first sorted array has capacity for its m existing values and all n values from the second sorted array. Merge the values into that capacity in nondecreasing order and return the resulting array.
+Merge the first m values of nums1 and all n values of nums2 in place. nums1 has room for all m + n values; do not return a value.
 
 This repository uses a JSON stdin/stdout adapter so the original function or data-structure task can run in the desktop arena. This short prompt excerpt is linked above; consult the original page for diagrams and additional notes.
 
@@ -21,7 +21,7 @@ Function arguments:
 - `nums2`: integer[]
 - `n`: integer
 
-Return type: integer[].
+Return type: void.
 
 ## Output
 

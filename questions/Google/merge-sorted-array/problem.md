@@ -6,7 +6,7 @@
 
 ## Problem
 
-You are given two integer arrays nums1 and nums2, sorted in non-decreasing order, and two integers m and n, representing the number of elements…
+Merge the first m values of nums1 and all n values of nums2 in place. nums1 has room for all m + n values; do not return a value.
 
 This repository uses a JSON stdin/stdout adapter so the original function or data-structure task can run in the desktop arena. This short prompt excerpt is linked above; consult the original page for diagrams and additional notes.
 

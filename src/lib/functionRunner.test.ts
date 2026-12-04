@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import type { FunctionSignature, ProgrammingLanguage, Question } from "../types/models";
@@ -184,6 +185,55 @@ describe("company question function harness", () => {
     const classProgram = buildFunctionProgram(classSnippet, signature, "javascript");
     assert.ok(classProgram.includes("const solution = new Solution();"));
     assert.ok(classProgram.includes("const _result = solution.twoSum(nums, target);"));
+  });
+
+  it("runs the in-place merge and fractional median wrappers against catalog fixtures", () => {
+    const mergeSource = `var merge = function(nums1, m, nums2, n) {
+      let left = m - 1, right = n - 1, write = m + n - 1;
+      while (right >= 0) nums1[write--] = left >= 0 && nums1[left] > nums2[right]
+        ? nums1[left--] : nums2[right--];
+    };`;
+    const medianSource = `var findMedianSortedArrays = function(nums1, nums2) {
+      const values = [...nums1, ...nums2].sort((a, b) => a - b);
+      const middle = Math.floor(values.length / 2);
+      return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+    };`;
+
+    const mergeQuestions = allQuestions().filter(
+      ({ question }) => question.id === "merge-sorted-array",
+    );
+    const medianQuestions = allQuestions().filter(
+      ({ question }) => question.id === "median-of-two-sorted-arrays",
+    );
+    assert.equal(mergeQuestions.length, 6);
+    assert.equal(medianQuestions.length, 4);
+
+    for (const { pack, question } of mergeQuestions) {
+      const signature = question.functionSignature!;
+      assert.equal(signature.returnType, "void", `${pack.company} merge is in-place`);
+      const fixture = question.judgeTests[0];
+      const program = buildFunctionProgram(mergeSource, signature, "javascript");
+      const output = execFileSync(process.execPath, ["-e", program], {
+        input: encodeFunctionInput(fixture.input, signature),
+        encoding: "utf8",
+      });
+      assert.deepEqual(JSON.parse(output), JSON.parse(fixture.expectedOutput));
+    }
+
+    for (const { pack, question } of medianQuestions) {
+      const signature = question.functionSignature!;
+      assert.equal(signature.returnType, "double", `${pack.company} median supports fractions`);
+      const fixture = [...question.examples, ...question.judgeTests].find(
+        ({ expectedOutput }) => Number.isInteger(JSON.parse(expectedOutput)) === false,
+      );
+      assert.ok(fixture, `${pack.company} includes a fractional median fixture`);
+      const program = buildFunctionProgram(medianSource, signature, "javascript");
+      const output = execFileSync(process.execPath, ["-e", program], {
+        input: encodeFunctionInput(fixture.input, signature),
+        encoding: "utf8",
+      });
+      assert.equal(JSON.parse(output), JSON.parse(fixture.expectedOutput));
+    }
   });
 
   it("encodes null holes in tree inputs as tokens so the count matches the stream", () => {
