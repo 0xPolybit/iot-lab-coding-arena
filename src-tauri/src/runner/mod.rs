@@ -809,13 +809,45 @@ fn run_command(
     process_tree.terminate();
     let stdout = join_output(stdout_reader);
     let stderr = join_output(stderr_reader);
+    let (status, message, exit_code) = finalize_output_status(
+        status,
+        message,
+        exit_status.and_then(|value| value.code()),
+        capture.exceeded.load(Ordering::Acquire),
+        max_output_bytes,
+    );
     ProcessResult {
         status,
-        exit_code: exit_status.and_then(|value| value.code()),
+        exit_code,
         stdout,
         stderr,
         runtime_ms: started.elapsed().as_millis().min(u64::MAX as u128) as u64,
         message,
+    }
+}
+
+fn finalize_output_status(
+    status: ExecutionStatus,
+    message: Option<String>,
+    exit_code: Option<i32>,
+    output_exceeded: bool,
+    max_output_bytes: usize,
+) -> (ExecutionStatus, Option<String>, Option<i32>) {
+    if output_exceeded
+        && matches!(
+            status,
+            ExecutionStatus::Success | ExecutionStatus::RuntimeError
+        )
+    {
+        (
+            ExecutionStatus::OutputLimitExceeded,
+            Some(format!(
+                "Program output exceeded the {max_output_bytes} byte limit and was stopped."
+            )),
+            None,
+        )
+    } else {
+        (status, message, exit_code)
     }
 }
 
@@ -1368,6 +1400,42 @@ mod tests {
             &["-c", "import sys; sys.stdout.write('x' * 1000000)"]
         )
         .is_none());
+    }
+
+    #[test]
+    fn fast_child_output_overflow_is_reported_after_pipe_drain() {
+        let Some(python) = PYTHON_ADAPTER.detect() else {
+            return;
+        };
+        let workspace = TemporaryWorkspace::new().unwrap();
+        let command = CommandSpec::strings(
+            python,
+            [
+                "-c".into(),
+                "import sys; sys.stdout.write('x' * 1000000); sys.stdout.flush()".into(),
+            ],
+        );
+
+        let result = run_command(&command, None, workspace.path(), 3_000, 1_024, None);
+
+        assert_eq!(result.status, ExecutionStatus::OutputLimitExceeded);
+        assert_eq!(result.exit_code, None);
+        assert!(result
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("output exceeded"));
+        assert!(result.stdout.len() <= 1_024);
+    }
+
+    #[test]
+    fn overflow_found_after_successful_exit_replaces_success_status() {
+        let (status, message, exit_code) =
+            finalize_output_status(ExecutionStatus::Success, None, Some(0), true, 1_024);
+
+        assert_eq!(status, ExecutionStatus::OutputLimitExceeded);
+        assert_eq!(exit_code, None);
+        assert!(message.as_deref().unwrap().contains("output exceeded"));
     }
 
     #[test]
