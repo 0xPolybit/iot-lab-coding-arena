@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag to package or update
+        description: Git version tag whose platform packages should be built or completed
         required: true
         type: string
 
@@ -19,28 +19,81 @@ jobs:
     name: Check release state
     runs-on: ubuntu-latest
     outputs:
-      release_exists: ${{ steps.release.outputs.exists }}
+      release_tag: ${{ steps.target.outputs.release_tag }}
+      target_commit: ${{ steps.target.outputs.target_commit }}
+      windows_needed: ${{ steps.release.outputs.windows_needed }}
+      linux_needed: ${{ steps.release.outputs.linux_needed }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.release_tag || github.ref_name }}
+      - id: target
+        name: Validate target tag and bundled versions
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          const tag = process.env.RELEASE_TAG ?? '';
+          const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?$/.exec(tag);
+          if (!match) throw new Error(`Release tag must be a version tag, received: ${tag}`);
+
+          const expectedVersion = `${match[1]}.${match[2]}.${match[3] ?? '0'}${match[4] ?? ''}`;
+          const packageVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
+          const tauriVersion = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')).version;
+          const cargo = readFileSync('src-tauri/Cargo.toml', 'utf8');
+          const cargoVersion = /^\[package\][\s\S]*?^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+          const versions = { packageVersion, tauriVersion, cargoVersion };
+          for (const [file, version] of Object.entries(versions)) {
+            if (version !== expectedVersion) {
+              throw new Error(`${file} is ${version ?? 'missing'}; tag ${tag} requires ${expectedVersion}`);
+            }
+          }
+
+          const targetCommit = execFileSync('git', ['rev-parse', `refs/tags/${tag}^{commit}`], { encoding: 'utf8' }).trim();
+          appendFileSync(process.env.GITHUB_OUTPUT, `release_tag=${tag}\ntarget_commit=${targetCommit}\n`);
+          console.log(`Validated ${tag} (${targetCommit}) against package, Tauri, and Cargo versions.`);
+          NODE
       - id: release
+        name: Detect missing platform assets
         uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         with:
           script: |
+            const tag = process.env.RELEASE_TAG;
             try {
-              await github.rest.repos.getReleaseByTag({
+              const { data: release } = await github.rest.repos.getReleaseByTag({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                tag: context.payload.inputs?.release_tag || context.ref.replace('refs/tags/', ''),
+                tag,
               });
-              core.setOutput('exists', 'true');
+              const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                release_id: release.id,
+                per_page: 100,
+              });
+              const names = assets.map(({ name }) => name.toLowerCase());
+              const hasAll = (suffixes) => suffixes.every((suffix) => names.some((name) => name.endsWith(suffix)));
+              const windowsNeeded = !hasAll(['.msi', '_x64-setup.exe']);
+              const linuxNeeded = !hasAll(['.deb', '.rpm', '.appimage']);
+              core.setOutput('windows_needed', String(windowsNeeded));
+              core.setOutput('linux_needed', String(linuxNeeded));
+              core.info(`${tag}: Windows build ${windowsNeeded ? 'needed' : 'already attached'}; Linux build ${linuxNeeded ? 'needed' : 'already attached'}.`);
             } catch (error) {
               if (error.status !== 404) throw error;
-              core.setOutput('exists', 'false');
+              core.setOutput('windows_needed', 'true');
+              core.setOutput('linux_needed', 'true');
+              core.info(`${tag}: release does not exist yet; both platform builds are needed.`);
             }
 
   windows:
     name: Build Windows installers
     needs: prepare
-    if: needs.prepare.outputs.release_exists != 'true'
+    if: needs.prepare.outputs.windows_needed == 'true'
     runs-on: windows-latest
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -52,6 +105,13 @@ jobs:
       VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ needs.prepare.outputs.release_tag }}
+      - name: Confirm checked out target commit
+        shell: bash
+        env:
+          EXPECTED_COMMIT: ${{ needs.prepare.outputs.target_commit }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
       - uses: pnpm/action-setup@v4
         with:
           version: 10.17.1
@@ -65,8 +125,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ inputs.release_tag || github.ref_name }}
-          releaseName: IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }}
+          tagName: ${{ needs.prepare.outputs.release_tag }}
+          releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
             ## What's new
 
@@ -88,7 +148,7 @@ jobs:
   linux:
     name: Build Linux packages
     needs: [prepare, windows]
-    if: always() && (needs.prepare.outputs.release_exists == 'true' || needs.windows.result == 'success')
+    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.linux_needed == 'true' && (needs.windows.result == 'success' || needs.windows.result == 'skipped')
     runs-on: ubuntu-24.04
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -100,6 +160,13 @@ jobs:
       VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ needs.prepare.outputs.release_tag }}
+      - name: Confirm checked out target commit
+        shell: bash
+        env:
+          EXPECTED_COMMIT: ${{ needs.prepare.outputs.target_commit }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
       - uses: pnpm/action-setup@v4
         with:
           version: 10.17.1
@@ -123,10 +190,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ inputs.release_tag || github.ref_name }}
-          releaseName: IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }}
+          tagName: ${{ needs.prepare.outputs.release_tag }}
+          releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            IoT Lab Coding Arena ${{ inputs.release_tag || github.ref_name }} desktop release.
+            IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }} desktop release.
 
             This patch verifies C++20 compiler and standard-library compatibility and prevents challenge publication when test cases exceed local judge limits.
 
