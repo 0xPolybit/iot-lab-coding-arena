@@ -1079,6 +1079,7 @@
           ],
           "returnType": "integer[][]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn permute(nums: Vec<i32>) -> Vec<Vec<i32>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<int>> permute(vector<int>& nums) {\n        \n    }\n};",
@@ -6825,6 +6826,7 @@
           ],
           "returnType": "integer[][]"
         },
+        "comparisonStrategy": "unordered-deep",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn combination_sum(candidates: Vec<i32>, target: i32) -> Vec<Vec<i32>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {\n        \n    }\n};",
@@ -14142,6 +14144,7 @@
           ],
           "returnType": "string[][]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn partition(s: String) -> Vec<Vec<String>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<string>> partition(string s) {\n        \n    }\n};",
@@ -29039,6 +29042,7 @@
           ],
           "returnType": "string[]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn generate_parenthesis(n: i32) -> Vec<String> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<string> generateParenthesis(int n) {\n        \n    }\n};",
@@ -33629,6 +33633,7 @@
           ],
           "returnType": "string[]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn generate_parenthesis(n: i32) -> Vec<String> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<string> generateParenthesis(int n) {\n        \n    }\n};",
@@ -33763,6 +33768,7 @@
           ],
           "returnType": "string[][]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn solve_n_queens(n: i32) -> Vec<Vec<String>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<string>> solveNQueens(int n) {\n        \n    }\n};",
@@ -33986,6 +33992,7 @@
           ],
           "returnType": "integer[][]"
         },
+        "comparisonStrategy": "unordered-deep",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn subsets_with_dup(nums: Vec<i32>) -> Vec<Vec<i32>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<int>> subsetsWithDup(vector<int>& nums) {\n        \n    }\n};",
@@ -35552,6 +35559,7 @@
           ],
           "returnType": "integer[][]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn all_paths_source_target(graph: Vec<Vec<i32>>) -> Vec<Vec<i32>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<int>> allPathsSourceTarget(vector<vector<int>>& graph) {\n        \n    }\n};",
@@ -37011,6 +37019,7 @@
           ],
           "returnType": "string[]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn restore_ip_addresses(s: String) -> Vec<String> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<string> restoreIpAddresses(string s) {\n        \n    }\n};",
@@ -41408,6 +41417,7 @@
           ],
           "returnType": "string[]"
         },
+        "comparisonStrategy": "unordered-outer",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn word_break(s: String, word_dict: Vec<String>) -> Vec<String> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<string> wordBreak(string s, vector<string>& wordDict) {\n        \n    }\n};",
@@ -44053,6 +44063,7 @@
           ],
           "returnType": "integer[][]"
         },
+        "comparisonStrategy": "unordered-deep",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn subsets(nums: Vec<i32>) -> Vec<Vec<i32>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<int>> subsets(vector<int>& nums) {\n        \n    }\n};",
@@ -51878,6 +51889,7 @@
           ],
           "returnType": "integer[]"
         },
+        "comparisonStrategy": "gray-code",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn gray_code(n: i32) -> Vec<i32> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<int> grayCode(int n) {\n        \n    }\n};",
@@ -51890,6 +51902,11 @@
             "id": "judge-01",
             "input": "[1]\n",
             "expectedOutput": "[0,1]\n"
+          },
+          {
+            "id": "judge-02",
+            "input": "[2]\n",
+            "expectedOutput": "[0,1,3,2]\n"
           }
         ],
         "allowedLanguages": ["rust", "cpp", "python", "java", "javascript"],
@@ -61406,6 +61423,7 @@
           ],
           "returnType": "integer[][]"
         },
+        "comparisonStrategy": "unordered-deep",
         "starterSnippets": {
           "rust": "impl Solution {\n    pub fn combination_sum3(k: i32, n: i32) -> Vec<Vec<i32>> {\n        \n    }\n}",
           "cpp": "class Solution {\npublic:\n    vector<vector<int>> combinationSum3(int k, int n) {\n        \n    }\n};",

@@ -2,6 +2,7 @@ import sourcePacks from "./companyQuestionPacks.json";
 import type {
   Difficulty,
   FunctionSignature,
+  OutputComparisonStrategy,
   ProgrammingLanguage,
   QuestionExample,
 } from "../types/models";
@@ -24,6 +25,7 @@ export interface BundledCompanyQuestion {
   constraints: string[];
   examples: QuestionExample[];
   functionSignature: FunctionSignature;
+  comparisonStrategy?: OutputComparisonStrategy;
   starterSnippets?: Partial<Record<ProgrammingLanguage, string>>;
   starterCode?: Partial<Record<ProgrammingLanguage, string>>;
   judgeTests: BundledJudgeTest[];

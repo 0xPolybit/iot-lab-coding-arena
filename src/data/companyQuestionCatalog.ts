@@ -27,6 +27,10 @@ function isQuestion(value: unknown): value is BundledCompanyQuestion {
     typeof value.inputFormat === "string" &&
     typeof value.outputFormat === "string" &&
     ["easy", "medium", "hard"].includes(String(value.difficulty)) &&
+    (value.comparisonStrategy === undefined ||
+      ["unordered-outer", "unordered-deep", "gray-code"].includes(
+        String(value.comparisonStrategy),
+      )) &&
     Array.isArray(value.topics) &&
     Array.isArray(value.constraints) &&
     Array.isArray(value.examples) &&

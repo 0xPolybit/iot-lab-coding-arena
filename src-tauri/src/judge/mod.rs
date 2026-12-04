@@ -12,6 +12,26 @@ pub struct TestCaseInput {
     pub input: String,
     pub expected_output: String,
     pub time_limit_ms: Option<u64>,
+    #[serde(default)]
+    pub comparison_strategy: ComparisonStrategy,
+    #[serde(default)]
+    pub result_type: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum ComparisonStrategy {
+    Raw,
+    Json,
+    UnorderedOuter,
+    UnorderedDeep,
+    GrayCode,
+}
+
+impl Default for ComparisonStrategy {
+    fn default() -> Self {
+        Self::Raw
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -155,9 +175,13 @@ impl LocalJudge {
             } else {
                 match result.status {
                     ExecutionStatus::Success => {
-                        if normalize_output(&result.stdout)
-                            == normalize_output(&test_case.expected_output)
-                        {
+                        if outputs_match(
+                            &result.stdout,
+                            &test_case.expected_output,
+                            &test_case.input,
+                            test_case.comparison_strategy,
+                            test_case.result_type.as_deref(),
+                        ) {
                             JudgeStatus::Accepted
                         } else {
                             JudgeStatus::WrongAnswer
@@ -253,6 +277,139 @@ pub fn normalize_output(output: &str) -> String {
         .to_string()
 }
 
+const FLOAT_ABSOLUTE_TOLERANCE: f64 = 1e-6;
+const FLOAT_RELATIVE_TOLERANCE: f64 = 1e-9;
+
+fn outputs_match(
+    actual: &str,
+    expected: &str,
+    input: &str,
+    strategy: ComparisonStrategy,
+    result_type: Option<&str>,
+) -> bool {
+    if strategy == ComparisonStrategy::Raw {
+        return normalize_output(actual) == normalize_output(expected);
+    }
+
+    if strategy == ComparisonStrategy::GrayCode {
+        return serde_json::from_str::<serde_json::Value>(expected).is_ok()
+            && gray_code_output_is_valid(actual, input);
+    }
+
+    let (Ok(mut actual), Ok(mut expected)) = (
+        serde_json::from_str::<serde_json::Value>(actual),
+        serde_json::from_str::<serde_json::Value>(expected),
+    ) else {
+        return false;
+    };
+    match strategy {
+        ComparisonStrategy::UnorderedOuter => {
+            sort_array(&mut actual, true);
+            sort_array(&mut expected, true);
+        }
+        ComparisonStrategy::UnorderedDeep => {
+            sort_arrays_deep(&mut actual);
+            sort_arrays_deep(&mut expected);
+        }
+        ComparisonStrategy::Raw | ComparisonStrategy::Json | ComparisonStrategy::GrayCode => {}
+    }
+    let float_tolerance = result_type.is_some_and(|kind| {
+        kind.to_ascii_lowercase().contains("double") || kind.to_ascii_lowercase().contains("float")
+    });
+    json_values_match(&actual, &expected, float_tolerance)
+}
+
+fn json_values_match(
+    actual: &serde_json::Value,
+    expected: &serde_json::Value,
+    float_tolerance: bool,
+) -> bool {
+    use serde_json::Value;
+    match (actual, expected) {
+        (Value::Number(actual), Value::Number(expected)) if float_tolerance => {
+            let (Some(actual), Some(expected)) = (actual.as_f64(), expected.as_f64()) else {
+                return false;
+            };
+            let tolerance = FLOAT_ABSOLUTE_TOLERANCE
+                .max(FLOAT_RELATIVE_TOLERANCE * actual.abs().max(expected.abs()));
+            (actual - expected).abs() <= tolerance
+        }
+        (Value::Array(actual), Value::Array(expected)) => {
+            actual.len() == expected.len()
+                && actual
+                    .iter()
+                    .zip(expected)
+                    .all(|(actual, expected)| json_values_match(actual, expected, float_tolerance))
+        }
+        (Value::Object(actual), Value::Object(expected)) => {
+            actual.len() == expected.len()
+                && actual.iter().all(|(key, actual)| {
+                    expected.get(key).is_some_and(|expected| {
+                        json_values_match(actual, expected, float_tolerance)
+                    })
+                })
+        }
+        _ => actual == expected,
+    }
+}
+
+fn sort_array(value: &mut serde_json::Value, at_root: bool) {
+    let serde_json::Value::Array(values) = value else {
+        return;
+    };
+    if at_root {
+        values.sort_by_cached_key(|value| serde_json::to_string(value).unwrap_or_default());
+    }
+}
+
+fn sort_arrays_deep(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Array(values) => {
+            for value in values.iter_mut() {
+                sort_arrays_deep(value);
+            }
+            values.sort_by_cached_key(|value| serde_json::to_string(value).unwrap_or_default());
+        }
+        serde_json::Value::Object(fields) => {
+            for value in fields.values_mut() {
+                sort_arrays_deep(value);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn gray_code_output_is_valid(actual: &str, input: &str) -> bool {
+    let Some(bits) = input
+        .split_whitespace()
+        .next()
+        .and_then(|value| value.parse::<u32>().ok())
+        .filter(|bits| *bits <= 20)
+    else {
+        return false;
+    };
+    let Some(expected_len) = 1_usize.checked_shl(bits) else {
+        return false;
+    };
+    let Ok(sequence) = serde_json::from_str::<Vec<u64>>(actual) else {
+        return false;
+    };
+    if sequence.len() != expected_len {
+        return false;
+    }
+    let mut unique = std::collections::HashSet::with_capacity(expected_len);
+    if sequence
+        .iter()
+        .any(|value| *value >= expected_len as u64 || !unique.insert(*value))
+    {
+        return false;
+    }
+    sequence.iter().enumerate().all(|(index, value)| {
+        let next = sequence[(index + 1) % sequence.len()];
+        (value ^ next).count_ones() == 1
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -263,6 +420,8 @@ mod tests {
             input: "".into(),
             expected_output: expected_output.into(),
             time_limit_ms: None,
+            comparison_strategy: ComparisonStrategy::Raw,
+            result_type: None,
         }]
     }
 
@@ -274,6 +433,128 @@ mod tests {
             normalize_output("two  words"),
             normalize_output("two words")
         );
+    }
+
+    #[test]
+    fn json_function_results_compare_structurally_with_typed_float_tolerance() {
+        assert!(outputs_match(
+            "{\"items\":[1,2],\"ok\":true}\n",
+            "{\"ok\":true,\"items\":[1,2]}",
+            "",
+            ComparisonStrategy::Json,
+            Some("integer[]"),
+        ));
+        assert!(outputs_match(
+            "2.5000001",
+            "2.5",
+            "",
+            ComparisonStrategy::Json,
+            Some("double"),
+        ));
+        assert!(!outputs_match(
+            "2.5001",
+            "2.5",
+            "",
+            ComparisonStrategy::Json,
+            Some("double"),
+        ));
+        assert!(!outputs_match(
+            "2.0000001",
+            "2",
+            "",
+            ComparisonStrategy::Json,
+            Some("integer"),
+        ));
+        assert!(!outputs_match(
+            "[2,1]",
+            "[1,2]",
+            "",
+            ComparisonStrategy::Json,
+            Some("integer[]"),
+        ));
+    }
+
+    #[test]
+    fn unordered_strategies_sort_only_the_declared_array_levels() {
+        assert!(outputs_match(
+            "[[2,1],[4,3]]",
+            "[[4,3],[2,1]]",
+            "",
+            ComparisonStrategy::UnorderedOuter,
+            Some("integer[][]"),
+        ));
+        assert!(!outputs_match(
+            "[[2,1],[4,3]]",
+            "[[4,3],[1,2]]",
+            "",
+            ComparisonStrategy::UnorderedOuter,
+            Some("integer[][]"),
+        ));
+        assert!(outputs_match(
+            "[[2,1],[4,3]]",
+            "[[3,4],[1,2]]",
+            "",
+            ComparisonStrategy::UnorderedDeep,
+            Some("integer[][]"),
+        ));
+    }
+
+    #[test]
+    fn gray_code_accepts_any_valid_cycle_and_rejects_invalid_sequences() {
+        assert!(outputs_match(
+            "[0,2,3,1]",
+            "[0,1,3,2]",
+            "2\n",
+            ComparisonStrategy::GrayCode,
+            Some("integer[]"),
+        ));
+        assert!(!outputs_match(
+            "[0,2,3,3]",
+            "[0,1,3,2]",
+            "2\n",
+            ComparisonStrategy::GrayCode,
+            Some("integer[]"),
+        ));
+    }
+
+    #[test]
+    fn local_judge_accepts_a_valid_alternate_gray_code_for_n_two() {
+        if !language_available(ProgrammingLanguage::Python) {
+            return;
+        }
+        let workspace = TemporaryWorkspace::new().unwrap();
+        let result = LocalJudge::new(1_000, 16_384).judge(
+            ProgrammingLanguage::Python,
+            "import json, sys\nn = int(sys.stdin.read())\nprint(json.dumps([0, 2, 3, 1]))\n",
+            &[TestCaseInput {
+                input: "2\n".into(),
+                expected_output: "[0,1,3,2]".into(),
+                time_limit_ms: None,
+                comparison_strategy: ComparisonStrategy::GrayCode,
+                result_type: Some("integer[]".into()),
+            }],
+            workspace.path(),
+        );
+        assert!(matches!(result.status, JudgeStatus::Accepted));
+        assert_eq!(result.passed_count, 1);
+    }
+
+    #[test]
+    fn raw_output_comparison_keeps_whitespace_and_value_text_exact() {
+        assert!(outputs_match(
+            "plain  text\n",
+            "plain  text",
+            "",
+            ComparisonStrategy::Raw,
+            None,
+        ));
+        assert!(!outputs_match(
+            "plain text",
+            "plain  text",
+            "",
+            ComparisonStrategy::Raw,
+            None,
+        ));
     }
 
     #[test]
@@ -304,11 +585,15 @@ mod tests {
                 input: String::new(),
                 expected_output: "wrong".into(),
                 time_limit_ms: None,
+                comparison_strategy: ComparisonStrategy::Raw,
+                result_type: None,
             },
             TestCaseInput {
                 input: String::new(),
                 expected_output: "answer".into(),
                 time_limit_ms: None,
+                comparison_strategy: ComparisonStrategy::Raw,
+                result_type: None,
             },
         ];
         let result = LocalJudge::new(1_000, 16_384).judge(
@@ -375,11 +660,15 @@ mod tests {
                 input: String::new(),
                 expected_output: "x".repeat(600_000),
                 time_limit_ms: None,
+                comparison_strategy: ComparisonStrategy::Raw,
+                result_type: None,
             },
             TestCaseInput {
                 input: String::new(),
                 expected_output: "x".repeat(600_000),
                 time_limit_ms: None,
+                comparison_strategy: ComparisonStrategy::Raw,
+                result_type: None,
             },
         ];
         let result = LocalJudge::new(1_000, 700_000).judge(
@@ -409,6 +698,8 @@ mod tests {
             input: String::new(),
             expected_output: String::new(),
             time_limit_ms: Some(100),
+            comparison_strategy: ComparisonStrategy::Raw,
+            result_type: None,
         }];
         let result = LocalJudge::new(2_000, 16_384).judge(
             ProgrammingLanguage::Python,

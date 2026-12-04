@@ -793,13 +793,20 @@ export function WeeklyWorkspace() {
         }
       }
       const signature = activeQuestion.functionSignature;
-      const testCases = signature
-        ? rawTestCases.map((testCase) => ({
-            ...testCase,
-            input: encodeFunctionInput(testCase.input, signature),
-            expectedOutput: canonicalExpectedOutput(testCase.expectedOutput, signature),
-          }))
-        : rawTestCases;
+      const testCases = rawTestCases.map((testCase) =>
+        signature
+          ? {
+              ...testCase,
+              input: encodeFunctionInput(testCase.input, signature),
+              expectedOutput: canonicalExpectedOutput(testCase.expectedOutput, signature),
+              comparisonStrategy:
+                signature.mode === "raw"
+                  ? ("raw" as const)
+                  : (activeQuestion.comparisonStrategy ?? "json"),
+              resultType: signature.returnType,
+            }
+          : { ...testCase, comparisonStrategy: "raw" as const },
+      );
       const caseLimitErrors = validateLocalJudgeCases(testCases);
       if (caseLimitErrors.length) throw new Error(caseLimitErrors[0]);
 

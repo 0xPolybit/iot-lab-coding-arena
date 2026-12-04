@@ -1,4 +1,4 @@
-import type { ProgrammingLanguage, TestCase } from "./models";
+import type { OutputComparisonStrategy, ProgrammingLanguage, TestCase } from "./models";
 
 export interface CompilerStatus {
   language: ProgrammingLanguage;
@@ -49,7 +49,10 @@ export interface JudgeRequest {
   runId: string;
   language: ProgrammingLanguage;
   sourceCode: string;
-  testCases: Pick<TestCase, "input" | "expectedOutput" | "timeLimitMs">[];
+  testCases: (Pick<TestCase, "input" | "expectedOutput" | "timeLimitMs"> & {
+    comparisonStrategy?: OutputComparisonStrategy | "json" | "raw";
+    resultType?: string;
+  })[];
   timeoutMs?: number;
   outputLimitBytes?: number;
 }

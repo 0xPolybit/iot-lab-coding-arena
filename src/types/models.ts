@@ -32,6 +32,11 @@ export interface CompanySheet {
 
 export type Difficulty = "easy" | "medium" | "hard";
 
+export type OutputComparisonStrategy =
+  | "unordered-outer"
+  | "unordered-deep"
+  | "gray-code";
+
 export type ProgrammingLanguage = "rust" | "cpp" | "python" | "java" | "javascript";
 
 export interface QuestionExample {
@@ -69,6 +74,8 @@ export interface Question {
   constraints: string[];
   examples: QuestionExample[];
   functionSignature?: FunctionSignature;
+  /** Some function questions accept multiple valid output orderings or encodings. */
+  comparisonStrategy?: OutputComparisonStrategy;
   /** Exact LeetCode editor snippets, keyed by this app's language ids. */
   starterSnippets?: Partial<Record<ProgrammingLanguage, string>>;
   starterCode: Partial<Record<ProgrammingLanguage, string>>;

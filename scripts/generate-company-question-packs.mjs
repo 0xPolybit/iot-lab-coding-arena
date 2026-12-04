@@ -10,6 +10,22 @@ const rulesPath = fileURLToPath(new URL("../firestore.rules", import.meta.url));
 const generatedRulesStart = "    // BEGIN GENERATED COMPANY CATALOG RULES";
 const generatedRulesEnd = "    // END GENERATED COMPANY CATALOG RULES";
 const supportedLanguages = ["rust", "cpp", "python", "java", "javascript"];
+const comparisonStrategyByQuestionId = new Map([
+  ["gray-code", "gray-code"],
+  ["all-paths-from-source-to-target", "unordered-outer"],
+  ["generate-parentheses", "unordered-outer"],
+  ["letter-case-permutation", "unordered-outer"],
+  ["n-queens", "unordered-outer"],
+  ["palindrome-partitioning", "unordered-outer"],
+  ["permutations", "unordered-outer"],
+  ["restore-ip-addresses", "unordered-outer"],
+  ["word-break-ii", "unordered-outer"],
+  ["combination-sum", "unordered-deep"],
+  ["combination-sum-ii", "unordered-deep"],
+  ["combination-sum-iii", "unordered-deep"],
+  ["subsets", "unordered-deep"],
+  ["subsets-ii", "unordered-deep"],
+]);
 const difficultyPoints = { easy: 10, medium: 30, hard: 50 };
 const generatedQuestionEntries = () =>
   packs.flatMap((pack) => pack.questions.map((question) => ({ pack, question })));
@@ -413,6 +429,9 @@ for (const companyFolder of companyFolders) {
       constraints,
       examples: samples.map(({ input, expectedOutput }) => ({ input, expectedOutput })),
       functionSignature,
+      ...(comparisonStrategyByQuestionId.has(questionId)
+        ? { comparisonStrategy: comparisonStrategyByQuestionId.get(questionId) }
+        : {}),
       ...(starterSnippets ? { starterSnippets } : {}),
       judgeTests,
       allowedLanguages: supportedLanguages,
