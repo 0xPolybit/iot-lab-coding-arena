@@ -77,14 +77,12 @@ function RoleConfirmation({
   student,
   nextRole,
   disabled,
-  saving,
   onConfirm,
   onCancel,
 }: {
   student: User;
   nextRole: UserRole;
   disabled: boolean;
-  saving: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -111,7 +109,7 @@ function RoleConfirmation({
           disabled={disabled}
           onClick={onConfirm}
         >
-          {saving ? "Saving…" : grantsAdmin ? "Grant admin" : "Remove admin"}
+          {grantsAdmin ? "Grant admin" : "Remove admin"}
         </Button>
         <Button variant="ghost" size="sm" disabled={disabled} onClick={onCancel}>
           Cancel
@@ -131,10 +129,37 @@ export function UsersManagement() {
   const usersQuery = useQuery({ queryKey: ["admin-users"], queryFn: listAdminUsers });
   const roleMutation = useMutation({
     mutationFn: ({ uid, role }: RoleChange) => assignUserRole(uid, role),
-    onSuccess: async (_result, change) => {
-      setConfirmation(null);
+    onMutate: (change) => {
+      const previousDraft = draftRoles[change.uid];
       setDraftRoles((drafts) => ({ ...drafts, [change.uid]: change.role }));
-      await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      setConfirmation(null);
+      return { uid: change.uid, previousDraft };
+    },
+    onError: (_error, _change, context) => {
+      if (!context) return;
+      setDraftRoles((drafts) => {
+        const next = { ...drafts };
+        if (context.previousDraft === undefined) {
+          delete next[context.uid];
+        } else {
+          next[context.uid] = context.previousDraft;
+        }
+        return next;
+      });
+    },
+    onSuccess: async (_result, change) => {
+      try {
+        await queryClient.invalidateQueries({ queryKey: ["admin-users"] }, { throwOnError: true });
+      } catch {
+        // The save went through, so keep the chosen role until a refresh shows it.
+        return;
+      }
+      setDraftRoles((drafts) => {
+        if (drafts[change.uid] !== change.role) return drafts;
+        const next = { ...drafts };
+        delete next[change.uid];
+        return next;
+      });
     },
   });
 
@@ -235,6 +260,7 @@ export function UsersManagement() {
             const hasPendingChange = selectedRole !== student.role;
             const isConfirming = confirmation?.uid === student.uid;
             const isSaving = roleMutation.isPending && roleMutation.variables?.uid === student.uid;
+            const displayedRole = isSaving ? selectedRole : student.role;
 
             return (
               <div className="roles-record" key={student.uid}>
@@ -247,7 +273,7 @@ export function UsersManagement() {
                     </span>
                   </div>
                   <span role="cell">
-                    <Badge tone={roleTone(student.role)}>{student.role}</Badge>
+                    <Badge tone={roleTone(displayedRole)}>{displayedRole}</Badge>
                   </span>
                   <div className="role-date-field" role="cell">
                     <span>Joined</span>
@@ -307,7 +333,6 @@ export function UsersManagement() {
                     student={student}
                     nextRole={confirmation.role}
                     disabled={roleMutation.isPending}
-                    saving={isSaving}
                     onConfirm={() => roleMutation.mutate(confirmation)}
                     onCancel={() => setConfirmation(null)}
                   />
