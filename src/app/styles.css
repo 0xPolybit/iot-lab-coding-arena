@@ -6189,6 +6189,7 @@ textarea:focus-visible {
 }
 
 .toast-dismiss {
+  position: relative;
   display: grid;
   width: 24px;
   height: 24px;
@@ -6204,6 +6205,12 @@ textarea:focus-visible {
 .toast-dismiss:hover {
   color: rgb(var(--bench-copy));
   background: rgb(var(--bench-raised));
+}
+
+.toast-dismiss::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
 }
 
 .sr-only {

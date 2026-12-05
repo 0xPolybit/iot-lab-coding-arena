@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { ToastContext, type ToastInput, type ToastTone } from "./toastContext";
+import { remainingAfterPause } from "../lib/toastTimer";
 
 interface Toast extends ToastInput {
   id: string;
@@ -54,18 +55,38 @@ function ToastItem({
   icon: ReactNode;
   dismiss: (id: string) => void;
 }) {
+  const duration = toast.tone === "error" ? 7000 : 4800;
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(() => document.visibilityState === "hidden");
+  const paused = hovered || focused || hidden;
+  const remainingMs = useRef(duration);
+  const startedAt = useRef(0);
+
   useEffect(() => {
-    const timeout = window.setTimeout(
-      () => dismiss(toast.id),
-      toast.tone === "error" ? 7000 : 4800,
-    );
-    return () => window.clearTimeout(timeout);
-  }, [dismiss, toast.id, toast.tone]);
+    const onVisibilityChange = () => setHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
+    startedAt.current = Date.now();
+    const timeout = window.setTimeout(() => dismiss(toast.id), remainingMs.current);
+    return () => {
+      window.clearTimeout(timeout);
+      remainingMs.current = remainingAfterPause(remainingMs.current, startedAt.current, Date.now());
+    };
+  }, [paused, dismiss, toast.id, duration]);
 
   return (
     <div
       className={`toast-item toast-${toast.tone}`}
       role={toast.tone === "error" ? "alert" : "status"}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       <span className="toast-icon">{icon}</span>
       <span className="toast-copy">

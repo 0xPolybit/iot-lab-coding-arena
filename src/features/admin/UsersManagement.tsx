@@ -77,12 +77,14 @@ function RoleConfirmation({
   student,
   nextRole,
   disabled,
+  saving,
   onConfirm,
   onCancel,
 }: {
   student: User;
   nextRole: UserRole;
   disabled: boolean;
+  saving: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -109,7 +111,7 @@ function RoleConfirmation({
           disabled={disabled}
           onClick={onConfirm}
         >
-          {grantsAdmin ? "Grant admin" : "Remove admin"}
+          {saving ? "Saving…" : grantsAdmin ? "Grant admin" : "Remove admin"}
         </Button>
         <Button variant="ghost" size="sm" disabled={disabled} onClick={onCancel}>
           Cancel
@@ -232,6 +234,7 @@ export function UsersManagement() {
             const isSelf = student.uid === currentUser?.uid;
             const hasPendingChange = selectedRole !== student.role;
             const isConfirming = confirmation?.uid === student.uid;
+            const isSaving = roleMutation.isPending && roleMutation.variables?.uid === student.uid;
 
             return (
               <div className="roles-record" key={student.uid}>
@@ -288,9 +291,11 @@ export function UsersManagement() {
                         disabled={roleMutation.isPending}
                         onClick={() => requestRoleChange(student, selectedRole)}
                       >
-                        {needsStrongConfirmation(student.role, selectedRole)
-                          ? "Review change"
-                          : "Save role"}
+                        {isSaving
+                          ? "Saving…"
+                          : needsStrongConfirmation(student.role, selectedRole)
+                            ? "Review change"
+                            : "Save role"}
                       </Button>
                     )}
                     {isSelf && <span className="role-self-note">Current account</span>}
@@ -302,6 +307,7 @@ export function UsersManagement() {
                     student={student}
                     nextRole={confirmation.role}
                     disabled={roleMutation.isPending}
+                    saving={isSaving}
                     onConfirm={() => roleMutation.mutate(confirmation)}
                     onCancel={() => setConfirmation(null)}
                   />
