@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, LogOut } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { useToast } from "../../components/toastContext";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
@@ -311,7 +311,12 @@ export function ProfilePage() {
               return (
                 <li key={solve.key}>
                   <div className="profile-history-problem">
-                    <strong>{question?.title ?? solve.questionId}</strong>
+                    <Link
+                      className="profile-history-problem-link"
+                      to={`/sheet/${encodeURIComponent(solve.weekId)}/question/${encodeURIComponent(solve.questionId)}`}
+                    >
+                      {question?.title ?? solve.questionId}
+                    </Link>
                     <span>{question?.company ?? solve.weekId}</span>
                   </div>
                   <div className="profile-history-meta">

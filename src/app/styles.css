@@ -1794,13 +1794,31 @@ span.sheet-picker-logo {
   gap: 4px;
 }
 
-.profile-history-problem strong {
+.profile-history-problem strong,
+.profile-history-problem-link {
+  display: block;
   overflow: hidden;
   color: rgb(var(--bench-copy));
   font-size: 11px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.profile-history-problem-link {
+  text-decoration: none;
+}
+
+.profile-history-problem-link:hover {
+  color: rgb(var(--bench-copy));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profile-history-problem-link:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid rgb(var(--bench-copy));
+  outline-offset: 2px;
 }
 
 .profile-history-problem span,
