@@ -439,18 +439,6 @@ export function WeeklyWorkspace() {
   }, [activeWeek, questions, requestedWeekId, routeWeekId, searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (!routeWeekId || !routeQuestionId || !questionsQuery.isSuccess || questions.length === 0) {
-      return;
-    }
-    if (!questions.some((question) => question.id === routeQuestionId)) {
-      navigate(
-        `/sheet/${encodeURIComponent(routeWeekId)}/question/${encodeURIComponent(questions[0].id)}`,
-        { replace: true },
-      );
-    }
-  }, [navigate, questions, questionsQuery.isSuccess, routeQuestionId, routeWeekId]);
-
-  useEffect(() => {
     if (!draftKey) return;
     // The solved source wins first; local and account drafts remain editable fallbacks.
     const localDraft = loadDraft(draftKey);
@@ -1256,6 +1244,24 @@ export function WeeklyWorkspace() {
           />
         </div>
       )}
+      {routeQuestionId &&
+        activeWeek &&
+        questionsQuery.isSuccess &&
+        questions.length > 0 &&
+        !activeQuestion && (
+          <div className="workspace-empty-wrap">
+            <EmptyState
+              icon={<BookOpenText size={21} />}
+              title="This problem is no longer available"
+              description="It may have been removed from this company sheet. No other problem was opened."
+              action={
+                <Link className="text-action" to={companyLink}>
+                  Return to this sheet <SquareArrowOutUpRight size={13} />
+                </Link>
+              }
+            />
+          </div>
+        )}
       {activeWeek && questionsQuery.isSuccess && questions.length === 0 && (
         <div className="workspace-empty-wrap">
           <EmptyState
