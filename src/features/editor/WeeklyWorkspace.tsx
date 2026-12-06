@@ -19,6 +19,7 @@ import {
   CircleAlert,
   Clock3,
   Code2,
+  Copy,
   FlaskConical,
   LoaderCircle,
   Play,
@@ -363,6 +364,22 @@ export function WeeklyWorkspace() {
       return;
     }
     setBookmarkedProblem(next.includes(key));
+  }
+  async function copyStarterCode() {
+    try {
+      await navigator.clipboard.writeText(starter);
+      pushToast({
+        title: "Starter code copied",
+        message: `The ${languageLabel(language)} starter code is on your clipboard.`,
+        tone: "success",
+      });
+    } catch {
+      pushToast({
+        title: "Could not copy starter code",
+        message: "Clipboard access is unavailable in this workspace.",
+        tone: "error",
+      });
+    }
   }
   attemptKeyRef.current = attemptKey;
   const remoteForAttempt = remoteDrafts?.attemptKey === attemptKey ? remoteDrafts.drafts : null;
@@ -1447,6 +1464,16 @@ export function WeeklyWorkspace() {
                   </select>
                   <ChevronDown size={13} aria-hidden="true" />
                 </label>
+                <Button
+                  variant="ghost"
+                  size="iconSm"
+                  disabled={!activeQuestion}
+                  onClick={() => void copyStarterCode()}
+                  aria-label="Copy starter code"
+                  title="Copy starter code"
+                >
+                  <Copy size={14} aria-hidden="true" />
+                </Button>
                 <details className="editor-options">
                   <summary aria-label="Editor display settings" title="Editor display settings">
                     <Settings2 size={15} aria-hidden="true" />
