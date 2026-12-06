@@ -7,10 +7,11 @@ import {
   CircleDot,
   Clock3,
   RefreshCw,
+  Shuffle,
   Target,
   Trophy,
 } from "lucide-react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { usePageTitleTrail } from "../../app/titleTrailContext";
 import { bankTrail } from "../../app/titleTrail.js";
@@ -81,6 +82,7 @@ function questionState(sheetId: string, questionId: string, attempts: Attempt[],
 export function CompanyQuestionsPage() {
   const { user } = useAuth();
   const { companySlug } = useParams();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -120,10 +122,19 @@ export function CompanyQuestionsPage() {
   const attemptedCount = [...questionProgress.values()].filter(
     (item) => item.status !== "not_started",
   ).length;
-  const visibleQuestions = unsolvedOnly
-    ? questions.filter((question) => questionProgress.get(question.id)?.status !== "solved")
-    : questions;
+  const unsolvedQuestions = questions.filter(
+    (question) => questionProgress.get(question.id)?.status !== "solved",
+  );
+  const visibleQuestions = unsolvedOnly ? unsolvedQuestions : questions;
   usePageTitleTrail(group ? bankTrail({ company: group.company }) : null);
+
+  function pickRandomProblem() {
+    if (!attemptsQuery.isSuccess || unsolvedQuestions.length === 0 || !selectedSheet) return;
+    const question = unsolvedQuestions[Math.floor(Math.random() * unsolvedQuestions.length)];
+    navigate(
+      `/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`,
+    );
+  }
 
   async function refresh() {
     await sheetsQuery.refetch();
@@ -269,16 +280,27 @@ export function CompanyQuestionsPage() {
             />
           ) : (
             <section className="weekly-question-panel">
-              <label className="weekly-unsolved-filter">
-                <input
-                  type="checkbox"
-                  checked={unsolvedOnly}
-                  disabled={!attemptsQuery.isSuccess}
-                  onChange={(event) => setUnsolvedOnly(event.target.checked)}
-                />
-                <span>Unsolved only</span>
-                {attemptsQuery.isSuccess && <small>{visibleQuestions.length}</small>}
-              </label>
+              <div className="weekly-question-controls">
+                <label className="weekly-unsolved-filter">
+                  <input
+                    type="checkbox"
+                    checked={unsolvedOnly}
+                    disabled={!attemptsQuery.isSuccess}
+                    onChange={(event) => setUnsolvedOnly(event.target.checked)}
+                  />
+                  <span>Unsolved only</span>
+                  {attemptsQuery.isSuccess && <small>{visibleQuestions.length}</small>}
+                </label>
+                <button
+                  type="button"
+                  className="weekly-pick-random"
+                  disabled={!attemptsQuery.isSuccess || unsolvedQuestions.length === 0}
+                  onClick={pickRandomProblem}
+                >
+                  <Shuffle size={13} aria-hidden="true" />
+                  Pick a problem for me
+                </button>
+              </div>
               {visibleQuestions.length === 0 ? (
                 <EmptyState
                   icon={<Check size={20} />}

@@ -5550,6 +5550,50 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.weekly-question-controls {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.weekly-pick-random {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgb(var(--bench-line));
+  border-radius: 6px;
+  padding: 0 9px;
+  color: rgb(var(--bench-muted));
+  background: rgb(var(--bench-raised));
+  font-size: 9px;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.weekly-pick-random:hover:not(:disabled) {
+  border-color: rgb(var(--bench-copy) / 0.45);
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-canvas));
+}
+
+.weekly-pick-random:focus-visible {
+  outline: 2px solid rgb(var(--bench-copy));
+  outline-offset: 2px;
+}
+
+.weekly-pick-random:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .problems-bank-refresh .is-refreshing {
     animation: none;
