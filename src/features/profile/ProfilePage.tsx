@@ -224,7 +224,7 @@ export function ProfilePage() {
           <div className="profile-history-heading">
             <div>
               <h2 id="profile-submissions-title">Recent submissions</h2>
-              <p>Your latest 10 code submissions.</p>
+              <p>Your latest 10 code submissions from the past year.</p>
             </div>
             {activityQuery.data && <Badge tone="quiet">{recentSubmissions.length} shown</Badge>}
           </div>
@@ -240,7 +240,7 @@ export function ProfilePage() {
               </button>
             </div>
           ) : recentSubmissions.length === 0 ? (
-            <p className="profile-history-message">No submissions yet.</p>
+            <p className="profile-history-message">No submissions in the past year.</p>
           ) : (
             <ol className="profile-submission-list">
               {recentSubmissions.map((submission) => {
