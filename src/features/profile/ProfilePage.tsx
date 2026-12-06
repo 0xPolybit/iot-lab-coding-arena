@@ -10,7 +10,7 @@ import { Button } from "../../components/ui/Button";
 import { listRecentPublicSolves } from "../../firebase/attempts";
 import { listMySubmissions } from "../../firebase/submissions";
 import { getPublicProfile } from "../../firebase/users";
-import type { FirestoreDate, UserRole } from "../../types/models";
+import type { FirestoreDate, Submission, UserRole } from "../../types/models";
 import { companyQuestionPacks } from "../../data/companyQuestionPacks";
 import { ActivityGrid } from "./ActivityGrid";
 
@@ -52,6 +52,16 @@ function formatElapsed(milliseconds: number): string {
   if (hours) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
   if (minutes) return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
   return `${seconds}s`;
+}
+
+function submissionDate(submission: Submission): FirestoreDate | undefined {
+  return submission.submittedAt ?? submission.createdAt;
+}
+
+function submissionTimestamp(submission: Submission): number {
+  const value = submissionDate(submission);
+  if (!value) return 0;
+  return value instanceof Date ? value.getTime() : value.toMillis();
 }
 
 function ProfileAvatar({ name, photoURL }: { name: string; photoURL: string | null }) {
@@ -104,6 +114,9 @@ export function ProfilePage() {
     enabled: Boolean(isOwnProfile && user?.uid),
     staleTime: 0,
   });
+  const recentSubmissions = [...(activityQuery.data ?? [])]
+    .sort((left, right) => submissionTimestamp(right) - submissionTimestamp(left))
+    .slice(0, 10);
 
   if (!user) return null;
   if (!isOwnProfile && publicProfileQuery.isPending) {
@@ -201,6 +214,72 @@ export function ProfilePage() {
           error={activityQuery.isError && !activityQuery.data ? activityQuery.error : null}
           onRetry={() => void activityQuery.refetch()}
         />
+      )}
+
+      {isOwnProfile && (
+        <section
+          className="profile-history-section profile-submission-history"
+          aria-labelledby="profile-submissions-title"
+        >
+          <div className="profile-history-heading">
+            <div>
+              <h2 id="profile-submissions-title">Recent submissions</h2>
+              <p>Your latest 10 code submissions.</p>
+            </div>
+            {activityQuery.data && <Badge tone="quiet">{recentSubmissions.length} shown</Badge>}
+          </div>
+          {activityQuery.isPending ? (
+            <div className="profile-history-message" role="status">
+              Loading your recent submissions…
+            </div>
+          ) : activityQuery.isError ? (
+            <div className="profile-history-message" role="status">
+              Submission history is unavailable.
+              <button type="button" onClick={() => void activityQuery.refetch()}>
+                Retry
+              </button>
+            </div>
+          ) : recentSubmissions.length === 0 ? (
+            <p className="profile-history-message">No submissions yet.</p>
+          ) : (
+            <ol className="profile-submission-list">
+              {recentSubmissions.map((submission) => {
+                const question = questionLabels.get(
+                  `${submission.weekId}/${submission.questionId}`,
+                );
+                const date = submissionDate(submission);
+                const submittedDate = date ? (date instanceof Date ? date : date.toDate()) : null;
+                return (
+                  <li className="profile-submission-item" key={submission.id}>
+                    <div className="profile-submission-problem">
+                      <strong>{question?.title ?? submission.questionId}</strong>
+                      <span>
+                        {question?.company ?? submission.weekId} · {submission.language}
+                      </span>
+                    </div>
+                    <Badge tone={submission.status === "ACCEPTED" ? "strong" : "quiet"}>
+                      {submission.status.replaceAll("_", " ")}
+                    </Badge>
+                    <div className="profile-submission-meta">
+                      {submittedDate ? (
+                        <time dateTime={submittedDate.toISOString()}>
+                          {formatProfileDate(submittedDate)}
+                        </time>
+                      ) : (
+                        <span>Date unavailable</span>
+                      )}
+                      <span>
+                        {submission.elapsedMs === undefined
+                          ? "—"
+                          : `${formatElapsed(submission.elapsedMs)} elapsed`}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
       )}
 
       <section className="profile-history-section" aria-labelledby="profile-history-title">
