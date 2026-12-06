@@ -1,6 +1,14 @@
 # IoT Lab Coding Arena
 
-IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview problems from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.3.0.
+IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview problems from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.3.1.
+
+## v0.3.1 highlights
+
+- Resume the most recent in-progress problem, skipping problems already solved in an equivalent company sheet.
+- Save problem bookmarks locally per account and filter a company sheet to unsolved questions, or pick a random unsolved problem.
+- Review your 10 most recent submissions from the past year and open available solved problems from profile history.
+- Jump to your leaderboard rank and copy the current problem’s starter code from the editor.
+- Improve keyboard focus, reduced-motion behavior, and cross-tab bookmark updates.
 
 ## 1. What the application does
 
@@ -173,9 +181,9 @@ Build on Windows using the MSVC Rust target, Microsoft C++ Build Tools, and WebV
     pnpm install --frozen-lockfile
     pnpm tauri:build
 
-The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.3.0 WiX/MSI package uses the numeric Windows installer version 0.3.0.0. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
+The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.3.1 WiX/MSI package uses the numeric Windows installer version 0.3.1.0. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
 
-The v0.3.0 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It includes function-style company problem execution for Python, JavaScript, Java, C++, and Rust, and retains local runner limits for test counts, input size, output size, and execution time. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
+The v0.3.1 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It retains the function-style company problem execution introduced in v0.3.0 for Python, JavaScript, Java, C++, and Rust, along with local runner limits for test counts, input size, output size, and execution time. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
 
 ## 19. Role management
 
