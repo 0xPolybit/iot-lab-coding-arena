@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Medal, RefreshCw, Trophy } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
@@ -92,7 +93,13 @@ function ParticipantRow({
         )}
         <span className="leaderboard-user-copy">
           <strong>
-            {displayName(entry)}
+            <Link
+              className="leaderboard-profile-link"
+              to={`/profile/${entry.uid}`}
+              aria-label={`View profile for ${displayName(entry)}`}
+            >
+              {displayName(entry)}
+            </Link>
             {isCurrentUser && <Badge tone="inverse">You</Badge>}
           </strong>
           <small>{entry.role ? roleLabel[entry.role] : "Profile unavailable"}</small>

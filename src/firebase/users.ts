@@ -1,7 +1,12 @@
 import type { User as FirebaseUser } from "firebase/auth";
 import { getDoc, serverTimestamp, writeBatch } from "firebase/firestore";
-import type { User } from "../types/models";
+import type { PublicProfile, User } from "../types/models";
 import { publicProfileDocument, userDocument } from "./collections";
+
+export async function getPublicProfile(uid: string): Promise<PublicProfile | null> {
+  const snapshot = await getDoc(publicProfileDocument(uid));
+  return snapshot.exists() ? snapshot.data() : null;
+}
 
 export async function getUserProfile(uid: string): Promise<User | null> {
   const snapshot = await getDoc(userDocument(uid));

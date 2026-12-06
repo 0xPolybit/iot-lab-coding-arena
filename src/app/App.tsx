@@ -265,7 +265,7 @@ function AppShell() {
                 className="account-trigger"
                 to="/profile"
                 aria-label={`View profile for ${user.displayName}`}
-                aria-current={location.pathname === "/profile" ? "page" : undefined}
+                aria-current={location.pathname.startsWith("/profile") ? "page" : undefined}
               >
                 {user.photoURL ? (
                   <img className="avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
@@ -427,6 +427,14 @@ function AuthenticatedApp() {
           />
           <Route
             path="profile"
+            element={
+              <RouteView label="Profile">
+                <ProfilePage />
+              </RouteView>
+            }
+          />
+          <Route
+            path="profile/:uid"
             element={
               <RouteView label="Profile">
                 <ProfilePage />

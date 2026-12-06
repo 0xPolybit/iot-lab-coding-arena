@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { LogOut } from "lucide-react";
+import { Activity, LogOut } from "lucide-react";
+import { useParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { useToast } from "../../components/toastContext";
+import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { listMySubmissions } from "../../firebase/submissions";
+import { getPublicProfile } from "../../firebase/users";
 import type { FirestoreDate, UserRole } from "../../types/models";
 import { ActivityGrid } from "./ActivityGrid";
 
@@ -54,19 +57,52 @@ function ProfileAvatar({ name, photoURL }: { name: string; photoURL: string | nu
 
 export function ProfilePage() {
   const { user, signOut } = useAuth();
+  const { uid: profileUid } = useParams();
   const { pushToast } = useToast();
   const [signingOut, setSigningOut] = useState(false);
+  const isOwnProfile = !profileUid || profileUid === user?.uid;
+  const publicProfileQuery = useQuery({
+    queryKey: ["public-profile", profileUid],
+    queryFn: () => getPublicProfile(profileUid!),
+    enabled: Boolean(user && profileUid && !isOwnProfile),
+  });
+  const profile = isOwnProfile ? user : publicProfileQuery.data;
   const activityQuery = useQuery({
     queryKey: ["profile-activity", user?.uid ?? "signed-out"],
     queryFn: () => {
       if (!user) throw new Error("Sign in to view practice activity.");
       return listMySubmissions(user.uid);
     },
-    enabled: Boolean(user?.uid),
+    enabled: Boolean(isOwnProfile && user?.uid),
     staleTime: 0,
   });
 
   if (!user) return null;
+  if (!isOwnProfile && publicProfileQuery.isPending) {
+    return <div className="page-content profile-page-loading" role="status">Loading profile…</div>;
+  }
+  if (!isOwnProfile && publicProfileQuery.isError) {
+    return (
+      <div className="page-content profile-page">
+        <ErrorState
+          title="Could not load this profile"
+          error={publicProfileQuery.error}
+          retry={() => void publicProfileQuery.refetch()}
+        />
+      </div>
+    );
+  }
+  if (!profile) {
+    return (
+      <div className="page-content profile-page">
+        <EmptyState
+          icon={<Activity size={20} />}
+          title="Profile unavailable"
+          description="This participant profile could not be found."
+        />
+      </div>
+    );
+  }
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -86,27 +122,27 @@ export function ProfilePage() {
   return (
     <div className="page-content profile-page">
       <header className="page-heading profile-page-heading">
-        <div>
-          <h1>Profile</h1>
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => void handleSignOut()}
-          disabled={signingOut}
-        >
-          <LogOut size={14} aria-hidden="true" />
-          {signingOut ? "Signing out…" : "Sign out"}
-        </Button>
+        <h1>Profile</h1>
+        {isOwnProfile && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
+          >
+            <LogOut size={14} aria-hidden="true" />
+            {signingOut ? "Signing out…" : "Sign out"}
+          </Button>
+        )}
       </header>
 
       <section className="profile-section" aria-labelledby="profile-details-title">
         <h2 id="profile-details-title">Account details</h2>
         <div className="profile-identity">
-          <ProfileAvatar name={user.displayName} photoURL={user.photoURL} />
+          <ProfileAvatar name={profile.displayName} photoURL={profile.photoURL} />
           <div className="profile-identity-copy">
-            <h3>{user.displayName}</h3>
-            <p>{user.email}</p>
+            <h3>{profile.displayName}</h3>
+            {isOwnProfile && <p>{user.email}</p>}
           </div>
         </div>
 
@@ -114,22 +150,26 @@ export function ProfilePage() {
           <div>
             <dt>Role</dt>
             <dd>
-              <Badge tone={roleTone[user.role]}>{roleLabel[user.role]}</Badge>
+              <Badge tone={roleTone[profile.role]}>{roleLabel[profile.role]}</Badge>
             </dd>
           </div>
-          <div>
-            <dt>Member since</dt>
-            <dd>{formatProfileDate(user.createdAt)}</dd>
-          </div>
+          {isOwnProfile && (
+            <div>
+              <dt>Member since</dt>
+              <dd>{formatProfileDate(user.createdAt)}</dd>
+            </div>
+          )}
         </dl>
       </section>
 
-      <ActivityGrid
-        submissions={activityQuery.data ?? []}
-        isLoading={activityQuery.isPending}
-        error={activityQuery.isError && !activityQuery.data ? activityQuery.error : null}
-        onRetry={() => void activityQuery.refetch()}
-      />
+      {isOwnProfile && (
+        <ActivityGrid
+          submissions={activityQuery.data ?? []}
+          isLoading={activityQuery.isPending}
+          error={activityQuery.isError && !activityQuery.data ? activityQuery.error : null}
+          onRetry={() => void activityQuery.refetch()}
+        />
+      )}
     </div>
   );
 }
