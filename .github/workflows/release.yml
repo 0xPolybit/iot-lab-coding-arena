@@ -128,12 +128,13 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## What's new
+            ## v0.3.1 highlights
 
-            - Company interview sheets now use LeetCode-style function signatures: inputs are passed as parameters and solutions return their result.
-            - Added generated function starters and local test harnesses for Python, JavaScript, Java, C++, and Rust across the bundled company questions.
-            - Run checks sample cases; Submit checks sample and judge cases and records the resulting score and elapsed time.
-            - Existing company sheets, local compiler limits, and native execution protections remain available.
+            - Resume the most recent in-progress problem, skipping problems already solved in an equivalent company sheet.
+            - Save bookmarks locally per account, filter company sheets to unsolved problems, or pick a random unsolved problem.
+            - View your 10 most recent submissions from the past year and open available solved problems from profile history.
+            - Jump to your leaderboard rank and copy the current problem's starter code from the editor.
+            - Add cross-tab bookmark updates, keyboard focus feedback, and reduced-motion support.
 
             ## Downloads
 
@@ -193,12 +194,20 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }} desktop release.
+            ## v0.3.1 highlights
 
-            This patch verifies C++20 compiler and standard-library compatibility and prevents challenge publication when test cases exceed local judge limits.
+            - Resume the most recent in-progress problem, skipping problems already solved in an equivalent company sheet.
+            - Save bookmarks locally per account, filter company sheets to unsolved problems, or pick a random unsolved problem.
+            - View your 10 most recent submissions from the past year and open available solved problems from profile history.
+            - Jump to your leaderboard rank and copy the current problem's starter code from the editor.
+            - Add cross-tab bookmark updates, keyboard focus feedback, and reduced-motion support.
+
+            ## Downloads
 
             Windows x64 installers and Linux x64 packages are attached when their platform builds complete.
 
-            The application is unsigned. Windows may show a SmartScreen prompt when installing.
+            ## Security note
+
+            Code execution and judging happen locally. A determined user can inspect or modify local data and results, so leaderboard results are not tamper-proof. The application is unsigned; Windows may show a SmartScreen prompt during installation.
           releaseDraft: false
           prerelease: false
