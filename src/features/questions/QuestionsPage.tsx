@@ -59,6 +59,15 @@ export function QuestionsPage() {
   // One attempts query for the whole page; it feeds every card's solved percentage.
   const attemptsQuery = useMyAttempts(user?.uid);
   const attempts = attemptsQuery.isSuccess ? attemptsQuery.data : emptyAttempts;
+  const solvedQuestionKeys = useMemo(
+    () =>
+      new Set(
+        attempts
+          .filter((attempt) => attempt.status === "solved")
+          .map((attempt) => canonicalQuestionKey(attempt.weekId, attempt.questionId)),
+      ),
+    [attempts],
+  );
   const resumeAttempt = useMemo(
     () =>
       attempts
@@ -66,14 +75,15 @@ export function QuestionsPage() {
           (attempt) =>
             attempt.status === "in_progress" &&
             sheetIds.includes(attempt.weekId) &&
-            questionIdsForSheet(attempt.weekId).includes(attempt.questionId),
+            questionIdsForSheet(attempt.weekId).includes(attempt.questionId) &&
+            !solvedQuestionKeys.has(canonicalQuestionKey(attempt.weekId, attempt.questionId)),
         )
         .sort((left, right) => {
           const leftTime = left.updatedAt ?? left.startedAt;
           const rightTime = right.updatedAt ?? right.startedAt;
           return (rightTime ? toMillis(rightTime) : 0) - (leftTime ? toMillis(leftTime) : 0);
         })[0],
-    [attempts, sheetIds],
+    [attempts, sheetIds, solvedQuestionKeys],
   );
   const resumeQuestion = resumeAttempt
     ? companyQuestionPacks
