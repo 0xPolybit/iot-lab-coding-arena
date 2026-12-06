@@ -230,7 +230,12 @@ export function LeaderboardPage() {
             onClick={() => {
               const row = document.getElementById("leaderboard-current-user");
               row?.focus({ preventScroll: true });
-              row?.scrollIntoView({ behavior: "smooth", block: "center" });
+              row?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+                block: "center",
+              });
             }}
           >
             <Target size={13} aria-hidden="true" />
