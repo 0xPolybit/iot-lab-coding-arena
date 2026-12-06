@@ -4,8 +4,12 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
-import type { Attempt, CompanySheet } from "../../types/models";
-import { canonicalQuestionKey, questionIdsForSheet } from "../../data/companyQuestionPacks";
+import type { Attempt, CompanySheet, FirestoreDate } from "../../types/models";
+import {
+  canonicalQuestionKey,
+  companyQuestionPacks,
+  questionIdsForSheet,
+} from "../../data/companyQuestionPacks";
 import {
   buildCompanyGroups,
   companyPath,
@@ -22,6 +26,10 @@ const emptyAttempts: Attempt[] = [];
 
 function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function toMillis(value: FirestoreDate): number {
+  return value instanceof Date ? value.getTime() : value.toMillis();
 }
 
 export function QuestionsPage() {
@@ -45,6 +53,27 @@ export function QuestionsPage() {
   // One attempts query for the whole page; it feeds every card's solved percentage.
   const attemptsQuery = useMyAttempts(user?.uid);
   const attempts = attemptsQuery.isSuccess ? attemptsQuery.data : emptyAttempts;
+  const resumeAttempt = useMemo(
+    () =>
+      attempts
+        .filter(
+          (attempt) =>
+            attempt.status === "in_progress" &&
+            sheetIds.includes(attempt.weekId) &&
+            questionIdsForSheet(attempt.weekId).includes(attempt.questionId),
+        )
+        .sort((left, right) => {
+          const leftTime = left.updatedAt ?? left.startedAt;
+          const rightTime = right.updatedAt ?? right.startedAt;
+          return (rightTime ? toMillis(rightTime) : 0) - (leftTime ? toMillis(leftTime) : 0);
+        })[0],
+    [attempts, sheetIds],
+  );
+  const resumeQuestion = resumeAttempt
+    ? companyQuestionPacks
+        .find((sheet) => sheet.id === resumeAttempt.weekId)
+        ?.questions.find((question) => question.id === resumeAttempt.questionId)
+    : null;
   const progressByCompany = useMemo(() => {
     const solvedQuestionKeys = new Set(
       attempts
@@ -98,6 +127,19 @@ export function QuestionsPage() {
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
       )}
       {sheetsQuery.isPending && <SheetSkeleton label="Loading the Problems Bank" />}
+
+      {resumeAttempt && resumeQuestion && (
+        <Link
+          className="resume-problem-link"
+          to={`/sheet/${encodeURIComponent(resumeAttempt.weekId)}/question/${encodeURIComponent(resumeAttempt.questionId)}`}
+        >
+          <span>Resume last problem</span>
+          <strong>{resumeQuestion.title}</strong>
+          <small>
+            {companyQuestionPacks.find((sheet) => sheet.id === resumeAttempt.weekId)?.company}
+          </small>
+        </Link>
+      )}
 
       {sheetsQuery.isSuccess && groups.length > 0 && (
         <section className="company-sheet-browser" aria-label="Find a company">

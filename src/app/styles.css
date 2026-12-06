@@ -5431,6 +5431,38 @@ textarea:focus-visible {
   animation: settings-spin 1s linear infinite;
 }
 
+.resume-problem-link {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+  border: 1px solid rgb(var(--bench-line-strong));
+  border-radius: 7px;
+  padding: 12px 14px;
+  color: rgb(var(--bench-copy));
+  background: rgb(var(--bench-surface));
+  text-decoration: none;
+}
+
+.resume-problem-link:hover {
+  border-color: rgb(var(--bench-copy) / 55%);
+  background: rgb(var(--bench-raised));
+}
+
+.resume-problem-link > span {
+  color: rgb(var(--bench-muted));
+  font-size: 10px;
+}
+
+.resume-problem-link > strong {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.resume-problem-link > small {
+  color: rgb(var(--bench-faint));
+  font-size: 9px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .problems-bank-refresh .is-refreshing {
     animation: none;
