@@ -21,6 +21,16 @@
       "collectionGroup": "attempts",
       "queryScope": "COLLECTION",
       "fields": [
+        { "fieldPath": "uid", "order": "ASCENDING" },
+        { "fieldPath": "weekId", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "solvedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "attempts",
+      "queryScope": "COLLECTION",
+      "fields": [
         { "fieldPath": "weekId", "order": "ASCENDING" },
         { "fieldPath": "questionId", "order": "ASCENDING" }
       ]

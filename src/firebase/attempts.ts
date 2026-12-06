@@ -2,14 +2,23 @@ import {
   doc,
   getDocFromServer,
   getDocs,
+  limit,
+  orderBy,
   runTransaction,
   serverTimestamp,
   query,
+  startAfter,
   where,
+  type QueryConstraint,
+  type QueryDocumentSnapshot,
   type WithFieldValue,
 } from "firebase/firestore";
 import type { Attempt, FirestoreDate, ProgrammingLanguage } from "../types/models";
-import { equivalentQuestionSheetIds } from "../data/companyQuestionPacks";
+import {
+  canonicalQuestionKey,
+  companyQuestionPacks,
+  equivalentQuestionSheetIds,
+} from "../data/companyQuestionPacks";
 import { attemptsCollection } from "./collections";
 import { auth, db } from "./client";
 import { withFirestoreTimeout } from "../lib/async";
@@ -191,4 +200,69 @@ export async function listMyAttempts(uid: string): Promise<Attempt[]> {
   return results.docs
     .map((snapshot) => snapshot.data())
     .sort((left, right) => attemptSortTime(right) - attemptSortTime(left));
+}
+
+export interface PublicSolveHistoryEntry {
+  key: string;
+  weekId: string;
+  questionId: string;
+  solvedAt: FirestoreDate;
+  elapsedMs: number;
+}
+
+/** Read only catalog attempt metadata, then return the 10 newest unique solved problems. */
+export async function listRecentPublicSolves(uid: string): Promise<PublicSolveHistoryEntry[]> {
+  if (!auth.currentUser) throw new Error("Sign in to view problem history.");
+
+  const sheetIds = companyQuestionPacks.map(({ id }) => id);
+  const pages = await Promise.all(
+    Array.from({ length: Math.ceil(sheetIds.length / 30) }, async (_, chunkIndex) => {
+      const chunk = sheetIds.slice(chunkIndex * 30, (chunkIndex + 1) * 30);
+      const attempts: Attempt[] = [];
+      let cursor: QueryDocumentSnapshot<Attempt> | undefined;
+
+      while (true) {
+        const constraints: QueryConstraint[] = [
+          where("uid", "==", uid),
+          where("weekId", "in", chunk),
+          where("status", "==", "solved"),
+          orderBy("solvedAt", "desc"),
+          limit(500),
+          ...(cursor ? [startAfter(cursor)] : []),
+        ];
+        const page = await getDocs(query(attemptsCollection(), ...constraints));
+        attempts.push(...page.docs.map((snapshot) => snapshot.data()));
+        if (page.size < 500) break;
+        cursor = page.docs.at(-1);
+      }
+      return attempts;
+    }),
+  );
+
+  const latestByQuestion = new Map<string, PublicSolveHistoryEntry>();
+  for (const attempt of pages.flat()) {
+    if (attempt.status !== "solved" || !attempt.solvedAt) continue;
+    const key = canonicalQuestionKey(attempt.weekId, attempt.questionId);
+    const previous = latestByQuestion.get(key);
+    if (
+      !previous ||
+      firestoreDateToMillis(attempt.solvedAt) > firestoreDateToMillis(previous.solvedAt)
+    ) {
+      latestByQuestion.set(key, {
+        key,
+        weekId: attempt.weekId,
+        questionId: attempt.questionId,
+        solvedAt: attempt.solvedAt,
+        elapsedMs: elapsedMsForAttempt(attempt),
+      });
+    }
+  }
+
+  return [...latestByQuestion.values()]
+    .sort(
+      (left, right) =>
+        firestoreDateToMillis(right.solvedAt) - firestoreDateToMillis(left.solvedAt) ||
+        left.key.localeCompare(right.key),
+    )
+    .slice(0, 10);
 }

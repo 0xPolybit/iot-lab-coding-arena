@@ -7,10 +7,21 @@ import { useToast } from "../../components/toastContext";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
+import { listRecentPublicSolves } from "../../firebase/attempts";
 import { listMySubmissions } from "../../firebase/submissions";
 import { getPublicProfile } from "../../firebase/users";
 import type { FirestoreDate, UserRole } from "../../types/models";
+import { companyQuestionPacks } from "../../data/companyQuestionPacks";
 import { ActivityGrid } from "./ActivityGrid";
+
+const questionLabels = new Map(
+  companyQuestionPacks.flatMap((sheet) =>
+    sheet.questions.map(
+      (question) =>
+        [`${sheet.id}/${question.id}`, { title: question.title, company: sheet.company }] as const,
+    ),
+  ),
+);
 
 const roleLabel: Record<UserRole, string> = {
   guest: "Guest",
@@ -31,6 +42,16 @@ function formatProfileDate(value: FirestoreDate): string {
     month: "long",
     year: "numeric",
   }).format(date);
+}
+
+function formatElapsed(milliseconds: number): string {
+  const totalSeconds = Math.floor(Math.max(0, milliseconds) / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  if (minutes) return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
+  return `${seconds}s`;
 }
 
 function ProfileAvatar({ name, photoURL }: { name: string; photoURL: string | null }) {
@@ -67,6 +88,13 @@ export function ProfilePage() {
     enabled: Boolean(user && profileUid && !isOwnProfile),
   });
   const profile = isOwnProfile ? user : publicProfileQuery.data;
+  const profileTargetUid = isOwnProfile ? user?.uid : profileUid;
+  const solvesQuery = useQuery({
+    queryKey: ["profile-recent-solves", profileTargetUid],
+    queryFn: () => listRecentPublicSolves(profileTargetUid!),
+    enabled: Boolean(user && profileTargetUid && (isOwnProfile || profile)),
+    staleTime: 60_000,
+  });
   const activityQuery = useQuery({
     queryKey: ["profile-activity", user?.uid ?? "signed-out"],
     queryFn: () => {
@@ -79,7 +107,11 @@ export function ProfilePage() {
 
   if (!user) return null;
   if (!isOwnProfile && publicProfileQuery.isPending) {
-    return <div className="page-content profile-page-loading" role="status">Loading profile…</div>;
+    return (
+      <div className="page-content profile-page-loading" role="status">
+        Loading profile…
+      </div>
+    );
   }
   if (!isOwnProfile && publicProfileQuery.isError) {
     return (
@@ -170,6 +202,55 @@ export function ProfilePage() {
           onRetry={() => void activityQuery.refetch()}
         />
       )}
+
+      <section className="profile-history-section" aria-labelledby="profile-history-title">
+        <div className="profile-history-heading">
+          <div>
+            <h2 id="profile-history-title">Latest problem solves</h2>
+            <p>Recent unique problems solved across company sheets.</p>
+          </div>
+          {solvesQuery.data && <Badge tone="quiet">{solvesQuery.data.length} shown</Badge>}
+        </div>
+        {solvesQuery.isPending ? (
+          <div className="profile-history-message" role="status">
+            Loading problem history…
+          </div>
+        ) : solvesQuery.isError ? (
+          <ErrorState
+            title="Could not load problem history"
+            error={solvesQuery.error}
+            retry={() => void solvesQuery.refetch()}
+          />
+        ) : solvesQuery.data.length === 0 ? (
+          <p className="profile-history-message">No solved problems yet.</p>
+        ) : (
+          <ol className="profile-history-list">
+            {solvesQuery.data.map((solve) => {
+              const question = questionLabels.get(`${solve.weekId}/${solve.questionId}`);
+              const solvedDate =
+                solve.solvedAt instanceof Date ? solve.solvedAt : solve.solvedAt.toDate();
+              return (
+                <li key={solve.key}>
+                  <div className="profile-history-problem">
+                    <strong>{question?.title ?? solve.questionId}</strong>
+                    <span>{question?.company ?? solve.weekId}</span>
+                  </div>
+                  <div className="profile-history-meta">
+                    <time dateTime={solvedDate.toISOString()}>
+                      {new Intl.DateTimeFormat("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      }).format(solvedDate)}
+                    </time>
+                    <span>{formatElapsed(solve.elapsedMs)}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
     </div>
   );
 }
