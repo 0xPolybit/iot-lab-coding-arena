@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Medal, RefreshCw, Trophy } from "lucide-react";
+import { Medal, RefreshCw, Target, Trophy } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
@@ -75,8 +75,10 @@ function ParticipantRow({
 
   return (
     <div
+      id={isCurrentUser ? "leaderboard-current-user" : undefined}
       className={`leaderboard-row${topClass}${isCurrentUser ? " current-user" : ""}`}
       role="row"
+      tabIndex={isCurrentUser ? -1 : undefined}
       aria-label={`Rank ${rank}, ${displayName(entry)}, ${entry.score} points, ${entry.solvedCount} solved`}
     >
       <span className="leaderboard-rank-cell" role="cell">
@@ -216,10 +218,25 @@ export function LeaderboardPage() {
     guest: standings.filter((entry) => entry.role === "guest").length,
   };
   const visibleStandings = filterLeaderboardStandings(standings, roleFilter);
+  const currentUserIsVisible = visibleStandings.some((entry) => entry.uid === user?.uid);
 
   return (
     <div className="page-content leaderboard-page">
       <div className="page-toolbar">
+        {currentUserIsVisible && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              const row = document.getElementById("leaderboard-current-user");
+              row?.focus({ preventScroll: true });
+              row?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          >
+            <Target size={13} aria-hidden="true" />
+            Jump to my rank
+          </Button>
+        )}
         <Button
           variant="secondary"
           size="icon"
