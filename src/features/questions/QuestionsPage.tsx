@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Building2, RefreshCw, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Bookmark, Building2, RefreshCw, Search } from "lucide-react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
@@ -19,6 +19,7 @@ import {
   sheetCompanyPath,
 } from "./companyBank.js";
 import { CompanyResultMark, SheetSkeleton } from "./QuestionsBankParts";
+import { problemBookmarkKey, readProblemBookmarks } from "./bookmarks";
 import { useCompanySheets, useMyAttempts, useSheetQuestionCounts } from "./useWeeklyQuestions";
 
 const emptySheets: CompanySheet[] = [];
@@ -36,6 +37,11 @@ export function QuestionsPage() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const { user } = useAuth();
+  const userUid = user?.uid;
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
+  useEffect(() => {
+    setBookmarks(userUid ? readProblemBookmarks(userUid) : []);
+  }, [userUid]);
   const sheetsQuery = useCompanySheets();
   const sheets = sheetsQuery.data ?? emptySheets;
   const groups = useMemo(() => buildCompanyGroups(sheets), [sheets]);
@@ -74,6 +80,14 @@ export function QuestionsPage() {
         .find((sheet) => sheet.id === resumeAttempt.weekId)
         ?.questions.find((question) => question.id === resumeAttempt.questionId)
     : null;
+  const bookmarkedProblems = useMemo(() => {
+    const saved = new Set(bookmarks);
+    return companyQuestionPacks.flatMap((sheet) =>
+      sheet.questions
+        .filter((question) => saved.has(problemBookmarkKey(sheet.id, question.id)))
+        .map((question) => ({ ...question, sheetId: sheet.id, company: sheet.company })),
+    );
+  }, [bookmarks]);
   const progressByCompany = useMemo(() => {
     const solvedQuestionKeys = new Set(
       attempts
@@ -139,6 +153,29 @@ export function QuestionsPage() {
             {companyQuestionPacks.find((sheet) => sheet.id === resumeAttempt.weekId)?.company}
           </small>
         </Link>
+      )}
+
+      {bookmarkedProblems.length > 0 && (
+        <section className="saved-problems-section" aria-labelledby="saved-problems-title">
+          <header>
+            <h2 id="saved-problems-title">
+              <Bookmark size={14} aria-hidden="true" /> Saved problems
+            </h2>
+            <span>{bookmarkedProblems.length}</span>
+          </header>
+          <ul>
+            {bookmarkedProblems.map((question) => (
+              <li key={`${question.sheetId}/${question.id}`}>
+                <Link
+                  to={`/sheet/${encodeURIComponent(question.sheetId)}/question/${encodeURIComponent(question.id)}`}
+                >
+                  <strong>{question.title}</strong>
+                  <span>{question.company}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {sheetsQuery.isSuccess && groups.length > 0 && (

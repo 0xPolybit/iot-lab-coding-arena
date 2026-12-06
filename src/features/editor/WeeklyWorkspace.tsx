@@ -13,6 +13,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   ArrowLeft,
+  Bookmark,
   BookOpenText,
   ChevronDown,
   CircleAlert,
@@ -28,6 +29,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
+import { useToast } from "../../components/toastContext";
 import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
@@ -59,6 +61,11 @@ import {
   weeklyQuestionKeys,
 } from "../questions/useWeeklyQuestions";
 import { selectFeaturedSheet } from "../questions/sheetSelection.js";
+import {
+  problemBookmarkKey,
+  readProblemBookmarks,
+  writeProblemBookmarks,
+} from "../questions/bookmarks";
 import { buildCompanyGroups, sheetCompanyPath } from "../questions/companyBank.js";
 import { bankTrail } from "../../app/titleTrail.js";
 import { usePageTitleTrail } from "../../app/titleTrailContext";
@@ -227,6 +234,7 @@ function selectedQuestion(questions: Question[], questionId: string | null): Que
 
 export function WeeklyWorkspace() {
   const { user } = useAuth();
+  const { pushToast } = useToast();
   const {
     sheetId: routeSheetId,
     weekId: legacyRouteWeekId,
@@ -237,6 +245,7 @@ export function WeeklyWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [language, setLanguage] = useState<ProgrammingLanguage>(storedLanguage);
+  const [bookmarkedProblem, setBookmarkedProblem] = useState(false);
   const [draft, setDraft] = useState<{ key: string; code: string; dirty: boolean } | null>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -329,6 +338,32 @@ export function WeeklyWorkspace() {
     attemptUserId && attemptWeekId && attemptQuestionId
       ? `${attemptUserId}~${attemptWeekId}~${attemptQuestionId}`
       : null;
+  const currentBookmarkUid = user?.uid;
+  const currentBookmarkKey = activeQuestion
+    ? problemBookmarkKey(activeQuestion.weekId, activeQuestion.id)
+    : null;
+  useEffect(() => {
+    if (!currentBookmarkUid || !currentBookmarkKey) {
+      setBookmarkedProblem(false);
+      return;
+    }
+    setBookmarkedProblem(readProblemBookmarks(currentBookmarkUid).includes(currentBookmarkKey));
+  }, [currentBookmarkKey, currentBookmarkUid]);
+  function toggleProblemBookmark() {
+    if (!user || !activeQuestion) return;
+    const key = problemBookmarkKey(activeQuestion.weekId, activeQuestion.id);
+    const current = readProblemBookmarks(user.uid);
+    const next = current.includes(key) ? current.filter((item) => item !== key) : [...current, key];
+    if (!writeProblemBookmarks(user.uid, next)) {
+      pushToast({
+        title: "Could not save bookmark",
+        message: "Local storage is unavailable on this device.",
+        tone: "error",
+      });
+      return;
+    }
+    setBookmarkedProblem(next.includes(key));
+  }
   attemptKeyRef.current = attemptKey;
   const remoteForAttempt = remoteDrafts?.attemptKey === attemptKey ? remoteDrafts.drafts : null;
   const restoredForAttempt = restoredSolution?.attemptKey === attemptKey ? restoredSolution : null;
@@ -1362,6 +1397,20 @@ export function WeeklyWorkspace() {
                 </span>
               </div>
               <div className="editor-toolbar-actions">
+                <Button
+                  variant="ghost"
+                  size="iconSm"
+                  disabled={!activeQuestion || !user}
+                  onClick={toggleProblemBookmark}
+                  aria-label={bookmarkedProblem ? "Remove bookmark" : "Bookmark problem"}
+                  title={bookmarkedProblem ? "Remove bookmark" : "Save problem"}
+                >
+                  <Bookmark
+                    size={14}
+                    fill={bookmarkedProblem ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                </Button>
                 <span className="elapsed-timer" title="Time spent on this problem">
                   <Clock3 size={13} aria-hidden="true" />
                   <span className="sr-only">Elapsed time</span>
