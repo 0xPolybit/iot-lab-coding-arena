@@ -46,6 +46,7 @@ import {
 import { getAttemptDrafts, saveAttemptDrafts } from "../../firebase/drafts";
 import { getAcceptedSolution } from "../../firebase/acceptedSolutions";
 import { maxAttemptDraftLength } from "../../lib/attemptDrafts";
+import { copyTextToClipboard } from "../../lib/clipboard";
 import { listJudgeTestsForQuestion } from "../../firebase/questions";
 import { recordLocalSubmission } from "../../firebase/submissions";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
@@ -367,7 +368,7 @@ export function WeeklyWorkspace() {
   }
   async function copyStarterCode() {
     try {
-      await navigator.clipboard.writeText(starter);
+      await copyTextToClipboard(starter);
       pushToast({
         title: "Starter code copied",
         message: `The ${languageLabel(language)} starter code is on your clipboard.`,

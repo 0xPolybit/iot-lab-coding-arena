@@ -3,42 +3,9 @@ import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Check, Copy, ExternalLink, X } from "lucide-react";
 import { Button } from "../../components/ui/Button";
+import { copyTextToClipboard } from "../../lib/clipboard";
 
 type CopyState = "idle" | "copied" | "error";
-
-function copyWithTextarea(code: string): boolean {
-  const textarea = document.createElement("textarea");
-  textarea.value = code;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.top = "0";
-  textarea.style.left = "-9999px";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  textarea.setSelectionRange(0, textarea.value.length);
-  let copied = false;
-  try {
-    copied = document.execCommand("copy");
-  } catch {
-    copied = false;
-  } finally {
-    textarea.remove();
-  }
-  return copied;
-}
-
-async function copyCode(code: string): Promise<void> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(code);
-      return;
-    } catch {
-      // Fall back to a hidden textarea when the clipboard API rejects the write.
-    }
-  }
-  if (!copyWithTextarea(code)) throw new Error("The clipboard is not available.");
-}
 
 export function LeetCodeDialog({
   slug,
@@ -96,7 +63,7 @@ export function LeetCodeDialog({
     if (copyResetRef.current !== null) window.clearTimeout(copyResetRef.current);
     setOpenError(null);
     try {
-      await copyCode(sourceCode);
+      await copyTextToClipboard(sourceCode);
       setCopyState("copied");
       setCopyMessage("Code copied");
       copyResetRef.current = window.setTimeout(() => {
