@@ -289,7 +289,7 @@ export function CompanyQuestionsPage() {
                     onChange={(event) => setUnsolvedOnly(event.target.checked)}
                   />
                   <span>Unsolved only</span>
-                  {attemptsQuery.isSuccess && <small>{visibleQuestions.length}</small>}
+                  {attemptsQuery.isSuccess && <small>{unsolvedQuestions.length} unsolved</small>}
                 </label>
                 <button
                   type="button"
