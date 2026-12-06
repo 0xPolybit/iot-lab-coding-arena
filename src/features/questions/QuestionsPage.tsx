@@ -19,7 +19,7 @@ import {
   sheetCompanyPath,
 } from "./companyBank.js";
 import { CompanyResultMark, SheetSkeleton } from "./QuestionsBankParts";
-import { problemBookmarkKey, readProblemBookmarks } from "./bookmarks";
+import { problemBookmarkKey, problemBookmarksStorageKey, readProblemBookmarks } from "./bookmarks";
 import { useCompanySheets, useMyAttempts, useSheetQuestionCounts } from "./useWeeklyQuestions";
 
 const emptySheets: CompanySheet[] = [];
@@ -40,7 +40,18 @@ export function QuestionsPage() {
   const userUid = user?.uid;
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   useEffect(() => {
-    setBookmarks(userUid ? readProblemBookmarks(userUid) : []);
+    if (!userUid) {
+      setBookmarks([]);
+      return;
+    }
+    const key = problemBookmarksStorageKey(userUid);
+    const refreshBookmarks = () => setBookmarks(readProblemBookmarks(userUid));
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === key || event.key === null) refreshBookmarks();
+    };
+    refreshBookmarks();
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, [userUid]);
   const sheetsQuery = useCompanySheets();
   const sheets = sheetsQuery.data ?? emptySheets;

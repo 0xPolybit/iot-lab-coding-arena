@@ -65,6 +65,7 @@ import {
 import { selectFeaturedSheet } from "../questions/sheetSelection.js";
 import {
   problemBookmarkKey,
+  problemBookmarksStorageKey,
   readProblemBookmarks,
   writeProblemBookmarks,
 } from "../questions/bookmarks";
@@ -349,7 +350,16 @@ export function WeeklyWorkspace() {
       setBookmarkedProblem(false);
       return;
     }
-    setBookmarkedProblem(readProblemBookmarks(currentBookmarkUid).includes(currentBookmarkKey));
+    const refreshBookmark = () => {
+      setBookmarkedProblem(readProblemBookmarks(currentBookmarkUid).includes(currentBookmarkKey));
+    };
+    const storageKey = problemBookmarksStorageKey(currentBookmarkUid);
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === storageKey || event.key === null) refreshBookmark();
+    };
+    refreshBookmark();
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, [currentBookmarkKey, currentBookmarkUid]);
   function toggleProblemBookmark() {
     if (!user || !activeQuestion) return;
@@ -1426,6 +1436,7 @@ export function WeeklyWorkspace() {
                   size="iconSm"
                   disabled={!activeQuestion || !user}
                   onClick={toggleProblemBookmark}
+                  aria-pressed={bookmarkedProblem}
                   aria-label={bookmarkedProblem ? "Remove bookmark" : "Bookmark problem"}
                   title={bookmarkedProblem ? "Remove bookmark" : "Save problem"}
                 >
