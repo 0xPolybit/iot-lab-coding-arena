@@ -1,12 +1,23 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Search, ShieldCheck, UserRound } from "lucide-react";
+import { AlertTriangle, History, Search, UserRound } from "lucide-react";
 import { useAuth } from "../../auth/useAuth";
 import { ErrorState } from "../../components/EmptyState";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { assignUserRole, listAdminUsers } from "../../firebase/admin";
-import type { FirestoreDate, User, UserRole } from "../../types/models";
+import { listAdminUserSubmissions } from "../../firebase/submissions";
+import { companyQuestionPacks } from "../../data/companyQuestionPacks";
+import type { FirestoreDate, Submission, User, UserRole } from "../../types/models";
+
+const submissionQuestions = new Map(
+  companyQuestionPacks.flatMap((sheet) =>
+    sheet.questions.map(
+      (question) =>
+        [`${sheet.id}/${question.id}`, { title: question.title, company: sheet.company }] as const,
+    ),
+  ),
+);
 
 type RoleFilter = "all" | UserRole;
 type RoleChange = { uid: string; role: UserRole };
@@ -48,6 +59,28 @@ function roleTone(role: UserRole): "strong" | "default" | "quiet" {
   if (role === "admin") return "strong";
   if (role === "member") return "default";
   return "quiet";
+}
+
+function formatElapsed(milliseconds: number | undefined): string {
+  if (milliseconds === undefined) return "—";
+  const totalSeconds = Math.floor(Math.max(0, milliseconds) / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  if (minutes) return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
+  return `${seconds}s`;
+}
+
+function submissionDate(submission: Submission): FirestoreDate | undefined {
+  return submission.submittedAt ?? submission.createdAt;
+}
+
+function submissionDateTime(submission: Submission): string {
+  const value = submissionDate(submission);
+  if (!value) return "";
+  const date = value instanceof Date ? value : value.toDate();
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
 }
 
 function needsStrongConfirmation(current: UserRole, next: UserRole): boolean {
@@ -126,7 +159,13 @@ export function UsersManagement() {
   const [filter, setFilter] = useState<RoleFilter>("all");
   const [draftRoles, setDraftRoles] = useState<Record<string, UserRole>>({});
   const [confirmation, setConfirmation] = useState<RoleChange | null>(null);
+  const [historyUid, setHistoryUid] = useState<string | null>(null);
   const usersQuery = useQuery({ queryKey: ["admin-users"], queryFn: listAdminUsers });
+  const historyQuery = useQuery({
+    queryKey: ["admin-user-submissions", historyUid],
+    queryFn: () => listAdminUserSubmissions(historyUid!),
+    enabled: Boolean(historyUid),
+  });
   const roleMutation = useMutation({
     mutationFn: ({ uid, role }: RoleChange) => assignUserRole(uid, role),
     onMutate: (change) => {
@@ -189,7 +228,7 @@ export function UsersManagement() {
       <div className="admin-form-heading">
         <div>
           <h2 id="users-title">Users</h2>
-          <p>Manage verified KIIT accounts and their Firestore roles.</p>
+          <p>Manage verified KIIT accounts, roles, and problem submission history.</p>
         </div>
         <Badge tone="quiet">{usersQuery.data?.length ?? "—"} accounts</Badge>
       </div>
@@ -337,16 +376,85 @@ export function UsersManagement() {
                     onCancel={() => setConfirmation(null)}
                   />
                 )}
+                <div className="admin-user-history-toggle">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-expanded={historyUid === student.uid}
+                    aria-controls={`admin-user-history-${student.uid}`}
+                    onClick={() =>
+                      setHistoryUid((selected) => (selected === student.uid ? null : student.uid))
+                    }
+                  >
+                    <History size={13} aria-hidden="true" />
+                    {historyUid === student.uid ? "Hide submissions" : "View submissions"}
+                  </Button>
+                </div>
+                {historyUid === student.uid && (
+                  <section
+                    className="admin-user-history"
+                    id={`admin-user-history-${student.uid}`}
+                    aria-label={`Question submissions for ${student.displayName}`}
+                  >
+                    <h3>Question submissions</h3>
+                    {historyQuery.isPending ? (
+                      <div className="loading-row" role="status">
+                        <span className="context-signal" /> Loading submission history…
+                      </div>
+                    ) : historyQuery.isError ? (
+                      <ErrorState
+                        title="Could not load submission history"
+                        error={historyQuery.error}
+                        retry={() => void historyQuery.refetch()}
+                      />
+                    ) : historyQuery.data.length === 0 ? (
+                      <p className="admin-empty-copy">No question submissions found.</p>
+                    ) : (
+                      <div className="admin-user-history-list" role="list">
+                        {historyQuery.data.map((submission) => {
+                          const question = submissionQuestions.get(
+                            `${submission.weekId}/${submission.questionId}`,
+                          );
+                          const date = submissionDate(submission);
+                          return (
+                            <article
+                              className="admin-user-history-item"
+                              role="listitem"
+                              key={submission.id}
+                            >
+                              <div className="admin-user-history-problem">
+                                <strong>{question?.title ?? submission.questionId}</strong>
+                                <span>
+                                  {question?.company ?? submission.weekId} · {submission.language}
+                                </span>
+                              </div>
+                              <Badge tone={submission.status === "ACCEPTED" ? "strong" : "quiet"}>
+                                {submission.status.replaceAll("_", " ")}
+                              </Badge>
+                              <div className="admin-user-history-field">
+                                <span>Time elapsed</span>
+                                <strong>{formatElapsed(submission.elapsedMs)}</strong>
+                              </div>
+                              <div className="admin-user-history-field">
+                                <span>Submitted</span>
+                                <time dateTime={submissionDateTime(submission)}>
+                                  {formatProfileDate(date)}
+                                </time>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+                )}
               </div>
             );
           })}
         </div>
       )}
 
-      <p className="roles-data-note">
-        <ShieldCheck size={13} aria-hidden="true" /> Solved totals are not shown here: deriving them
-        would require additional per-user attempt reads without a trusted aggregate.
-      </p>
       {roleMutation.isError && (
         <p className="admin-form-error" role="alert">
           {roleMutation.error.message}

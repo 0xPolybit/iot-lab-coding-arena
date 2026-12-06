@@ -1,5 +1,6 @@
 import {
   doc,
+  getDocFromServer,
   getDocs,
   orderBy,
   query,
@@ -14,7 +15,12 @@ import type {
   Submission,
 } from "../types/models";
 import { elapsedMsForAttempt, maxAttemptElapsedMs } from "./attempts";
-import { acceptedSolutionDocument, attemptDocument, submissionsCollection } from "./collections";
+import {
+  acceptedSolutionDocument,
+  attemptDocument,
+  submissionsCollection,
+  userDocument,
+} from "./collections";
 import { auth, db } from "./client";
 import { maxAcceptedSolutionSourceBytes } from "./acceptedSolutions";
 import { getActivityDateRange } from "../lib/activityDateRange";
@@ -204,4 +210,30 @@ export async function listMySubmissions(uid: string): Promise<Submission[]> {
     submittedAtResults.docs.map((snapshot) => snapshot.data()),
     legacyCreatedAtResults.docs.map((snapshot) => snapshot.data()),
   );
+}
+
+/** Admin-only detail view; Firestore Rules also deny this query to non-admins. */
+export async function listAdminUserSubmissions(uid: string): Promise<Submission[]> {
+  const actorUid = auth.currentUser?.uid;
+  if (!actorUid) throw new Error("Sign in before viewing submission history.");
+  const actorProfile = await getDocFromServer(userDocument(actorUid));
+  if (!actorProfile.exists() || actorProfile.data().role !== "admin") {
+    throw new Error("Administrator access is required to view submission history.");
+  }
+
+  const collection = submissionsCollection();
+  const [submittedAtResults, legacyCreatedAtResults] = await Promise.all([
+    getDocs(query(collection, where("uid", "==", uid), orderBy("submittedAt", "desc"))),
+    getDocs(query(collection, where("uid", "==", uid), orderBy("createdAt", "desc"))),
+  ]);
+  return mergeSubmissionRanges(
+    submittedAtResults.docs.map((snapshot) => snapshot.data()),
+    legacyCreatedAtResults.docs.map((snapshot) => snapshot.data()),
+  ).sort((left, right) => submissionDate(right) - submissionDate(left));
+}
+
+function submissionDate(submission: Submission): number {
+  const value = submission.submittedAt ?? submission.createdAt;
+  if (!value) return 0;
+  return value instanceof Date ? value.getTime() : value.toMillis();
 }
