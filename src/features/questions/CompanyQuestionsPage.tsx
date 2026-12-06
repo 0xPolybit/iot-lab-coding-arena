@@ -82,6 +82,7 @@ export function CompanyQuestionsPage() {
   const { user } = useAuth();
   const { companySlug } = useParams();
   const [searchParams] = useSearchParams();
+  const [unsolvedOnly, setUnsolvedOnly] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -119,6 +120,9 @@ export function CompanyQuestionsPage() {
   const attemptedCount = [...questionProgress.values()].filter(
     (item) => item.status !== "not_started",
   ).length;
+  const visibleQuestions = unsolvedOnly
+    ? questions.filter((question) => questionProgress.get(question.id)?.status !== "solved")
+    : questions;
   usePageTitleTrail(group ? bankTrail({ company: group.company }) : null);
 
   async function refresh() {
@@ -265,66 +269,91 @@ export function CompanyQuestionsPage() {
             />
           ) : (
             <section className="weekly-question-panel">
-              <div className="weekly-question-table" aria-label={`${selectedSheet.title} problems`}>
-                <div className="weekly-question-header" aria-hidden="true">
-                  <span>Problem</span>
-                  <span>Difficulty</span>
-                  <span>Status</span>
-                  <span>Elapsed</span>
-                  <span>Points</span>
-                  <span />
+              <label className="weekly-unsolved-filter">
+                <input
+                  type="checkbox"
+                  checked={unsolvedOnly}
+                  disabled={!attemptsQuery.isSuccess}
+                  onChange={(event) => setUnsolvedOnly(event.target.checked)}
+                />
+                <span>Unsolved only</span>
+                {attemptsQuery.isSuccess && <small>{visibleQuestions.length}</small>}
+              </label>
+              {visibleQuestions.length === 0 ? (
+                <EmptyState
+                  icon={<Check size={20} />}
+                  title="All problems solved"
+                  description="Turn off Unsolved only to see the full sheet."
+                />
+              ) : (
+                <div
+                  className="weekly-question-table"
+                  aria-label={`${selectedSheet.title} problems`}
+                >
+                  <div className="weekly-question-header" aria-hidden="true">
+                    <span>Problem</span>
+                    <span>Difficulty</span>
+                    <span>Status</span>
+                    <span>Elapsed</span>
+                    <span>Points</span>
+                    <span />
+                  </div>
+                  {visibleQuestions.map((question) => {
+                    const progress = questionProgress.get(question.id) ?? {
+                      status: "not_started" as const,
+                      elapsedMs: null,
+                    };
+                    const statusLabel = attemptsQuery.isError
+                      ? "Unavailable"
+                      : attemptsQuery.isPending
+                        ? "Loading"
+                        : progress.status === "solved"
+                          ? "Solved"
+                          : progress.status === "attempted"
+                            ? "Attempted"
+                            : "Not started";
+                    const visibleStatus = attemptsQuery.isSuccess ? progress.status : "unknown";
+                    return (
+                      <Link
+                        className={`weekly-question-row question-${visibleStatus}`}
+                        to={`/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`}
+                        key={question.id}
+                        aria-label={`${question.order}. ${question.title}, ${question.difficulty}, ${statusLabel}`}
+                      >
+                        <span className="weekly-question-title">
+                          <span className="weekly-question-number">
+                            {String(question.order).padStart(2, "0")}
+                          </span>
+                          <span>
+                            <strong>{question.title}</strong>
+                          </span>
+                        </span>
+                        <DifficultyDots difficulty={question.difficulty} />
+                        <span className={`weekly-question-status state-${visibleStatus}`}>
+                          {progress.status === "solved" && attemptsQuery.isSuccess ? (
+                            <Check size={13} />
+                          ) : (
+                            <CircleDot size={13} />
+                          )}
+                          {statusLabel}
+                        </span>
+                        <span className="weekly-question-elapsed">
+                          {progress.elapsedMs !== null && <Clock3 size={13} aria-hidden="true" />}
+                          {elapsedLabel(progress.elapsedMs)}
+                        </span>
+                        <span className="weekly-question-points">
+                          {question.points > 0 ? `${question.points} pts` : "—"}
+                        </span>
+                        <ArrowUpRight
+                          className="weekly-question-open"
+                          size={15}
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    );
+                  })}
                 </div>
-                {questions.map((question) => {
-                  const progress = questionProgress.get(question.id) ?? {
-                    status: "not_started" as const,
-                    elapsedMs: null,
-                  };
-                  const statusLabel = attemptsQuery.isError
-                    ? "Unavailable"
-                    : attemptsQuery.isPending
-                      ? "Loading"
-                      : progress.status === "solved"
-                        ? "Solved"
-                        : progress.status === "attempted"
-                          ? "Attempted"
-                          : "Not started";
-                  const visibleStatus = attemptsQuery.isSuccess ? progress.status : "unknown";
-                  return (
-                    <Link
-                      className={`weekly-question-row question-${visibleStatus}`}
-                      to={`/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`}
-                      key={question.id}
-                      aria-label={`${question.order}. ${question.title}, ${question.difficulty}, ${statusLabel}`}
-                    >
-                      <span className="weekly-question-title">
-                        <span className="weekly-question-number">
-                          {String(question.order).padStart(2, "0")}
-                        </span>
-                        <span>
-                          <strong>{question.title}</strong>
-                        </span>
-                      </span>
-                      <DifficultyDots difficulty={question.difficulty} />
-                      <span className={`weekly-question-status state-${visibleStatus}`}>
-                        {progress.status === "solved" && attemptsQuery.isSuccess ? (
-                          <Check size={13} />
-                        ) : (
-                          <CircleDot size={13} />
-                        )}
-                        {statusLabel}
-                      </span>
-                      <span className="weekly-question-elapsed">
-                        {progress.elapsedMs !== null && <Clock3 size={13} aria-hidden="true" />}
-                        {elapsedLabel(progress.elapsedMs)}
-                      </span>
-                      <span className="weekly-question-points">
-                        {question.points > 0 ? `${question.points} pts` : "—"}
-                      </span>
-                      <ArrowUpRight className="weekly-question-open" size={15} aria-hidden="true" />
-                    </Link>
-                  );
-                })}
-              </div>
+              )}
               {attemptsQuery.isPending && (
                 <p className="weekly-progress-pending">Loading your saved progress…</p>
               )}

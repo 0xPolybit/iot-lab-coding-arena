@@ -5529,6 +5529,27 @@ textarea:focus-visible {
   font-size: 9px;
 }
 
+.weekly-unsolved-filter {
+  display: inline-flex;
+  min-height: 37px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  color: rgb(var(--bench-muted));
+  font-size: 10px;
+}
+
+.weekly-unsolved-filter input {
+  width: 14px;
+  height: 14px;
+  accent-color: rgb(var(--bench-copy));
+}
+
+.weekly-unsolved-filter small {
+  color: rgb(var(--bench-faint));
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .problems-bank-refresh .is-refreshing {
     animation: none;
