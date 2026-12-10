@@ -162,6 +162,23 @@ beforeEach(async () => {
         role: "guest",
         updatedAt: serverTimestamp(),
       }),
+      setDoc(doc(firestore, "users", "legacy-audit"), {
+        uid: "legacy-audit",
+        email: "legacy-audit@kiit.ac.in",
+        displayName: "Legacy Audit Student",
+        photoURL: null,
+        role: "member",
+        roleChangeAuditId: "abcdefghijklmnopqrst",
+        createdAt: new Date("2025-01-01T00:00:00.000Z"),
+        lastLoginAt: new Date("2025-01-01T00:00:00.000Z"),
+      }),
+      setDoc(doc(firestore, "publicProfiles", "legacy-audit"), {
+        uid: "legacy-audit",
+        displayName: "Legacy Audit Student",
+        photoURL: null,
+        role: "member",
+        updatedAt: serverTimestamp(),
+      }),
     ]);
   });
 });
@@ -379,6 +396,33 @@ test("a user can normalize a legacy profile as a guest without choosing a role",
   });
   await assertSucceeds(normalizeBatch.commit());
   assert.equal((await getDoc(profileRef)).data()?.role, "guest");
+});
+
+test("a user can sign in when the removed role audit field is dropped", async () => {
+  const firestore = kiitContext("legacy-audit").firestore();
+  const profileRef = doc(firestore, "users", "legacy-audit");
+  const original = (await getDoc(profileRef)).data();
+  const normalizeBatch = writeBatch(firestore);
+  normalizeBatch.set(profileRef, {
+    uid: "legacy-audit",
+    email: "legacy-audit@kiit.ac.in",
+    displayName: "Legacy Audit Student",
+    photoURL: null,
+    role: "member",
+    createdAt: original.createdAt,
+    lastLoginAt: serverTimestamp(),
+  });
+  normalizeBatch.set(doc(firestore, "publicProfiles", "legacy-audit"), {
+    uid: "legacy-audit",
+    displayName: "Legacy Audit Student",
+    photoURL: null,
+    role: "member",
+    updatedAt: serverTimestamp(),
+  });
+  await assertSucceeds(normalizeBatch.commit());
+  const normalized = (await getDoc(profileRef)).data();
+  assert.equal(normalized?.role, "member");
+  assert.equal("roleChangeAuditId" in normalized, false);
 });
 
 test("legacy week, question, audit and system setting paths are closed to admins", async () => {

@@ -598,8 +598,11 @@ service cloud.firestore {
           )
           && request.resource.data.lastLoginAt == request.time
           && publicProfileMatchesUser(uid)
+          // `roleChangeAuditId` is a legacy field from the removed audit-log
+          // feature. Keeping it in this list lets an owner's next sign-in
+          // normalize an older profile document by dropping it.
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'displayName', 'photoURL', 'lastLoginAt', 'role', 'updatedAt'
+            'displayName', 'photoURL', 'lastLoginAt', 'role', 'updatedAt', 'roleChangeAuditId'
           ])
         ) || isAtomicBootstrapPromotion(uid) || (
           isAdmin()
