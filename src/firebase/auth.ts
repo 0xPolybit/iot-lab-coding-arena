@@ -118,7 +118,7 @@ export function watchFirebaseSession(
       unsubscribe = onIdTokenChanged(
         auth,
         (firebaseUser) => {
-          if (firebaseUser?.uid !== (auth.currentUser?.uid ?? null)) return;
+          if ((firebaseUser?.uid ?? null) !== (auth.currentUser?.uid ?? null)) return;
           const requestId = requestGuard.begin();
           const nextUid = firebaseUser?.uid ?? null;
           const identityChanged = nextUid !== currentFirebaseUid;

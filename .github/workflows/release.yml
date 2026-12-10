@@ -128,8 +128,9 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.3.1 highlights
+            ## v0.3.2 highlights
 
+            - Fix startup session restoration so fresh installs leave the loading screen when signed out.
             - Resume the most recent in-progress problem, skipping problems already solved in an equivalent company sheet.
             - Save bookmarks locally per account, filter company sheets to unsolved problems, or pick a random unsolved problem.
             - View your 10 most recent submissions from the past year and open available solved problems from profile history.
@@ -194,8 +195,9 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.3.1 highlights
+            ## v0.3.2 highlights
 
+            - Fix startup session restoration so fresh installs leave the loading screen when signed out.
             - Resume the most recent in-progress problem, skipping problems already solved in an equivalent company sheet.
             - Save bookmarks locally per account, filter company sheets to unsolved problems, or pick a random unsolved problem.
             - View your 10 most recent submissions from the past year and open available solved problems from profile history.
