@@ -1,9 +1,10 @@
+import { DitherAvatar } from "../../components/DitherAvatar";
 import { useState, type ReactNode } from "react";
 import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { useQuery } from "@tanstack/react-query";
 import { getDocFromServer } from "firebase/firestore";
-import { CircleHelp, Info, LogOut, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
 import packageMetadata from "../../../package.json";
 import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
@@ -47,43 +48,68 @@ function platformName(): string {
 
 function AccountAvatar({ name, photoURL }: { name: string; photoURL: string | null }) {
   const [failed, setFailed] = useState(false);
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("");
-
   return (
     <span className="settings-avatar" aria-hidden="true">
       {photoURL && !failed ? (
         <img src={photoURL} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
       ) : (
-        initials.toUpperCase() || "KI"
+        <DitherAvatar name={name} />
       )}
     </span>
   );
 }
 
-function SettingsRow({
+function SettingsSection({
+  id,
   title,
-  description,
+  action,
   children,
-  className = "",
 }: {
+  id: string;
   title: string;
-  description?: string;
+  action?: ReactNode;
   children: ReactNode;
-  className?: string;
 }) {
   return (
-    <div className={`settings-row ${className}`.trim()}>
-      <div className="settings-label">
-        <strong>{title}</strong>
-        {description && <span>{description}</span>}
+    <section className="settings-section" aria-labelledby={id}>
+      <div className="settings-heading">
+        <h2 id={id}>{title}</h2>
+        {action}
       </div>
+      <div className="surface-panel settings-panel">{children}</div>
+    </section>
+  );
+}
+
+function SettingsRow({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="settings-row">
+      <span>{title}</span>
       <div className="settings-control">{children}</div>
     </div>
+  );
+}
+
+function SettingsSwitch({
+  title,
+  checked,
+  onChange,
+}: {
+  title: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="settings-row">
+      {title}
+      <input
+        type="checkbox"
+        role="switch"
+        className="switch"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+    </label>
   );
 }
 
@@ -94,6 +120,7 @@ export function SettingsPage() {
   const { preferences, updatePreferences } = useEditorPreferences();
   const [language, setLanguage] = useState(readDefaultLanguage);
   const [confirmReset, setConfirmReset] = useState(false);
+  const firebaseProjectId: string = import.meta.env.VITE_FIREBASE_PROJECT_ID ?? "";
   const compilerQuery = useCompilerAvailability();
 
   const connectivityQuery = useQuery({
@@ -157,52 +184,30 @@ export function SettingsPage() {
 
   return (
     <div className="page-content settings-page">
-      <section className="settings-section" aria-labelledby="settings-profile-title">
-        <div className="settings-section-heading">
-          <div>
-            <h2 id="settings-profile-title">Profile</h2>
-          </div>
-        </div>
-        <div className="settings-row settings-profile-row">
-          <div className="settings-profile-identity">
-            <AccountAvatar
-              name={user?.displayName ?? "KIIT student"}
-              photoURL={user?.photoURL ?? null}
-            />
-            <div className="settings-label">
-              <strong>{user?.displayName ?? "KIIT student"}</strong>
-            </div>
-          </div>
-          <div className="settings-profile-actions">
-            {user && (
-              <Badge tone={roleTone[user.role]}>
-                <ShieldCheck size={13} aria-hidden="true" /> {user.role}
-              </Badge>
-            )}
-            <Button
-              type="button"
-              variant="secondary"
-              size="icon"
-              aria-label="Sign out"
-              title="Sign out"
-              onClick={() => void handleSignOut()}
-            >
-              <LogOut size={14} aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      </section>
+      <header className="page-header">
+        <h1>Settings</h1>
+      </header>
 
-      <section className="settings-section" aria-labelledby="settings-appearance-title">
-        <div className="settings-section-heading">
-          <div>
-            <h2 id="settings-appearance-title">Appearance</h2>
-          </div>
+      <SettingsSection id="settings-account-title" title="Account">
+        <div className="settings-row settings-account">
+          <AccountAvatar
+            name={user?.displayName ?? "KIIT student"}
+            photoURL={user?.photoURL ?? null}
+          />
+          <strong>{user?.displayName ?? "KIIT student"}</strong>
+          {user && (
+            <Badge tone={roleTone[user.role]}>
+              {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+            </Badge>
+          )}
+          <Button size="sm" onClick={() => void handleSignOut()}>
+            Sign out
+          </Button>
         </div>
-        <SettingsRow
-          title="Color theme"
-          description="System follows your operating system setting."
-        >
+      </SettingsSection>
+
+      <SettingsSection id="settings-appearance-title" title="Appearance">
+        <SettingsRow title="Color theme">
           <select
             aria-label="Color theme"
             value={theme}
@@ -213,10 +218,7 @@ export function SettingsPage() {
             <option value="system">System</option>
           </select>
         </SettingsRow>
-        <SettingsRow
-          title="Workspace density"
-          description="Adjust spacing in problem, ranking, and settings lists."
-        >
+        <SettingsRow title="Workspace density">
           <select
             aria-label="Workspace density"
             value={density}
@@ -226,15 +228,10 @@ export function SettingsPage() {
             <option value="compact">Compact</option>
           </select>
         </SettingsRow>
-      </section>
+      </SettingsSection>
 
-      <section className="settings-section" aria-labelledby="settings-editor-title">
-        <div className="settings-section-heading">
-          <div>
-            <h2 id="settings-editor-title">Editor</h2>
-          </div>
-        </div>
-        <SettingsRow title="Font size" description="Code text size in pixels.">
+      <SettingsSection id="settings-editor-title" title="Editor">
+        <SettingsRow title="Font size">
           <select
             aria-label="Editor font size"
             value={preferences.fontSize}
@@ -247,7 +244,7 @@ export function SettingsPage() {
             ))}
           </select>
         </SettingsRow>
-        <SettingsRow title="Tab size" description="Spaces inserted when you press Tab.">
+        <SettingsRow title="Tab size">
           <select
             aria-label="Editor tab size"
             value={preferences.tabSize}
@@ -259,30 +256,7 @@ export function SettingsPage() {
             <option value={4}>4 spaces</option>
           </select>
         </SettingsRow>
-        <SettingsRow title="Word wrap" description="Wrap long code lines inside the editor.">
-          <label className="settings-checkbox-label">
-            <input
-              type="checkbox"
-              checked={preferences.wordWrap}
-              onChange={(event) => updatePreferences({ wordWrap: event.target.checked })}
-            />
-            <span>{preferences.wordWrap ? "On" : "Off"}</span>
-          </label>
-        </SettingsRow>
-        <SettingsRow title="Minimap" description="Show a compact code overview beside the editor.">
-          <label className="settings-checkbox-label">
-            <input
-              type="checkbox"
-              checked={preferences.minimap}
-              onChange={(event) => updatePreferences({ minimap: event.target.checked })}
-            />
-            <span>{preferences.minimap ? "Shown" : "Hidden"}</span>
-          </label>
-        </SettingsRow>
-        <SettingsRow
-          title="Default language"
-          description="Used when opening a problem without a saved draft."
-        >
+        <SettingsRow title="Default language">
           <select
             aria-label="Default language"
             value={language}
@@ -295,201 +269,134 @@ export function SettingsPage() {
             ))}
           </select>
         </SettingsRow>
-      </section>
+        <SettingsSwitch
+          title="Word wrap"
+          checked={preferences.wordWrap}
+          onChange={(wordWrap) => updatePreferences({ wordWrap })}
+        />
+        <SettingsSwitch
+          title="Minimap"
+          checked={preferences.minimap}
+          onChange={(minimap) => updatePreferences({ minimap })}
+        />
+      </SettingsSection>
 
-      <section className="settings-section" aria-labelledby="settings-compilers-title">
-        <div className="settings-section-heading">
-          <div>
-            <h2 id="settings-compilers-title">Compilers</h2>
-          </div>
-          <Button
+      <SettingsSection
+        id="settings-compilers-title"
+        title="Compilers"
+        action={
+          <button
             type="button"
-            variant="secondary"
-            size="icon"
+            className="page-icon-button"
             aria-label="Refresh compiler detection"
             title="Refresh compiler detection"
             disabled={compilerQuery.isFetching || !isTauri()}
             onClick={() => void compilerQuery.refetch()}
           >
-            <RefreshCw
-              size={14}
+            <ArrowsClockwiseIcon
+              size={15}
               aria-hidden="true"
-              className={compilerQuery.isFetching ? "settings-spin" : undefined}
+              className={compilerQuery.isFetching ? "is-refreshing" : undefined}
             />
-          </Button>
-        </div>
+          </button>
+        }
+      >
         {compilerQuery.isError && (
-          <p className="inline-error" role="alert">
+          <p className="panel-message" role="alert">
             Could not detect compilers: {compilerQuery.error.message}
           </p>
         )}
         {compilerQuery.isPending && (
-          <div className="loading-row" role="status">
-            <span className="context-signal" /> Checking local toolchains…
-          </div>
+          <p className="panel-message" role="status">
+            Checking your compilers…
+          </p>
         )}
         {compilerQuery.isSuccess && !isTauri() && (
-          <div className="compiler-browser-note">
-            <CircleHelp size={16} /> Open the desktop app to detect local compilers.
-          </div>
+          <p className="panel-message">Open the desktop app to detect your compilers.</p>
         )}
-        {compilerQuery.isSuccess && isTauri() && (
-          <div className="compiler-list" aria-label="Detected languages">
-            {compilerQuery.data.map((compiler) => (
-              <div className="compiler-row" key={compiler.language}>
-                <div>
-                  <span className={`compiler-indicator${compiler.available ? " available" : ""}`} />
-                  <strong>{compiler.name}</strong>
-                </div>
-                <span
-                  className="compiler-command"
-                  title={compiler.diagnostic ?? compiler.command ?? "No executable found"}
-                >
-                  {compiler.command ??
-                    (compiler.language === "cpp"
-                      ? "No compatible C++ toolchain found"
-                      : "Compiler or interpreter not found on PATH")}
-                </span>
-                <div className="compiler-status-cell">
-                  <span className="compiler-version">
-                    {compiler.version ?? "Version unavailable"}
-                  </span>
-                  <Badge tone={compiler.available ? "strong" : "quiet"}>
-                    {compiler.available ? "Available" : "Unavailable"}
-                  </Badge>
-                </div>
-                {compiler.diagnostic && (
-                  <small className="compiler-diagnostic">{compiler.diagnostic}</small>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-        <p className="settings-footnote">
-          Detection checks that a small program can compile; it does not verify every library a
-          challenge may need.
-        </p>
-      </section>
+        {compilerQuery.isSuccess &&
+          isTauri() &&
+          compilerQuery.data.map((compiler) => (
+            <div className="settings-row settings-compiler" key={compiler.language}>
+              <span>{compiler.name}</span>
+              <code title={compiler.diagnostic ?? compiler.command ?? undefined}>
+                {compiler.command ??
+                  (compiler.language === "cpp"
+                    ? "No compatible C++ toolchain found"
+                    : "Not found on PATH")}
+              </code>
+              <span className="settings-state" data-ready={compiler.available || undefined}>
+                {compiler.available ? (compiler.version ?? "Available") : "Unavailable"}
+              </span>
+              {compiler.diagnostic && <small>{compiler.diagnostic}</small>}
+            </div>
+          ))}
+      </SettingsSection>
 
-      <section className="settings-section" aria-labelledby="settings-application-title">
-        <div className="settings-section-heading">
-          <div>
-            <h2 id="settings-application-title">Application</h2>
-          </div>
-        </div>
-        <SettingsRow title="Application version">
-          <span className="settings-value">
-            {runtimeQuery.isError
-              ? packageMetadata.version
-              : (runtimeQuery.data?.appVersion ?? packageMetadata.version)}
-          </span>
+      <SettingsSection id="settings-application-title" title="Application">
+        <SettingsRow title="Run code">
+          <kbd>Ctrl/Cmd + Enter</kbd>
         </SettingsRow>
-        <SettingsRow
-          title="Firebase connectivity"
-          description="Checked against Firestore; no credentials are shown."
-        >
-          <span
-            className={`settings-connectivity${connectivityQuery.isSuccess ? " is-online" : ""}`}
-          >
-            <span aria-hidden="true" />
+        <SettingsRow title="Submit solution">
+          <kbd>Ctrl/Cmd + Shift + Enter</kbd>
+        </SettingsRow>
+        <SettingsRow title="Firebase connection">
+          <span className="settings-state" data-ready={connectivityQuery.isSuccess || undefined}>
             {connectivityQuery.isPending
               ? "Checking…"
               : connectivityQuery.isSuccess
                 ? "Connected"
                 : "Unavailable"}
           </span>
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
+            className="page-icon-button"
             aria-label="Refresh Firebase connectivity"
-            title="Refresh Firebase connectivity"
+            title="Check again"
             disabled={connectivityQuery.isFetching}
             onClick={() => void connectivityQuery.refetch()}
           >
-            <RefreshCw
-              size={14}
-              className={connectivityQuery.isFetching ? "settings-spin" : undefined}
+            <ArrowsClockwiseIcon
+              size={15}
+              aria-hidden="true"
+              className={connectivityQuery.isFetching ? "is-refreshing" : undefined}
             />
-          </Button>
+          </button>
         </SettingsRow>
-        <SettingsRow
-          title="Keyboard shortcuts"
-          description="Use these from the relevant workspace."
-        >
-          <div className="settings-shortcuts">
-            <Shortcut keys="Ctrl/Cmd + Enter" action="Run code" />
-            <Shortcut keys="Ctrl/Cmd + Shift + Enter" action="Submit solution" />
-          </div>
+        <SettingsRow title="Firebase project">
+          <code>{firebaseProjectId || "Not configured"}</code>
         </SettingsRow>
-        <SettingsRow
-          title="Reset local preferences"
-          description="Restore theme, density, editor defaults, language, and panel layout."
-        >
-          {!confirmReset ? (
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={() => setConfirmReset(true)}
-            >
-              <RotateCcw size={14} /> Reset preferences
-            </Button>
-          ) : (
-            <div
-              className="settings-reset-confirm"
-              role="alertdialog"
-              aria-label="Confirm preference reset"
-            >
-              <span>Saved drafts and sign-in stay untouched.</span>
-              <Button type="button" variant="destructive" size="sm" onClick={handleReset}>
-                Reset
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setConfirmReset(false)}
-              >
-                Cancel
-              </Button>
-            </div>
-          )}
+        <SettingsRow title="App version">
+          <code>{runtimeQuery.data?.appVersion ?? packageMetadata.version}</code>
         </SettingsRow>
-      </section>
-
-      <section className="settings-section" aria-labelledby="settings-diagnostics-title">
-        <div className="settings-section-heading">
-          <div>
-            <h2 id="settings-diagnostics-title">Advanced diagnostics</h2>
-          </div>
-        </div>
         <SettingsRow title="Tauri version">
-          <span className="settings-value">
+          <code>
             {runtimeQuery.isError ? "Unavailable" : (runtimeQuery.data?.tauriVersion ?? "Loading…")}
-          </span>
+          </code>
         </SettingsRow>
         <SettingsRow title="Platform">
-          <span className="settings-value">{platformName()}</span>
+          <span>{platformName()}</span>
         </SettingsRow>
-        <div className="settings-diagnostic-note">
-          <Info size={15} aria-hidden="true" />
-          <span>
-            Compiler name, executable, availability, and detected version are listed in Compilers
-            above. Firebase ID tokens, Google OAuth tokens, refresh tokens, and credentials are not
-            shown.
-          </span>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function Shortcut({ keys, action }: { keys: string; action: string }) {
-  return (
-    <div className="settings-shortcut">
-      <span>{action}</span>
-      <kbd>{keys}</kbd>
+        {confirmReset ? (
+          <div className="settings-row" role="alertdialog" aria-label="Confirm preference reset">
+            <span>Reset all preferences? Drafts and sign-in are kept.</span>
+            <div className="settings-control">
+              <Button variant="ghost" size="sm" onClick={() => setConfirmReset(false)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" size="sm" onClick={handleReset}>
+                Reset
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <SettingsRow title="Local preferences">
+            <Button size="sm" onClick={() => setConfirmReset(true)}>
+              Reset
+            </Button>
+          </SettingsRow>
+        )}
+      </SettingsSection>
     </div>
   );
 }

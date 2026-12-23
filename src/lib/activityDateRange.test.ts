@@ -50,3 +50,11 @@ test("activity grid honors its local boundaries and legacy createdAt fallback", 
   assert.equal(activity.totalSubmissions, 3);
   assert.equal(activity.activeDays, 3);
 });
+
+test("month labels never sit closer than three weeks apart", () => {
+  for (let day = 0; day < 366; day += 1) {
+    const { weeks } = buildActivityGrid([], new Date(2026, 0, 1 + day));
+    const labelled = weeks.flatMap((week, index) => (week.monthLabel ? [index] : []));
+    labelled.slice(1).forEach((index, i) => assert.ok(index - labelled[i] >= 3));
+  }
+});

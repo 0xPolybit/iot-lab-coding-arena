@@ -1,5 +1,6 @@
+import { DitherAvatar } from "../../components/DitherAvatar";
 import { useQuery } from "@tanstack/react-query";
-import { Medal, RefreshCw, Target, Trophy } from "lucide-react";
+import { ArrowsClockwiseIcon, TrophyIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
@@ -19,11 +20,12 @@ import type {
   UserRole,
 } from "../../types/models";
 import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
+import { SheetSkeleton } from "../questions/QuestionsBankParts";
 import { filterLeaderboardStandings } from "./ranking.js";
 import { SheetPicker } from "./SheetPicker";
 import {
-  describeSheetScope,
   keepSelectedSheets,
+  sheetScopeLabel,
   sheetSelectionScope,
   toggleSheetSelection,
   type SheetScope,
@@ -52,15 +54,6 @@ function displayName(entry: LeaderboardStanding): string {
   return entry.displayName || "KIIT student";
 }
 
-function LeaderboardSkeleton() {
-  return (
-    <div className="leaderboard-loading" role="status" aria-label="Loading standings">
-      <span className="context-signal" />
-      Loading attempts and participant profiles…
-    </div>
-  );
-}
-
 function ParticipantRow({
   entry,
   rank,
@@ -70,55 +63,35 @@ function ParticipantRow({
   rank: number;
   isCurrentUser: boolean;
 }) {
-  const topClass = rank <= 3 ? ` rank-top-${rank}` : "";
   const hasElapsed = entry.totalElapsedMs > 0 || entry.solvedCount > 0;
 
   return (
     <div
       id={isCurrentUser ? "leaderboard-current-user" : undefined}
-      className={`leaderboard-row${topClass}${isCurrentUser ? " current-user" : ""}`}
+      className="leaderboard-row"
+      data-self={isCurrentUser || undefined}
       role="row"
       tabIndex={isCurrentUser ? -1 : undefined}
       aria-label={`Rank ${rank}, ${displayName(entry)}, ${entry.score} points, ${entry.solvedCount} solved`}
     >
-      <span className="leaderboard-rank-cell" role="cell">
-        <span className="rank-number">{String(rank).padStart(2, "0")}</span>
-        {rank <= 3 && <Medal size={14} aria-label={`Top ${rank}`} />}
+      <span className="leaderboard-rank" data-rank={rank <= 3 ? rank : undefined} role="cell">
+        {rank}
       </span>
-      <span className="leaderboard-user" role="cell">
+      <span className="leaderboard-student" role="cell">
         {entry.photoURL ? (
           <img src={entry.photoURL} alt="" loading="lazy" referrerPolicy="no-referrer" />
         ) : (
-          <span className="leaderboard-avatar" aria-hidden="true">
-            {displayName(entry).slice(0, 1).toUpperCase()}
-          </span>
+          <DitherAvatar name={displayName(entry)} />
         )}
-        <span className="leaderboard-user-copy">
-          <strong>
-            <Link
-              className="leaderboard-profile-link"
-              to={`/profile/${entry.uid}`}
-              aria-label={`View profile for ${displayName(entry)}`}
-            >
-              {displayName(entry)}
-            </Link>
-            {isCurrentUser && <Badge tone="inverse">You</Badge>}
-          </strong>
-          <small>{entry.role ? roleLabel[entry.role] : "Profile unavailable"}</small>
-        </span>
+        <Link to={`/profile/${entry.uid}`} aria-label={`View profile for ${displayName(entry)}`}>
+          {displayName(entry)}
+        </Link>
+        {isCurrentUser && <Badge tone="inverse">You</Badge>}
       </span>
-      <span className="leaderboard-score" role="cell">
-        {entry.score.toLocaleString("en-IN")}
-        <small>points</small>
-      </span>
-      <span className="leaderboard-solved" role="cell">
-        {entry.solvedCount}
-        <small>{entry.solvedCount === 1 ? "problem" : "problems"}</small>
-      </span>
-      <span className="leaderboard-time" role="cell">
-        {hasElapsed ? formatDuration(entry.totalElapsedMs) : "—"}
-        <small>active coding time</small>
-      </span>
+      <span role="cell">{entry.role ? roleLabel[entry.role] : "—"}</span>
+      <span role="cell">{entry.solvedCount}</span>
+      <span role="cell">{hasElapsed ? formatDuration(entry.totalElapsedMs) : "—"}</span>
+      <strong role="cell">{entry.score.toLocaleString("en-IN")}</strong>
     </div>
   );
 }
@@ -172,7 +145,7 @@ export function LeaderboardPage() {
   );
   const selectedSet = new Set(selectedIds);
   const scope = sheetSelectionScope(sheetIds, selectedIds);
-  const copy = describeSheetScope(scope, sheets);
+  const scopeLabel = sheetScopeLabel(scope, sheets);
   // A functional update, so two toggles in a row each build on the last committed selection.
   const toggleSheet = (sheetId: string) =>
     setStoredSheetIds((previous) =>
@@ -212,21 +185,18 @@ export function LeaderboardPage() {
     const result = await leaderboard.refetch();
     if (useBootstrap && !result.data?.available) await bootstrap.refetch();
   };
-  const counts = {
-    all: standings.length,
-    member: standings.filter((entry) => entry.role === "member").length,
-    guest: standings.filter((entry) => entry.role === "guest").length,
-  };
   const visibleStandings = filterLeaderboardStandings(standings, roleFilter);
+  const refreshing = leaderboard.isFetching || (useBootstrap && bootstrap.isFetching);
   const currentUserIsVisible = visibleStandings.some((entry) => entry.uid === user?.uid);
 
   return (
     <div className="page-content leaderboard-page">
-      <div className="page-toolbar">
+      <header className="page-header">
+        <h1>Leaderboard</h1>
         {currentUserIsVisible && (
           <Button
-            variant="secondary"
-            size="sm"
+            variant="ghost"
+            className="page-action"
             onClick={() => {
               const row = document.getElementById("leaderboard-current-user");
               row?.focus({ preventScroll: true });
@@ -238,91 +208,80 @@ export function LeaderboardPage() {
               });
             }}
           >
-            <Target size={13} aria-hidden="true" />
             Jump to my rank
           </Button>
         )}
-        <Button
-          variant="secondary"
-          size="icon"
+        {sheetsQuery.isSuccess && (
+          <SheetPicker
+            sheets={sheets}
+            selectedSet={selectedSet}
+            scope={scope}
+            onToggle={toggleSheet}
+            onSelectAll={() => setStoredSheetIds(sheetIds)}
+            onSelectNone={() => setStoredSheetIds([])}
+          />
+        )}
+        <button
+          type="button"
+          className="page-icon-button"
           aria-label="Refresh"
           title="Refresh"
-          disabled={
-            scope.kind === "empty" ||
-            leaderboard.isFetching ||
-            (useBootstrap && bootstrap.isFetching) ||
-            !sheetsQuery.isSuccess
-          }
+          disabled={scope.kind === "empty" || refreshing || !sheetsQuery.isSuccess}
           onClick={() => void refreshStandings()}
         >
-          <RefreshCw size={13} aria-hidden="true" />
-        </Button>
-      </div>
+          <ArrowsClockwiseIcon
+            size={16}
+            aria-hidden="true"
+            className={refreshing ? "is-refreshing" : undefined}
+          />
+        </button>
+      </header>
 
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
       )}
-      {sheetsQuery.isPending && <LeaderboardSkeleton />}
+      {sheetsQuery.isPending && <SheetSkeleton label="Loading standings" />}
 
       {sheetsQuery.isSuccess && (
         <>
-          <section className="leaderboard-controls" aria-label="Leaderboard controls">
-            <SheetPicker
-              sheets={sheets}
-              selectedSet={selectedSet}
-              scope={scope}
-              onToggle={toggleSheet}
-              onSelectAll={() => setStoredSheetIds(sheetIds)}
-              onSelectNone={() => setStoredSheetIds([])}
-            />
-            <div className="leaderboard-filters" role="group" aria-label="Filter standings by role">
+          <div className="page-filters">
+            <div className="segmented" role="group" aria-label="Filter standings by role">
               {(["all", "member", "guest"] as RoleFilter[]).map((filter) => (
                 <button
                   key={filter}
                   type="button"
-                  className={roleFilter === filter ? "selected" : ""}
                   aria-pressed={roleFilter === filter}
                   onClick={() => setRoleFilter(filter)}
                 >
                   {filter === "all" ? "All" : filter === "member" ? "Members" : "Guests"}
-                  <span>{counts[filter]}</span>
                 </button>
               ))}
             </div>
-            <div className="leaderboard-week-context">
-              <strong>{copy.context}</strong>
-              <Badge tone={scope.kind === "single" || scope.kind === "some" ? "strong" : "quiet"}>
-                {copy.badge}
-              </Badge>
-            </div>
-          </section>
-
-          {snapshot?.available && snapshot.updatedAt && (
-            <p className="leaderboard-snapshot-freshness" role="status">
-              Standings last published {formatSnapshotDate(snapshot.updatedAt)}
-            </p>
-          )}
-          {useBootstrap && bootstrap.isSuccess && (
-            <p className="leaderboard-snapshot-freshness" role="status">
-              Showing saved attempts while the published standings are unavailable.
-            </p>
-          )}
+            {snapshot?.available && snapshot.updatedAt && (
+              <span role="status">Published {formatSnapshotDate(snapshot.updatedAt)}</span>
+            )}
+            {useBootstrap && bootstrap.isSuccess && (
+              <span role="status">
+                Published standings are unavailable. Showing saved attempts.
+              </span>
+            )}
+          </div>
 
           {scope.kind === "empty" && (
             <EmptyState
-              icon={<Trophy size={20} />}
-              title={copy.heading}
-              description={copy.detail}
+              icon={<TrophyIcon size={20} />}
+              title="No sheets selected"
+              description="Choose at least one company sheet to see standings."
             />
           )}
           {standingsError && (
             <ErrorState error={standingsError} retry={() => void refreshStandings()} />
           )}
-          {standingsLoading && <LeaderboardSkeleton />}
+          {standingsLoading && <SheetSkeleton label="Loading standings" />}
 
           {standingsReady && standings.length === 0 && (
             <EmptyState
-              icon={<Trophy size={20} />}
+              icon={<TrophyIcon size={20} />}
               title={
                 scope.kind === "single" ? "No standings for this sheet yet" : "No standings yet"
               }
@@ -332,36 +291,35 @@ export function LeaderboardPage() {
 
           {standingsReady && standings.length > 0 && visibleStandings.length === 0 && (
             <EmptyState
-              icon={<Trophy size={20} />}
+              icon={<TrophyIcon size={20} />}
               title={`No ${roleFilter === "member" ? "members" : "guests"} in these standings`}
-              description="Choose another role filter to see participants who have started a problem."
+              description="Choose another role to see everyone who has started a problem."
             />
           )}
 
           {visibleStandings.length > 0 && (
-            <section className="leaderboard-panel" aria-label={`${copy.heading} standings`}>
-              <div
-                className="leaderboard-table"
-                role="table"
-                aria-label={`${copy.heading} leaderboard`}
-              >
-                <div className="leaderboard-row leaderboard-header" role="row">
-                  <span role="columnheader">Rank</span>
-                  <span role="columnheader">Student</span>
-                  <span role="columnheader">Score</span>
-                  <span role="columnheader">Solved</span>
-                  <span role="columnheader">Elapsed time</span>
-                </div>
-                {visibleStandings.map((entry, index) => (
-                  <ParticipantRow
-                    key={entry.uid}
-                    entry={entry}
-                    rank={index + 1}
-                    isCurrentUser={entry.uid === user?.uid}
-                  />
-                ))}
+            <div
+              className="leaderboard-table"
+              role="table"
+              aria-label={`Standings for ${scopeLabel}`}
+            >
+              <div className="leaderboard-row leaderboard-header" role="row">
+                <span role="columnheader">Rank</span>
+                <span role="columnheader">Student</span>
+                <span role="columnheader">Role</span>
+                <span role="columnheader">Solved</span>
+                <span role="columnheader">Time</span>
+                <span role="columnheader">Score</span>
               </div>
-            </section>
+              {visibleStandings.map((entry, index) => (
+                <ParticipantRow
+                  key={entry.uid}
+                  entry={entry}
+                  rank={index + 1}
+                  isCurrentUser={entry.uid === user?.uid}
+                />
+              ))}
+            </div>
           )}
         </>
       )}

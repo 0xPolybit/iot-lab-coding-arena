@@ -1,3 +1,4 @@
+import { DitherAvatar } from "../components/DitherAvatar";
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
@@ -10,14 +11,14 @@ import {
   useLocation,
 } from "react-router-dom";
 import {
-  Activity,
-  BookOpenText,
-  ChevronRight,
-  Code2,
-  Settings2,
-  ShieldCheck,
-  Trophy,
-} from "lucide-react";
+  PulseIcon,
+  BookOpenTextIcon,
+  CaretRightIcon,
+  CodeIcon,
+  SlidersHorizontalIcon,
+  ShieldCheckIcon,
+  TrophyIcon,
+} from "@phosphor-icons/react";
 import { AuthProvider } from "../auth/AuthProvider";
 import { useAuth } from "../auth/useAuth";
 import { Badge } from "../components/ui/Badge";
@@ -74,11 +75,11 @@ const queryClient = new QueryClient({
 });
 
 const navIcons = {
-  questions: BookOpenText,
-  leaderboard: Trophy,
-  admin: ShieldCheck,
-  settings: Settings2,
-} satisfies Record<ShellNavId, typeof BookOpenText>;
+  questions: BookOpenTextIcon,
+  leaderboard: TrophyIcon,
+  admin: ShieldCheckIcon,
+  settings: SlidersHorizontalIcon,
+} satisfies Record<ShellNavId, typeof BookOpenTextIcon>;
 
 const roleLabel: Record<UserRole, string> = {
   guest: "Guest",
@@ -142,7 +143,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, BoundaryState>
           <TitleBar />
           <main className="fatal-error-screen">
             <div className="fatal-error-mark">
-              <Code2 size={18} />
+              <CodeIcon size={18} />
             </div>
             <h1>The workspace could not start</h1>
             <p>{this.state.error.message || "An unexpected application error occurred."}</p>
@@ -169,7 +170,7 @@ class RouteErrorBoundary extends Component<{ children: ReactNode; label: string 
       return (
         <section className="route-error-state" role="alert">
           <div className="route-error-icon">
-            <Activity size={17} />
+            <PulseIcon size={17} />
           </div>
           <div>
             <h2>{this.props.label} could not load</h2>
@@ -238,7 +239,7 @@ function AppShell() {
                           aria-label={item.label}
                           aria-current={isActive ? "page" : undefined}
                         >
-                          <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                          <Icon size={17} aria-hidden="true" />
                           <span>{item.label}</span>
                         </Link>
                       </Tooltip>
@@ -252,7 +253,7 @@ function AppShell() {
           <div className="sidebar-bottom">
             <div className="local-note">
               <span className="local-note-icon" aria-hidden="true">
-                <Activity size={15} />
+                <PulseIcon size={15} />
               </span>
               <span className="local-note-copy">
                 <strong>Local execution</strong>
@@ -270,9 +271,7 @@ function AppShell() {
                 {user.photoURL ? (
                   <img className="avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
                 ) : (
-                  <span className="avatar avatar-initial" aria-hidden="true">
-                    {user.displayName.slice(0, 1).toUpperCase()}
-                  </span>
+                  <DitherAvatar className="avatar" name={user.displayName} />
                 )}
                 <span className="account-copy">
                   <strong>{user.displayName}</strong>
@@ -310,7 +309,7 @@ function AdminRoute() {
     return (
       <section className="route-denied" role="status">
         <div className="route-error-icon">
-          <ShieldCheck size={17} />
+          <ShieldCheckIcon size={17} />
         </div>
         <div>
           <h2>Admin access required</h2>
@@ -318,7 +317,7 @@ function AdminRoute() {
             Access is assigned by IoT Lab administrators and loaded from your Firestore profile.
           </p>
           <Link className="text-action" to="/questions">
-            Return to the Problems Bank <ChevronRight size={14} />
+            Return to the Problems Bank <CaretRightIcon size={14} />
           </Link>
         </div>
       </section>
@@ -336,7 +335,7 @@ function BootstrapStatusError({ retry }: { retry: () => void }) {
     <main className="bootstrap-status-screen">
       <section className="bootstrap-status-panel" aria-labelledby="bootstrap-status-title">
         <div className="route-error-icon">
-          <Activity size={17} />
+          <PulseIcon size={17} />
         </div>
         <h1 id="bootstrap-status-title">Administrator setup unavailable</h1>
         <p>Could not check the one-time setup record. Check your connection and try again.</p>
@@ -376,7 +375,7 @@ function AuthenticatedApp() {
       <main className="bootstrap-status-screen">
         <section className="bootstrap-status-panel" aria-labelledby="bootstrap-invalid-title">
           <div className="route-error-icon">
-            <ShieldCheck size={17} />
+            <ShieldCheckIcon size={17} />
           </div>
           <h1 id="bootstrap-invalid-title">Administrator setup needs attention</h1>
           <p>

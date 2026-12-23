@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Building2, RefreshCw, Search } from "lucide-react";
+import {
+  ArrowRightIcon,
+  ArrowsClockwiseIcon,
+  BookmarkSimpleIcon,
+  BuildingsIcon,
+  MagnifyingGlassIcon,
+} from "@phosphor-icons/react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
@@ -24,10 +30,6 @@ import { useCompanySheets, useMyAttempts, useSheetQuestionCounts } from "./useWe
 
 const emptySheets: CompanySheet[] = [];
 const emptyAttempts: Attempt[] = [];
-
-function countLabel(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
 
 function toMillis(value: FirestoreDate): number {
   return value instanceof Date ? value.getTime() : value.toMillis();
@@ -129,7 +131,7 @@ export function QuestionsPage() {
           typeof total === "number" && total > 0
             ? Math.max(0, Math.min(100, Math.round((100 * solved) / total)))
             : 0;
-        return [group.slug, percentage] as const;
+        return [group.slug, { percentage, solved, total }] as const;
       }),
     );
   }, [attempts, countBySheet, groups]);
@@ -139,24 +141,39 @@ export function QuestionsPage() {
   const legacyPath = sheetsQuery.isSuccess ? sheetCompanyPath(groups, legacySheetId) : null;
   if (legacyPath) return <Navigate to={legacyPath} replace />;
 
+  const resumeSheet = resumeAttempt
+    ? sheets.find((sheet) => sheet.id === resumeAttempt.weekId)
+    : undefined;
+
   return (
-    <div className="page-content weekly-questions-page">
-      <div className="problems-bank-toolbar">
+    <div className="page-content bank-page">
+      <header className="page-header">
+        <h1>Problems Bank</h1>
+        <div className="page-search">
+          <MagnifyingGlassIcon size={16} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search companies and sheets"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search companies or sheets"
+            autoComplete="off"
+          />
+        </div>
         <button
           type="button"
-          className="problems-bank-refresh"
+          className="page-icon-button"
           aria-label="Refresh the Problems Bank"
           title="Refresh"
           onClick={() => void sheetsQuery.refetch()}
         >
-          <RefreshCw
-            size={14}
-            strokeWidth={1.6}
+          <ArrowsClockwiseIcon
+            size={16}
             aria-hidden="true"
             className={sheetsQuery.isFetching ? "is-refreshing" : undefined}
           />
         </button>
-      </div>
+      </header>
 
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
@@ -165,88 +182,71 @@ export function QuestionsPage() {
 
       {resumeAttempt && resumeQuestion && (
         <Link
-          className="resume-problem-link"
+          className="bank-resume"
           to={`/sheet/${encodeURIComponent(resumeAttempt.weekId)}/question/${encodeURIComponent(resumeAttempt.questionId)}`}
         >
-          <span>Resume last problem</span>
-          <strong>{resumeQuestion.title}</strong>
-          <small>
-            {companyQuestionPacks.find((sheet) => sheet.id === resumeAttempt.weekId)?.company}
-          </small>
+          {resumeSheet && (
+            <CompanyResultMark company={resumeSheet.company} logoUrl={resumeSheet.companyLogoUrl} />
+          )}
+          <span className="bank-resume-copy">
+            <strong>{resumeQuestion.title}</strong>
+            <small>{resumeSheet?.company}</small>
+          </span>
+          <span className="bank-resume-action">
+            Resume
+            <ArrowRightIcon size={14} aria-hidden="true" />
+          </span>
         </Link>
       )}
 
       {bookmarkedProblems.length > 0 && (
-        <section className="saved-problems-section" aria-labelledby="saved-problems-title">
-          <header>
-            <h2 id="saved-problems-title">
-              <Bookmark size={14} aria-hidden="true" /> Saved problems
-            </h2>
-            <span>{bookmarkedProblems.length}</span>
-          </header>
-          <ul>
-            {bookmarkedProblems.map((question) => (
-              <li key={`${question.sheetId}/${question.id}`}>
-                <Link
-                  to={`/sheet/${encodeURIComponent(question.sheetId)}/question/${encodeURIComponent(question.id)}`}
-                >
-                  <strong>{question.title}</strong>
-                  <span>{question.company}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ul className="bank-saved" aria-label="Saved problems">
+          {bookmarkedProblems.map((question) => (
+            <li key={`${question.sheetId}/${question.id}`}>
+              <Link
+                to={`/sheet/${encodeURIComponent(question.sheetId)}/question/${encodeURIComponent(question.id)}`}
+                title={`Saved problem from ${question.company}`}
+              >
+                <BookmarkSimpleIcon size={14} weight="fill" aria-hidden="true" />
+                {question.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
 
       {sheetsQuery.isSuccess && groups.length > 0 && (
-        <section className="company-sheet-browser" aria-label="Find a company">
-          <div className="company-sheet-search">
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Search companies and sheets"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search companies or sheets…"
-              autoComplete="off"
-            />
-            <span className="company-sheet-search-count" aria-live="polite">
-              {countLabel(visibleGroups.length, "company", "companies")}
-            </span>
-          </div>
+        <section aria-label="Companies">
           {visibleGroups.length > 0 ? (
-            <ul className="company-sheet-results" aria-label="Companies">
+            <ul className="bank-grid">
               {visibleGroups.map((group) => {
-                const percentage = progressByCompany.get(group.slug) ?? 0;
+                const progress = progressByCompany.get(group.slug);
+                const percentage = progress?.percentage ?? 0;
                 return (
                   <li key={group.slug}>
-                    <Link className="company-sheet-result" to={companyPath(group.slug)}>
+                    <Link className="bank-card" to={companyPath(group.slug)}>
+                      <CompanyResultMark company={group.company} logoUrl={group.logoUrl} />
+                      <strong>{group.company}</strong>
+                      <small>
+                        {progress?.solved
+                          ? `${progress.solved} of ${progress.total} solved`
+                          : problemLabel(
+                              problemCountForGroup(group, (sheetId) => countBySheet.get(sheetId)),
+                            )}
+                      </small>
                       <span
-                        className="company-sheet-result-progress"
+                        className="bank-progress"
                         role="progressbar"
                         aria-label={`${group.company} solved progress`}
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={percentage}
+                        data-empty={percentage === 0 || undefined}
                       >
-                        <span
-                          className="company-sheet-result-progress-fill"
-                          aria-hidden="true"
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </span>
-                      <CompanyResultMark company={group.company} logoUrl={group.logoUrl} />
-                      <span className="company-sheet-result-copy">
-                        <strong>{group.company}</strong>
-                        <small>
-                          {problemLabel(
-                            problemCountForGroup(group, (sheetId) => countBySheet.get(sheetId)),
-                          )}
-                        </small>
+                        <span style={{ width: `${percentage}%` }} />
                       </span>
                       {group.archived && (
-                        <span className="company-sheet-result-status">
+                        <span className="bank-card-status">
                           <Badge tone="quiet">Archived</Badge>
                         </span>
                       )}
@@ -256,7 +256,7 @@ export function QuestionsPage() {
               })}
             </ul>
           ) : (
-            <p className="company-sheet-search-empty" role="status">
+            <p className="bank-empty" role="status">
               No companies match “{search.trim()}”. Try a company name or a sheet title.
             </p>
           )}
@@ -265,7 +265,7 @@ export function QuestionsPage() {
 
       {sheetsQuery.isSuccess && groups.length === 0 && (
         <EmptyState
-          icon={<Building2 size={20} />}
+          icon={<BuildingsIcon size={20} />}
           title="No companies in the bank yet"
           description="Published company problem sets will appear here when an administrator adds them."
         />

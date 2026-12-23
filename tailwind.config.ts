@@ -29,7 +29,7 @@ export default {
         accent: "var(--bench-accent)",
       },
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
+        sans: ["Inter Variable", "sans-serif"],
         mono: ["IBM Plex Mono", "monospace"],
       },
     },

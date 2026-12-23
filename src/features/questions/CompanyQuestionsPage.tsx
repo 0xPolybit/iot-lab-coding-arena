@@ -1,32 +1,43 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowUpRight,
-  Building2,
-  Check,
-  CircleDot,
-  Clock3,
-  RefreshCw,
-  Shuffle,
-  Target,
-  Trophy,
-} from "lucide-react";
+  ArrowLeftIcon,
+  ArrowsClockwiseIcon,
+  BuildingsIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  CircleHalfIcon,
+  CircleIcon,
+  ShuffleIcon,
+  TargetIcon,
+} from "@phosphor-icons/react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { usePageTitleTrail } from "../../app/titleTrailContext";
 import { bankTrail } from "../../app/titleTrail.js";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
+import { Button } from "../../components/ui/Button";
 import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
 import { equivalentQuestionSheetIds } from "../../data/companyQuestionPacks";
 import { buildCompanyGroups, companyPath, resolveCompanyPage } from "./companyBank.js";
-import { CompanyHeroLogo, SheetSkeleton } from "./QuestionsBankParts";
+import { CompanyResultMark, SheetSkeleton } from "./QuestionsBankParts";
 import {
   useCompanySheets,
   useMyAttempts,
   useMySheetRank,
   useSheetQuestions,
 } from "./useWeeklyQuestions";
+
+const progressLabels = {
+  solved: "Solved",
+  attempted: "Attempted",
+  not_started: "Not started",
+};
+const progressIcons = {
+  solved: CheckCircleIcon,
+  attempted: CircleHalfIcon,
+  not_started: CircleIcon,
+};
 
 const emptySheets: CompanySheet[] = [];
 const emptyQuestions: Question[] = [];
@@ -100,7 +111,6 @@ export function CompanyQuestionsPage() {
   );
   const group = resolution.status === "found" ? resolution.group : null;
   const selectedSheet = resolution.status === "found" ? resolution.sheet : null;
-  const lifecycle = selectedSheet ? "active" : null;
   const questionsQuery = useSheetQuestions(selectedSheet?.id);
   const attemptsQuery = useMyAttempts(user?.uid);
   const leaderboardQuery = useMySheetRank(user?.uid, selectedSheet?.id);
@@ -152,18 +162,38 @@ export function CompanyQuestionsPage() {
   }
 
   return (
-    <div className="page-content weekly-questions-page">
-      <div className="problems-bank-toolbar">
+    <div className="page-content company-page">
+      <header className="page-header">
+        {group && selectedSheet && (
+          <>
+            <CompanyResultMark company={group.company} logoUrl={group.logoUrl} />
+            <h1>{selectedSheet.title}</h1>
+            <Button
+              className="page-action"
+              disabled={!attemptsQuery.isSuccess || unsolvedQuestions.length === 0}
+              onClick={pickRandomProblem}
+            >
+              <ShuffleIcon size={15} aria-hidden="true" />
+              Pick a problem
+            </Button>
+          </>
+        )}
         <button
           type="button"
-          className="problems-bank-refresh"
+          className="page-icon-button"
           aria-label="Refresh this company sheet"
           title="Refresh"
           onClick={() => void refresh()}
         >
-          <RefreshCw size={14} strokeWidth={1.6} aria-hidden="true" />
+          <ArrowsClockwiseIcon
+            size={16}
+            aria-hidden="true"
+            className={
+              sheetsQuery.isFetching || questionsQuery.isFetching ? "is-refreshing" : undefined
+            }
+          />
         </button>
-      </div>
+      </header>
 
       {sheetsQuery.isError && (
         <ErrorState error={sheetsQuery.error} retry={() => void sheetsQuery.refetch()} />
@@ -171,221 +201,151 @@ export function CompanyQuestionsPage() {
       {sheetsQuery.isPending && <SheetSkeleton label="Loading this company" />}
       {sheetsQuery.isSuccess && resolution.status === "unknown" && (
         <EmptyState
-          icon={<Building2 size={20} />}
+          icon={<BuildingsIcon size={20} />}
           title="This company is not in the Problems Bank"
           description="It may have been removed, or the link may be out of date."
           action={
             <Link className="text-action" to="/questions">
-              Back to the Problems Bank <ArrowLeft size={13} />
+              <ArrowLeftIcon size={13} aria-hidden="true" /> Back to the Problems Bank
             </Link>
           }
         />
       )}
 
-      {group && selectedSheet && lifecycle && (
+      {group && selectedSheet && (
         <>
           {group.sheets.length > 1 && (
-            <nav className="company-sheet-switcher" aria-label={`${group.company} sheets`}>
-              {group.sheets.map((item) => {
-                const current = item.id === selectedSheet.id;
-                return (
-                  <Link
-                    key={item.id}
-                    className="company-sheet-tab"
-                    to={companyPath(group.slug, item.id)}
-                    aria-current={current ? "true" : undefined}
-                  >
-                    <span>{item.title}</span>
-                  </Link>
-                );
-              })}
+            <nav className="segmented company-sheets" aria-label={`${group.company} sheets`}>
+              {group.sheets.map((item) => (
+                <Link
+                  key={item.id}
+                  to={companyPath(group.slug, item.id)}
+                  aria-current={item.id === selectedSheet.id ? "true" : undefined}
+                >
+                  {item.title}
+                </Link>
+              ))}
             </nav>
           )}
 
-          <section className={`competition-hero lifecycle-${lifecycle}`}>
-            <div className="competition-hero-main">
-              <CompanyHeroLogo company={group.company} logoUrl={group.logoUrl} />
-              <h2>{selectedSheet.title}</h2>
-            </div>
-
-            <div className="competition-metrics" aria-label="Your company sheet progress">
-              <div className="competition-metric">
-                <span className="metric-icon metric-solved">
-                  <Check size={15} />
-                </span>
-                <span>
+          {questions.length > 0 && (
+            <section className="company-progress" aria-label="Your progress on this sheet">
+              {attemptsQuery.isSuccess && (
+                <>
+                  <span
+                    className="bank-progress"
+                    role="progressbar"
+                    aria-label="Problems solved"
+                    aria-valuemin={0}
+                    aria-valuemax={questions.length}
+                    aria-valuenow={solvedCount}
+                  >
+                    <span style={{ width: `${(100 * solvedCount) / questions.length}%` }} />
+                  </span>
                   <strong>
-                    {attemptsQuery.isPending || attemptsQuery.isError ? "—" : solvedCount}
+                    {solvedCount} of {questions.length} solved
                   </strong>
-                  <small>Solved</small>
+                  <span>{attemptedCount} attempted</span>
+                </>
+              )}
+              {attemptsQuery.isPending && <span role="status">Loading your progress…</span>}
+              {attemptsQuery.isError && (
+                <span role="status">
+                  Your progress could not be loaded.{" "}
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() => void attemptsQuery.refetch()}
+                  >
+                    Try again
+                  </button>
                 </span>
-              </div>
-              <div className="competition-metric">
-                <span className="metric-icon metric-attempted">
-                  <Target size={15} />
-                </span>
-                <span>
-                  <strong>
-                    {attemptsQuery.isPending || attemptsQuery.isError ? "—" : attemptedCount}
-                  </strong>
-                  <small>Attempted</small>
-                </span>
-              </div>
-              <div className="competition-metric">
-                <span className="metric-icon metric-total">
-                  <CircleDot size={15} />
-                </span>
-                <span>
-                  <strong>{questionsQuery.isPending ? "—" : questions.length}</strong>
-                  <small>Problems</small>
-                </span>
-              </div>
-              <div className="competition-metric">
-                <span className="metric-icon metric-rank">
-                  <Trophy size={15} />
-                </span>
-                <span>
-                  <strong>
-                    {leaderboardQuery.isPending ? "—" : (leaderboardQuery.data ?? "—")}
-                  </strong>
-                  <small>Sheet rank</small>
-                </span>
-              </div>
-            </div>
-          </section>
-
-          {attemptsQuery.isError && (
-            <div className="weekly-inline-error" role="status">
-              Progress could not be loaded. Problems are still available.
-              <button type="button" onClick={() => void attemptsQuery.refetch()}>
-                Retry
-              </button>
-            </div>
-          )}
-          {leaderboardQuery.isError && (
-            <div className="weekly-inline-note" role="status">
-              Your current sheet rank could not be loaded. Your problems are unaffected.
-            </div>
+              )}
+              {leaderboardQuery.isError ? (
+                <span role="status">Rank unavailable</span>
+              ) : (
+                typeof leaderboardQuery.data === "number" && (
+                  <span>Rank {leaderboardQuery.data} on this sheet</span>
+                )
+              )}
+              <label className="company-unsolved">
+                Unsolved only
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="switch"
+                  checked={unsolvedOnly}
+                  disabled={!attemptsQuery.isSuccess}
+                  onChange={(event) => setUnsolvedOnly(event.target.checked)}
+                />
+              </label>
+            </section>
           )}
 
           {questionsQuery.isPending ? (
-            <div className="weekly-questions-loading" role="status">
-              <span className="context-signal" /> Loading problems for {group.company}…
-            </div>
-          ) : questionsQuery.isError ? null : questions.length === 0 ? (
+            <SheetSkeleton label={`Loading problems for ${group.company}`} />
+          ) : questionsQuery.isError ? (
+            <ErrorState error={questionsQuery.error} retry={() => void questionsQuery.refetch()} />
+          ) : questions.length === 0 ? (
             <EmptyState
-              icon={<Target size={20} />}
+              icon={<TargetIcon size={20} />}
               title="No published problems in this sheet yet"
-              description="Only published problems appear here. Check its problem publication state in Admin → Problems."
+              description="Problems appear here once they are published."
+            />
+          ) : visibleQuestions.length === 0 ? (
+            <EmptyState
+              icon={<CheckIcon size={20} />}
+              title="All problems solved"
+              description="Turn off Unsolved only to see the full sheet."
             />
           ) : (
-            <section className="weekly-question-panel">
-              <div className="weekly-question-controls">
-                <label className="weekly-unsolved-filter">
-                  <input
-                    type="checkbox"
-                    checked={unsolvedOnly}
-                    disabled={!attemptsQuery.isSuccess}
-                    onChange={(event) => setUnsolvedOnly(event.target.checked)}
-                  />
-                  <span>Unsolved only</span>
-                  {attemptsQuery.isSuccess && <small>{unsolvedQuestions.length} unsolved</small>}
-                </label>
-                <button
-                  type="button"
-                  className="weekly-pick-random"
-                  disabled={!attemptsQuery.isSuccess || unsolvedQuestions.length === 0}
-                  onClick={pickRandomProblem}
-                >
-                  <Shuffle size={13} aria-hidden="true" />
-                  Pick a problem for me
-                </button>
+            <div className="problem-table" aria-label={`${selectedSheet.title} problems`}>
+              <div className="problem-row problem-table-header" aria-hidden="true">
+                <span />
+                <span>Problem</span>
+                <span>Difficulty</span>
+                <span>Status</span>
+                <span>Time</span>
+                <span>Points</span>
               </div>
-              {visibleQuestions.length === 0 ? (
-                <EmptyState
-                  icon={<Check size={20} />}
-                  title="All problems solved"
-                  description="Turn off Unsolved only to see the full sheet."
-                />
-              ) : (
-                <div
-                  className="weekly-question-table"
-                  aria-label={`${selectedSheet.title} problems`}
-                >
-                  <div className="weekly-question-header" aria-hidden="true">
-                    <span>Problem</span>
-                    <span>Difficulty</span>
-                    <span>Status</span>
-                    <span>Elapsed</span>
-                    <span>Points</span>
-                    <span />
-                  </div>
-                  {visibleQuestions.map((question) => {
-                    const progress = questionProgress.get(question.id) ?? {
-                      status: "not_started" as const,
-                      elapsedMs: null,
-                    };
-                    const statusLabel = attemptsQuery.isError
-                      ? "Unavailable"
-                      : attemptsQuery.isPending
-                        ? "Loading"
-                        : progress.status === "solved"
-                          ? "Solved"
-                          : progress.status === "attempted"
-                            ? "Attempted"
-                            : "Not started";
-                    const visibleStatus = attemptsQuery.isSuccess ? progress.status : "unknown";
-                    return (
-                      <Link
-                        className={`weekly-question-row question-${visibleStatus}`}
-                        to={`/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`}
-                        key={question.id}
-                        aria-label={`${question.order}. ${question.title}, ${question.difficulty}, ${statusLabel}`}
-                      >
-                        <span className="weekly-question-title">
-                          <span className="weekly-question-number">
-                            {String(question.order).padStart(2, "0")}
-                          </span>
-                          <span>
-                            <strong>{question.title}</strong>
-                          </span>
-                        </span>
-                        <DifficultyDots difficulty={question.difficulty} />
-                        <span className={`weekly-question-status state-${visibleStatus}`}>
-                          {progress.status === "solved" && attemptsQuery.isSuccess ? (
-                            <Check size={13} />
-                          ) : (
-                            <CircleDot size={13} />
-                          )}
-                          {statusLabel}
-                        </span>
-                        <span className="weekly-question-elapsed">
-                          {progress.elapsedMs !== null && <Clock3 size={13} aria-hidden="true" />}
-                          {elapsedLabel(progress.elapsedMs)}
-                        </span>
-                        <span className="weekly-question-points">
-                          {question.points > 0 ? `${question.points} pts` : "—"}
-                        </span>
-                        <ArrowUpRight
-                          className="weekly-question-open"
-                          size={15}
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-              {attemptsQuery.isPending && (
-                <p className="weekly-progress-pending">Loading your saved progress…</p>
-              )}
-              <Link
-                className="weekly-editor-link"
-                to={`/arena?sheetId=${encodeURIComponent(selectedSheet.id)}`}
-              >
-                Open the full editor workspace <ArrowUpRight size={14} />
-              </Link>
-            </section>
+              {visibleQuestions.map((question) => {
+                const progress = questionProgress.get(question.id) ?? {
+                  status: "not_started" as const,
+                  elapsedMs: null,
+                };
+                const statusLabel = attemptsQuery.isError
+                  ? "Unavailable"
+                  : attemptsQuery.isPending
+                    ? "Loading"
+                    : progressLabels[progress.status];
+                const StatusIcon = attemptsQuery.isSuccess
+                  ? progressIcons[progress.status]
+                  : CircleIcon;
+                return (
+                  <Link
+                    className="problem-row"
+                    data-status={attemptsQuery.isSuccess ? progress.status : "unknown"}
+                    to={`/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`}
+                    key={question.id}
+                    aria-label={`${question.order}. ${question.title}, ${question.difficulty}, ${statusLabel}`}
+                  >
+                    <span className="problem-row-number">{question.order}</span>
+                    <strong>{question.title}</strong>
+                    <DifficultyDots difficulty={question.difficulty} />
+                    <span className="problem-row-status">
+                      <StatusIcon
+                        size={15}
+                        weight={progress.status === "solved" ? "fill" : "regular"}
+                        aria-hidden="true"
+                      />
+                      {statusLabel}
+                    </span>
+                    <span>{elapsedLabel(progress.elapsedMs)}</span>
+                    <span>{question.points > 0 ? question.points : "—"}</span>
+                  </Link>
+                );
+              })}
+            </div>
           )}
         </>
       )}

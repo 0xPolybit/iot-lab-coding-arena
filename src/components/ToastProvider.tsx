@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { WarningCircleIcon, CheckCircleIcon, InfoIcon, XIcon } from "@phosphor-icons/react";
 import { ToastContext, type ToastInput, type ToastTone } from "./toastContext";
 import { remainingAfterPause } from "../lib/toastTimer";
 
@@ -8,7 +8,7 @@ interface Toast extends ToastInput {
   tone: ToastTone;
 }
 
-const icons = { success: CheckCircle2, error: AlertCircle, info: Info };
+const icons = { success: CheckCircleIcon, error: WarningCircleIcon, info: InfoIcon };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -100,7 +100,7 @@ function ToastItem({
         title={`Dismiss notification: ${toast.title}`}
         onClick={() => dismiss(toast.id)}
       >
-        <X size={14} aria-hidden="true" />
+        <XIcon size={14} aria-hidden="true" />
       </button>
     </div>
   );

@@ -36,44 +36,39 @@ export function ActivityGrid({ submissions, isLoading, error, onRetry }: Activit
   const accessibleSummary = summaryLabel(activity.totalSubmissions, activity.activeDays);
 
   return (
-    <section
-      className="profile-section profile-activity-section"
-      aria-labelledby="profile-activity-title"
-    >
-      <div className="profile-activity-heading">
-        <div>
-          <h2 id="profile-activity-title">Practice activity</h2>
-          <p>Each square counts code submissions for one day.</p>
-        </div>
+    <section className="surface-panel activity" aria-labelledby="profile-activity-title">
+      <div className="activity-heading">
+        <h2 id="profile-activity-title">Practice activity</h2>
+        {!isLoading && !error && <p>{accessibleSummary}</p>}
       </div>
 
       {isLoading ? (
-        <div className="profile-activity-loading" role="status">
+        <p className="panel-message" role="status">
           Loading your submission history…
-        </div>
+        </p>
       ) : error ? (
         <ErrorState title="Could not load practice activity" error={error} retry={onRetry} />
       ) : (
         <>
-          <div className="profile-activity-scroll">
-            <div className="profile-activity-chart" role="img" aria-label={accessibleSummary}>
-              <div className="profile-activity-months" aria-hidden="true">
+          <div className="activity-scroll">
+            <div className="activity-chart" role="img" aria-label={accessibleSummary}>
+              <div className="activity-months" aria-hidden="true">
                 {activity.weeks.map((week, index) => (
                   <span key={index}>{week.monthLabel}</span>
                 ))}
               </div>
-              <div className="profile-activity-body" aria-hidden="true">
-                <div className="profile-activity-weekdays">
+              <div className="activity-body" aria-hidden="true">
+                <div className="activity-weekdays">
                   {weekdayLabels.map((label, index) => (
                     <span key={index}>{label}</span>
                   ))}
                 </div>
-                <div className="profile-activity-weeks">
+                <div className="activity-weeks">
                   {activity.weeks.map((week, weekIndex) => (
-                    <div className="profile-activity-week" key={weekIndex}>
+                    <div className="activity-week" key={weekIndex}>
                       {week.days.map((day, dayIndex) => (
                         <span
-                          className="profile-activity-day"
+                          className="activity-day"
                           data-level={day.level}
                           key={day.date?.toISOString() ?? `future-${dayIndex}`}
                           title={activityDayLabel(day)}
@@ -86,17 +81,12 @@ export function ActivityGrid({ submissions, isLoading, error, onRetry }: Activit
             </div>
           </div>
 
-          <div className="profile-activity-footer">
-            <p className="profile-activity-summary">
-              {summaryLabel(activity.totalSubmissions, activity.activeDays)}
-            </p>
-            <div className="profile-activity-legend" aria-hidden="true">
-              <span>Less</span>
-              {activityLevels.map((level) => (
-                <span className="profile-activity-day" data-level={level} key={level} />
-              ))}
-              <span>More</span>
-            </div>
+          <div className="activity-legend" aria-hidden="true">
+            <span>Less</span>
+            {activityLevels.map((level) => (
+              <span className="activity-day" data-level={level} key={level} />
+            ))}
+            <span>More</span>
           </div>
         </>
       )}

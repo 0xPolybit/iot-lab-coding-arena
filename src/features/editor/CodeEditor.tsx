@@ -29,8 +29,8 @@ const lightThemeName = "iot-lab-light";
 
 // A restrained syntax palette shared by both themes: blue keywords, green
 // strings, amber numbers and constants, muted grey comments, teal types,
-// purple functions. The editor background follows the app's canvas token so
-// the bench still reads as one surface.
+// purple functions. The editor background follows the app's surface token so
+// the code panel reads as one surface.
 const defineEditorThemes: BeforeMount = (monaco) => {
   monaco.editor.defineTheme(darkThemeName, {
     base: "vs-dark",
@@ -62,14 +62,14 @@ const defineEditorThemes: BeforeMount = (monaco) => {
       { token: "invalid", foreground: "E88A8A", fontStyle: "underline" },
     ],
     colors: {
-      "editor.background": "#111111",
+      "editor.background": "#191919",
       "editor.foreground": "#E6E6E6",
-      "editorLineNumber.foreground": "#6F747C",
+      "editorLineNumber.foreground": "#7A7F87",
       "editorLineNumber.activeForeground": "#C9CDD3",
       "editorCursor.foreground": "#E6E6E6",
       "editor.selectionBackground": "#3A4555",
       "editor.inactiveSelectionBackground": "#2C333D",
-      "editor.lineHighlightBackground": "#171717",
+      "editor.lineHighlightBackground": "#1F1F1F",
       "editor.lineHighlightBorder": "#00000000",
       "editor.findMatchBackground": "#5C5C5C",
       "editor.findMatchBorder": "#E6E6E6",
@@ -78,7 +78,7 @@ const defineEditorThemes: BeforeMount = (monaco) => {
       "editor.wordHighlightBackground": "#262A2F",
       "editor.wordHighlightStrongBackground": "#31363C",
       "editor.selectionHighlightBackground": "#23272C",
-      "editorGutter.background": "#111111",
+      "editorGutter.background": "#191919",
       "editorBracketMatch.background": "#2E2E2E",
       "editorBracketMatch.border": "#808080",
       "editorBracketHighlight.foreground1": "#7FA6F2",
@@ -155,14 +155,14 @@ const defineEditorThemes: BeforeMount = (monaco) => {
       { token: "invalid", foreground: "B23A3A", fontStyle: "underline" },
     ],
     colors: {
-      "editor.background": "#E9E9E9",
+      "editor.background": "#F3F3F3",
       "editor.foreground": "#1F1F1F",
       "editorLineNumber.foreground": "#6E6E6E",
       "editorLineNumber.activeForeground": "#1B1B1B",
       "editorCursor.foreground": "#1B1B1B",
       "editor.selectionBackground": "#C4C4C4",
       "editor.inactiveSelectionBackground": "#D8D8D8",
-      "editor.lineHighlightBackground": "#E0E0E0",
+      "editor.lineHighlightBackground": "#EAEAEA",
       "editor.lineHighlightBorder": "#00000000",
       "editor.findMatchBackground": "#B5B5B5",
       "editor.findMatchBorder": "#1B1B1B",
@@ -171,7 +171,7 @@ const defineEditorThemes: BeforeMount = (monaco) => {
       "editor.wordHighlightBackground": "#DDDDDD",
       "editor.wordHighlightStrongBackground": "#D4D4D4",
       "editor.selectionHighlightBackground": "#DFDFDF",
-      "editorGutter.background": "#E9E9E9",
+      "editorGutter.background": "#F3F3F3",
       "editorBracketMatch.background": "#DCDCDC",
       "editorBracketMatch.border": "#737373",
       "editorBracketHighlight.foreground1": "#2A5FB8",
@@ -278,6 +278,7 @@ export function CodeEditor({
         automaticLayout: true,
         bracketPairColorization: { enabled: true },
         cursorBlinking: "smooth",
+        hideCursorInOverviewRuler: true,
         guides: { bracketPairs: true, indentation: true },
         fontFamily: '"IBM Plex Mono", monospace',
         fontLigatures: true,
@@ -285,7 +286,7 @@ export function CodeEditor({
         lineHeight: 22,
         lineNumbersMinChars: 3,
         minimap: { enabled: preferences.minimap, scale: 1 },
-        padding: { top: 14, bottom: 18 },
+        padding: { top: 6, bottom: 18 },
         quickSuggestions: true,
         suggestOnTriggerCharacters: true,
         scrollBeyondLastLine: false,

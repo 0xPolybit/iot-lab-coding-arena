@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../auth/useAuth";
 import { Button } from "../../components/ui/Button";
 import { initializeFirstAdministrator, INITIAL_ADMIN_EMAIL } from "../../firebase/bootstrap";
+import { AuthLayout } from "./AuthLayout";
 
 export function BootstrapAdminPage() {
   const { refreshUser } = useAuth();
@@ -33,80 +33,19 @@ export function BootstrapAdminPage() {
   }
 
   return (
-    <main className="signin-screen">
-      <section className="signin-story" aria-labelledby="bootstrap-story-title">
-        <div className="signin-copy">
-          <h1 id="bootstrap-story-title">
-            Set up the
-            <br />
-            administrator account.
-          </h1>
-          <p className="signin-description">
-            This one-time setup secures the workspace and enables the lab’s administrator tools.
-          </p>
-          <p className="signin-context">
-            <span className="context-signal" /> First-run setup · Firestore controlled
-          </p>
-          <div className="signin-capabilities">
-            <div>
-              <LockKeyhole size={17} />
-              <span>Restricted to the configured KIIT account</span>
-              <Check size={15} className="capability-check" />
-            </div>
-            <div>
-              <ShieldCheck size={17} />
-              <span>Role and setup lock commit together</span>
-              <Check size={15} className="capability-check" />
-            </div>
-          </div>
+    <AuthLayout title="Set up the first administrator">
+      <p>
+        <strong>{INITIAL_ADMIN_EMAIL}</strong> becomes the administrator. This can be done only
+        once.
+      </p>
+      {error && (
+        <div className="form-alert" role="alert">
+          {error}
         </div>
-        <div className="signin-footnote">
-          <span>KIIT IoT Lab</span>
-          <span>One-time administrator initialization</span>
-        </div>
-      </section>
-
-      <section className="signin-panel" aria-labelledby="bootstrap-title">
-        <div className="signin-panel-inner">
-          <div className="signin-panel-mark">
-            <ShieldCheck size={19} />
-          </div>
-          <h2 id="bootstrap-title">Initialize Administrator Account</h2>
-          <p>
-            Confirm the first administrator for <strong>{INITIAL_ADMIN_EMAIL}</strong>. This action
-            can happen only once.
-          </p>
-          {error && (
-            <div className="form-alert" role="alert">
-              {error}
-            </div>
-          )}
-          <Button
-            className="google-signin"
-            variant="secondary"
-            onClick={() => void handleInitialize()}
-            disabled={busy}
-          >
-            <span>{busy ? "Securing the workspace…" : "Initialize Administrator Account"}</span>
-            {!busy && <ArrowRight size={16} className="google-arrow" />}
-          </Button>
-          <div className="signin-separator">
-            <span /> <span>ONE-TIME SETUP</span> <span />
-          </div>
-          <div className="role-note">
-            <div className="role-note-icon">
-              <ShieldCheck size={16} />
-            </div>
-            <p>
-              The profile promotion and permanent bootstrap lock are written in one Firestore
-              transaction. Future role changes use Admin → Users.
-            </p>
-          </div>
-          <p className="signin-policy">
-            No administrator role can be selected or self-assigned here.
-          </p>
-        </div>
-      </section>
-    </main>
+      )}
+      <Button variant="primary" onClick={() => void handleInitialize()} disabled={busy}>
+        {busy ? "Setting up…" : "Become administrator"}
+      </Button>
+    </AuthLayout>
   );
 }

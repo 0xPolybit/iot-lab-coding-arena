@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, Copy, Minus, Square, X } from "lucide-react";
+import { CaretRightIcon, CopyIcon, MinusIcon, SquareIcon, XIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTitleCrumbs } from "../app/titleTrailContext";
@@ -75,7 +75,7 @@ export function TitleBar() {
                       </span>
                     )}
                     {!current && (
-                      <ChevronRight
+                      <CaretRightIcon
                         className="titlebar-crumb-separator"
                         size={12}
                         aria-hidden="true"
@@ -101,7 +101,7 @@ export function TitleBar() {
           title="Minimize"
           onClick={() => void appWindow.minimize()}
         >
-          <Minus size={14} strokeWidth={1.6} aria-hidden="true" />
+          <MinusIcon size={14} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -111,9 +111,9 @@ export function TitleBar() {
           onClick={() => void appWindow.toggleMaximize()}
         >
           {maximized ? (
-            <Copy size={13} strokeWidth={1.6} aria-hidden="true" />
+            <CopyIcon size={13} aria-hidden="true" />
           ) : (
-            <Square size={12} strokeWidth={1.6} aria-hidden="true" />
+            <SquareIcon size={12} aria-hidden="true" />
           )}
         </button>
         <button
@@ -123,7 +123,7 @@ export function TitleBar() {
           title="Close"
           onClick={() => void appWindow.close()}
         >
-          <X size={15} strokeWidth={1.6} aria-hidden="true" />
+          <XIcon size={15} aria-hidden="true" />
         </button>
       </div>
     </header>
