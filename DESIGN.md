@@ -267,10 +267,11 @@ The student page is named Problems Bank. A header row holds the title, search an
 
 ### Pages
 
-Every page starts with one header row: a 22px title on the left, and its actions and a borderless refresh button on the right. Content sits in borderless surface panels with 10px corners and faint row dividers. Company, Leaderboard, Admin and Profile pages are capped at 1160px and Settings at 940px, so a name and its numbers stay close together.
+Every page starts with one header row: a 22px title on the left, and its actions and a borderless refresh button on the right. Content sits in borderless surface panels with 10px corners and faint row dividers. Company, Events, Leaderboard, Admin and Profile pages are capped at 1160px and Settings at 940px, so a name and its numbers stay close together.
 
 - **Company:** logo and sheet title, then one progress line (bar, solved, attempted, rank) with the Unsolved only switch, then one line of pills linking to matching roadmap.sh roadmaps and the company's hiring pages, then the problem table. A sheet switcher shows only when the company has several sheets.
-- **Leaderboard:** the sheet picker sits in the header and names the current scope. Units live in the column headers, never in the rows, and the current student's row uses the active fill.
+- **Events:** one section per code marathon, newest first: company logo, name, dates, time left and Solve problems. A live marathon shows the student's own progress and the standings; an ended one shows only its winner. A medal marks the badge.
+- **Leaderboard:** the sheet picker sits in the header and names the current scope. Units live in the column headers, never in the rows. The Badges column shows a medal and the number of marathons won. The current student's row uses the active fill.
 - **Profile:** identity in the header, the activity grid across the full width, then recent submissions beside latest solves.
 - **Settings:** section names on the left and one panel of label-and-control rows on the right. On/off choices are switches. Descriptions are left out unless a label alone is unclear.
 - **Admin:** users and roles only, because company sheets and problems come from the public catalog. The role select is the only place a role appears. Granting or removing an administrator always asks for confirmation, and removal warns that another administrator must remain.

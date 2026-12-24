@@ -24,7 +24,7 @@ Students sign in with a verified Google account ending in @kiit.ac.in, browse co
 - **Frontend source:** src/app, auth, components, features, firebase, hooks, lib, and types.
 - **Firebase configuration:** firestore.rules, firestore.indexes.json, firebase.json, and .firebaserc at the repository root.
 
-The authenticated shell provides Problems Bank, Leaderboard, and Settings. The Problems Bank is a grid of companies, searchable by company name and sheet title; each company page lists its problems and shows a sheet switcher when a company has several sheets. Leaderboards can show the overall standings or a single company sheet. The Admin route manages users and roles only. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
+The authenticated shell provides Problems Bank, Events, Leaderboard, and Settings. The Problems Bank is a grid of companies, searchable by company name and sheet title; each company page lists its problems and shows a sheet switcher when a company has several sheets. Events lists code marathons, which are defined in `src/features/events/marathons.ts`: students solve problems from one company sheet between two dates, and the one with the most solves wins a badge shown on the leaderboard. Leaderboards can show the overall standings or a single company sheet. The Admin route manages users and roles only. Firestore Rules remain authoritative; hiding an admin route is not an authorization check.
 
 The repository includes company problem folders under `questions/<Company>/<question>/`. The Google sheet has 42 problems, combining company-tagged problems from Google's Thirty Days CSV snapshot where available with unique supplemental ones; see [questions/Google/README.md](questions/Google/README.md). At runtime, company folder sheets and their problems, sample cases, starter code, and judge cases load from the public GitHub raw catalog at `src/data/companyQuestionPacks.json`; the app keeps a packaged copy for offline use. This catalog is public, including judge tests, and it is the only source of sheets, problems and judge tests; none of that content is stored in or read from Firestore. The generator discovers each company folder containing problem subfolders with `problem.md`, follows the order in each company README, and updates the Firestore Rules allowlist used to validate submissions for repository problems. Development and production builds regenerate the catalog and allowlist; run `pnpm generate:company-packs` to regenerate them manually.
 
@@ -98,16 +98,17 @@ After bootstrap, administrators assign roles through Admin → Users. The UI dis
 
 Typed models and converters are in src/types/models.ts and src/firebase/converters.ts; collection paths and feature services are in src/firebase.
 
-| Path                                 | Purpose                                                                                                                |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| users/{uid}                          | Private identity profile, role, creation time, and last login                                                          |
-| users/{uid}/drafts/{attemptId}       | Owner-only saved code, one string per language, with a server updatedAt                                                |
-| publicProfiles/{uid}                 | Safe display name, avatar, and role projection; no email                                                               |
-| attempts/{uid~sheetId~questionId}    | Deterministic owner-scoped elapsed-time total, progress, best problem score, and score timestamp                       |
-| submissions/{submissionId}           | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt                       |
-| leaderboards/{sheetId}/entries/{uid} | Leaderboard snapshots; current standings derive from attempts                                                          |
-| system/bootstrap                     | Immutable record of the one-time initial admin setup                                                                   |
-| system/release                       | Owner-set latest published version read by the About dialog; signed-in KIIT users can read it, clients cannot write it |
+| Path                                    | Purpose                                                                                                                |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| users/{uid}                             | Private identity profile, role, creation time, and last login                                                          |
+| users/{uid}/drafts/{attemptId}          | Owner-only saved code, one string per language, with a server updatedAt                                                |
+| publicProfiles/{uid}                    | Safe display name, avatar, and role projection; no email                                                               |
+| attempts/{uid~sheetId~questionId}       | Deterministic owner-scoped elapsed-time total, progress, best problem score, and score timestamp                       |
+| submissions/{submissionId}              | Append-only local judge result, test counts, and awarded score, linked atomically to the attempt                       |
+| leaderboards/{sheetId}/entries/{uid}    | Leaderboard snapshots; current standings derive from attempts                                                          |
+| leaderboards/{marathonId}/entries/{uid} | The winner of an ended marathon, saved when an admin publishes standings                                               |
+| system/bootstrap                        | Immutable record of the one-time initial admin setup                                                                   |
+| system/release                          | Owner-set latest published version read by the About dialog; signed-in KIIT users can read it, clients cannot write it |
 
 Company sheets, problems and judge tests are not Firestore collections. They are loaded from the GitHub-backed catalog in `src/data/companyQuestionPacks.json`; generated Rules allow attempts and submissions only for catalog sheet and question IDs and bind their point values. No week, audit, settings or company-catalog documents are read or written. Attempts, submissions and leaderboard entries keep the stored field name `weekId` for compatibility with existing data; it holds the company sheet ID. Attempt elapsed time is accumulated locally only while a problem workspace is open. Opening a problem reads the existing attempt without writing; leaving the problem or submitting saves the cumulative `elapsedMs` total with a server `updatedAt`. Code drafts are saved to `users/{uid}/drafts/{attemptId}` (one string per language, at most 60,000 characters each, with a server `updatedAt`) when the problem is left or the app closes, every five minutes while it is open, and only when the text has changed. Only the owner can read or write them; leaderboard data stays readable to signed-in KIIT students as before. Reopening resumes from that total, and closing the app flushes the current session before exit. Earlier attempts with `startedAt` remain readable and are converted when next updated.
 
@@ -127,7 +128,11 @@ Repository-backed company problems use the problem's real LeetCode method contra
 
 The local judge enforces per-test timeout/output caps and normalizes line endings and trailing whitespace. Hidden case inputs and expected outputs remain public in the repository pack and are not shown in result details.
 
-Each submission earns `floor(problem points × passed cases / total cases)`; a user’s best score per problem contributes to their selected sheet score or overall total across sheets. Higher scores rank first; ties go to the lower sum of saved active elapsed time. Sheet standings read attempts for that sheet. Overall standings query attempts in bounded batches of visible sheet IDs, then fetch public profiles in bounded batches; React Query caches results to limit repeat reads. No cloud-maintained aggregate or contest deadline is used. Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
+Each submission earns `floor(problem points × passed cases / total cases)`; a user’s best score per problem contributes to their selected sheet score or overall total across sheets. Higher scores rank first; ties go to the lower sum of saved active elapsed time. Sheet standings read attempts for that sheet. Overall standings query attempts in bounded batches of visible sheet IDs, then fetch public profiles in bounded batches; React Query caches results to limit repeat reads. No cloud-maintained aggregate is used.
+
+A marathon counts problems solved on its own sheet whose server-set `solvedAt` falls inside its dates, so a problem already solved on that sheet beforehand does not count. Most solves wins, and ties go to the earlier last solve. After a marathon ends, **Admin → Publish standings** saves its winner; until then each client works the winner out from the sheet's attempts.
+
+Firestore Rules bind the reported score to the submitted pass ratio, but cannot prove that the client-reported elapsed time or local result is honest.
 
 This is **local judging**, not a trusted cloud judge. Judge data reaches the user’s computer and a determined user can inspect tests, modify the app, or manipulate locally reported outcomes and elapsed time. The leaderboard is practice progress feedback, not authoritative scoring. See [SECURITY.md](SECURITY.md).
 

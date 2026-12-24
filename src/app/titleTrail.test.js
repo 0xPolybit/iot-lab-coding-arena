@@ -26,6 +26,7 @@ test("the editor workspace is titled Workspace", () => {
 });
 
 test("single-page routes show their own name", () => {
+  assert.deepEqual(routeTrail("/events"), [{ label: "Events" }]);
   assert.deepEqual(routeTrail("/leaderboard"), [{ label: "Leaderboard" }]);
   assert.deepEqual(routeTrail("/settings"), [{ label: "Settings" }]);
   assert.deepEqual(routeTrail("/admin"), [{ label: "Admin" }]);

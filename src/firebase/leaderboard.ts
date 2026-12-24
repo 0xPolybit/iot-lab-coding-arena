@@ -349,7 +349,7 @@ export async function getMyLeaderboardRank(uid: string, sheetId: string): Promis
   return entry.sheetRanks[sheetId] ?? null;
 }
 
-async function listAttemptsForSheets(sheetIds: string[]): Promise<Attempt[]> {
+export async function listAttemptsForSheets(sheetIds: string[]): Promise<Attempt[]> {
   const attempts: Attempt[] = [];
   // Firestore `in` accepts at most 30 values. Chunking sheet IDs avoids a
   // collection-wide attempt scan and keeps the admin publish within visible sheet scopes.
@@ -503,7 +503,7 @@ function addSolvedCopiesForSheets(attempts: Attempt[], targetSheetIds: string[])
   return [...attempts, ...copies];
 }
 
-async function getPublicProfiles(uids: string[]): Promise<Map<string, PublicProfile>> {
+export async function getPublicProfiles(uids: string[]): Promise<Map<string, PublicProfile>> {
   const uniqueUids = [...new Set(uids)];
   const batches = Array.from({ length: Math.ceil(uniqueUids.length / profileBatchSize) }, (_, i) =>
     uniqueUids.slice(i * profileBatchSize, (i + 1) * profileBatchSize),
@@ -639,7 +639,7 @@ export async function publishLeaderboardSnapshot(): Promise<LeaderboardSnapshotM
   return { ...metadata, updatedAt: new Date() };
 }
 
-function normalizeCatalogAttempts(attempts: Attempt[]): Attempt[] {
+export function normalizeCatalogAttempts(attempts: Attempt[]): Attempt[] {
   const questionPoints = new Map(
     companyQuestionPacks.flatMap(({ id, questions }) =>
       questions.map((question) => [`${id}/${question.id}`, question.points] as const),

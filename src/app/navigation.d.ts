@@ -1,6 +1,6 @@
 import type { UserRole } from "../types/models";
 
-export type ShellNavId = "questions" | "leaderboard" | "admin" | "settings";
+export type ShellNavId = "questions" | "events" | "leaderboard" | "admin" | "settings";
 export type ShellNavGroup = "competition" | "admin" | "account";
 
 export interface ShellNavigationItem {

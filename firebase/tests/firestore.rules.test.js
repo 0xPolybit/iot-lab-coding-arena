@@ -275,6 +275,25 @@ test("compact leaderboard snapshots are bounded, admin-published and readable by
   );
 });
 
+test("only an admin can save a marathon winner, and every KIIT user can read it", async () => {
+  const path = "marathon-adobe-2026-12/entries/guest";
+  const winner = {
+    uid: "guest",
+    weekId: "marathon-adobe-2026-12",
+    displayName: "Guest",
+    photoURL: null,
+    score: 310,
+    solvedCount: 15,
+    rank: 1,
+    updatedAt: serverTimestamp(),
+  };
+  const admin = kiitContext("admin").firestore();
+  const guest = kiitContext("guest").firestore();
+  await assertFails(setDoc(doc(guest, "leaderboards", path), winner));
+  await assertSucceeds(setDoc(doc(admin, "leaderboards", path), winner));
+  await assertSucceeds(collection(guest, "leaderboards/marathon-adobe-2026-12/entries").get());
+});
+
 test("KIIT guests can create only a guest profile", async () => {
   const firestore = kiitContext("new-guest").firestore();
   const profileBatch = writeBatch(firestore);

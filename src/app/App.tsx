@@ -15,6 +15,7 @@ import {
   BookOpenTextIcon,
   CaretRightIcon,
   CodeIcon,
+  FlagCheckeredIcon,
   SlidersHorizontalIcon,
   ShieldCheckIcon,
   TrophyIcon,
@@ -53,6 +54,9 @@ const CompanyQuestionsPage = lazy(() =>
     default: module.CompanyQuestionsPage,
   })),
 );
+const EventsPage = lazy(() =>
+  import("../features/events/EventsPage").then((module) => ({ default: module.EventsPage })),
+);
 const LeaderboardPage = lazy(() =>
   import("../features/leaderboard/LeaderboardPage").then((module) => ({
     default: module.LeaderboardPage,
@@ -76,6 +80,7 @@ const queryClient = new QueryClient({
 
 const navIcons = {
   questions: BookOpenTextIcon,
+  events: FlagCheckeredIcon,
   leaderboard: TrophyIcon,
   admin: ShieldCheckIcon,
   settings: SlidersHorizontalIcon,
@@ -405,6 +410,14 @@ function AuthenticatedApp() {
             element={
               <RouteView label="Problems Bank">
                 <CompanyQuestionsPage />
+              </RouteView>
+            }
+          />
+          <Route
+            path="events"
+            element={
+              <RouteView label="Events">
+                <EventsPage />
               </RouteView>
             }
           />

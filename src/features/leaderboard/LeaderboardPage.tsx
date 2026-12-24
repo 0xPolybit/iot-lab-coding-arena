@@ -1,11 +1,8 @@
-import { DitherAvatar } from "../../components/DitherAvatar";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowsClockwiseIcon, TrophyIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, MedalIcon, TrophyIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
-import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import {
   canUseLeaderboardBootstrap,
@@ -19,10 +16,12 @@ import type {
   LeaderboardStanding,
   UserRole,
 } from "../../types/models";
+import { useMarathonWinners } from "../events/useMarathonWinners";
 import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
 import { SheetSkeleton } from "../questions/QuestionsBankParts";
 import { filterLeaderboardStandings } from "./ranking.js";
 import { SheetPicker } from "./SheetPicker";
+import { StudentCell } from "./StudentCell";
 import {
   keepSelectedSheets,
   sheetScopeLabel,
@@ -57,10 +56,13 @@ function displayName(entry: LeaderboardStanding): string {
 function ParticipantRow({
   entry,
   rank,
+  badges,
   isCurrentUser,
 }: {
   entry: LeaderboardStanding;
   rank: number;
+  /** Titles of the marathons this student won. */
+  badges: string[];
   isCurrentUser: boolean;
 }) {
   const hasElapsed = entry.totalElapsedMs > 0 || entry.solvedCount > 0;
@@ -72,25 +74,38 @@ function ParticipantRow({
       data-self={isCurrentUser || undefined}
       role="row"
       tabIndex={isCurrentUser ? -1 : undefined}
-      aria-label={`Rank ${rank}, ${displayName(entry)}, ${entry.score} points, ${entry.solvedCount} solved`}
+      aria-label={`Rank ${rank}, ${displayName(entry)}, ${entry.score} points, ${entry.solvedCount} solved, ${badges.length} badges`}
     >
       <span className="leaderboard-rank" data-rank={rank <= 3 ? rank : undefined} role="cell">
         {rank}
       </span>
-      <span className="leaderboard-student" role="cell">
-        {entry.photoURL ? (
-          <img src={entry.photoURL} alt="" loading="lazy" referrerPolicy="no-referrer" />
-        ) : (
-          <DitherAvatar name={displayName(entry)} />
-        )}
-        <Link to={`/profile/${entry.uid}`} aria-label={`View profile for ${displayName(entry)}`}>
-          {displayName(entry)}
-        </Link>
-        {isCurrentUser && <Badge tone="inverse">You</Badge>}
+      <StudentCell
+        uid={entry.uid}
+        name={displayName(entry)}
+        photoURL={entry.photoURL}
+        isCurrentUser={isCurrentUser}
+      />
+      <span role="cell" data-wide>
+        {entry.role ? roleLabel[entry.role] : "—"}
       </span>
-      <span role="cell">{entry.role ? roleLabel[entry.role] : "—"}</span>
+      <span
+        className="leaderboard-badges"
+        role="cell"
+        title={badges.length > 0 ? `Won ${badges.join(", ")}` : undefined}
+      >
+        {badges.length > 0 ? (
+          <>
+            <MedalIcon size={16} aria-hidden="true" />
+            {badges.length}
+          </>
+        ) : (
+          "—"
+        )}
+      </span>
       <span role="cell">{entry.solvedCount}</span>
-      <span role="cell">{hasElapsed ? formatDuration(entry.totalElapsedMs) : "—"}</span>
+      <span role="cell" data-wide>
+        {hasElapsed ? formatDuration(entry.totalElapsedMs) : "—"}
+      </span>
       <strong role="cell">{entry.score.toLocaleString("en-IN")}</strong>
     </div>
   );
@@ -137,6 +152,8 @@ export function LeaderboardPage() {
   // Null until the catalogue first loads. Then every sheet is selected, and later catalogue
   // changes only drop sheets that have been removed.
   const [storedSheetIds, setStoredSheetIds] = useState<string[] | null>(null);
+  const [now] = useState(() => Date.now());
+  const { winners, isError: badgesUnavailable } = useMarathonWinners(now);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   if (storedSheetIds === null && sheetIds.length > 0) setStoredSheetIds(sheetIds);
   const selectedIds = useMemo(
@@ -267,6 +284,7 @@ export function LeaderboardPage() {
             )}
           </div>
 
+          {badgesUnavailable && <p role="status">Badges could not be loaded.</p>}
           {scope.kind === "empty" && (
             <EmptyState
               icon={<TrophyIcon size={20} />}
@@ -306,16 +324,24 @@ export function LeaderboardPage() {
               <div className="leaderboard-row leaderboard-header" role="row">
                 <span role="columnheader">Rank</span>
                 <span role="columnheader">Student</span>
-                <span role="columnheader">Role</span>
+                <span role="columnheader" data-wide>
+                  Role
+                </span>
+                <span role="columnheader">Badges</span>
                 <span role="columnheader">Solved</span>
-                <span role="columnheader">Time</span>
-                <span role="columnheader">Score</span>
+                <span role="columnheader" data-wide>
+                  Time
+                </span>
+                <span role="columnheader">Points</span>
               </div>
               {visibleStandings.map((entry, index) => (
                 <ParticipantRow
                   key={entry.uid}
                   entry={entry}
                   rank={index + 1}
+                  badges={winners.flatMap(({ marathon, query }) =>
+                    query.data?.uid === entry.uid ? [marathon.title] : [],
+                  )}
                   isCurrentUser={entry.uid === user?.uid}
                 />
               ))}

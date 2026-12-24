@@ -1,12 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "../../components/ui/Button";
+import { publishMarathonWinners } from "../../firebase/events";
 import { publishLeaderboardSnapshot } from "../../firebase/leaderboard";
 import { UsersManagement } from "./UsersManagement";
 
 export function AdminPage() {
   const queryClient = useQueryClient();
   const publishSnapshot = useMutation({
-    mutationFn: publishLeaderboardSnapshot,
+    mutationFn: async () => {
+      const metadata = await publishLeaderboardSnapshot();
+      await publishMarathonWinners();
+      return metadata;
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["leaderboard"] }),
   });
 

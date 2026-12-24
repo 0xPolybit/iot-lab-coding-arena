@@ -1,5 +1,6 @@
 const competitionItems = [
   { id: "questions", to: "/questions", label: "Problems Bank", group: "competition" },
+  { id: "events", to: "/events", label: "Events", group: "competition" },
   { id: "leaderboard", to: "/leaderboard", label: "Leaderboard", group: "competition" },
 ];
 

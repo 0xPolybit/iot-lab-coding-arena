@@ -17,6 +17,7 @@ export function routeTrail(pathname) {
   if (path === "/questions" || path.startsWith("/questions/")) return [QUESTIONS_BANK_CRUMB];
   if (QUESTION_ROUTE.test(path)) return [QUESTIONS_BANK_CRUMB, { label: "Problem" }];
   if (path === "/arena") return [QUESTIONS_BANK_CRUMB, { label: "Workspace" }];
+  if (path === "/events") return [{ label: "Events" }];
   if (path === "/leaderboard") return [{ label: "Leaderboard" }];
   if (path === "/profile" || path.startsWith("/profile/")) return [{ label: "Profile" }];
   if (path === "/settings") return [{ label: "Settings" }];
