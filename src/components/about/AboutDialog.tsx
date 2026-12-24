@@ -39,15 +39,6 @@ const CREDITS: Credit[] = [
     linkedin: "https://www.linkedin.com/in/polybit/",
     github: "https://github.com/0xPolybit",
   },
-  {
-    name: "Himanshi Saxena",
-    linkedin: "https://www.linkedin.com/in/himanshi-saxena-6094bb326/",
-    github: "https://github.com/HIma-11-works",
-  },
-  {
-    name: "Kushagra",
-    linkedin: "https://www.linkedin.com/in/kushagra-it/",
-  },
 ];
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
