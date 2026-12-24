@@ -205,8 +205,8 @@ describe("company question function harness", () => {
     const medianQuestions = allQuestions().filter(
       ({ question }) => question.id === "median-of-two-sorted-arrays",
     );
-    assert.equal(mergeQuestions.length, 6);
-    assert.equal(medianQuestions.length, 4);
+    assert.equal(mergeQuestions.length, 7);
+    assert.equal(medianQuestions.length, 5);
 
     for (const { pack, question } of mergeQuestions) {
       const signature = question.functionSignature!;
@@ -251,5 +251,23 @@ describe("company question function harness", () => {
     // The Python harness reads the leading count, then exactly that many node tokens.
     const [count, ...nodeTokens] = encoded.trim().split(/\s+/);
     assert.equal(nodeTokens.length, Number(count));
+  });
+
+  it("reads C++ double and long parameters through the string token reader", () => {
+    const signature: FunctionSignature = {
+      mode: "function",
+      className: "Solution",
+      methodName: "solve",
+      parameters: [
+        { name: "limit", type: "long" },
+        { name: "rates", type: "double[]" },
+      ],
+      returnType: "double",
+    };
+    const program = buildFunctionProgram("class Solution {};", signature, "cpp");
+    assert.match(program, /long long limit = stoll\(_next\(""\)\);/);
+    assert.match(program, /return stod\(_next\(""\)\);/);
+    // _next takes a string, so passing the numeric cursor does not compile.
+    assert.doesNotMatch(program, /_next\(_input\)/);
   });
 });

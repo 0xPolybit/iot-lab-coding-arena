@@ -1063,6 +1063,32 @@ test("client-judged accepted submissions save for easy, medium and hard question
   }
 });
 
+// The rules look a sheet up one by one, so the last sheets use the most of the evaluation budget.
+test("every catalog sheet accepts a solved submission", async () => {
+  const firestore = kiitContext("guest").firestore();
+  for (const sheet of catalog) {
+    const question =
+      sheet.questions.findLast(({ difficulty }) => difficulty === "medium") ?? sheet.questions[0];
+    const totalTests = question.examples.length + question.judgeTests.length;
+    const { attemptRef } = await assertSucceeds(
+      recordClientSubmission(firestore, {
+        uid: "guest",
+        attemptId: deterministicAttemptId("guest", sheet.id, question.id),
+        questionId: question.id,
+        weekId: sheet.id,
+        language: "python",
+        sourceCode: "def solution(): return 42",
+        status: "ACCEPTED",
+        elapsedMs: 60_000,
+        passedTests: totalTests,
+        totalTests,
+        score: question.points,
+      }),
+    );
+    assert.equal((await getDoc(attemptRef)).data().score, question.points, sheet.id);
+  }
+});
+
 test("client-judged partial submissions save for easy, medium and hard questions", async () => {
   const firestore = kiitContext("guest").firestore();
   for (const questionId of ["two-sum", "3sum", "trapping-rain-water"]) {

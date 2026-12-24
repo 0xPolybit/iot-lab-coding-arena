@@ -470,9 +470,9 @@ function cppRead(type: TypeNode, tokens: string): string {
     case "boolean":
       return `_readInt(${tokens}) != 0`;
     case "double":
-      return `stod(_next(${tokens}))`;
+      return `stod(_next(""))`;
     case "long":
-      return `stoll(_next(${tokens}))`;
+      return `stoll(_next(""))`;
     default:
       return `_readInt(${tokens})`;
   }
