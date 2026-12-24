@@ -33,28 +33,7 @@ export function CompanyLogo({
   );
 }
 
-/** Hero-sized mark for a company page. Logos keep their own colours. */
-export function CompanyMark({ company, logoUrl }: { company: string; logoUrl: string | null }) {
-  return (
-    <div className="competition-company-mark" role="img" aria-label={`${company} logo`}>
-      <CompanyLogo company={company} logoUrl={logoUrl} />
-    </div>
-  );
-}
-
-/** Bare logo for the company sheet header: no card, border, background or padding. */
-export function CompanyHeroLogo({ company, logoUrl }: { company: string; logoUrl: string | null }) {
-  return (
-    <CompanyLogo
-      company={company}
-      logoUrl={logoUrl}
-      className="competition-hero-logo"
-      alt={`${company} logo`}
-    />
-  );
-}
-
-/** Card-sized mark. The card's company name carries the meaning, so the mark is decorative. */
+/** Fixed-size mark. The company name beside it carries the meaning, so the mark is decorative. */
 export function CompanyResultMark({
   company,
   logoUrl,

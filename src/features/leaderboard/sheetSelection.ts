@@ -7,17 +7,6 @@ export type SheetScope =
   | { kind: "single"; sheetId: string }
   | { kind: "some"; sheetIds: string[] };
 
-export interface SheetScopeCopy {
-  /** Panel heading. For an empty selection, the empty state's title. */
-  heading: string;
-  /** Line under the heading. For an empty selection, the empty state's description. */
-  detail: string;
-  /** Label beside the context badge. */
-  context: string;
-  /** Text of the context badge. */
-  badge: string;
-}
-
 /** Keeps the selected IDs that are still in the catalogue, in catalogue order. */
 export function keepSelectedSheets(
   catalogueIds: readonly string[],
@@ -54,63 +43,22 @@ export function sheetSelectionScope(
   return { kind: "some", sheetIds: [...selected].sort() };
 }
 
-/** Heading, detail and badge copy for a scope. `sheets` is the full catalogue. */
-export function describeSheetScope(
-  scope: SheetScope,
-  sheets: readonly Pick<CompanySheet, "id" | "company" | "title">[],
-): SheetScopeCopy {
-  switch (scope.kind) {
-    case "empty":
-      return {
-        heading: "No sheets selected",
-        detail: "Choose at least one company sheet to see standings.",
-        context: `0 of ${sheets.length} sheets`,
-        badge: "No selection",
-      };
-    case "all":
-      return {
-        heading: "Overall",
-        detail: "Across all company sheets",
-        context: "All companies",
-        badge: "Overall",
-      };
-    case "single": {
-      const sheet = sheets.find((candidate) => candidate.id === scope.sheetId);
-      return {
-        heading: sheet ? `${sheet.company} · ${sheet.title}` : "Company sheet",
-        detail: "Company sheet standings",
-        context: sheet?.company ?? "Company sheet",
-        badge: "Company sheet",
-      };
-    }
-    case "some":
-      return {
-        heading: `${scope.sheetIds.length} sheets`,
-        detail: "Across the selected company sheets",
-        context: `${scope.sheetIds.length} of ${sheets.length} sheets`,
-        badge: "Selected sheets",
-      };
-  }
-}
-
 /**
- * Text for the picker trigger: "Overall · all 25 sheets", one sheet's heading, "3 of 25 sheets"
- * for a subset, or "No sheets selected". `sheets` is the full catalogue.
+ * Names a scope for the picker trigger and the standings: "All sheets", one sheet's title,
+ * "3 of 25 sheets" for a subset, or "No sheets selected". `sheets` is the full catalogue.
  */
 export function sheetScopeLabel(
   scope: SheetScope,
-  sheets: readonly Pick<CompanySheet, "id" | "company" | "title">[],
+  sheets: readonly Pick<CompanySheet, "id" | "title">[],
 ): string {
   switch (scope.kind) {
     case "empty":
+      return "No sheets selected";
+    case "all":
+      return "All sheets";
     case "single":
-      return describeSheetScope(scope, sheets).heading;
-    case "all": {
-      const count = sheets.length;
-      const noun = count === 1 ? "sheet" : "sheets";
-      return `${describeSheetScope(scope, sheets).heading} · all ${count} ${noun}`;
-    }
+      return sheets.find((sheet) => sheet.id === scope.sheetId)?.title ?? "Company sheet";
     case "some":
-      return describeSheetScope(scope, sheets).context;
+      return `${scope.sheetIds.length} of ${sheets.length} sheets`;
   }
 }

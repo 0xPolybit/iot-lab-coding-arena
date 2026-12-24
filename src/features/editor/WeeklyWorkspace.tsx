@@ -12,29 +12,25 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-  ArrowLeft,
-  Bookmark,
-  BookOpenText,
-  ChevronDown,
-  CircleAlert,
-  Clock3,
-  Code2,
-  Copy,
-  FlaskConical,
-  LoaderCircle,
-  Play,
-  RotateCcw,
-  Send,
-  Settings2,
-  SquareArrowOutUpRight,
-} from "lucide-react";
+  ArrowLeftIcon,
+  BookmarkSimpleIcon,
+  BookOpenTextIcon,
+  CaretDownIcon,
+  WarningCircleIcon,
+  ClockIcon,
+  FlaskIcon,
+  CircleNotchIcon,
+  PlayIcon,
+  PaperPlaneTiltIcon,
+  SlidersHorizontalIcon,
+  ArrowSquareOutIcon,
+} from "@phosphor-icons/react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { useToast } from "../../components/toastContext";
 import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
-import { MarkdownPreview } from "../../components/MarkdownPreview";
 import { PageHeading } from "../../components/PageHeading";
 import {
   deterministicAttemptId,
@@ -82,6 +78,7 @@ import {
 } from "../../lib/functionRunner";
 import { ExecutionPanel } from "./ExecutionPanel";
 import { LeetCodeDialog } from "./LeetCodeDialog";
+import { ProblemStatement } from "./ProblemStatement";
 import { pointsForDifficulty } from "../../data/companyQuestionPacks";
 import type {
   AcceptedSolutionSnapshot,
@@ -105,6 +102,7 @@ import {
 import { collectDraftChanges, draftSaveIntervalMs } from "./draftSync";
 import { elapsedActiveSeconds } from "./timerClock.js";
 import { resolveSolvedSource } from "./acceptedSolutionRestore";
+import "./workspace.css";
 
 const CodeEditor = lazy(() =>
   import("./CodeEditor").then((module) => ({ default: module.CodeEditor })),
@@ -189,13 +187,30 @@ function storedLanguage(): ProgrammingLanguage {
   return readDefaultLanguage();
 }
 
+const draftSaveText = {
+  starter: "",
+  saving: "Saving…",
+  saved: "Saved on this computer",
+  synced: "Restored from your account",
+  unavailable: "Draft storage unavailable",
+  migrated: "Function starter loaded, old draft kept",
+  legacy: "Old-format draft, reset to use function tests",
+};
+
 const problemPanelWidthKey = LOCAL_PREFERENCE_KEYS.problemPanelWidth;
 const executionPanelHeightKey = LOCAL_PREFERENCE_KEYS.executionPanelHeight;
 
-function readDimension(key: string, fallback: number, min: number, max: number): number {
+// The default is stored on first open, so a stored old default was never the member's choice.
+function readDimension(
+  key: string,
+  fallback: number,
+  min: number,
+  max: number,
+  oldDefault: number,
+): number {
   try {
     const value = Number(localStorage.getItem(key));
-    return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
+    return value !== oldDefault && value >= min && value <= max ? value : fallback;
   } catch {
     return fallback;
   }
@@ -284,17 +299,18 @@ export function WeeklyWorkspace() {
   const [isLeavingQuestion, setIsLeavingQuestion] = useState(false);
   const [result, setResult] = useState<ExecutionResult>(null);
   const [leetcodePrompt, setLeetCodePrompt] = useState<LeetCodePrompt | null>(null);
+  const [resultsOpen, setResultsOpen] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [problemPanelWidth, setProblemPanelWidth] = useState(() =>
-    readDimension(problemPanelWidthKey, 370, 280, 740),
+    readDimension(problemPanelWidthKey, 460, 280, 740, 370),
   );
   const [executionPanelHeight, setExecutionPanelHeight] = useState(() =>
-    readDimension(executionPanelHeightKey, 226, 150, 560),
+    readDimension(executionPanelHeightKey, 260, 150, 560, 226),
   );
   const [timerNow, setTimerNow] = useState(Date.now());
   const problemPanelRef = useRef<HTMLElement>(null);
-  const editorColumnRef = useRef<HTMLElement>(null);
+  const editorColumnRef = useRef<HTMLDivElement>(null);
   const attemptDialogRef = useRef<HTMLElement | null>(null);
   const attemptCancelButtonRef = useRef<HTMLButtonElement>(null);
   const leavingQuestionRef = useRef(false);
@@ -398,7 +414,14 @@ export function WeeklyWorkspace() {
   const currentAttemptLaunch = attemptLaunch?.key === attemptKey ? attemptLaunch : null;
   const attemptLaunchStatus = attemptKey ? (currentAttemptLaunch?.status ?? "starting") : null;
   const attemptReady = attemptLaunchStatus === "ready";
-  const attemptDialogVisible = Boolean(activeQuestion && activeWeek && attemptKey) && !attemptReady;
+  // An error raised outside a run, such as a failed save on leaving, still needs to be seen.
+  useEffect(() => {
+    if (runError) setResultsOpen(true);
+  }, [runError]);
+
+  const attemptOpening = Boolean(activeQuestion && activeWeek && attemptKey) && !attemptReady;
+  const attemptDialogVisible =
+    attemptOpening && (attemptLaunchStatus === "error" || isLeavingQuestion);
   const compilerQuery = useCompilerAvailability();
   const selectedCompiler = compilerQuery.data?.find((item) => item.language === language);
   const draftKey =
@@ -419,17 +442,6 @@ export function WeeklyWorkspace() {
           compilerQuery.data.some((compiler) => compiler.language === allowedLanguage),
       )
     : [];
-  const missingCompilerLabels = configuredLanguages
-    .filter((allowedLanguage) => {
-      const compiler = compilerQuery.data?.find((item) => item.language === allowedLanguage);
-      return isTauri() && compilerQuery.isSuccess && compiler?.available === false;
-    })
-    .map(languageLabel);
-  const missingCompilerDiagnostics = configuredLanguages
-    .map((allowedLanguage) => compilerQuery.data?.find((item) => item.language === allowedLanguage))
-    .filter((compiler) => compiler?.available === false && compiler.diagnostic)
-    .map((compiler) => compiler!.diagnostic!);
-
   useEffect(() => {
     if (!activeWeek || routeWeekId) return;
     const queryQuestionId = searchParams.get("questionId");
@@ -566,12 +578,12 @@ export function WeeklyWorkspace() {
 
   useEffect(() => {
     if (!attemptDialogVisible) return;
-    if (attemptLaunchStatus === "starting" || isLeavingQuestion) {
+    if (isLeavingQuestion) {
       attemptDialogRef.current?.focus();
     } else {
       attemptCancelButtonRef.current?.focus();
     }
-  }, [attemptDialogVisible, attemptLaunchStatus, isLeavingQuestion]);
+  }, [attemptDialogVisible, isLeavingQuestion]);
 
   useEffect(() => {
     const resetPanels = () => {
@@ -982,6 +994,7 @@ export function WeeklyWorkspace() {
     onMutate: () => {
       setRunError(null);
       setResult(null);
+      setResultsOpen(true);
     },
     onSuccess: (response) => {
       setResult(response);
@@ -1128,9 +1141,7 @@ export function WeeklyWorkspace() {
     event.stopPropagation();
     if (event.key === "Escape") {
       event.preventDefault();
-      if (attemptLaunchStatus !== "starting" && !isLeavingQuestion) {
-        void leaveQuestion();
-      }
+      if (!isLeavingQuestion) void leaveQuestion();
       return;
     }
     if (event.key !== "Tab") return;
@@ -1159,6 +1170,7 @@ export function WeeklyWorkspace() {
     saveDefaultLanguage(nextLanguage);
   }
 
+  const hasResults = executeMutation.isPending || result !== null || runError !== null;
   const queryError = weeksQuery.error ?? questionsQuery.error ?? accessibleWeekQuery.error;
   const showCodingWorkspace = Boolean(activeQuestion && activeWeek && attemptReady);
   const trailTitle = routeQuestionId ? (activeQuestion?.title ?? "Problem") : "Workspace";
@@ -1170,7 +1182,7 @@ export function WeeklyWorkspace() {
 
   return (
     <div className="workspace-page">
-      {!showCodingWorkspace && (
+      {!showCodingWorkspace && !attemptOpening && (
         <div className="workspace-page-heading">
           <PageHeading
             title={activeWeek ? activeWeek.title : "Workspace"}
@@ -1210,12 +1222,12 @@ export function WeeklyWorkspace() {
       {weeksQuery.isSuccess && weeks.length === 0 && (
         <div className="workspace-empty-wrap">
           <EmptyState
-            icon={<FlaskConical size={21} />}
+            icon={<FlaskIcon size={21} />}
             title="The bench is ready"
             description="The Problems Bank has no published sets yet. Ask an administrator to add an interview set."
             action={
               <Link className="text-action" to="/questions">
-                Browse the Problems Bank <SquareArrowOutUpRight size={13} />
+                Browse the Problems Bank <ArrowSquareOutIcon size={13} />
               </Link>
             }
           />
@@ -1229,12 +1241,12 @@ export function WeeklyWorkspace() {
       {requestedWeekId && weeksQuery.isSuccess && !activeWeek && !accessibleWeekQuery.isPending && (
         <div className="workspace-empty-wrap">
           <EmptyState
-            icon={<BookOpenText size={21} />}
+            icon={<BookOpenTextIcon size={21} />}
             title="This company sheet is unavailable"
             description="It may be a draft, or it may no longer be available to your account."
             action={
               <Link className="text-action" to="/questions">
-                Return to the Problems Bank <SquareArrowOutUpRight size={13} />
+                Return to the Problems Bank <ArrowSquareOutIcon size={13} />
               </Link>
             }
           />
@@ -1243,12 +1255,12 @@ export function WeeklyWorkspace() {
       {routeQuestionId && activeWeek && questionsQuery.isSuccess && questions.length === 0 && (
         <div className="workspace-empty-wrap">
           <EmptyState
-            icon={<BookOpenText size={21} />}
+            icon={<BookOpenTextIcon size={21} />}
             title="This problem is unavailable"
             description="The problem may have been unpublished or removed from this company sheet."
             action={
               <Link className="text-action" to={companyLink}>
-                Return to this sheet <SquareArrowOutUpRight size={13} />
+                Return to this sheet <ArrowSquareOutIcon size={13} />
               </Link>
             }
           />
@@ -1261,12 +1273,12 @@ export function WeeklyWorkspace() {
         !activeQuestion && (
           <div className="workspace-empty-wrap">
             <EmptyState
-              icon={<BookOpenText size={21} />}
+              icon={<BookOpenTextIcon size={21} />}
               title="This problem is no longer available"
               description="It may have been removed from this company sheet. No other problem was opened."
               action={
                 <Link className="text-action" to={companyLink}>
-                  Return to this sheet <SquareArrowOutUpRight size={13} />
+                  Return to this sheet <ArrowSquareOutIcon size={13} />
                 </Link>
               }
             />
@@ -1275,7 +1287,7 @@ export function WeeklyWorkspace() {
       {activeWeek && questionsQuery.isSuccess && questions.length === 0 && (
         <div className="workspace-empty-wrap">
           <EmptyState
-            icon={<BookOpenText size={21} />}
+            icon={<BookOpenTextIcon size={21} />}
             title="No problems published in this sheet"
             description="Only published problems are available to solve. Check the problem’s Published status in Admin → Problems."
           />
@@ -1283,7 +1295,7 @@ export function WeeklyWorkspace() {
       )}
       {activeQuestion && activeWeek && attemptReady && (
         <div
-          className="editor-workspace"
+          className="ws"
           style={
             {
               "--problem-panel-width": `${problemPanelWidth}px`,
@@ -1291,422 +1303,379 @@ export function WeeklyWorkspace() {
             } as CSSProperties
           }
         >
-          <aside ref={problemPanelRef} className="problem-panel" aria-label="Problem statement">
-            <div className="problem-content">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="problem-back-button"
-                disabled={isLeavingQuestion}
-                aria-busy={isLeavingQuestion}
-                onClick={() => void leaveQuestion()}
-              >
-                {isLeavingQuestion ? (
-                  <LoaderCircle className="attempt-warning-spinner" size={14} aria-hidden="true" />
-                ) : (
-                  <ArrowLeft size={14} aria-hidden="true" />
-                )}
-                {isLeavingQuestion
-                  ? "Saving & returning…"
-                  : `Back to ${activeWeek.company} problem sheet`}
-              </Button>
-              <div className="problem-company-line">
-                {activeWeek.companyLogoUrl && (
-                  <img
-                    src={activeWeek.companyLogoUrl}
-                    alt=""
-                    onError={(event) => {
-                      event.currentTarget.hidden = true;
-                    }}
-                  />
-                )}
-                <span>{activeWeek.company}</span>
-                <span aria-hidden="true">·</span>
-                <span>{activeWeek.title}</span>
-              </div>
-              <div className="problem-title-line">
-                <DifficultyDots difficulty={activeQuestion.difficulty} />
-                <span className="question-code">
-                  Q-{String(activeQuestion.order).padStart(2, "0")}
-                </span>
-              </div>
-              <h2>{activeQuestion.title}</h2>
-              <div className="problem-tags">
-                {activeQuestion.topics.map((topic) => (
-                  <span key={topic}>{topic}</span>
-                ))}
-              </div>
-              <div className="problem-statement">
-                <MarkdownPreview source={activeQuestion.description} />
-              </div>
-              {activeQuestion.inputFormat && (
-                <section className="problem-section">
-                  <h3>Input format</h3>
-                  <MarkdownPreview source={activeQuestion.inputFormat} />
-                </section>
-              )}
-              {activeQuestion.outputFormat && (
-                <section className="problem-section">
-                  <h3>Output format</h3>
-                  <MarkdownPreview source={activeQuestion.outputFormat} />
-                </section>
-              )}
-              {activeQuestion.constraints.length > 0 && (
-                <section className="problem-section">
-                  <h3>Constraints</h3>
-                  <ul>
-                    {activeQuestion.constraints.map((line, index) => (
-                      <li key={`${index}-${line}`}>{line}</li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
-          </aside>
-
-          <button
-            type="button"
-            className="workspace-column-resizer"
-            role="separator"
-            aria-label="Resize problem panel"
-            aria-orientation="vertical"
-            aria-valuemin={280}
-            aria-valuemax={740}
-            aria-valuenow={problemPanelWidth}
-            aria-keyshortcuts="ArrowLeft ArrowRight"
-            onKeyDown={handleProblemResizeKey}
-            onPointerDown={(event) => {
-              problemResizeRef.current = true;
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={(event) => {
-              if (problemResizeRef.current) updateProblemWidth(event.clientX);
-            }}
-            onPointerUp={() => {
-              problemResizeRef.current = false;
-            }}
-            onLostPointerCapture={() => {
-              problemResizeRef.current = false;
-            }}
-          />
-
-          <section
-            ref={editorColumnRef}
-            className="editor-column"
-            aria-label="Solution editor and execution results"
-          >
-            <div className="editor-toolbar">
-              <div className="editor-file-label">
-                <span className="file-code-icon">
-                  <Code2 size={14} />
-                </span>
-                <span>
-                  {language === "java"
-                    ? "Main.java"
-                    : `solution.${
-                        language === "cpp"
-                          ? "cpp"
-                          : language === "python"
-                            ? "py"
-                            : language === "javascript"
-                              ? "js"
-                              : "rs"
-                      }`}
-                </span>
-                <span className="draft-save-state" role="status" aria-live="polite">
-                  {draftSaveState === "saving"
-                    ? "Saving draft…"
-                    : draftSaveState === "saved"
-                      ? "Saved locally"
-                      : draftSaveState === "unavailable"
-                        ? "Local draft storage unavailable"
-                        : draftSaveState === "migrated"
-                          ? "Function starter loaded · old draft preserved"
-                          : draftSaveState === "legacy"
-                            ? "Old-format draft · reset to use function tests"
-                            : draftSaveState === "synced"
-                              ? "Restored from your account"
-                              : "Starter code"}
-                </span>
-              </div>
-              <div className="editor-toolbar-actions">
-                <Button
-                  variant="ghost"
-                  size="iconSm"
-                  disabled={!activeQuestion || !user}
-                  onClick={toggleProblemBookmark}
-                  aria-pressed={bookmarkedProblem}
-                  aria-label={bookmarkedProblem ? "Remove bookmark" : "Bookmark problem"}
-                  title={bookmarkedProblem ? "Remove bookmark" : "Save problem"}
-                >
-                  <Bookmark
-                    size={14}
-                    fill={bookmarkedProblem ? "currentColor" : "none"}
-                    aria-hidden="true"
-                  />
-                </Button>
-                <span className="elapsed-timer" title="Time spent on this problem">
-                  <Clock3 size={13} aria-hidden="true" />
-                  <span className="sr-only">Elapsed time</span>
-                  <time dateTime={`PT${elapsedSeconds}S`}>{formatElapsed(elapsedSeconds)}</time>
-                </span>
-                <label className="language-select-wrap">
-                  <span className="sr-only">Programming language</span>
-                  <select
-                    aria-label="Programming language"
-                    value={language}
-                    onChange={(event) => handleLanguage(event.target.value)}
-                  >
-                    {configuredLanguages.length === 0 ? (
-                      <option value={language}>No supported language</option>
-                    ) : (
-                      configuredLanguages.map((allowedLanguage) => {
-                        const compiler = compilerQuery.data?.find(
-                          (item) => item.language === allowedLanguage,
-                        );
-                        const unavailable =
-                          isTauri() && compilerQuery.isSuccess && compiler?.available === false;
-                        return (
-                          <option
-                            value={allowedLanguage}
-                            key={allowedLanguage}
-                            disabled={unavailable}
-                          >
-                            {languageLabel(allowedLanguage)}
-                            {unavailable ? " · unavailable" : ""}
-                          </option>
-                        );
-                      })
-                    )}
-                  </select>
-                  <ChevronDown size={13} aria-hidden="true" />
-                </label>
-                <Button
-                  variant="ghost"
-                  size="iconSm"
-                  disabled={!activeQuestion}
-                  onClick={() => void copyStarterCode()}
-                  aria-label="Copy starter code"
-                  title="Copy starter code"
-                >
-                  <Copy size={14} aria-hidden="true" />
-                </Button>
-                <details className="editor-options">
-                  <summary aria-label="Editor display settings" title="Editor display settings">
-                    <Settings2 size={15} aria-hidden="true" />
-                  </summary>
-                  <div className="editor-options-popover">
-                    <label>
-                      <span>Font size</span>
-                      <select
-                        value={editorPreferences.fontSize}
-                        onChange={(event) =>
-                          updateEditorPreferences({ fontSize: Number(event.target.value) })
-                        }
-                      >
-                        {[12, 13, 14, 15, 16, 18, 20, 22].map((size) => (
-                          <option key={size} value={size}>
-                            {size}px
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      <span>Tab size</span>
-                      <select
-                        value={editorPreferences.tabSize}
-                        onChange={(event) =>
-                          updateEditorPreferences({ tabSize: Number(event.target.value) as 2 | 4 })
-                        }
-                      >
-                        <option value={2}>2 spaces</option>
-                        <option value={4}>4 spaces</option>
-                      </select>
-                    </label>
-                    <label className="editor-minimap-option">
-                      <input
-                        type="checkbox"
-                        checked={editorPreferences.minimap}
-                        onChange={(event) =>
-                          updateEditorPreferences({ minimap: event.target.checked })
-                        }
-                      />
-                      <span>Show minimap</span>
-                    </label>
-                  </div>
-                </details>
-                <Button
-                  variant="success"
-                  size="iconSm"
-                  disabled={
-                    executeMutation.isPending ||
-                    !attemptReady ||
-                    !isTauri() ||
-                    !selectedCompiler?.available ||
-                    !draftLoaded ||
-                    activeQuestion.examples.length === 0
-                  }
-                  onClick={() => executeMutation.mutate("run")}
-                  aria-label="Run"
-                  title="Run"
-                >
-                  <Play size={14} aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="info"
-                  size="iconSm"
-                  disabled={
-                    executeMutation.isPending ||
-                    !attemptReady ||
-                    !isTauri() ||
-                    !selectedCompiler?.available ||
-                    !draftLoaded
-                  }
-                  onClick={() => executeMutation.mutate("submit")}
-                  aria-label="Submit"
-                  title="Submit"
-                >
-                  <Send size={14} aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="warning"
-                  size="iconSm"
-                  disabled={!draftLoaded}
-                  onClick={() => {
-                    if (
-                      !window.confirm("Reset this language draft to the problem’s starter code?")
-                    ) {
-                      return;
-                    }
-                    updateSourceCode(starter);
-                  }}
-                  aria-label="Reset"
-                  title="Reset"
-                >
-                  <RotateCcw size={14} aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-            {draftNotice && (
-              <div className="compiler-warning" role="status">
-                <CircleAlert size={14} /> {draftNotice}
-              </div>
-            )}
-            {compilerQuery.isPending && isTauri() && (
-              <div className="compiler-warning" role="status">
-                <CircleAlert size={14} /> Checking installed languages…
-              </div>
-            )}
-            {compilerQuery.isError && isTauri() && (
-              <div className="compiler-warning" role="alert">
-                <CircleAlert size={14} /> Could not detect local compilers. Check again in{" "}
-                <Link to="/settings">Settings</Link>.
-              </div>
-            )}
-            {compilerQuery.isSuccess && isTauri() && missingCompilerLabels.length > 0 && (
-              <div className="compiler-warning">
-                <CircleAlert size={14} /> Unavailable toolchains: {missingCompilerLabels.join(", ")}
-                {missingCompilerDiagnostics.length > 0
-                  ? ` ${missingCompilerDiagnostics.join(" ")}`
-                  : ". Install the compiler and add it to PATH."}{" "}
-                Check compiler detection in <Link to="/settings">Settings</Link>.
-              </div>
-            )}
-            {!isTauri() && (
-              <div className="compiler-warning">
-                <CircleAlert size={14} /> Local run commands are enabled when this workspace is
-                launched in Tauri.
-              </div>
-            )}
-            <div className="monaco-surface" aria-busy={!draftLoaded}>
-              {draftLoaded ? (
-                <Suspense
-                  fallback={
-                    <div className="editor-restore-state" role="status">
-                      <span className="context-signal" /> Loading the code editor…
-                    </div>
-                  }
-                >
-                  <CodeEditor
-                    key={draftKey}
-                    language={language}
-                    value={sourceCode}
-                    onChange={updateSourceCode}
-                    preferences={editorPreferences}
-                    onRun={() => {
-                      if (
-                        attemptReady &&
-                        !executeMutation.isPending &&
-                        selectedCompiler?.available
-                      ) {
-                        executeMutation.mutate("run");
-                      }
-                    }}
-                    onSubmit={() => {
-                      if (
-                        attemptReady &&
-                        !executeMutation.isPending &&
-                        selectedCompiler?.available
-                      ) {
-                        executeMutation.mutate("submit");
-                      }
-                    }}
-                  />
-                </Suspense>
+          <header className="ws-bar">
+            <Button
+              variant="ghost"
+              size={isLeavingQuestion ? "sm" : "iconSm"}
+              disabled={isLeavingQuestion}
+              aria-busy={isLeavingQuestion}
+              aria-label={isLeavingQuestion ? undefined : `Back to ${activeWeek.company} sheet`}
+              title={`Back to ${activeWeek.company} sheet`}
+              onClick={() => void leaveQuestion()}
+            >
+              {isLeavingQuestion ? (
+                <>
+                  <CircleNotchIcon className="ws-spinner" size={16} aria-hidden="true" />
+                  Saving…
+                </>
               ) : (
-                <div className="editor-restore-state" role="status">
-                  <span className="context-signal" /> Restoring this language draft…
-                </div>
+                <ArrowLeftIcon size={16} aria-hidden="true" />
               )}
+            </Button>
+            <h1>{activeQuestion.title}</h1>
+            <span className="ws-difficulty">
+              <DifficultyDots difficulty={activeQuestion.difficulty} />
+              <span aria-hidden="true">{activeQuestion.difficulty}</span>
+            </span>
+            <div className="ws-bar-actions">
+              <span className="ws-timer" title="Time spent on this problem">
+                <ClockIcon size={16} aria-hidden="true" />
+                <span className="sr-only">Elapsed time</span>
+                <time dateTime={`PT${elapsedSeconds}S`}>{formatElapsed(elapsedSeconds)}</time>
+              </span>
+              <Button
+                variant="ghost"
+                size="iconSm"
+                disabled={!activeQuestion || !user}
+                onClick={toggleProblemBookmark}
+                aria-pressed={bookmarkedProblem}
+                aria-label={bookmarkedProblem ? "Remove bookmark" : "Bookmark problem"}
+                title={bookmarkedProblem ? "Remove bookmark" : "Save problem"}
+              >
+                <BookmarkSimpleIcon
+                  size={16}
+                  weight={bookmarkedProblem ? "fill" : "regular"}
+                  aria-hidden="true"
+                />
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={
+                  executeMutation.isPending ||
+                  !attemptReady ||
+                  !isTauri() ||
+                  !selectedCompiler?.available ||
+                  !draftLoaded ||
+                  activeQuestion.examples.length === 0
+                }
+                onClick={() => executeMutation.mutate("run")}
+                aria-label="Run"
+                title="Run examples (Ctrl+Enter)"
+              >
+                <PlayIcon size={14} weight="fill" aria-hidden="true" />
+                Run
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={
+                  executeMutation.isPending ||
+                  !attemptReady ||
+                  !isTauri() ||
+                  !selectedCompiler?.available ||
+                  !draftLoaded
+                }
+                onClick={() => executeMutation.mutate("submit")}
+                aria-label="Submit"
+                title="Submit (Ctrl+Shift+Enter)"
+              >
+                <PaperPlaneTiltIcon size={14} weight="fill" aria-hidden="true" />
+                Submit
+              </Button>
             </div>
+          </header>
+          <div className="ws-body">
+            <section
+              ref={problemPanelRef}
+              className="ws-panel ws-problem"
+              aria-label="Problem statement"
+              tabIndex={0}
+            >
+              <ProblemStatement question={activeQuestion} />
+            </section>
             <button
               type="button"
-              className="execution-panel-resizer"
+              className="ws-resizer"
               role="separator"
-              aria-label="Resize execution output panel"
-              aria-orientation="horizontal"
-              aria-valuemin={150}
-              aria-valuemax={560}
-              aria-valuenow={executionPanelHeight}
-              aria-keyshortcuts="ArrowUp ArrowDown"
-              onKeyDown={handleExecutionResizeKey}
+              aria-label="Resize problem panel"
+              aria-orientation="vertical"
+              aria-valuemin={280}
+              aria-valuemax={740}
+              aria-valuenow={problemPanelWidth}
+              aria-keyshortcuts="ArrowLeft ArrowRight"
+              onKeyDown={handleProblemResizeKey}
               onPointerDown={(event) => {
-                executionResizeRef.current = {
-                  pointerY: event.clientY,
-                  height: executionPanelHeight,
-                };
+                problemResizeRef.current = true;
                 event.currentTarget.setPointerCapture(event.pointerId);
               }}
-              onPointerMove={(event) => updateExecutionHeight(event.clientY)}
+              onPointerMove={(event) => {
+                if (problemResizeRef.current) updateProblemWidth(event.clientX);
+              }}
               onPointerUp={() => {
-                executionResizeRef.current = null;
+                problemResizeRef.current = false;
               }}
               onLostPointerCapture={() => {
-                executionResizeRef.current = null;
+                problemResizeRef.current = false;
               }}
             />
-            <ExecutionPanel
-              result={result}
-              running={executeMutation.isPending}
-              executionMode={executeMutation.isPending ? (executeMutation.variables ?? null) : null}
-              onCancel={
-                activeRunId
-                  ? () => {
-                      void invoke<boolean>("cancel_run", { runId: activeRunId }).catch(() => {
-                        setRunError(
-                          "Could not cancel the local process. It will stop at its time limit.",
-                        );
-                      });
+
+            <div ref={editorColumnRef} className="ws-column">
+              <section className="ws-panel ws-code" aria-label="Solution editor">
+                <header>
+                  <label className="ws-language">
+                    <select
+                      aria-label="Programming language"
+                      value={language}
+                      onChange={(event) => handleLanguage(event.target.value)}
+                    >
+                      {configuredLanguages.length === 0 ? (
+                        <option value={language}>No supported language</option>
+                      ) : (
+                        configuredLanguages.map((allowedLanguage) => {
+                          const compiler = compilerQuery.data?.find(
+                            (item) => item.language === allowedLanguage,
+                          );
+                          const unavailable =
+                            isTauri() && compilerQuery.isSuccess && compiler?.available === false;
+                          return (
+                            <option
+                              value={allowedLanguage}
+                              key={allowedLanguage}
+                              disabled={unavailable}
+                            >
+                              {languageLabel(allowedLanguage)}
+                              {unavailable ? " (unavailable)" : ""}
+                            </option>
+                          );
+                        })
+                      )}
+                    </select>
+                    <CaretDownIcon size={14} aria-hidden="true" />
+                  </label>
+                  <span className="ws-draft" role="status">
+                    {draftSaveText[draftSaveState]}
+                  </span>
+                  {hasResults && !resultsOpen && (
+                    <Button variant="ghost" size="sm" onClick={() => setResultsOpen(true)}>
+                      Show results
+                    </Button>
+                  )}
+                  <details
+                    className="ws-options"
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        event.currentTarget.open = false;
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Escape" || !event.currentTarget.open) return;
+                      event.currentTarget.open = false;
+                      event.currentTarget.querySelector("summary")?.focus();
+                    }}
+                  >
+                    <summary aria-label="Editor options" title="Editor options">
+                      <SlidersHorizontalIcon size={16} aria-hidden="true" />
+                    </summary>
+                    <div className="ws-options-popover" tabIndex={-1}>
+                      <label>
+                        <span>Font size</span>
+                        <select
+                          value={editorPreferences.fontSize}
+                          onChange={(event) =>
+                            updateEditorPreferences({ fontSize: Number(event.target.value) })
+                          }
+                        >
+                          {[12, 13, 14, 15, 16, 18, 20, 22].map((size) => (
+                            <option key={size} value={size}>
+                              {size}px
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        <span>Tab size</span>
+                        <select
+                          value={editorPreferences.tabSize}
+                          onChange={(event) =>
+                            updateEditorPreferences({
+                              tabSize: Number(event.target.value) as 2 | 4,
+                            })
+                          }
+                        >
+                          <option value={2}>2 spaces</option>
+                          <option value={4}>4 spaces</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Minimap</span>
+                        <input
+                          type="checkbox"
+                          className="switch"
+                          checked={editorPreferences.minimap}
+                          onChange={(event) =>
+                            updateEditorPreferences({ minimap: event.target.checked })
+                          }
+                        />
+                      </label>
+                      <button type="button" onClick={() => void copyStarterCode()}>
+                        Copy starter code
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!draftLoaded}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "Reset this language draft to the problem’s starter code?",
+                            )
+                          ) {
+                            updateSourceCode(starter);
+                          }
+                        }}
+                      >
+                        Reset to starter code
+                      </button>
+                    </div>
+                  </details>
+                </header>
+                {draftNotice && (
+                  <div className="ws-notice" role="status">
+                    <WarningCircleIcon size={16} aria-hidden="true" />
+                    <span>{draftNotice}</span>
+                  </div>
+                )}
+                {compilerQuery.isError && isTauri() && (
+                  <div className="ws-notice" role="alert">
+                    <WarningCircleIcon size={16} aria-hidden="true" />
+                    <span>
+                      Could not detect local compilers. Check again in{" "}
+                      <Link to="/settings">Settings</Link>.
+                    </span>
+                  </div>
+                )}
+                {compilerQuery.isSuccess && isTauri() && !selectedCompiler?.available && (
+                  <div className="ws-notice" role="status">
+                    <WarningCircleIcon size={16} aria-hidden="true" />
+                    <span>
+                      {languageLabel(language)} is not available on this computer.{" "}
+                      {selectedCompiler?.diagnostic ??
+                        "Choose another language, or install the compiler and add it to PATH."}{" "}
+                      <Link to="/settings">Open Settings</Link>
+                    </span>
+                  </div>
+                )}
+                {!isTauri() && (
+                  <div className="ws-notice">
+                    <WarningCircleIcon size={16} aria-hidden="true" />
+                    <span>Run and Submit work in the desktop app.</span>
+                  </div>
+                )}
+                <div className="ws-monaco" aria-busy={!draftLoaded}>
+                  {draftLoaded ? (
+                    <Suspense
+                      fallback={
+                        <div className="ws-restoring" role="status">
+                          Loading the editor…
+                        </div>
+                      }
+                    >
+                      <CodeEditor
+                        key={draftKey}
+                        language={language}
+                        value={sourceCode}
+                        onChange={updateSourceCode}
+                        preferences={editorPreferences}
+                        onRun={() => {
+                          if (
+                            attemptReady &&
+                            !executeMutation.isPending &&
+                            selectedCompiler?.available
+                          ) {
+                            executeMutation.mutate("run");
+                          }
+                        }}
+                        onSubmit={() => {
+                          if (
+                            attemptReady &&
+                            !executeMutation.isPending &&
+                            selectedCompiler?.available
+                          ) {
+                            executeMutation.mutate("submit");
+                          }
+                        }}
+                      />
+                    </Suspense>
+                  ) : (
+                    <div className="ws-restoring" role="status">
+                      Restoring your draft…
+                    </div>
+                  )}
+                </div>
+              </section>
+              {hasResults && resultsOpen && (
+                <>
+                  <button
+                    type="button"
+                    className="ws-resizer ws-resizer-row"
+                    role="separator"
+                    aria-label="Resize results panel"
+                    aria-orientation="horizontal"
+                    aria-valuemin={150}
+                    aria-valuemax={560}
+                    aria-valuenow={executionPanelHeight}
+                    aria-keyshortcuts="ArrowUp ArrowDown"
+                    onKeyDown={handleExecutionResizeKey}
+                    onPointerDown={(event) => {
+                      executionResizeRef.current = {
+                        pointerY: event.clientY,
+                        height: executionPanelHeight,
+                      };
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                    }}
+                    onPointerMove={(event) => updateExecutionHeight(event.clientY)}
+                    onPointerUp={() => {
+                      executionResizeRef.current = null;
+                    }}
+                    onLostPointerCapture={() => {
+                      executionResizeRef.current = null;
+                    }}
+                  />
+                  <ExecutionPanel
+                    result={result}
+                    running={executeMutation.isPending}
+                    executionMode={
+                      executeMutation.isPending ? (executeMutation.variables ?? null) : null
                     }
-                  : undefined
-              }
-              samples={activeQuestion.examples}
-              functionSignature={activeQuestion.functionSignature}
-              points={activeQuestion.points}
-              error={runError}
-            />
-          </section>
+                    onCancel={
+                      activeRunId
+                        ? () => {
+                            void invoke<boolean>("cancel_run", { runId: activeRunId }).catch(() => {
+                              setRunError(
+                                "Could not cancel the local process. It will stop at its time limit.",
+                              );
+                            });
+                          }
+                        : undefined
+                    }
+                    onClose={() => {
+                      setResultsOpen(false);
+                      setRunError(null);
+                    }}
+                    samples={activeQuestion.examples}
+                    functionSignature={activeQuestion.functionSignature}
+                    points={activeQuestion.points}
+                    error={runError}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      {attemptOpening && !attemptDialogVisible && (
+        <div className="workspace-loading" role="status">
+          <span className="context-signal" /> Opening {activeQuestion?.title}…
         </div>
       )}
       {attemptDialogVisible && (
@@ -1716,52 +1685,42 @@ export function WeeklyWorkspace() {
             className="attempt-warning-dialog"
             role="alertdialog"
             aria-modal="true"
-            aria-busy={attemptLaunchStatus === "starting" || isLeavingQuestion}
+            aria-busy={isLeavingQuestion}
             aria-labelledby="attempt-warning-title"
             aria-describedby="attempt-warning-description"
             tabIndex={-1}
             onKeyDown={handleAttemptDialogKeyDown}
           >
-            <div
-              className={`attempt-warning-icon${attemptLaunchStatus === "error" ? " is-error" : ""}`}
-              aria-hidden="true"
-            >
-              {attemptLaunchStatus === "error" ? <CircleAlert size={19} /> : <Clock3 size={19} />}
-            </div>
             <div className="attempt-warning-copy">
               <h2 id="attempt-warning-title">
-                {isLeavingQuestion
-                  ? "Returning to company sheet"
-                  : attemptLaunchStatus === "error"
-                    ? "Timer unavailable"
-                    : "Starting timer…"}
+                {isLeavingQuestion ? "Returning to company sheet" : "Timer unavailable"}
               </h2>
               <p id="attempt-warning-description" aria-live="polite" aria-atomic="true">
                 {isLeavingQuestion
                   ? "Saving your active time and latest code before returning to the sheet."
-                  : attemptLaunchStatus === "error"
-                    ? (attemptLaunchError ?? "The problem timer could not be started.")
-                    : null}
+                  : (attemptLaunchError ?? "The problem timer could not be started.")}
               </p>
-              {attemptLaunchStatus === "error" && (
-                <p>Please check your connection and try again.</p>
-              )}
+              {!isLeavingQuestion && <p>Please check your connection and try again.</p>}
             </div>
             <div className="attempt-warning-actions">
               <Button
                 ref={attemptCancelButtonRef}
                 type="button"
                 variant="ghost"
-                disabled={attemptLaunchStatus === "starting" || isLeavingQuestion}
+                disabled={isLeavingQuestion}
                 aria-busy={isLeavingQuestion}
                 onClick={() => void leaveQuestion()}
               >
                 {isLeavingQuestion && (
-                  <LoaderCircle className="attempt-warning-spinner" size={14} aria-hidden="true" />
+                  <CircleNotchIcon
+                    className="attempt-warning-spinner"
+                    size={14}
+                    aria-hidden="true"
+                  />
                 )}
                 {isLeavingQuestion ? "Saving & returning…" : "Back to problems"}
               </Button>
-              {attemptLaunchStatus === "error" && (
+              {!isLeavingQuestion && (
                 <Button
                   type="button"
                   variant="primary"
@@ -1772,11 +1731,11 @@ export function WeeklyWorkspace() {
                 </Button>
               )}
             </div>
-            {(attemptLaunchStatus === "starting" || isLeavingQuestion) && (
+            {isLeavingQuestion && (
               <div
                 className="attempt-warning-progress"
                 role="progressbar"
-                aria-label={isLeavingQuestion ? "Saving before returning" : "Opening problem"}
+                aria-label="Saving before returning"
               />
             )}
           </section>

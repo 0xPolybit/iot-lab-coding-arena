@@ -86,6 +86,9 @@ export function buildActivityGrid(
     });
   }
 
+  // The opening partial month gives up its label when the next month starts too close to fit both.
+  if (weeks[1]?.monthLabel || weeks[2]?.monthLabel) weeks[0].monthLabel = "";
+
   return {
     weeks,
     totalSubmissions: [...countsByDate.values()].reduce((total, count) => total + count, 0),

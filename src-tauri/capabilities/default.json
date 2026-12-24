@@ -13,7 +13,11 @@
     "core:window:allow-close",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://leetcode.com/problems/*" }]
+      "allow": [
+        { "url": "https://leetcode.com/problems/*" },
+        { "url": "https://www.linkedin.com/in/*" },
+        { "url": "https://github.com/*" }
+      ]
     }
   ]
 }

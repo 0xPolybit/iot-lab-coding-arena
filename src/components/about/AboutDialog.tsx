@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
+import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowUpCircle,
-  CircleAlert,
-  CircleCheck,
-  Info,
-  LoaderCircle,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  ArrowCircleUpIcon,
+  WarningCircleIcon,
+  CheckCircleIcon,
+  GithubLogoIcon,
+  InfoIcon,
+  LinkedinLogoIcon,
+  CircleNotchIcon,
+  XIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import packageMetadata from "../../../package.json";
 import { getLatestReleaseVersion } from "../../firebase/release";
 import { isUpdateAvailable } from "../../lib/appVersion";
@@ -21,16 +24,36 @@ import "./AboutDialog.css";
 
 // productName in src-tauri/tauri.conf.json.
 const APP_NAME = "IoT Lab Coding Arena";
-const BROWSER_PREVIEW = "Browser preview";
 const DESCRIPTION =
-  "IoT Lab Coding Arena is where KIIT students practice company interview problems from company-specific sheets. Solutions compile and run on this device through a local judge, and attempts and progress are saved to Firestore. The leaderboard ranks standings from saved scores and elapsed coding time, so it shows practice progress rather than authoritative results.";
-const CREDITS = ["Swastik Biswas", "Himanshi Saxena", "Kushagra"];
+  "Practice company interview problems with solutions that run on this device. Leaderboard standings show practice progress, not official results.";
+
+interface Credit {
+  name: string;
+  linkedin: string;
+  github?: string;
+}
+
+const CREDITS: Credit[] = [
+  {
+    name: "Swastik Biswas",
+    linkedin: "https://www.linkedin.com/in/polybit/",
+    github: "https://github.com/0xPolybit",
+  },
+  {
+    name: "Himanshi Saxena",
+    linkedin: "https://www.linkedin.com/in/himanshi-saxena-6094bb326/",
+    github: "https://github.com/HIma-11-works",
+  },
+  {
+    name: "Kushagra",
+    linkedin: "https://www.linkedin.com/in/kushagra-it/",
+  },
+];
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface RuntimeInfo {
   appVersion: string;
-  tauriVersion: string;
 }
 
 type UpdateCheck =
@@ -40,9 +63,7 @@ type UpdateCheck =
   | { state: "unavailable" };
 
 async function loadRuntimeInfo(): Promise<RuntimeInfo> {
-  if (!isTauri()) return { appVersion: packageMetadata.version, tauriVersion: BROWSER_PREVIEW };
-  const [appVersion, tauriVersion] = await Promise.all([getVersion(), getTauriVersion()]);
-  return { appVersion, tauriVersion };
+  return { appVersion: isTauri() ? await getVersion() : packageMetadata.version };
 }
 
 function resolveUpdateCheck(
@@ -62,29 +83,29 @@ function resolveUpdateCheck(
     : { state: "current", latest };
 }
 
-function statusCopy(check: UpdateCheck): { Icon: LucideIcon; title: string; detail: string } {
+function statusCopy(check: UpdateCheck): { Icon: Icon; title: string; detail: string } {
   switch (check.state) {
     case "checking":
       return {
-        Icon: LoaderCircle,
+        Icon: CircleNotchIcon,
         title: "Checking for updates…",
         detail: "Comparing with the latest published version.",
       };
     case "current":
       return {
-        Icon: CircleCheck,
+        Icon: CheckCircleIcon,
         title: "You are on the latest version.",
         detail: `Latest published version: ${check.latest}.`,
       };
     case "available":
       return {
-        Icon: ArrowUpCircle,
+        Icon: ArrowCircleUpIcon,
         title: `Version ${check.latest} is available.`,
         detail: `You are running ${check.running}.`,
       };
     case "unavailable":
       return {
-        Icon: CircleAlert,
+        Icon: WarningCircleIcon,
         title: "Could not check for updates.",
         detail: "Check your connection and try again.",
       };
@@ -108,6 +129,36 @@ function keepFocusInside(event: KeyboardEvent, dialog: HTMLElement) {
     event.preventDefault();
     first.focus();
   }
+}
+
+interface CreditLinkProps {
+  name: string;
+  service: "LinkedIn" | "GitHub";
+  url: string;
+  Icon: Icon;
+}
+
+// In the desktop app, links open in the default browser through the opener plugin. Each URL
+// must also be allowed in src-tauri/capabilities/default.json.
+function CreditLink({ name, service, url, Icon }: CreditLinkProps) {
+  const label = `${name} on ${service}`;
+  return (
+    <a
+      className="about-credit-link"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={label}
+      aria-label={label}
+      onClick={(event) => {
+        if (!isTauri()) return;
+        event.preventDefault();
+        void openUrl(url);
+      }}
+    >
+      <Icon size={15} aria-hidden="true" />
+    </a>
+  );
 }
 
 export function AboutDialog() {
@@ -160,7 +211,6 @@ export function AboutDialog() {
   const status = statusCopy(check);
   const StatusIcon = status.Icon;
   const loadingLabel = runtimeQuery.isError ? "Unknown" : "Loading…";
-  const firebaseProjectId: string = import.meta.env.VITE_FIREBASE_PROJECT_ID ?? "";
 
   return (
     <>
@@ -174,7 +224,7 @@ export function AboutDialog() {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <Info size={17} strokeWidth={1.8} aria-hidden="true" />
+        <InfoIcon size={17} aria-hidden="true" />
       </button>
       {open &&
         createPortal(
@@ -216,7 +266,7 @@ export function AboutDialog() {
                   title="Close"
                   onClick={closeDialog}
                 >
-                  <X size={15} aria-hidden="true" />
+                  <XIcon size={15} aria-hidden="true" />
                 </Button>
               </header>
 
@@ -253,24 +303,29 @@ export function AboutDialog() {
                 {DESCRIPTION}
               </p>
 
-              <dl className="about-facts">
-                <div className="about-fact">
-                  <dt>Firebase project</dt>
-                  <dd className="about-selectable">{firebaseProjectId || "Not configured"}</dd>
-                </div>
-                <div className="about-fact">
-                  <dt>Tauri version</dt>
-                  <dd className="about-selectable">{runtime?.tauriVersion ?? loadingLabel}</dd>
-                </div>
-              </dl>
-
               <section className="about-credits" aria-labelledby="about-credits-title">
                 <h3 id="about-credits-title" className="about-section-title">
                   Credits
                 </h3>
                 <ul>
-                  {CREDITS.map((name) => (
-                    <li key={name}>{name}</li>
+                  {CREDITS.map((credit) => (
+                    <li key={credit.name}>
+                      {credit.name}
+                      <CreditLink
+                        name={credit.name}
+                        service="LinkedIn"
+                        url={credit.linkedin}
+                        Icon={LinkedinLogoIcon}
+                      />
+                      {credit.github && (
+                        <CreditLink
+                          name={credit.name}
+                          service="GitHub"
+                          url={credit.github}
+                          Icon={GithubLogoIcon}
+                        />
+                      )}
+                    </li>
                   ))}
                 </ul>
               </section>

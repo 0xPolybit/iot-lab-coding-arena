@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Check, Copy, ExternalLink, X } from "lucide-react";
+import { CheckIcon, CopyIcon, ArrowSquareOutIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "../../components/ui/Button";
 import { copyTextToClipboard } from "../../lib/clipboard";
 
@@ -106,15 +106,10 @@ export function LeetCodeDialog({
         aria-describedby="leetcode-dialog-description"
         onKeyDown={handleDialogKeyDown}
       >
-        <div className="leetcode-dialog-mark" aria-hidden="true">
-          <ExternalLink size={18} />
-        </div>
         <div className="leetcode-dialog-copy">
-          <h2 id="leetcode-dialog-title">Also on LeetCode</h2>
-          <p id="leetcode-dialog-description">This problem is also on LeetCode.</p>
-          <p className="leetcode-dialog-meta">
-            <span>{title}</span>
-            <span>leetcode.com/problems/{slug}</span>
+          <h2 id="leetcode-dialog-title">Open on LeetCode</h2>
+          <p id="leetcode-dialog-description">
+            Copy your code, then paste it into {title} on LeetCode.
           </p>
         </div>
         <Button
@@ -126,7 +121,7 @@ export function LeetCodeDialog({
           title="Close"
           onClick={onClose}
         >
-          <X size={15} aria-hidden="true" />
+          <XIcon size={15} aria-hidden="true" />
         </Button>
         <div className="leetcode-dialog-actions">
           <span
@@ -143,14 +138,14 @@ export function LeetCodeDialog({
             onClick={() => void handleCopy()}
           >
             {copyState === "copied" ? (
-              <Check size={15} aria-hidden="true" />
+              <CheckIcon size={15} aria-hidden="true" />
             ) : (
-              <Copy size={15} aria-hidden="true" />
+              <CopyIcon size={15} aria-hidden="true" />
             )}
             Copy code
           </Button>
           <Button type="button" variant="primary" onClick={() => void handleOpen()}>
-            <ExternalLink size={15} aria-hidden="true" />
+            <ArrowSquareOutIcon size={15} aria-hidden="true" />
             Open on LeetCode
           </Button>
         </div>

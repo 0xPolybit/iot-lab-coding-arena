@@ -1,10 +1,12 @@
+import { DitherAvatar } from "../../components/DitherAvatar";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, LogOut } from "lucide-react";
+import { PulseIcon, SignOutIcon } from "@phosphor-icons/react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { useToast } from "../../components/toastContext";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
+import { SubmissionStatus } from "../../components/SubmissionStatus";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { listRecentPublicSolves } from "../../firebase/attempts";
@@ -66,23 +68,24 @@ function submissionTimestamp(submission: Submission): number {
 
 function ProfileAvatar({ name, photoURL }: { name: string; photoURL: string | null }) {
   const [failed, setFailed] = useState(false);
-  const initials =
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() || "KI";
-
   return (
     <span className="profile-avatar" aria-hidden="true">
       {photoURL && !failed ? (
         <img src={photoURL} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
       ) : (
-        initials
+        <DitherAvatar name={name} />
       )}
     </span>
+  );
+}
+
+function HistoryDate({ value }: { value: FirestoreDate | undefined }) {
+  if (!value) return <span className="history-date">—</span>;
+  const date = value instanceof Date ? value : value.toDate();
+  return (
+    <time className="history-date" dateTime={date.toISOString()} title={formatProfileDate(date)}>
+      {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(date)}
+    </time>
   );
 }
 
@@ -121,7 +124,7 @@ export function ProfilePage() {
   if (!user) return null;
   if (!isOwnProfile && publicProfileQuery.isPending) {
     return (
-      <div className="page-content profile-page-loading" role="status">
+      <div className="page-content" role="status">
         Loading profile…
       </div>
     );
@@ -141,7 +144,7 @@ export function ProfilePage() {
     return (
       <div className="page-content profile-page">
         <EmptyState
-          icon={<Activity size={20} />}
+          icon={<PulseIcon size={20} />}
           title="Profile unavailable"
           description="This participant profile could not be found."
         />
@@ -166,46 +169,31 @@ export function ProfilePage() {
 
   return (
     <div className="page-content profile-page">
-      <header className="page-heading profile-page-heading">
-        <h1>Profile</h1>
+      <header className="page-header profile-header">
+        <ProfileAvatar name={profile.displayName} photoURL={profile.photoURL} />
+        <div className="profile-identity">
+          <h1>
+            {profile.displayName}
+            <Badge tone={roleTone[profile.role]}>{roleLabel[profile.role]}</Badge>
+          </h1>
+          {isOwnProfile && (
+            <p>
+              <span>{user.email}</span>
+              <span>Joined {formatProfileDate(user.createdAt)}</span>
+            </p>
+          )}
+        </div>
         {isOwnProfile && (
           <Button
-            variant="secondary"
-            size="sm"
+            className="page-action"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
           >
-            <LogOut size={14} aria-hidden="true" />
+            <SignOutIcon size={15} aria-hidden="true" />
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>
         )}
       </header>
-
-      <section className="profile-section" aria-labelledby="profile-details-title">
-        <h2 id="profile-details-title">Account details</h2>
-        <div className="profile-identity">
-          <ProfileAvatar name={profile.displayName} photoURL={profile.photoURL} />
-          <div className="profile-identity-copy">
-            <h3>{profile.displayName}</h3>
-            {isOwnProfile && <p>{user.email}</p>}
-          </div>
-        </div>
-
-        <dl className="profile-facts">
-          <div>
-            <dt>Role</dt>
-            <dd>
-              <Badge tone={roleTone[profile.role]}>{roleLabel[profile.role]}</Badge>
-            </dd>
-          </div>
-          {isOwnProfile && (
-            <div>
-              <dt>Member since</dt>
-              <dd>{formatProfileDate(user.createdAt)}</dd>
-            </div>
-          )}
-        </dl>
-      </section>
 
       {isOwnProfile && (
         <ActivityGrid
@@ -216,125 +204,87 @@ export function ProfilePage() {
         />
       )}
 
-      {isOwnProfile && (
-        <section
-          className="profile-history-section profile-submission-history"
-          aria-labelledby="profile-submissions-title"
-        >
-          <div className="profile-history-heading">
-            <div>
-              <h2 id="profile-submissions-title">Recent submissions</h2>
-              <p>Your latest 10 code submissions from the past year.</p>
-            </div>
-            {activityQuery.data && <Badge tone="quiet">{recentSubmissions.length} shown</Badge>}
-          </div>
-          {activityQuery.isPending ? (
-            <div className="profile-history-message" role="status">
-              Loading your recent submissions…
-            </div>
-          ) : activityQuery.isError ? (
-            <div className="profile-history-message" role="status">
-              Submission history is unavailable.
-              <button type="button" onClick={() => void activityQuery.refetch()}>
-                Retry
-              </button>
-            </div>
-          ) : recentSubmissions.length === 0 ? (
-            <p className="profile-history-message">No submissions in the past year.</p>
+      <div className="profile-history">
+        {isOwnProfile && (
+          <section className="surface-panel" aria-labelledby="profile-submissions-title">
+            <h2 id="profile-submissions-title">Recent submissions</h2>
+            {activityQuery.isPending ? (
+              <p className="panel-message" role="status">
+                Loading your recent submissions…
+              </p>
+            ) : activityQuery.isError ? (
+              <p className="panel-message" role="status">
+                Submission history is unavailable.{" "}
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={() => void activityQuery.refetch()}
+                >
+                  Try again
+                </button>
+              </p>
+            ) : recentSubmissions.length === 0 ? (
+              <p className="panel-message">No submissions in the past year.</p>
+            ) : (
+              <ol className="history-list">
+                {recentSubmissions.map((submission) => {
+                  const question = questionLabels.get(
+                    `${submission.weekId}/${submission.questionId}`,
+                  );
+                  const date = submissionDate(submission);
+                  return (
+                    <li key={submission.id}>
+                      <div className="history-problem">
+                        <strong>{question?.title ?? submission.questionId}</strong>
+                        <span>{question?.company ?? submission.weekId}</span>
+                      </div>
+                      <SubmissionStatus status={submission.status} />
+                      <HistoryDate value={date} />
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        )}
+
+        <section className="surface-panel" aria-labelledby="profile-history-title">
+          <h2 id="profile-history-title">Latest solves</h2>
+          {solvesQuery.isPending ? (
+            <p className="panel-message" role="status">
+              Loading problem history…
+            </p>
+          ) : solvesQuery.isError ? (
+            <ErrorState
+              title="Could not load problem history"
+              error={solvesQuery.error}
+              retry={() => void solvesQuery.refetch()}
+            />
+          ) : solvesQuery.data.length === 0 ? (
+            <p className="panel-message">No solved problems yet.</p>
           ) : (
-            <ol className="profile-submission-list">
-              {recentSubmissions.map((submission) => {
-                const question = questionLabels.get(
-                  `${submission.weekId}/${submission.questionId}`,
-                );
-                const date = submissionDate(submission);
-                const submittedDate = date ? (date instanceof Date ? date : date.toDate()) : null;
+            <ol className="history-list">
+              {solvesQuery.data.map((solve) => {
+                const question = questionLabels.get(`${solve.weekId}/${solve.questionId}`);
                 return (
-                  <li className="profile-submission-item" key={submission.id}>
-                    <div className="profile-submission-problem">
-                      <strong>{question?.title ?? submission.questionId}</strong>
-                      <span>
-                        {question?.company ?? submission.weekId} · {submission.language}
-                      </span>
+                  <li key={solve.key}>
+                    <div className="history-problem">
+                      <Link
+                        to={`/sheet/${encodeURIComponent(solve.weekId)}/question/${encodeURIComponent(solve.questionId)}`}
+                      >
+                        {question?.title ?? solve.questionId}
+                      </Link>
+                      <span>{question?.company ?? solve.weekId}</span>
                     </div>
-                    <Badge tone={submission.status === "ACCEPTED" ? "strong" : "quiet"}>
-                      {submission.status.replaceAll("_", " ")}
-                    </Badge>
-                    <div className="profile-submission-meta">
-                      {submittedDate ? (
-                        <time dateTime={submittedDate.toISOString()}>
-                          {formatProfileDate(submittedDate)}
-                        </time>
-                      ) : (
-                        <span>Date unavailable</span>
-                      )}
-                      <span>
-                        {submission.elapsedMs === undefined
-                          ? "—"
-                          : `${formatElapsed(submission.elapsedMs)} elapsed`}
-                      </span>
-                    </div>
+                    <span className="history-time">{formatElapsed(solve.elapsedMs)}</span>
+                    <HistoryDate value={solve.solvedAt} />
                   </li>
                 );
               })}
             </ol>
           )}
         </section>
-      )}
-
-      <section className="profile-history-section" aria-labelledby="profile-history-title">
-        <div className="profile-history-heading">
-          <div>
-            <h2 id="profile-history-title">Latest problem solves</h2>
-            <p>Recent unique problems solved across company sheets.</p>
-          </div>
-          {solvesQuery.data && <Badge tone="quiet">{solvesQuery.data.length} shown</Badge>}
-        </div>
-        {solvesQuery.isPending ? (
-          <div className="profile-history-message" role="status">
-            Loading problem history…
-          </div>
-        ) : solvesQuery.isError ? (
-          <ErrorState
-            title="Could not load problem history"
-            error={solvesQuery.error}
-            retry={() => void solvesQuery.refetch()}
-          />
-        ) : solvesQuery.data.length === 0 ? (
-          <p className="profile-history-message">No solved problems yet.</p>
-        ) : (
-          <ol className="profile-history-list">
-            {solvesQuery.data.map((solve) => {
-              const question = questionLabels.get(`${solve.weekId}/${solve.questionId}`);
-              const solvedDate =
-                solve.solvedAt instanceof Date ? solve.solvedAt : solve.solvedAt.toDate();
-              return (
-                <li key={solve.key}>
-                  <div className="profile-history-problem">
-                    <Link
-                      className="profile-history-problem-link"
-                      to={`/sheet/${encodeURIComponent(solve.weekId)}/question/${encodeURIComponent(solve.questionId)}`}
-                    >
-                      {question?.title ?? solve.questionId}
-                    </Link>
-                    <span>{question?.company ?? solve.weekId}</span>
-                  </div>
-                  <div className="profile-history-meta">
-                    <time dateTime={solvedDate.toISOString()}>
-                      {new Intl.DateTimeFormat("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      }).format(solvedDate)}
-                    </time>
-                    <span>{formatElapsed(solve.elapsedMs)}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
+      </div>
     </div>
   );
 }

@@ -39,29 +39,29 @@ colors:
   accent-end: "#F6D365"
 typography:
   display:
-    fontFamily: "Inter, sans-serif"
-    fontSize: "clamp(38px, 4.3vw, 62px)"
-    fontWeight: 500
-    lineHeight: 1.08
-    letterSpacing: "-0.04em"
+    fontFamily: "Inter Variable, sans-serif"
+    fontSize: "26px"
+    fontWeight: 550
+    lineHeight: 1.2
+    letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Inter, sans-serif"
+    fontFamily: "Inter Variable, sans-serif"
     fontSize: "22px"
     fontWeight: 500
     lineHeight: 1.3
     letterSpacing: "-0.035em"
   title:
-    fontFamily: "Inter, sans-serif"
+    fontFamily: "Inter Variable, sans-serif"
     fontSize: "15px"
     fontWeight: 500
   body:
-    fontFamily: "Inter, sans-serif"
+    fontFamily: "Inter Variable, sans-serif"
     fontSize: "13px"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Inter, sans-serif"
-    fontSize: "10px"
+    fontFamily: "Inter Variable, sans-serif"
+    fontSize: "11px"
     fontWeight: 500
     letterSpacing: "0.01em"
   code:
@@ -134,7 +134,7 @@ components:
 
 **Creative North Star: "Graphite Bench"**
 
-The Instrument Bench layout is unchanged: persistent navigation, a stable problem panel, the editor at the centre, and execution readings below. The material changes. Dark mode is matte graphite; light mode is matte drafting paper. A single static grain sits over the whole app, so every region reads as one object. Hierarchy comes from tonal steps, hairline borders, type weight and icon shape, never from hue.
+The Instrument Bench layout: persistent navigation, a stable problem panel, the editor beside it, and execution readings that appear below the editor once there is something to read. The material changes. Dark mode is matte graphite; light mode is matte drafting paper. A single static grain sits over the whole app, so every region reads as one object. Hierarchy comes from tonal steps, hairline borders, type weight and icon shape, never from hue.
 
 The one colour is the golden-hour gradient, a blend from IoT Lab royal blue to golden yellow. It appears in three places only: the identity mark, an accepted verdict and the rank-one medal. Each is either the product's identity or something the student earned, so the colour always means something.
 
@@ -143,7 +143,7 @@ Inter carries navigation, controls and problem prose. IBM Plex Mono is reserved 
 **Key Characteristics:**
 
 - Matte neutral surfaces in both themes, with a static grain and no gloss or ambient shadows.
-- Greyscale only. Primary actions are an inverse neutral fill, so the accent is never spent on buttons.
+- Greyscale only, apart from the coloured difficulty dots, company logos and profile photos. Primary actions are an inverse neutral fill, so the accent is never spent on buttons.
 - States are shapes plus words: a filled, hollow or outlined mark with a label, and failures are heavier than passes.
 - The golden-hour gradient is the only chromatic element in the interface, used sparingly. Company logos and profile photos keep their own colours.
 
@@ -167,9 +167,9 @@ Every neutral has zero chroma (R equals G equals B). Dark mode uses the `canvas`
 
 The gradient appears only on:
 
-1. **Brand mark:** the merged logo, a golden-hour tile with the pixel prompt glyph, in the window title bar, on the sign-in card and on the loading screen.
-2. **Accepted verdict:** a disc behind the check icon.
-3. **Rank-one medal:** a disc behind the first-place medal.
+1. **Brand mark:** the merged logo, a golden-hour tile with the pixel prompt glyph, in the window title bar, on the sign-in screen and on the loading screen.
+2. **Accepted verdict:** a disc behind the check icon, including the one in the sign-in illustration.
+3. **Rank-one medal:** the disc behind the first-place number.
 
 None of these is interactive. Ordinary buttons never use the gradient.
 
@@ -195,26 +195,26 @@ A static, fixed grain layer (`body::after`) covers the app in both themes. It is
 
 ## Typography
 
-**Display Font:** Inter (with sans-serif fallback)
-**Body Font:** Inter (with sans-serif fallback)
+**Display Font:** Inter Variable (with sans-serif fallback)
+**Body Font:** Inter Variable (with sans-serif fallback)
 **Label/Mono Font:** IBM Plex Mono (with monospace fallback)
 
 Inter keeps navigation, forms and problem statements calm. IBM Plex Mono gives code and measurements a precise voice without pushing ordinary prose into a technical style.
 
 ### Hierarchy
 
-- **Display** (500, responsive 38–62px, 1.08 line height): the sign-in introduction only.
+- **Display** (550, 26px, 1.2 line height): the sign-in and first-administrator titles only.
 - **Headline** (500, 22px, 1.3 line height): page titles.
 - **Title** (500, 15px): section and panel headings.
 - **Body** (400, 13px, 1.5 line height): default interface and supporting copy.
-- **Label** (500, 10px, slight positive tracking): navigation captions and compact metadata.
+- **Label** (500, 11px, sentence case): compact metadata. No text is smaller than 11px and nothing is set in all caps.
 - **Code** (400, 13px, 22px line height): Monaco editor content and code-like values.
 
 **The Mono-For-Data Rule.** Use IBM Plex Mono for code, problem identifiers, compiler commands, timings, and aligned numeric readings. Keep explanatory prose in Inter.
 
 ## Layout
 
-The desktop shell places a narrow, persistent navigation column beside a flexible main region. Pages use a centred content area with a capped width. Inside it, thin dividers and stable panels organise dense task information. At 1150px the editor columns contract. At 930px the editor toolbar can wrap. At 820px the sign-in layout becomes a single column. At 720px the navigation narrows to a 64px rail and the problem and editor regions stack. The 320px minimum viewport is respected, and content regions scroll rather than shrinking text.
+The desktop shell places a narrow, persistent navigation column beside a flexible main region. Pages use a centred content area with a capped width. Inside it, thin dividers and stable panels organise dense task information. At 820px the sign-in layout becomes a single column. At 720px the navigation narrows to a 64px rail and the problem and editor regions stack. The 320px minimum viewport is respected, and content regions scroll rather than shrinking text.
 
 ## Elevation & Depth
 
@@ -228,6 +228,10 @@ Controls and panels use 5–7px corners, marks 8px, and badges and avatars are f
 
 ## Components
 
+### Icons and avatars
+
+Icons come from Phosphor, regular weight; the filled weight marks a selected bookmark and the Run and Submit actions. A person without a profile photo gets a dithered greyscale disc derived from their name, never initials.
+
 ### Buttons
 
 - **Primary:** inverse neutral fill with on-inverse text, hovering to the inverse-hover step. The compact workspace action is 32px high.
@@ -240,14 +244,14 @@ Controls and panels use 5–7px corners, marks 8px, and badges and avatars are f
 
 Badges are full pills with a 1px border and compact text.
 
-- **Default:** muted text on a hairline border (for example, difficulty, with its signal icon).
+- **Default:** muted text on a hairline border (for example, a role or an Archived mark).
 - **Strong:** copy text on a raised fill with a strong border (published, available, admin).
 - **Inverse:** the inverse fill (the current user's "You").
 - **Quiet:** faint text on a raised fill (drafts, guests, unavailable).
 
 ### Cards, containers and fields
 
-Panels use the surface fill and a hairline border. Lists are separated by hairlines rather than shadows. Inputs and selects use the control fill, a `line-strong` border, and 5px corners. Native option lists inherit the active theme, and the selected option uses the inverse tone.
+Page panels use the surface fill with no border; dialogs and popovers keep a hairline border. Lists are separated by hairlines rather than shadows. Selects and search fields inside pages are borderless on a raised or control fill. Other inputs use the control fill, a `line-strong` border, and 5px corners. Native option lists inherit the active theme, and the selected option uses the inverse tone.
 
 ### Navigation
 
@@ -259,13 +263,31 @@ The window has no native frame, so a 36px strip in the shell fill, with a hairli
 
 ### Problems Bank
 
-The student page is named Problems Bank. Its grid has one card per company: a centred column about 200px tall, with the logo on top, then the company name and the problem count. A name may wrap to two lines, and the count reads a dash until it loads. The logo, name and count are centred vertically as one block, and an Archived badge sits in the card's top-right corner without taking layout space, only when every sheet is archived. Search matches company names and sheet titles. A company page keeps the sheet hero, metrics and problem table, and shows a sheet switcher only when the company has several sheets. The Admin screen manages users and roles only; company sheet and problem content comes from the public catalog and has no admin screen.
+The student page is named Problems Bank. A header row holds the title, search and refresh. Below it sit the last unfinished problem with its Resume action, saved problems as pills, then a dense grid of borderless company cards, each a centred column of logo, name, solved count and a short progress bar. A card with nothing solved shows its problem count and no bar, and an Archived badge sits in the top-right corner without taking layout space, only when every sheet is archived. All 25 companies fit a 1600 by 900 window. Search matches company names and sheet titles.
+
+### Pages
+
+Every page starts with one header row: a 22px title on the left, and its actions and a borderless refresh button on the right. Content sits in borderless surface panels with 10px corners and faint row dividers. Company, Leaderboard, Admin and Profile pages are capped at 1160px and Settings at 940px, so a name and its numbers stay close together.
+
+- **Company:** logo and sheet title, then one progress line (bar, solved, attempted, rank) with the Unsolved only switch, then the problem table. A sheet switcher shows only when the company has several sheets.
+- **Leaderboard:** the sheet picker sits in the header and names the current scope. Units live in the column headers, never in the rows, and the current student's row uses the active fill.
+- **Profile:** identity in the header, the activity grid across the full width, then recent submissions beside latest solves.
+- **Settings:** section names on the left and one panel of label-and-control rows on the right. On/off choices are switches. Descriptions are left out unless a label alone is unclear.
+- **Admin:** users and roles only, because company sheets and problems come from the public catalog. The role select is the only place a role appears. Granting or removing an administrator always asks for confirmation, and removal warns that another administrator must remain.
+- **Sign-in and first administrator:** a narrow form beside a flat, symmetrical illustration, which is hidden at 820px and below.
+
+Filters are segmented controls without counts or dividers.
 
 ### Execution and leaderboard
 
-- The results panel's verdict and per-case rows follow the state table above.
-- Leaderboard ranks use tonal steps: rank one is the gradient medal, rank two a raised medal in copy, rank three a muted number with no medal.
-- Company logos and profile photos keep their colours. The gradient is the only other colour in the interface chrome.
+- **Problem workspace:** one action bar (back, title, difficulty, timer, bookmark, Run, Submit) over borderless surface panels with 10px corners. The 8px gaps between panels are the resize handles, and their grip shows on hover and focus.
+- **Statement:** 14px text with every example inline, then constraints. The input and output format and the topics stay closed until asked for.
+- **Code:** the editor shares the surface tone. Its header holds the language, the draft state and one options menu. A toolchain warning shows only when the selected language cannot run.
+- **Results:** hidden until the first run, and can be hidden again. Cases are listed on the left, and the chosen case shows input, expected and actual output side by side. The first failing case is selected. Judge case values are never shown.
+- The verdict and per-case rows follow the state table above.
+- Leaderboard ranks use tonal steps: rank one is a number on the gradient disc, rank two a number on a neutral disc, rank three a semibold number with no disc.
+- Difficulty dots are coloured: green for easy, amber for medium, red for hard. The word beside them or their accessible label carries the same meaning.
+- Company logos and profile photos keep their colours. Beyond these and the difficulty dots, the gradient is the only other colour in the interface chrome.
 
 ## Do's and Don'ts
 

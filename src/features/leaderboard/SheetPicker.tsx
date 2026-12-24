@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from "lucide-react";
+import { CheckIcon, CaretDownIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import type { CompanySheet } from "../../types/models";
@@ -137,7 +137,7 @@ export function SheetPicker({
         }}
       >
         <span className="sheet-picker-trigger-label">{sheetScopeLabel(scope, sheets)}</span>
-        <ChevronDown className="sheet-picker-chevron" size={14} aria-hidden="true" />
+        <CaretDownIcon className="sheet-picker-chevron" size={14} aria-hidden="true" />
       </Button>
       <div ref={panelRef} className="sheet-picker-panel" hidden={!open}>
         <div className="sheet-picker-actions">
@@ -171,14 +171,14 @@ export function SheetPicker({
                 onClick={() => onToggle(sheet.id)}
               >
                 <span className="sheet-picker-check" aria-hidden="true">
-                  {checked && <Check size={11} strokeWidth={3} />}
+                  {checked && <CheckIcon size={11} />}
                 </span>
                 <CompanyLogo
                   company={sheet.company}
                   logoUrl={sheet.companyLogoUrl}
                   className="sheet-picker-logo"
                 />
-                <span className="sheet-picker-name">{`${sheet.company} · ${sheet.title}`}</span>
+                <span className="sheet-picker-name">{sheet.title}</span>
               </button>
             );
           })}
