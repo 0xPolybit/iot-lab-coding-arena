@@ -20,6 +20,7 @@ import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
 import { equivalentQuestionSheetIds } from "../../data/companyQuestionPacks";
 import { buildCompanyGroups, companyPath, resolveCompanyPage } from "./companyBank.js";
+import { CompanyLinks } from "./CompanyLinks";
 import { CompanyResultMark, SheetSkeleton } from "./QuestionsBankParts";
 import {
   useCompanySheets,
@@ -281,6 +282,8 @@ export function CompanyQuestionsPage() {
               </label>
             </section>
           )}
+
+          <CompanyLinks sheetId={selectedSheet.id} />
 
           {questionsQuery.isPending ? (
             <SheetSkeleton label={`Loading problems for ${group.company}`} />

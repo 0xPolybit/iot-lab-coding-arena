@@ -3456,7 +3456,8 @@ textarea:focus-visible {
   list-style: none;
 }
 
-.bank-saved a {
+.bank-saved a,
+.company-links a {
   display: inline-flex;
   height: 30px;
   align-items: center;
@@ -3469,7 +3470,8 @@ textarea:focus-visible {
   text-decoration: none;
 }
 
-.bank-saved a:hover {
+.bank-saved a:hover,
+.company-links a:hover {
   background: rgb(var(--bench-raised));
 }
 
@@ -3830,6 +3832,29 @@ textarea:focus-visible {
   width: 160px;
   height: 4px;
   margin: 0;
+}
+
+.company-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.company-links nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.company-links nav > span {
+  margin-right: 4px;
+  color: rgb(var(--bench-muted));
+  font-size: 13px;
+}
+
+.company-links svg {
+  color: rgb(var(--bench-muted));
 }
 
 .company-unsolved {

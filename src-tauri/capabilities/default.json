@@ -16,7 +16,79 @@
       "allow": [
         { "url": "https://leetcode.com/problems/*" },
         { "url": "https://www.linkedin.com/in/*" },
-        { "url": "https://github.com/*" }
+        { "url": "https://github.com/*" },
+        { "url": "https://roadmap.sh/*" },
+        { "url": "https://blog.janestreet.com/what-a-jane-street-dev-interview-is-like/" },
+        { "url": "https://careers.activisionblizzard.com/early-careers" },
+        { "url": "https://careers.adobe.com/us/en/hiring-process" },
+        { "url": "https://careers.adobe.com/us/en/university" },
+        { "url": "https://careers.airbnb.com/" },
+        { "url": "https://careers.cisco.com/global/en/how-we-hire" },
+        { "url": "https://careers.microsoft.com/v2/global/en/hiring-tips" },
+        { "url": "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips.html" },
+        {
+          "url": "https://careers.pypl.com/blog/blog-details/2023/Application-and-Resume-Tips-for-Tech-Focused-Internships/default.aspx"
+        },
+        { "url": "https://careers.pypl.com/how-we-recruit/Interviewing/default.aspx" },
+        { "url": "https://careers.salesforce.com/en/university/internships/" },
+        { "url": "https://careers.walmart.com/students-and-new-grads" },
+        { "url": "https://careers.walmart.com/us/en/how-we-hire" },
+        { "url": "https://explore.jobs.netflix.net/careers" },
+        { "url": "https://jobs-ta.pwc.com/global/en/ACs-in-India-Careers-FAQ" },
+        {
+          "url": "https://jobs-ta.pwc.com/global/en/ACs-in-India-Entry-Level-Campus-Recruitment-Process"
+        },
+        { "url": "https://jobs.netflix.com/culture" },
+        { "url": "https://jobs.uber.com/en/teams/emerging-talent/" },
+        { "url": "https://jobs.uber.com/en/what-moves-us/how-we-hire/" },
+        { "url": "https://kpmg.com/in/en/careers.html" },
+        { "url": "https://openai.com/interview-guide/" },
+        { "url": "https://research.samsung.com/careers" },
+        { "url": "https://shopify.engineering/nail-your-technical-shopify-interview" },
+        { "url": "https://shopify.engineering/shopify-engineering-internship-guide" },
+        { "url": "https://www.amazon.jobs/content/en/how-we-hire" },
+        { "url": "https://www.amazon.jobs/en/software-development-topics" },
+        { "url": "https://www.anthropic.com/candidate-ai-guidance" },
+        { "url": "https://www.anthropic.com/careers" },
+        { "url": "https://www.apple.com/careers/in/work-at-apple/students.html" },
+        { "url": "https://www.bloomberg.com/company/careers/how-we-hire/" },
+        {
+          "url": "https://www.bny.com/corporate/global/en/about-us/careers/applying-interviewing.html"
+        },
+        { "url": "https://www.bny.com/corporate/global/en/about-us/careers/students.html" },
+        {
+          "url": "https://www.citadel.com/careers/career-perspectives/faqs-engineering-at-citadel/"
+        },
+        {
+          "url": "https://www.citadel.com/careers/career-perspectives/our-engineering-interview-process/"
+        },
+        {
+          "url": "https://www.deloitte.com/ui/en/careers/join-deloitte/recruiting-tips/careers-interview-tips.html"
+        },
+        { "url": "https://www.deloitte.com/ui/en/careers/join-deloitte/students.html" },
+        { "url": "https://www.ea.com/careers/early-careers" },
+        { "url": "https://www.ey.com/en_gl/careers/how-to-join-us" },
+        { "url": "https://www.flipkartcareers.com/" },
+        { "url": "https://www.goldmansachs.com/careers/our-firm/engineering" },
+        { "url": "https://www.goldmansachs.com/careers/students/programs-and-internships" },
+        { "url": "https://www.google.com/about/careers/applications/how-we-hire" },
+        { "url": "https://www.google.com/about/careers/applications/interview-tips" },
+        { "url": "https://www.intuit.com/careers/hiring-process/" },
+        { "url": "https://www.janestreet.com/join-jane-street/interviewing/" },
+        {
+          "url": "https://www.metacareers.com/blog/preparing-for-your-software-engineering-interview-at-meta/"
+        },
+        { "url": "https://www.metacareers.com/hiring-process/" },
+        { "url": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/" },
+        { "url": "https://www.oracle.com/careers/students-grads/" },
+        { "url": "https://www.riotgames.com/en/emerging-talent/student-internships" },
+        { "url": "https://www.riotgames.com/en/work-with-us" },
+        { "url": "https://www.salesforce.com/company/careers/culture/how-we-hire/" },
+        { "url": "https://www.samsung.com/in/about-us/careers/" },
+        { "url": "https://www.techinterviewhandbook.org/software-engineering-interview-guide/" },
+        { "url": "https://www.tesla.com/careers/intern-resources" },
+        { "url": "https://www.twosigma.com/careers/interviewing-for-software-engineering/" },
+        { "url": "https://www.twosigma.com/interviewing-at-two-sigma/" }
       ]
     }
   ]

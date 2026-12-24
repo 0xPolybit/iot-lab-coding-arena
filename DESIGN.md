@@ -263,13 +263,13 @@ The window has no native frame, so a 36px strip in the shell fill, with a hairli
 
 ### Problems Bank
 
-The student page is named Problems Bank. A header row holds the title, search and refresh. Below it sit the last unfinished problem with its Resume action, saved problems as pills, then a dense grid of borderless company cards, each a centred column of logo, name, solved count and a short progress bar. A card with nothing solved shows its problem count and no bar, and an Archived badge sits in the top-right corner without taking layout space, only when every sheet is archived. All 25 companies fit a 1600 by 900 window. Search matches company names and sheet titles.
+The student page is named Problems Bank. A header row holds the title, search and refresh. Below it sit the last unfinished problem with its Resume action, saved problems as pills, then a dense grid of borderless company cards, each a centred column of logo, name, solved count and a short progress bar. A card with nothing solved shows its problem count and no bar, and an Archived badge sits in the top-right corner without taking layout space, only when every sheet is archived. All 35 companies fit a 1600 by 900 window. Search matches company names and sheet titles.
 
 ### Pages
 
 Every page starts with one header row: a 22px title on the left, and its actions and a borderless refresh button on the right. Content sits in borderless surface panels with 10px corners and faint row dividers. Company, Leaderboard, Admin and Profile pages are capped at 1160px and Settings at 940px, so a name and its numbers stay close together.
 
-- **Company:** logo and sheet title, then one progress line (bar, solved, attempted, rank) with the Unsolved only switch, then the problem table. A sheet switcher shows only when the company has several sheets.
+- **Company:** logo and sheet title, then one progress line (bar, solved, attempted, rank) with the Unsolved only switch, then one line of pills linking to matching roadmap.sh roadmaps and the company's hiring pages, then the problem table. A sheet switcher shows only when the company has several sheets.
 - **Leaderboard:** the sheet picker sits in the header and names the current scope. Units live in the column headers, never in the rows, and the current student's row uses the active fill.
 - **Profile:** identity in the header, the activity grid across the full width, then recent submissions beside latest solves.
 - **Settings:** section names on the left and one panel of label-and-control rows on the right. On/off choices are switches. Descriptions are left out unless a label alone is unclear.
