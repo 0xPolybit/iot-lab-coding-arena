@@ -128,14 +128,14 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.3.2 highlights
+            ## v0.4.0 highlights
 
-            - Fix startup session restoration so fresh installs leave the loading screen when signed out.
-            - Resume the most recent in-progress problem, skipping problems already solved in an equivalent company sheet.
-            - Save bookmarks locally per account, filter company sheets to unsolved problems, or pick a random unsolved problem.
-            - View your 10 most recent submissions from the past year and open available solved problems from profile history.
-            - Jump to your leaderboard rank and copy the current problem's starter code from the editor.
-            - Add cross-tab bookmark updates, keyboard focus feedback, and reduced-motion support.
+            - Redesign every page with shared headers, borderless panels, and clearer type and icons.
+            - Rebuild the problem workspace: one action bar, every example in the statement, and resizable problem, code, and results panels.
+            - Open results on the first run, select the first failing case, and show input, expected output, and your output side by side.
+            - Open any problem’s full statement on LeetCode from the workspace.
+            - Warn about a missing compiler only when the selected language needs it.
+            - Give accounts without a profile photo a generated avatar.
 
             ## Downloads
 
@@ -195,14 +195,14 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.3.2 highlights
+            ## v0.4.0 highlights
 
-            - Fix startup session restoration so fresh installs leave the loading screen when signed out.
-            - Resume the most recent in-progress problem, skipping problems already solved in an equivalent company sheet.
-            - Save bookmarks locally per account, filter company sheets to unsolved problems, or pick a random unsolved problem.
-            - View your 10 most recent submissions from the past year and open available solved problems from profile history.
-            - Jump to your leaderboard rank and copy the current problem's starter code from the editor.
-            - Add cross-tab bookmark updates, keyboard focus feedback, and reduced-motion support.
+            - Redesign every page with shared headers, borderless panels, and clearer type and icons.
+            - Rebuild the problem workspace: one action bar, every example in the statement, and resizable problem, code, and results panels.
+            - Open results on the first run, select the first failing case, and show input, expected output, and your output side by side.
+            - Open any problem’s full statement on LeetCode from the workspace.
+            - Warn about a missing compiler only when the selected language needs it.
+            - Give accounts without a profile photo a generated avatar.
 
             ## Downloads
 
