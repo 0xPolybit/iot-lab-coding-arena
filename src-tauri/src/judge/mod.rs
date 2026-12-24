@@ -18,20 +18,15 @@ pub struct TestCaseInput {
     pub result_type: Option<String>,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "kebab-case")]
 pub enum ComparisonStrategy {
+    #[default]
     Raw,
     Json,
     UnorderedOuter,
     UnorderedDeep,
     GrayCode,
-}
-
-impl Default for ComparisonStrategy {
-    fn default() -> Self {
-        Self::Raw
-    }
 }
 
 #[derive(Debug, Deserialize)]
