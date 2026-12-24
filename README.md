@@ -1,15 +1,13 @@
 # IoT Lab Coding Arena
 
-IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview problems from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.4.0.
+IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview problems from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.5.0.
 
-## v0.4.0 highlights
+## v0.5.0 highlights
 
-- Redesign every page with shared headers, borderless panels, and clearer type and icons.
-- Rebuild the problem workspace: one action bar, every example in the statement, and resizable problem, code, and results panels.
-- Open results on the first run, select the first failing case, and show input, expected output, and your output side by side.
-- Open any problem’s full statement on LeetCode from the workspace.
-- Warn about a missing compiler only when the selected language needs it.
-- Give accounts without a profile photo a generated avatar.
+- Compete in code marathons on the new Events page: solve problems from one company sheet between two dates and follow the live standings. The first is Adobe, from 18 December 2026 to 7 January 2027.
+- Earn a badge for the most solves in a marathon or for finishing the whole sheet. The leaderboard shows badges once a marathon ends.
+- Practice with 10 new company sheets: Deloitte, PwC, EY, KPMG, BNY, Citadel, Jane Street, Two Sigma, OpenAI, and Anthropic.
+- Open matching roadmap.sh roadmaps and hiring pages from above each company’s problem list.
 
 ## 1. What the application does
 
@@ -187,9 +185,9 @@ Build on Windows using the MSVC Rust target, Microsoft C++ Build Tools, and WebV
     pnpm install --frozen-lockfile
     pnpm tauri:build
 
-The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.4.0 WiX/MSI package uses the numeric Windows installer version 0.4.0.0. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
+The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.5.0 WiX/MSI package uses the numeric Windows installer version 0.5.0.0. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
 
-The v0.4.0 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It retains the function-style company problem execution introduced in v0.3.0 for Python, JavaScript, Java, C++, and Rust, along with local runner limits for test counts, input size, output size, and execution time. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
+The v0.5.0 release publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It retains the function-style company problem execution introduced in v0.3.0 for Python, JavaScript, Java, C++, and Rust, along with local runner limits for test counts, input size, output size, and execution time. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
 
 ## 19. Role management
 
