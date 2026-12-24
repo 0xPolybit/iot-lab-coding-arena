@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import type { Attempt } from "../../types/models";
 import {
+  earnsMarathonBadge,
+  isMarathonParticipant,
   marathonDates,
   marathonPhase,
   marathons,
@@ -54,21 +56,73 @@ test("timing counts days, then hours", () => {
   assert.equal(marathonTiming(adobe, at("2027-01-09T00:00:00+05:30")), "Ended");
 });
 
-test("only solves on the sheet inside the dates count", () => {
+test("solves before the marathon are counted apart, and later ones are ignored", () => {
+  const shared = { questionId: "shared" };
   const standings = rankMarathon(
     [
       solve("a", "2026-12-17T23:59:59+05:30"),
       solve("a", "2026-12-18T00:00:00+05:30"),
       solve("a", "2027-01-08T00:00:00+05:30"),
-      solve("a", "2026-12-20T10:00:00+05:30", { weekId: "company-google" }),
+      // A problem solved on another sheet before, then again here, counts once: during.
+      solve("a", "2026-11-01T10:00:00+05:30", { ...shared, weekId: "company-google" }),
+      solve("a", "2026-12-20T10:00:00+05:30", shared),
+      solve("a", "2026-12-21T10:00:00+05:30", { ...shared, weekId: "company-amazon" }),
       solve("b", null),
+      solve("c", "2026-12-01T10:00:00+05:30"),
     ],
     adobe,
+    31,
   );
-  assert.deepEqual(
-    standings.map(({ uid, solvedCount, score }) => [uid, solvedCount, score]),
-    [["a", 1, 10]],
+  assert.deepEqual(standings, [
+    {
+      uid: "a",
+      solvedCount: 2,
+      solvedBefore: 1,
+      completed: false,
+      score: 20,
+      lastSolvedAt: at("2026-12-20T10:00:00+05:30"),
+      rank: 1,
+    },
+    {
+      uid: "c",
+      solvedCount: 0,
+      solvedBefore: 1,
+      completed: false,
+      score: 0,
+      lastSolvedAt: null,
+      rank: 2,
+    },
+  ]);
+  assert.deepEqual(standings.map(isMarathonParticipant), [true, false]);
+});
+
+test("the winner and everyone who finished the sheet earn the badge", () => {
+  const during = "2026-12-20T10:00:00+05:30";
+  const before = "2026-12-01T10:00:00+05:30";
+  const standings = rankMarathon(
+    [
+      solve("winner", during, { questionId: "one" }),
+      solve("winner", during, { questionId: "two" }),
+      solve("finisher", during, { questionId: "one" }),
+      solve("finisher", before, { questionId: "two" }),
+      solve("finisher", before, { questionId: "three" }),
+      solve("other", during, { questionId: "one" }),
+      solve("late", during, { questionId: "one" }),
+      solve("late", before, { questionId: "two" }),
+      solve("late", "2027-01-08T00:00:00+05:30", { questionId: "three" }),
+    ],
+    adobe,
+    3,
   );
+  const earners = (phase: "live" | "ended") =>
+    standings.filter((entry) => earnsMarathonBadge(entry, phase)).map(({ uid }) => uid);
+  assert.deepEqual(earners("live"), ["finisher"]);
+  assert.deepEqual(earners("ended"), ["winner", "finisher"]);
+});
+
+test("nobody wins a marathon without a solve during it", () => {
+  const standings = rankMarathon([solve("a", "2026-12-01T10:00:00+05:30")], adobe, 31);
+  assert.equal(earnsMarathonBadge(standings[0], "ended"), false);
 });
 
 test("most solved wins, and a tie goes to whoever got there first", () => {
@@ -81,6 +135,7 @@ test("most solved wins, and a tie goes to whoever got there first", () => {
       solve("points", "2026-12-18T10:00:00+05:30", { score: 50 }),
     ],
     adobe,
+    31,
   );
   assert.deepEqual(
     standings.map(({ uid, rank }) => [uid, rank]),

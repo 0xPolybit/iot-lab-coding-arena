@@ -179,12 +179,13 @@ function requireSnapshotMetadata(value: unknown): LeaderboardSnapshotMetadata {
   return value;
 }
 
+/** Sheets added since the last publish have no standings yet, so only a full miss is an error. */
 function assertSnapshotCoversSheets(
   metadata: LeaderboardSnapshotMetadata,
   sheetIds: string[],
 ): void {
   const included = new Set(metadata.sheetIds);
-  if (sheetIds.some((sheetId) => !included.has(sheetId))) {
+  if (!sheetIds.some((sheetId) => included.has(sheetId))) {
     throw new InvalidLeaderboardSnapshot(
       "The leaderboard snapshot is missing a selected company sheet. Ask an admin to republish it.",
     );
@@ -295,25 +296,33 @@ export async function getLeaderboardSnapshot(
   return { standings, updatedAt: metadata.updatedAt, available: true };
 }
 
-/** Bootstrap from one bounded query while no shared snapshot is available. */
+/** Bootstrap from bounded queries while no shared snapshot is available. */
 export async function loadLeaderboardBootstrap(sheetIds: string[]) {
   if (sheetIds.length === 0) return { attempts: [], profiles: new Map<string, PublicProfile>() };
-  const publishRequired = new Error(
-    "Ask an administrator to publish standings for this catalog from the Admin page.",
+  // Firestore `in` accepts at most 30 values.
+  const sheetBatches = Array.from(
+    { length: Math.ceil(sheetIds.length / profileBatchSize) },
+    (_, i) => sheetIds.slice(i * profileBatchSize, (i + 1) * profileBatchSize),
   );
-  if (sheetIds.length > profileBatchSize) throw publishRequired;
-
-  const result = await getDocsFromServer(
-    query(
-      attemptsCollection(),
-      where("weekId", "in", sheetIds),
-      orderBy(documentId(), "asc"),
-      limit(attemptPageSize),
+  const results = await Promise.all(
+    sheetBatches.map((sheetBatch) =>
+      getDocsFromServer(
+        query(
+          attemptsCollection(),
+          where("weekId", "in", sheetBatch),
+          orderBy(documentId(), "asc"),
+          limit(attemptPageSize),
+        ),
+      ),
     ),
   );
   // A full page may be incomplete. Never calculate ranks from a partial population.
-  if (result.size >= attemptPageSize) throw publishRequired;
-  const stored = result.docs.map((snapshot) => snapshot.data());
+  if (results.some((result) => result.size >= attemptPageSize)) {
+    throw new Error(
+      "Ask an administrator to publish standings for this catalog from the Admin page.",
+    );
+  }
+  const stored = results.flatMap((result) => result.docs.map((snapshot) => snapshot.data()));
   const current = normalizeCatalogAttempts(stored);
   const attempts = addSolvedCopiesForSheets(current, sheetIds);
   return { attempts, profiles: await getPublicProfiles(attempts.map(({ uid }) => uid)) };
@@ -349,7 +358,7 @@ export async function getMyLeaderboardRank(uid: string, sheetId: string): Promis
   return entry.sheetRanks[sheetId] ?? null;
 }
 
-export async function listAttemptsForSheets(sheetIds: string[]): Promise<Attempt[]> {
+async function listAttemptsForSheets(sheetIds: string[]): Promise<Attempt[]> {
   const attempts: Attempt[] = [];
   // Firestore `in` accepts at most 30 values. Chunking sheet IDs avoids a
   // collection-wide attempt scan and keeps the admin publish within visible sheet scopes.
@@ -427,7 +436,9 @@ async function listAttemptsForQuestionIds(
   }
 }
 
-async function listAttemptsForLeaderboardSheets(targetSheetIds: string[]): Promise<Attempt[]> {
+export async function listAttemptsForLeaderboardSheets(
+  targetSheetIds: string[],
+): Promise<Attempt[]> {
   const targetIds = [...new Set(targetSheetIds)];
   const targetIdSet = new Set(targetIds);
   const relatedQuestionIdsBySheet = new Map<string, Set<string>>();

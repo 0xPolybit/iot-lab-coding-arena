@@ -992,6 +992,28 @@ test("KIIT users can derive standings from catalog attempts, not arbitrary listi
       .limit(500)
       .get(),
   );
+  // The unpublished leaderboard reads the whole catalog in `in` batches of 30 sheets.
+  const sheetIds = catalog.map(({ id }) => id);
+  for (let offset = 0; offset < sheetIds.length; offset += 30) {
+    await assertSucceeds(
+      reader
+        .collection("attempts")
+        .where("weekId", "in", sheetIds.slice(offset, offset + 30))
+        .orderBy(firebase.firestore.FieldPath.documentId())
+        .limit(500)
+        .get(),
+    );
+  }
+  // Marathon standings also read copies of a sheet's problems on other company sheets.
+  await assertSucceeds(
+    reader
+      .collection("attempts")
+      .where("weekId", "==", catalogSheetId)
+      .where("questionId", "in", [catalogQuestionId])
+      .orderBy(firebase.firestore.FieldPath.documentId())
+      .limit(500)
+      .get(),
+  );
   await assertFails(reader.collection("attempts").get());
   await assertFails(reader.collection("attempts").limit(500).get());
 });

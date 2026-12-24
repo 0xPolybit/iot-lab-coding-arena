@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
-import { getMarathonStandings, type MarathonWinner } from "../../firebase/events";
+import { getMarathonStandings } from "../../firebase/events";
 import { StudentCell } from "../leaderboard/StudentCell";
 import {
   buildCompanyGroups,
@@ -14,13 +14,16 @@ import {
 import { CompanyResultMark, SheetSkeleton } from "../questions/QuestionsBankParts";
 import { useCompanySheets, useSheetQuestionCounts } from "../questions/useWeeklyQuestions";
 import {
+  earnsMarathonBadge,
+  isMarathonParticipant,
   marathonDates,
   marathonPhase,
   marathons,
   marathonTiming,
   type Marathon,
+  type MarathonPhase,
+  type MarathonStanding,
 } from "./marathons";
-import { useMarathonWinners } from "./useMarathonWinners";
 
 const marathonSheetIds = marathons.map(({ sheetId }) => sheetId);
 const solvedAtFormat = new Intl.DateTimeFormat(undefined, {
@@ -28,7 +31,24 @@ const solvedAtFormat = new Intl.DateTimeFormat(undefined, {
   timeStyle: "short",
 });
 
-function LiveStandings({ marathon, total }: { marathon: Marathon; total: number | undefined }) {
+/** "3 + 2" is three solved during the marathon and two before it. */
+function solvedLabel({ solvedCount, solvedBefore }: MarathonStanding): string {
+  return solvedBefore > 0 ? `${solvedCount} + ${solvedBefore}` : String(solvedCount);
+}
+
+function solvedDescription({ solvedCount, solvedBefore }: MarathonStanding): string {
+  return `${solvedCount} solved during the marathon, ${solvedBefore} before it`;
+}
+
+function MarathonStandings({
+  marathon,
+  phase,
+  total,
+}: {
+  marathon: Marathon;
+  phase: MarathonPhase;
+  total: number | undefined;
+}) {
   const { user } = useAuth();
   const standings = useQuery({
     queryKey: ["leaderboard", "marathon", marathon.id],
@@ -41,7 +61,9 @@ function LiveStandings({ marathon, total }: { marathon: Marathon; total: number 
     return <ErrorState error={standings.error} retry={() => void standings.refetch()} />;
   }
   const mine = standings.data.find((entry) => entry.uid === user?.uid);
-  const solved = mine?.solvedCount ?? 0;
+  const solvedDuring = mine?.solvedCount ?? 0;
+  const solvedInAll = solvedDuring + (mine?.solvedBefore ?? 0);
+  const participants = standings.data.filter(isMarathonParticipant);
 
   return (
     <>
@@ -50,24 +72,30 @@ function LiveStandings({ marathon, total }: { marathon: Marathon; total: number 
           <span
             className="bank-progress"
             role="progressbar"
-            aria-label="Problems you solved in this marathon"
+            aria-label="Problems you solved on this sheet"
             aria-valuemin={0}
             aria-valuemax={total}
-            aria-valuenow={solved}
+            aria-valuenow={solvedInAll}
+            aria-valuetext={mine && solvedDescription(mine)}
           >
-            <span style={{ width: `${(100 * solved) / total}%` }} />
+            <span style={{ width: `${(100 * solvedDuring) / total}%` }} />
+            <span style={{ width: `${(100 * (solvedInAll - solvedDuring)) / total}%` }} />
           </span>
-          <strong>
-            {solved} of {total} solved
+          <strong title={mine && solvedDescription(mine)}>
+            {mine ? solvedLabel(mine) : 0} of {total} solved
           </strong>
-          {mine && <span>Rank {mine.rank}</span>}
+          {mine && isMarathonParticipant(mine) && <span>Rank {mine.rank}</span>}
         </div>
       )}
-      {standings.data.length === 0 ? (
+      {participants.length === 0 ? (
         <EmptyState
           icon={<FlagCheckeredIcon size={20} />}
-          title="No solves yet"
-          description="The first student to solve a problem takes the lead."
+          title={phase === "live" ? "No solves yet" : "No one solved a problem"}
+          description={
+            phase === "live"
+              ? "The first student to solve a problem takes the lead."
+              : "This marathon ended without a badge."
+          }
         />
       ) : (
         <div
@@ -78,13 +106,14 @@ function LiveStandings({ marathon, total }: { marathon: Marathon; total: number 
           <div className="leaderboard-row leaderboard-header" role="row">
             <span role="columnheader">Rank</span>
             <span role="columnheader">Student</span>
+            <span role="columnheader">Badge</span>
             <span role="columnheader">Solved</span>
             <span role="columnheader" data-wide>
               Last solve
             </span>
             <span role="columnheader">Points</span>
           </div>
-          {standings.data.map((entry) => (
+          {participants.map((entry) => (
             <div
               className="leaderboard-row"
               role="row"
@@ -104,9 +133,22 @@ function LiveStandings({ marathon, total }: { marathon: Marathon; total: number 
                 photoURL={entry.photoURL}
                 isCurrentUser={entry.uid === user?.uid}
               />
-              <span role="cell">{entry.solvedCount}</span>
+              <span role="cell">
+                {earnsMarathonBadge(entry, phase) ? (
+                  <MedalIcon size={16} aria-label="Earned the badge" />
+                ) : (
+                  "—"
+                )}
+              </span>
+              <span
+                role="cell"
+                title={solvedDescription(entry)}
+                aria-label={solvedDescription(entry)}
+              >
+                {solvedLabel(entry)}
+              </span>
               <span role="cell" data-wide>
-                {solvedAtFormat.format(entry.lastSolvedAt)}
+                {entry.lastSolvedAt === null ? "—" : solvedAtFormat.format(entry.lastSolvedAt)}
               </span>
               <strong role="cell">{entry.score.toLocaleString("en-IN")}</strong>
             </div>
@@ -114,25 +156,6 @@ function LiveStandings({ marathon, total }: { marathon: Marathon; total: number 
         </div>
       )}
     </>
-  );
-}
-
-function Winner({ winner }: { winner: MarathonWinner }) {
-  const { user } = useAuth();
-  return (
-    <div className="marathon-winner">
-      <MedalIcon size={20} aria-hidden="true" />
-      <span>Winner</span>
-      <StudentCell
-        uid={winner.uid}
-        name={winner.displayName}
-        photoURL={winner.photoURL}
-        isCurrentUser={winner.uid === user?.uid}
-      />
-      <span>
-        {winner.solvedCount} solved, {winner.score.toLocaleString("en-IN")} points
-      </span>
-    </div>
   );
 }
 
@@ -146,7 +169,6 @@ export function EventsPage() {
   const sheetsQuery = useCompanySheets();
   const groups = useMemo(() => buildCompanyGroups(sheetsQuery.data ?? []), [sheetsQuery.data]);
   const questionCounts = useSheetQuestionCounts(marathonSheetIds);
-  const { winners } = useMarathonWinners(now);
 
   return (
     <div className="page-content events-page">
@@ -166,7 +188,6 @@ export function EventsPage() {
       {marathons.map((marathon, index) => {
         const phase = marathonPhase(marathon, now);
         const sheet = findSheetLocation(groups, marathon.sheetId);
-        const result = winners.find((entry) => entry.marathon.id === marathon.id)?.query;
         return (
           <section className="marathon" key={marathon.id} aria-labelledby={marathon.id}>
             <header>
@@ -189,22 +210,17 @@ export function EventsPage() {
                 </Link>
               )}
             </header>
-            {phase !== "ended" && sheet && (
+            {sheet && (
               <p className="marathon-rule">
                 <MedalIcon size={16} aria-hidden="true" />
-                Solve the most problems on the {sheet.group.company} sheet between these dates to
-                win a badge. Earlier solves do not count, and ties go to whoever finishes first.
+                Win a badge by solving the most problems during the marathon, or by finishing the
+                whole {sheet.group.company} sheet. Ties go to whoever finishes first. In 3 + 2, the
+                2 were solved before the marathon and do not affect rank.
               </p>
             )}
-            {phase === "live" && (
-              <LiveStandings marathon={marathon} total={questionCounts[index]} />
+            {phase !== "upcoming" && (
+              <MarathonStandings marathon={marathon} phase={phase} total={questionCounts[index]} />
             )}
-            {result?.isPending && <SheetSkeleton label={`Loading the ${marathon.title} winner`} />}
-            {result?.isError && (
-              <ErrorState error={result.error} retry={() => void result.refetch()} />
-            )}
-            {result?.isSuccess &&
-              (result.data ? <Winner winner={result.data} /> : <p>No one solved a problem.</p>)}
           </section>
         );
       })}

@@ -3901,7 +3901,7 @@ textarea:focus-visible {
 }
 
 .marathon-table .leaderboard-row {
-  grid-template-columns: 40px minmax(0, 1fr) 80px 190px 90px;
+  grid-template-columns: 40px minmax(0, 1fr) 70px 80px 190px 90px;
 }
 
 .leaderboard-badges {
@@ -3912,7 +3912,7 @@ textarea:focus-visible {
 
 .leaderboard-badges svg,
 .marathon-rule svg,
-.marathon-winner svg {
+.marathon-table svg {
   flex: none;
   color: rgb(var(--bench-copy));
 }
@@ -3965,8 +3965,7 @@ textarea:focus-visible {
   background: rgb(var(--bench-inverse-hover));
 }
 
-.marathon-rule,
-.marathon-winner {
+.marathon-rule {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -3975,13 +3974,12 @@ textarea:focus-visible {
   background: rgb(var(--bench-surface));
 }
 
-.marathon-winner {
-  flex-wrap: wrap;
-  gap: 8px 12px;
+.marathon .bank-progress {
+  display: flex;
 }
 
-.marathon-winner > :last-child {
-  margin-left: auto;
+.marathon .bank-progress > span + span {
+  background: rgb(var(--bench-faint));
 }
 
 .roles-row {
@@ -4613,12 +4611,9 @@ label.settings-row {
     display: none;
   }
 
-  .leaderboard-row {
-    grid-template-columns: 32px minmax(0, 1fr) 56px 60px 70px;
-  }
-
+  .leaderboard-row,
   .marathon-table .leaderboard-row {
-    grid-template-columns: 32px minmax(0, 1fr) 60px 70px;
+    grid-template-columns: 32px minmax(0, 1fr) 56px 60px 70px;
   }
 
   .leaderboard-row > [data-wide] {

@@ -1,32 +1,42 @@
-import { getDocs, serverTimestamp, setDoc } from "firebase/firestore";
+import { getDocs, serverTimestamp, writeBatch } from "firebase/firestore";
+import { questionIdsForSheet } from "../data/companyQuestionPacks";
 import {
+  earnsMarathonBadge,
+  isMarathonParticipant,
   marathonPhase,
   marathons,
   rankMarathon,
   type Marathon,
   type MarathonStanding,
 } from "../features/events/marathons";
+import { db } from "./client";
 import { leaderboardEntriesCollection, leaderboardEntryDocument } from "./collections";
-import { getPublicProfiles, listAttemptsForSheets, normalizeCatalogAttempts } from "./leaderboard";
+import {
+  getPublicProfiles,
+  listAttemptsForLeaderboardSheets,
+  normalizeCatalogAttempts,
+} from "./leaderboard";
 
 export interface MarathonEntry extends MarathonStanding {
   displayName: string;
   photoURL: string | null;
 }
 
-export type MarathonWinner = Pick<
-  MarathonEntry,
-  "uid" | "displayName" | "photoURL" | "solvedCount" | "score"
->;
-
 /**
- * shortcut: reads every attempt on the sheet, move to published standings if a marathon
+ * Everyone who solved a problem before or during the marathon. Names load for participants only.
+ *
+ * shortcut: reads every attempt on the sheet's problems, move to published standings if a marathon
  * approaches the daily Spark read quota.
  */
 export async function getMarathonStandings(marathon: Marathon): Promise<MarathonEntry[]> {
-  const attempts = normalizeCatalogAttempts(await listAttemptsForSheets([marathon.sheetId]));
-  const standings = rankMarathon(attempts, marathon);
-  const profiles = await getPublicProfiles(standings.map(({ uid }) => uid));
+  const attempts = normalizeCatalogAttempts(
+    await listAttemptsForLeaderboardSheets([marathon.sheetId]),
+  );
+  const questionCount = questionIdsForSheet(marathon.sheetId).length;
+  const standings = rankMarathon(attempts, marathon, questionCount);
+  const profiles = await getPublicProfiles(
+    standings.filter(isMarathonParticipant).map(({ uid }) => uid),
+  );
   return standings.map((entry) => ({
     ...entry,
     displayName: profiles.get(entry.uid)?.displayName || "KIIT student",
@@ -34,34 +44,41 @@ export async function getMarathonStandings(marathon: Marathon): Promise<Marathon
   }));
 }
 
-async function getPublishedWinner(marathon: Marathon): Promise<MarathonWinner | null> {
+async function getBadgeEarners(marathon: Marathon): Promise<MarathonEntry[]> {
+  const standings = await getMarathonStandings(marathon);
+  return standings.filter((entry) => earnsMarathonBadge(entry, "ended"));
+}
+
+async function getPublishedBadgeUids(marathon: Marathon): Promise<string[]> {
   const result = await getDocs(leaderboardEntriesCollection(marathon.id));
-  return result.docs.map((snapshot) => snapshot.data()).find(({ rank }) => rank === 1) ?? null;
+  return result.docs.map((snapshot) => snapshot.id);
 }
 
-/** The published winner costs one read. Until an admin publishes, it is worked out from solves. */
-export async function getMarathonWinner(marathon: Marathon): Promise<MarathonWinner | null> {
-  return (
-    (await getPublishedWinner(marathon)) ?? (await getMarathonStandings(marathon)).at(0) ?? null
-  );
+/** Published badges cost one read each. Until an admin publishes, they are worked out from solves. */
+export async function getMarathonBadgeUids(marathon: Marathon): Promise<string[]> {
+  const published = await getPublishedBadgeUids(marathon);
+  if (published.length > 0) return published;
+  return (await getBadgeEarners(marathon)).map(({ uid }) => uid);
 }
 
-/** Admin only, enforced by Rules. Saves each ended marathon's winner once. */
-export async function publishMarathonWinners(): Promise<void> {
+/** Admin only, enforced by Rules. Saves each ended marathon's badges once, all together. */
+export async function publishMarathonBadges(): Promise<void> {
   for (const marathon of marathons) {
     if (marathonPhase(marathon, Date.now()) !== "ended") continue;
-    if (await getPublishedWinner(marathon)) continue;
-    const winner = (await getMarathonStandings(marathon)).at(0);
-    if (!winner) continue;
-    await setDoc(leaderboardEntryDocument(marathon.id, winner.uid), {
-      uid: winner.uid,
-      weekId: marathon.id,
-      displayName: winner.displayName,
-      photoURL: winner.photoURL,
-      score: winner.score,
-      solvedCount: winner.solvedCount,
-      rank: 1,
-      updatedAt: serverTimestamp(),
-    });
+    if ((await getPublishedBadgeUids(marathon)).length > 0) continue;
+    const batch = writeBatch(db);
+    for (const entry of await getBadgeEarners(marathon)) {
+      batch.set(leaderboardEntryDocument(marathon.id, entry.uid), {
+        uid: entry.uid,
+        weekId: marathon.id,
+        displayName: entry.displayName,
+        photoURL: entry.photoURL,
+        score: entry.score,
+        solvedCount: entry.solvedCount,
+        rank: entry.rank,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
   }
 }

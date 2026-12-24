@@ -12,9 +12,16 @@ export interface Marathon {
 
 export interface MarathonStanding {
   uid: string;
+  /** Solved during the marathon. This alone decides the rank. */
   solvedCount: number;
+  /** Solved before it started, and not again during it. */
+  solvedBefore: number;
+  /** Every problem on the sheet is solved, counting both. */
+  completed: boolean;
+  /** Points from problems solved during the marathon. */
   score: number;
-  lastSolvedAt: number;
+  /** Null when nothing was solved during the marathon. */
+  lastSolvedAt: number | null;
   rank: number;
 }
 
@@ -58,34 +65,56 @@ function toMillis(value: FirestoreDate): number {
 }
 
 /**
- * Ranks the sheet's own solves made inside the marathon: most solved first, then whoever reached
- * that count first. Rules set solvedAt to server time and never let it change.
+ * Ranks by problems solved during the marathon, then by who reached that count first. `attempts`
+ * holds the sheet's problems, including copies solved on other sheets, which share a question ID.
+ * Rules set solvedAt to server time and never let it change.
  */
-export function rankMarathon(attempts: Attempt[], marathon: Marathon): MarathonStanding[] {
-  const byUser = new Map<string, Omit<MarathonStanding, "rank">>();
+export function rankMarathon(
+  attempts: Attempt[],
+  marathon: Marathon,
+  questionCount: number,
+): MarathonStanding[] {
+  // Each problem keeps its earliest solve during the marathon, or null if only solved before it.
+  const byUser = new Map<string, Map<string, { solvedAt: number; score: number } | null>>();
   for (const attempt of attempts) {
-    if (attempt.weekId !== marathon.sheetId || attempt.status !== "solved" || !attempt.solvedAt) {
-      continue;
-    }
+    if (attempt.status !== "solved" || !attempt.solvedAt) continue;
     const solvedAt = toMillis(attempt.solvedAt);
-    if (marathonPhase(marathon, solvedAt) !== "live") continue;
-    const entry = byUser.get(attempt.uid) ?? {
-      uid: attempt.uid,
-      solvedCount: 0,
-      score: 0,
-      lastSolvedAt: 0,
-    };
-    entry.solvedCount += 1;
-    entry.score += attempt.score ?? 0;
-    entry.lastSolvedAt = Math.max(entry.lastSolvedAt, solvedAt);
-    byUser.set(attempt.uid, entry);
+    const phase = marathonPhase(marathon, solvedAt);
+    if (phase === "ended") continue;
+    const solves = byUser.get(attempt.uid) ?? new Map();
+    byUser.set(attempt.uid, solves);
+    const current = solves.get(attempt.questionId) ?? null;
+    const isEarlier = phase === "live" && (!current || solvedAt < current.solvedAt);
+    solves.set(attempt.questionId, isEarlier ? { solvedAt, score: attempt.score ?? 0 } : current);
   }
-  return [...byUser.values()]
+  return [...byUser]
+    .map(([uid, solves]) => {
+      const during = [...solves.values()].filter((solve) => solve !== null);
+      return {
+        uid,
+        solvedCount: during.length,
+        solvedBefore: solves.size - during.length,
+        completed: solves.size === questionCount,
+        score: during.reduce((total, solve) => total + solve.score, 0),
+        lastSolvedAt: during.length ? Math.max(...during.map((solve) => solve.solvedAt)) : null,
+      };
+    })
     .sort(
       (left, right) =>
         right.solvedCount - left.solvedCount ||
-        left.lastSolvedAt - right.lastSolvedAt ||
+        (left.lastSolvedAt ?? 0) - (right.lastSolvedAt ?? 0) ||
+        Number(right.completed) - Number(left.completed) ||
         left.uid.localeCompare(right.uid),
     )
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
+}
+
+/** Students who only solved problems before the marathon are left out of the standings. */
+export function isMarathonParticipant(entry: MarathonStanding): boolean {
+  return entry.solvedCount > 0 || entry.completed;
+}
+
+/** Finishing the sheet earns the badge at once; the most solves earns it when the marathon ends. */
+export function earnsMarathonBadge(entry: MarathonStanding, phase: MarathonPhase): boolean {
+  return entry.completed || (phase === "ended" && entry.rank === 1 && entry.solvedCount > 0);
 }

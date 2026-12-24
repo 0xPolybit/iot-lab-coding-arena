@@ -16,7 +16,7 @@ import type {
   LeaderboardStanding,
   UserRole,
 } from "../../types/models";
-import { useMarathonWinners } from "../events/useMarathonWinners";
+import { useMarathonBadges } from "../events/useMarathonBadges";
 import { companySheetQueryKeys, useCompanySheets } from "../questions/useWeeklyQuestions";
 import { SheetSkeleton } from "../questions/QuestionsBankParts";
 import { filterLeaderboardStandings } from "./ranking.js";
@@ -61,7 +61,7 @@ function ParticipantRow({
 }: {
   entry: LeaderboardStanding;
   rank: number;
-  /** Titles of the marathons this student won. */
+  /** Titles of the marathons that gave this student a badge. */
   badges: string[];
   isCurrentUser: boolean;
 }) {
@@ -91,7 +91,7 @@ function ParticipantRow({
       <span
         className="leaderboard-badges"
         role="cell"
-        title={badges.length > 0 ? `Won ${badges.join(", ")}` : undefined}
+        title={badges.length > 0 ? `Earned in ${badges.join(", ")}` : undefined}
       >
         {badges.length > 0 ? (
           <>
@@ -153,7 +153,7 @@ export function LeaderboardPage() {
   // changes only drop sheets that have been removed.
   const [storedSheetIds, setStoredSheetIds] = useState<string[] | null>(null);
   const [now] = useState(() => Date.now());
-  const { winners, isError: badgesUnavailable } = useMarathonWinners(now);
+  const { badges, isError: badgesUnavailable } = useMarathonBadges(now);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   if (storedSheetIds === null && sheetIds.length > 0) setStoredSheetIds(sheetIds);
   const selectedIds = useMemo(
@@ -339,8 +339,8 @@ export function LeaderboardPage() {
                   key={entry.uid}
                   entry={entry}
                   rank={index + 1}
-                  badges={winners.flatMap(({ marathon, query }) =>
-                    query.data?.uid === entry.uid ? [marathon.title] : [],
+                  badges={badges.flatMap(({ title, uids }) =>
+                    uids.includes(entry.uid) ? [title] : [],
                   )}
                   isCurrentUser={entry.uid === user?.uid}
                 />
