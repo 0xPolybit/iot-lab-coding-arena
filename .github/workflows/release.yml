@@ -128,14 +128,12 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.4.0 highlights
+            ## v0.5.0 highlights
 
-            - Redesign every page with shared headers, borderless panels, and clearer type and icons.
-            - Rebuild the problem workspace: one action bar, every example in the statement, and resizable problem, code, and results panels.
-            - Open results on the first run, select the first failing case, and show input, expected output, and your output side by side.
-            - Open any problem’s full statement on LeetCode from the workspace.
-            - Warn about a missing compiler only when the selected language needs it.
-            - Give accounts without a profile photo a generated avatar.
+            - Compete in code marathons on the new Events page: solve problems from one company sheet between two dates and follow the live standings. The first is Adobe, from 18 December 2026 to 7 January 2027.
+            - Earn a badge for the most solves in a marathon or for finishing the whole sheet. The leaderboard shows badges once a marathon ends.
+            - Practice with 10 new company sheets: Deloitte, PwC, EY, KPMG, BNY, Citadel, Jane Street, Two Sigma, OpenAI, and Anthropic.
+            - Open matching roadmap.sh roadmaps and hiring pages from above each company’s problem list.
 
             ## Downloads
 
@@ -195,14 +193,12 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.4.0 highlights
+            ## v0.5.0 highlights
 
-            - Redesign every page with shared headers, borderless panels, and clearer type and icons.
-            - Rebuild the problem workspace: one action bar, every example in the statement, and resizable problem, code, and results panels.
-            - Open results on the first run, select the first failing case, and show input, expected output, and your output side by side.
-            - Open any problem’s full statement on LeetCode from the workspace.
-            - Warn about a missing compiler only when the selected language needs it.
-            - Give accounts without a profile photo a generated avatar.
+            - Compete in code marathons on the new Events page: solve problems from one company sheet between two dates and follow the live standings. The first is Adobe, from 18 December 2026 to 7 January 2027.
+            - Earn a badge for the most solves in a marathon or for finishing the whole sheet. The leaderboard shows badges once a marathon ends.
+            - Practice with 10 new company sheets: Deloitte, PwC, EY, KPMG, BNY, Citadel, Jane Street, Two Sigma, OpenAI, and Anthropic.
+            - Open matching roadmap.sh roadmaps and hiring pages from above each company’s problem list.
 
             ## Downloads
 
