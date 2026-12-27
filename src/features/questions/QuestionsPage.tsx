@@ -153,6 +153,9 @@ export function QuestionsPage() {
           <MagnifyingGlassIcon size={16} aria-hidden="true" />
           <input
             type="search"
+            id="company-search"
+            aria-keyshortcuts="Control+k Meta+k"
+            title="Search companies and sheets (Ctrl+K)"
             aria-label="Search companies and sheets"
             value={search}
             onChange={(event) => setSearch(event.target.value)}

@@ -1,5 +1,5 @@
 import { DitherAvatar } from "../components/DitherAvatar";
-import { Component, lazy, Suspense, type ReactNode } from "react";
+import { Component, useEffect, useRef, lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   BrowserRouter,
@@ -9,6 +9,7 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 import {
   PulseIcon,
@@ -35,7 +36,7 @@ import { getBootstrapStatus, INITIAL_ADMIN_EMAIL } from "../firebase/bootstrap";
 import { navigationForRole, type ShellNavId } from "./navigation";
 import { routeTrail } from "./titleTrail.js";
 import { TitleTrailProvider } from "./TitleTrailProvider";
-import { useRouteTitleTrail } from "./titleTrailContext";
+import { useTitleCrumbs, useRouteTitleTrail } from "./titleTrailContext";
 import { ThemeProvider } from "./ThemeProvider";
 import type { UserRole } from "../types/models";
 
@@ -203,8 +204,63 @@ function RouteView({ label, children }: { label: string; children: ReactNode }) 
 function AppShell() {
   const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const main = useRef<HTMLElement>(null);
+  const fallback = routeTrail(location.pathname);
+  const crumbs = useTitleCrumbs();
+  const title = (crumbs.length > 1 && crumbs[0].label === fallback[0]?.label ? crumbs : fallback)
+    .map((crumb) => crumb.label)
+    .reverse()
+    .join(" - ");
+  useEffect(() => {
+    const original = document.title;
+    if (title) document.title = title + " - IoT Lab Coding Arena";
+    return () => {
+      document.title = original;
+    };
+  }, [title]);
+  useEffect(() => {
+    if (!document.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]')) {
+      main.current?.focus({ preventScroll: true });
+    }
+  }, [location.pathname]);
+  const role = user?.role;
+  useEffect(() => {
+    if (!role) return;
+    function onKey(event: KeyboardEvent) {
+      if (
+        !role ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        event.shiftKey ||
+        document.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]')
+      )
+        return;
+      if (event.altKey && !event.ctrlKey && !event.metaKey) {
+        const item = navigationForRole(role).find((item) => item.shortcut === "Alt+" + event.key);
+        if (item) {
+          event.preventDefault();
+          navigate(item.to);
+        }
+      } else if (
+        !event.altKey &&
+        event.ctrlKey !== event.metaKey &&
+        event.key.toLowerCase() === "k"
+      ) {
+        const search = main.current?.querySelector<HTMLInputElement>("#company-search");
+        if (search) {
+          event.preventDefault();
+          search.focus();
+          search.select();
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate, role]);
   // Fallback crumbs for this route; a page replaces them with its own once its data loads.
-  useRouteTitleTrail(routeTrail(location.pathname));
+  useRouteTitleTrail(fallback);
   const isWorkspaceRoute =
     location.pathname === "/arena" ||
     /^\/(?:week|sheet)\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
@@ -215,6 +271,9 @@ function AppShell() {
 
   return (
     <div className="app-frame">
+      <button className="skip-main" onClick={() => main.current?.focus()}>
+        Skip to main content
+      </button>
       <TooltipProvider>
         <aside className="sidebar" aria-label="Application sidebar">
           <nav className="shell-nav" aria-label="Main navigation">
@@ -237,11 +296,15 @@ function AppShell() {
                         location.pathname.startsWith("/sheet/"));
                     const isActive = isWeeklyRoute || location.pathname === item.to;
                     return (
-                      <Tooltip key={item.id} label={item.label}>
+                      <Tooltip
+                        key={item.id}
+                        label={item.shortcut ? item.label + " - " + item.shortcut : item.label}
+                      >
                         <Link
                           className={`nav-link${isActive ? " active" : ""}`}
                           to={item.to}
                           aria-label={item.label}
+                          aria-keyshortcuts={item.shortcut}
                           aria-current={isActive ? "page" : undefined}
                         >
                           <Icon size={17} aria-hidden="true" />
@@ -290,7 +353,12 @@ function AppShell() {
       </TooltipProvider>
 
       <div className="main-column">
-        <main className={`page-scroll${isWorkspaceRoute ? " page-scroll-workspace" : ""}`}>
+        <main
+          ref={main}
+          tabIndex={-1}
+          aria-label={fallback.at(-1)?.label || "Workspace"}
+          className={`page-scroll${isWorkspaceRoute ? " page-scroll-workspace" : ""}`}
+        >
           <Outlet />
         </main>
       </div>

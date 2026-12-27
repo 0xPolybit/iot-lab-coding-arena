@@ -9,6 +9,7 @@ import packageMetadata from "../../../package.json";
 import { useAuth } from "../../auth/useAuth";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
+import { navigationForRole } from "../../app/navigation";
 import { useTheme, type ThemePreference } from "../../app/themeContext";
 import { userDocument } from "../../firebase/collections";
 import { useCompilerAvailability } from "../../hooks/useCompilerAvailability";
@@ -116,7 +117,16 @@ function SettingsSwitch({
 export function SettingsPage() {
   const { user, signOut } = useAuth();
   const { pushToast } = useToast();
-  const { theme, setTheme, density, setDensity } = useTheme();
+  const {
+    contrast,
+    setContrast,
+    reduceMotion,
+    setReduceMotion,
+    theme,
+    setTheme,
+    density,
+    setDensity,
+  } = useTheme();
   const { preferences, updatePreferences } = useEditorPreferences();
   const [language, setLanguage] = useState(readDefaultLanguage);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -170,6 +180,8 @@ export function SettingsPage() {
 
   function handleReset() {
     setTheme("system");
+    setContrast(false);
+    setReduceMotion(false);
     setDensity("comfortable");
     updatePreferences(DEFAULT_EDITOR_PREFERENCES);
     handleLanguageChange("python");
@@ -228,6 +240,15 @@ export function SettingsPage() {
             <option value="compact">Compact</option>
           </select>
         </SettingsRow>
+      </SettingsSection>
+
+      <SettingsSection id="settings-accessibility-title" title="Accessibility">
+        <SettingsSwitch
+          title="Increase interface contrast"
+          checked={contrast}
+          onChange={setContrast}
+        />
+        <SettingsSwitch title="Reduce motion" checked={reduceMotion} onChange={setReduceMotion} />
       </SettingsSection>
 
       <SettingsSection id="settings-editor-title" title="Editor">
@@ -333,13 +354,29 @@ export function SettingsPage() {
           ))}
       </SettingsSection>
 
-      <SettingsSection id="settings-application-title" title="Application">
+      <SettingsSection id="settings-shortcuts-title" title="Keyboard shortcuts">
+        {navigationForRole(user?.role ?? "guest").map(
+          (item) =>
+            item.shortcut && (
+              <SettingsRow key={item.id} title={item.label}>
+                <kbd>{item.shortcut}</kbd>
+              </SettingsRow>
+            ),
+        )}
+        <SettingsRow title="Search in Problems Bank">
+          <kbd>Ctrl/Cmd + K</kbd>
+        </SettingsRow>
+        <SettingsRow title="Toggle Tab navigation in editor">
+          <kbd>Ctrl + M</kbd>
+        </SettingsRow>
         <SettingsRow title="Run code">
           <kbd>Ctrl/Cmd + Enter</kbd>
         </SettingsRow>
         <SettingsRow title="Submit solution">
           <kbd>Ctrl/Cmd + Shift + Enter</kbd>
         </SettingsRow>
+      </SettingsSection>
+      <SettingsSection id="settings-application-title" title="Application">
         <SettingsRow title="Firebase connection">
           <span className="settings-state" data-ready={connectivityQuery.isSuccess || undefined}>
             {connectivityQuery.isPending

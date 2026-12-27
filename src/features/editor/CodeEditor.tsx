@@ -243,7 +243,7 @@ export function CodeEditor({
   onRun: () => void;
   onSubmit: () => void;
 }) {
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, reduceMotion } = useTheme();
   const editorTheme = resolvedTheme === "dark" ? darkThemeName : lightThemeName;
   const actions = useRef({ onRun, onSubmit });
   actions.current = { onRun, onSubmit };
@@ -277,7 +277,7 @@ export function CodeEditor({
         ariaLabel: "Solution code editor",
         automaticLayout: true,
         bracketPairColorization: { enabled: true },
-        cursorBlinking: "smooth",
+        cursorBlinking: reduceMotion ? "solid" : "smooth",
         hideCursorInOverviewRuler: true,
         guides: { bracketPairs: true, indentation: true },
         fontFamily: '"IBM Plex Mono", monospace',
@@ -290,7 +290,7 @@ export function CodeEditor({
         quickSuggestions: true,
         suggestOnTriggerCharacters: true,
         scrollBeyondLastLine: false,
-        smoothScrolling: true,
+        smoothScrolling: !reduceMotion,
         tabSize: preferences.tabSize,
         wordWrap: preferences.wordWrap ? "on" : "off",
       }}

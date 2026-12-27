@@ -4636,3 +4636,44 @@ label.settings-row {
     transition: none;
   }
 }
+
+.skip-main {
+  position: fixed;
+  top: calc(var(--titlebar-height) + 6px);
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 14px;
+  background: rgb(var(--bench-inverse));
+  color: rgb(var(--bench-on-inverse));
+  border-radius: 6px;
+}
+.skip-main:not(:focus) {
+  clip-path: inset(100%);
+  pointer-events: none;
+}
+.page-scroll:focus-visible {
+  outline: 2px solid rgb(var(--bench-focus));
+  outline-offset: -2px;
+}
+:root[data-contrast="true"] {
+  --bench-copy: 255 255 255;
+  --bench-muted: 242 242 242;
+  --bench-faint: 225 225 225;
+  --bench-line: 150 150 150;
+  --bench-focus: 255 225 100;
+}
+:root[data-theme="light"][data-contrast="true"] {
+  --bench-copy: 0 0 0;
+  --bench-muted: 15 15 15;
+  --bench-faint: 30 30 30;
+  --bench-line: 90 90 90;
+  --bench-focus: 0 50 160;
+}
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

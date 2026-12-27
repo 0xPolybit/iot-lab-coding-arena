@@ -3,6 +3,8 @@ import type { ProgrammingLanguage } from "../../types/models";
 export type DisplayDensity = "comfortable" | "compact";
 
 export const LOCAL_PREFERENCE_KEYS = {
+  contrast: "coding-arena.contrast",
+  reduceMotion: "coding-arena.reduce-motion",
   theme: "coding-arena.theme",
   density: "coding-arena.density",
   editor: "coding-arena.editor-preferences",

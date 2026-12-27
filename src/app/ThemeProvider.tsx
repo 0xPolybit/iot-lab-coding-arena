@@ -20,7 +20,28 @@ function readThemePreference(): ThemePreference {
   }
 }
 
+function useDisplayFlag(key: "contrast" | "reduceMotion") {
+  const [enabled, setEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(LOCAL_PREFERENCE_KEYS[key]) === "true";
+    } catch {
+      return false;
+    }
+  });
+  useLayoutEffect(() => {
+    document.documentElement.dataset[key] = String(enabled);
+    try {
+      localStorage.setItem(LOCAL_PREFERENCE_KEYS[key], String(enabled));
+    } catch {
+      /* Keep the choice for this session. */
+    }
+  }, [enabled, key]);
+  return [enabled, setEnabled] as const;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [contrast, setContrast] = useDisplayFlag("contrast");
+  const [reduceMotion, setReduceMotion] = useDisplayFlag("reduceMotion");
   const [theme, setThemeState] = useState<ThemePreference>(readThemePreference);
   const [density, setDensityState] = useState<DisplayDensity>(readDisplayDensity);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
@@ -61,8 +82,28 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [density]);
 
   const value = useMemo(
-    () => ({ theme, resolvedTheme, setTheme, density, setDensity }),
-    [theme, resolvedTheme, setTheme, density, setDensity],
+    () => ({
+      contrast,
+      setContrast,
+      reduceMotion,
+      setReduceMotion,
+      theme,
+      resolvedTheme,
+      setTheme,
+      density,
+      setDensity,
+    }),
+    [
+      contrast,
+      setContrast,
+      reduceMotion,
+      setReduceMotion,
+      theme,
+      resolvedTheme,
+      setTheme,
+      density,
+      setDensity,
+    ],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

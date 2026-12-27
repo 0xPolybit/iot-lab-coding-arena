@@ -5,6 +5,7 @@ export type ShellNavGroup = "competition" | "admin" | "account";
 
 export interface ShellNavigationItem {
   id: ShellNavId;
+  shortcut?: string;
   to: string;
   label: string;
   group: ShellNavGroup;

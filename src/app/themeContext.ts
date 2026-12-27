@@ -5,6 +5,10 @@ export type ResolvedTheme = Exclude<ThemePreference, "system">;
 export type DisplayDensity = "comfortable" | "compact";
 
 export interface ThemeContextValue {
+  contrast: boolean;
+  setContrast: (enabled: boolean) => void;
+  reduceMotion: boolean;
+  setReduceMotion: (enabled: boolean) => void;
   theme: ThemePreference;
   resolvedTheme: ResolvedTheme;
   setTheme: (theme: ThemePreference) => void;
