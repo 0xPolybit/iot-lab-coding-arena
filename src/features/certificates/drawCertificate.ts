@@ -1,37 +1,63 @@
 import logoUrl from "../../assets/logo.png";
 import type { Certificate } from "./certificates";
 
-export const certificateWidth = 1600;
-export const certificateHeight = 1130;
+const width = 1600;
+const height = 1130;
+/** Two pixels per unit, so the image stays sharp when printed on A4. */
+const scale = 2;
+export const certificateWidth = width * scale;
+export const certificateHeight = height * scale;
 
-const ink = "#1b1b1b";
+const ink = "#1a1a1a";
 const muted = "#5c5c5c";
-const inset = 48;
-const cell = 10;
-const bayer = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
+const margin = 80;
+const columns = 8;
+const rows = 3;
+const tile = width / columns;
+const pixel = tile / 10;
+
+/** Pixel motifs. `x` and `y` count outwards from the centre, so each one is symmetrical. */
+const motifs: ((x: number, y: number) => boolean)[] = [
+  (x, y) => x + y < 4,
+  (x, y) => (x + y) % 2 === 0,
+  (x, y) => x === 0 || y === 0 || x === y,
+  (x, y) => x + y === 4 || x + y === 1 || x + y === 0,
+  (x, y) => x > 1 !== y > 1,
+  (x, y) => Math.max(x, y) % 2 === 1,
+  (x, y) => x >= y,
+  (x, y) => x + y > 1 && x + y < 5,
 ];
 
-const font = (weight: number, size: number) => `${weight} ${size}px "Inter Variable", sans-serif`;
-
-/** A dithered sun on the bottom edge, in the golden-hour gradient from the logo. */
-function drawSun(context: CanvasRenderingContext2D) {
-  const radius = 38;
-  const centre = certificateWidth / 2;
-  const base = certificateHeight - inset;
-  for (let row = 0; row < radius; row += 1) {
-    for (let column = -radius; column < radius; column += 1) {
-      // Mirrored, so both halves match.
-      const x = column < 0 ? -column - 1 : column;
-      const distance = Math.hypot(x + 0.5, row + 0.5) / radius;
-      if (1.35 * (1 - distance) <= (bayer[row % 4][x % 4] + 0.5) / 16) continue;
-      const t = (column + radius) / (2 * radius);
+/** Pixel tiles in the logo's colours and ink. Each sheet and event has its own arrangement. */
+function drawTiles(context: CanvasRenderingContext2D, seedText: string) {
+  let seed = 0;
+  for (const char of seedText) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
+  const step = 1 + 2 * ((seed >> 3) % 4);
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const t = (column + row) / (columns + rows - 2);
       // #2460DA to #F6D365 along the longer hue arc, as --bench-accent does.
-      context.fillStyle = `oklch(${0.53 + 0.35 * t} ${0.19 - 0.055 * t} ${(262 + 189 * t) % 360})`;
-      context.fillRect(centre + column * cell, base - (row + 1) * cell, cell - 1, cell - 1);
+      const colour = `oklch(${0.53 + 0.35 * t} ${0.19 - 0.055 * t} ${(262 + 189 * t) % 360})`;
+      const isInk = (column + row) % 2 === 1;
+      context.fillStyle = "#ec6da0"; // Kept by engines that cannot parse oklch().
+      context.fillStyle = isInk ? ink : colour;
+      context.fillRect(column * tile, row * tile, tile, tile);
+
+      context.fillStyle = "#ec6da0";
+      context.fillStyle = isInk ? colour : ink;
+      const mirrored = Math.min(column, columns - 1 - column);
+      const motif = motifs[(seed + mirrored * step + row * 3) % motifs.length];
+      for (let y = -4; y < 4; y += 1) {
+        for (let x = -4; x < 4; x += 1) {
+          if (!motif(x < 0 ? -x - 1 : x, y < 0 ? -y - 1 : y)) continue;
+          context.fillRect(
+            (column + 0.5) * tile + x * pixel,
+            (row + 0.5) * tile + y * pixel,
+            pixel,
+            pixel,
+          );
+        }
+      }
     }
   }
 }
@@ -39,36 +65,42 @@ function drawSun(context: CanvasRenderingContext2D) {
 export async function drawCertificate(canvas: HTMLCanvasElement, certificate: Certificate) {
   const logo = new Image();
   logo.src = logoUrl;
+  const font = (weight: number, size: number) => `${weight} ${size}px "Inter Variable", sans-serif`;
   const text = Object.values(certificate).join("");
   await Promise.all([
     logo.decode(),
-    ...[400, 600].map((weight) => document.fonts.load(font(weight, 40), text)),
+    ...[400, 550].map((weight) => document.fonts.load(font(weight, 40), text)),
   ]);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("The certificate could not be drawn.");
 
+  context.setTransform(scale, 0, 0, scale, 0, 0);
   context.fillStyle = "#fafafa";
-  context.fillRect(0, 0, certificateWidth, certificateHeight);
-  context.fillStyle = ink;
-  drawSun(context);
-  context.strokeStyle = "#cfcfcf";
-  context.lineWidth = 2;
-  context.strokeRect(inset, inset, certificateWidth - 2 * inset, certificateHeight - 2 * inset);
+  context.fillRect(0, 0, width, height);
+  drawTiles(context, certificate.fileName);
 
-  const centre = certificateWidth / 2;
-  const write = (value: string, y: number, weight: number, size: number, colour: string) => {
+  const write = (
+    value: string,
+    x: number,
+    y: number,
+    weight: number,
+    size: number,
+    colour: string,
+  ) => {
+    // Large type needs tighter tracking.
+    context.letterSpacing = size > 60 ? "-0.03em" : "-0.01em";
     context.font = font(weight, size);
-    const maxWidth = certificateWidth - 2 * (inset + 80);
-    const fitted = Math.min(size, (size * maxWidth) / context.measureText(value).width);
+    const fitted = Math.min(size, (size * (width - 2 * margin)) / context.measureText(value).width);
     context.font = font(weight, fitted);
     context.fillStyle = colour;
-    context.fillText(value, centre, y);
+    context.fillText(value, x, y);
   };
-  context.textAlign = "center";
-  context.drawImage(logo, centre - 44, 122, 88, 88);
-  write("IoT Lab, KIIT", 258, 400, 28, muted);
-  write(certificate.title, 372, 600, 40, ink);
-  write(certificate.name, 486, 600, 88, ink);
-  write(certificate.result, 568, 400, 34, ink);
-  write(certificate.date, 624, 400, 28, muted);
+  context.textAlign = "left";
+  write(certificate.title, margin, 706, 550, 34, ink);
+  write(certificate.name, margin - 5, 830, 550, 112, ink);
+  write(certificate.result, margin, 898, 400, 34, ink);
+  context.drawImage(logo, margin, 1006, 44, 44);
+  write("IoT Lab, KIIT", margin + 60, 1038, 400, 28, ink);
+  context.textAlign = "right";
+  write(certificate.date, width - margin, 1038, 400, 28, muted);
 }

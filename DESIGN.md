@@ -170,7 +170,7 @@ The gradient appears only on:
 1. **Brand mark:** the merged logo, a golden-hour tile with the pixel prompt glyph, in the window title bar, on the sign-in screen and on the loading screen.
 2. **Accepted verdict:** a disc behind the check icon, including the one in the sign-in illustration.
 3. **Rank-one medal:** the disc behind the first-place number.
-4. **Certificate:** the dithered sun on the bottom edge. Certificates are images that leave the app, so they look the same in both themes.
+4. **Certificate:** a band of pixel tiles in flat steps of the gradient, with ink motifs like the one in the logo. Certificates are images that leave the app, so they look the same in both themes.
 
 None of these is interactive. Ordinary buttons never use the gradient.
 
