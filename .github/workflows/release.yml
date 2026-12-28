@@ -128,12 +128,13 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.5.0 highlights
+            ## v0.6.0 highlights
 
-            - Compete in code marathons on the new Events page: solve problems from one company sheet between two dates and follow the live standings. The first is Adobe, from 18 December 2026 to 7 January 2027.
-            - Earn a badge for the most solves in a marathon or for finishing the whole sheet. The leaderboard shows badges once a marathon ends.
-            - Practice with 10 new company sheets: Deloitte, PwC, EY, KPMG, BNY, Citadel, Jane Street, Two Sigma, OpenAI, and Anthropic.
-            - Open matching roadmap.sh roadmaps and hiring pages from above each company’s problem list.
+            - Get a certificate for finishing a company sheet. It opens when you solve the last problem, and stays on the company page.
+            - Get a certificate with your rank and solves for each marathon you took part in, once it ends.
+            - Save a certificate to Downloads as a PNG, or copy it as an image.
+            - Use the keyboard: Alt+1 to Alt+4 switch pages and Ctrl+K searches companies. Settings lists every shortcut.
+            - Turn on higher contrast or reduced motion in Settings, and skip straight to the main content with Tab.
 
             ## Downloads
 
@@ -193,12 +194,13 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.5.0 highlights
+            ## v0.6.0 highlights
 
-            - Compete in code marathons on the new Events page: solve problems from one company sheet between two dates and follow the live standings. The first is Adobe, from 18 December 2026 to 7 January 2027.
-            - Earn a badge for the most solves in a marathon or for finishing the whole sheet. The leaderboard shows badges once a marathon ends.
-            - Practice with 10 new company sheets: Deloitte, PwC, EY, KPMG, BNY, Citadel, Jane Street, Two Sigma, OpenAI, and Anthropic.
-            - Open matching roadmap.sh roadmaps and hiring pages from above each company’s problem list.
+            - Get a certificate for finishing a company sheet. It opens when you solve the last problem, and stays on the company page.
+            - Get a certificate with your rank and solves for each marathon you took part in, once it ends.
+            - Save a certificate to Downloads as a PNG, or copy it as an image.
+            - Use the keyboard: Alt+1 to Alt+4 switch pages and Ctrl+K searches companies. Settings lists every shortcut.
+            - Turn on higher contrast or reduced motion in Settings, and skip straight to the main content with Tab.
 
             ## Downloads
 
