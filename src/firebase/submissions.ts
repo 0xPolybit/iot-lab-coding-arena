@@ -46,7 +46,8 @@ export interface LocalSubmissionInput {
  * Appends an immutable local-judge result and advances its attempt in one
  * Firestore transaction. The client result remains user-reported data.
  */
-export async function recordLocalSubmission(input: LocalSubmissionInput): Promise<string> {
+/** Resolves to true when this submission solved the problem for the first time on this sheet. */
+export async function recordLocalSubmission(input: LocalSubmissionInput): Promise<boolean> {
   if (auth.currentUser?.uid !== input.uid) {
     throw new Error("You can only save a submission for your own account.");
   }
@@ -77,7 +78,7 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
 
   const attemptRef = attemptDocument(input.attemptId);
   const submissionRef = doc(submissionsCollection());
-  await runTransaction(db, async (transaction) => {
+  return runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(attemptRef);
     const attempt: Attempt = snapshot.exists()
       ? snapshot.data()
@@ -174,9 +175,8 @@ export async function recordLocalSubmission(input: LocalSubmissionInput): Promis
         ...nextAttempt,
       });
     }
+    return accepted && attempt.status !== "solved";
   });
-
-  return submissionRef.id;
 }
 
 export async function listMySubmissions(uid: string): Promise<Submission[]> {

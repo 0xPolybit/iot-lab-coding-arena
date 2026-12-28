@@ -3272,6 +3272,24 @@ textarea:focus-visible {
   flex: 0 0 auto;
 }
 
+.certificate-dialog {
+  /* Leaves room for the heading and buttons in a short window. */
+  width: min(760px, 100%, calc((100dvh - 190px) * 1.416));
+  min-width: min(440px, 100%);
+}
+
+.certificate-dialog canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  grid-column: 1 / -1;
+  border-radius: 4px;
+}
+
+.marathon-certificate {
+  margin-left: auto;
+}
+
 .leetcode-dialog-feedback {
   margin-right: auto;
   color: rgb(var(--bench-muted));

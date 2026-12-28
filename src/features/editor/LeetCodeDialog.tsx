@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { CheckIcon, CopyIcon, ArrowSquareOutIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "../../components/ui/Button";
 import { copyTextToClipboard } from "../../lib/clipboard";
+import { handleDialogKeyDown } from "../../lib/dialogKeys";
 
 type CopyState = "idle" | "copied" | "error";
 
@@ -34,30 +35,6 @@ export function LeetCodeDialog({
       if (copyResetRef.current !== null) window.clearTimeout(copyResetRef.current);
     };
   }, []);
-
-  function handleDialogKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
-    event.stopPropagation();
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
-    if (event.key !== "Tab") return;
-
-    const focusable = event.currentTarget.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-    const first = focusable.item(0);
-    const last = focusable.item(focusable.length - 1);
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
 
   async function handleCopy() {
     if (copyResetRef.current !== null) window.clearTimeout(copyResetRef.current);
@@ -104,7 +81,7 @@ export function LeetCodeDialog({
         aria-modal="true"
         aria-labelledby="leetcode-dialog-title"
         aria-describedby="leetcode-dialog-description"
-        onKeyDown={handleDialogKeyDown}
+        onKeyDown={(event) => handleDialogKeyDown(event, onClose)}
       >
         <div className="leetcode-dialog-copy">
           <h2 id="leetcode-dialog-title">Open on LeetCode</h2>

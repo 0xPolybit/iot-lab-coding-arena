@@ -1,10 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowsClockwiseIcon, FlagCheckeredIcon, MedalIcon } from "@phosphor-icons/react";
+import {
+  ArrowsClockwiseIcon,
+  CertificateIcon,
+  FlagCheckeredIcon,
+  MedalIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
+import { Button } from "../../components/ui/Button";
 import { getMarathonStandings } from "../../firebase/events";
+import { CertificateDialog } from "../certificates/CertificateDialog";
+import { marathonCertificate, type Certificate } from "../certificates/certificates";
 import { StudentCell } from "../leaderboard/StudentCell";
 import {
   buildCompanyGroups,
@@ -50,6 +58,7 @@ function MarathonStandings({
   total: number | undefined;
 }) {
   const { user } = useAuth();
+  const [certificate, setCertificate] = useState<Certificate | null>(null);
   const standings = useQuery({
     queryKey: ["leaderboard", "marathon", marathon.id],
     queryFn: () => getMarathonStandings(marathon),
@@ -85,6 +94,22 @@ function MarathonStandings({
             {mine ? solvedLabel(mine) : 0} of {total} solved
           </strong>
           {mine && isMarathonParticipant(mine) && <span>Rank {mine.rank}</span>}
+          {/* The rank is final only once the marathon has ended. */}
+          {user && mine && phase === "ended" && isMarathonParticipant(mine) && (
+            <Button
+              className="marathon-certificate"
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                setCertificate(
+                  marathonCertificate(user.displayName, marathon, mine, participants.length),
+                )
+              }
+            >
+              <CertificateIcon size={15} aria-hidden="true" />
+              View certificate
+            </Button>
+          )}
         </div>
       )}
       {participants.length === 0 ? (
@@ -154,6 +179,9 @@ function MarathonStandings({
             </div>
           ))}
         </div>
+      )}
+      {certificate && (
+        <CertificateDialog certificate={certificate} onClose={() => setCertificate(null)} />
       )}
     </>
   );

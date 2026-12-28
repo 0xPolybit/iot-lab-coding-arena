@@ -39,6 +39,7 @@ import {
   maxAttemptElapsedMs,
   saveAttemptElapsed,
 } from "../../firebase/attempts";
+import { listMyAttempts } from "../../firebase/attempts";
 import { getAttemptDrafts, saveAttemptDrafts } from "../../firebase/drafts";
 import { getAcceptedSolution } from "../../firebase/acceptedSolutions";
 import { maxAttemptDraftLength } from "../../lib/attemptDrafts";
@@ -76,10 +77,13 @@ import {
   encodeFunctionInput,
   starterForQuestion,
 } from "../../lib/functionRunner";
+import { CertificateDialog } from "../certificates/CertificateDialog";
+import { sheetCertificate, sheetCompletedAt, type Certificate } from "../certificates/certificates";
+import { toMillis } from "../events/marathons";
 import { ExecutionPanel } from "./ExecutionPanel";
 import { LeetCodeDialog } from "./LeetCodeDialog";
 import { ProblemStatement } from "./ProblemStatement";
-import { pointsForDifficulty } from "../../data/companyQuestionPacks";
+import { equivalentQuestionSheetIds, pointsForDifficulty } from "../../data/companyQuestionPacks";
 import type {
   AcceptedSolutionSnapshot,
   AttemptDrafts,
@@ -299,6 +303,7 @@ export function WeeklyWorkspace() {
   const [isLeavingQuestion, setIsLeavingQuestion] = useState(false);
   const [result, setResult] = useState<ExecutionResult>(null);
   const [leetcodePrompt, setLeetCodePrompt] = useState<LeetCodePrompt | null>(null);
+  const [certificate, setCertificate] = useState<Certificate | null>(null);
   const [resultsOpen, setResultsOpen] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
@@ -925,7 +930,7 @@ export function WeeklyWorkspace() {
             deterministicAttemptId(user.uid, activeQuestion.weekId, activeQuestion.id);
           const elapsedMs = currentSessionElapsedMs();
           setActiveAttemptId(attemptId);
-          await recordLocalSubmission({
+          const newlySolved = await recordLocalSubmission({
             uid: user.uid,
             attemptId,
             questionId: activeQuestion.id,
@@ -973,6 +978,7 @@ export function WeeklyWorkspace() {
           await queryClient.invalidateQueries({
             queryKey: ["leaderboard"],
           });
+          if (newlySolved) await showCertificateIfSheetComplete(attemptId);
         } catch (error) {
           setRunError(
             error instanceof Error
@@ -1013,6 +1019,34 @@ export function WeeklyWorkspace() {
     },
     onError: (error: Error) => setRunError(error.message),
   });
+
+  /** Opens only for the solve that finished the sheet. The company page keeps the certificate. */
+  async function showCertificateIfSheetComplete(attemptId: string) {
+    if (!user || !activeWeek) return;
+    const attempts = await queryClient
+      .fetchQuery({
+        queryKey: weeklyQuestionKeys.myAttempts(user.uid),
+        queryFn: () => listMyAttempts(user.uid),
+      })
+      .catch(() => []);
+    const completedAt = sheetCompletedAt(
+      activeWeek.id,
+      questions,
+      attempts,
+      equivalentQuestionSheetIds,
+    );
+    const solvedAt = attempts.find(({ id }) => id === attemptId)?.solvedAt;
+    if (completedAt === null || !solvedAt || toMillis(solvedAt) !== completedAt) return;
+    setCertificate(
+      sheetCertificate({
+        name: user.displayName,
+        sheetId: activeWeek.id,
+        sheetTitle: activeWeek.title,
+        questionCount: questions.length,
+        completedAt,
+      }),
+    );
+  }
 
   async function leaveQuestion() {
     if (leavingQuestionRef.current) return;
@@ -1741,7 +1775,10 @@ export function WeeklyWorkspace() {
           </section>
         </div>
       )}
-      {leetcodePrompt && (
+      {certificate && (
+        <CertificateDialog certificate={certificate} onClose={() => setCertificate(null)} />
+      )}
+      {leetcodePrompt && !certificate && (
         <LeetCodeDialog
           key={leetcodePrompt.submissionId}
           slug={leetcodePrompt.slug}

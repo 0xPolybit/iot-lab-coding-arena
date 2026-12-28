@@ -60,7 +60,7 @@ export function marathonDates(marathon: Marathon): string {
   }).formatRange(marathon.startsAt, new Date(marathon.endsAt.getTime() - 1));
 }
 
-function toMillis(value: FirestoreDate): number {
+export function toMillis(value: FirestoreDate): number {
   return value instanceof Date ? value.getTime() : value.toMillis();
 }
 

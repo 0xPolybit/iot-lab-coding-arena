@@ -136,7 +136,7 @@ components:
 
 The Instrument Bench layout: persistent navigation, a stable problem panel, the editor beside it, and execution readings that appear below the editor once there is something to read. The material changes. Dark mode is matte graphite; light mode is matte drafting paper. A single static grain sits over the whole app, so every region reads as one object. Hierarchy comes from tonal steps, hairline borders, type weight and icon shape, never from hue.
 
-The one colour is the golden-hour gradient, a blend from IoT Lab royal blue to golden yellow. It appears in three places only: the identity mark, an accepted verdict and the rank-one medal. Each is either the product's identity or something the student earned, so the colour always means something.
+The one colour is the golden-hour gradient, a blend from IoT Lab royal blue to golden yellow. It appears in four places only: the identity mark, an accepted verdict, the rank-one medal and the certificate. Each is either the product's identity or something the student earned, so the colour always means something.
 
 Inter carries navigation, controls and problem prose. IBM Plex Mono is reserved for code and measured data: identifiers, compiler commands, timings, and input or output. Motion stays brief and respects reduced-motion preferences.
 
@@ -170,6 +170,7 @@ The gradient appears only on:
 1. **Brand mark:** the merged logo, a golden-hour tile with the pixel prompt glyph, in the window title bar, on the sign-in screen and on the loading screen.
 2. **Accepted verdict:** a disc behind the check icon, including the one in the sign-in illustration.
 3. **Rank-one medal:** the disc behind the first-place number.
+4. **Certificate:** the dithered sun on the bottom edge. Certificates are images that leave the app, so they look the same in both themes.
 
 None of these is interactive. Ordinary buttons never use the gradient.
 
@@ -295,7 +296,7 @@ Filters are segmented controls without counts or dividers.
 ### Do
 
 - **Do** pair every state with a shape and a plain word.
-- **Do** keep primary actions inverse neutral, and reserve the gradient for the three placements above.
+- **Do** keep primary actions inverse neutral, and reserve the gradient for the four placements above.
 - **Do** keep focus rings neutral and high-contrast in both themes.
 - **Do** keep faint text only on canvas through active.
 - **Do** reserve IBM Plex Mono for code, identifiers, commands, timings, and aligned measurements.
@@ -304,7 +305,7 @@ Filters are segmented controls without counts or dividers.
 ### Don't
 
 - **Don't** add hue to the interface. The accent gradient, company logos and profile photos are the only exceptions.
-- **Don't** use the gradient on buttons, borders, text or backgrounds beyond the three placements.
+- **Don't** use the gradient on buttons, borders, text or backgrounds beyond the four placements.
 - **Don't** set explanatory prose in the mono face.
 - **Don't** communicate compile, run or judge state through colour or motion alone.
 - **Don't** add ambient shadows, gloss or glass effects to ordinary containers.

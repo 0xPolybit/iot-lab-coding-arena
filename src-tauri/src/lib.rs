@@ -14,6 +14,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             auth::loopback::auth_start_google_login,
             commands::cancel_run,
+            commands::certificate::save_certificate,
             commands::detect_languages,
             commands::get_language_versions,
             commands::judge_submission,

@@ -3,6 +3,7 @@ import {
   ArrowLeftIcon,
   ArrowsClockwiseIcon,
   BuildingsIcon,
+  CertificateIcon,
   CheckCircleIcon,
   CheckIcon,
   CircleHalfIcon,
@@ -19,6 +20,8 @@ import { Button } from "../../components/ui/Button";
 import { DifficultyDots } from "../../components/ui/DifficultyDots";
 import type { Attempt, CompanySheet, FirestoreDate, Question } from "../../types/models";
 import { equivalentQuestionSheetIds } from "../../data/companyQuestionPacks";
+import { CertificateDialog } from "../certificates/CertificateDialog";
+import { sheetCertificate, sheetCompletedAt, type Certificate } from "../certificates/certificates";
 import { buildCompanyGroups, companyPath, resolveCompanyPage } from "./companyBank.js";
 import { CompanyLinks } from "./CompanyLinks";
 import { CompanyResultMark, SheetSkeleton } from "./QuestionsBankParts";
@@ -96,6 +99,7 @@ export function CompanyQuestionsPage() {
   const { companySlug } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [certificate, setCertificate] = useState<Certificate | null>(null);
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -126,6 +130,11 @@ export function CompanyQuestionsPage() {
         ]),
       ),
     [attempts, now, questions, selectedSheet?.id],
+  );
+  const completedAt = useMemo(
+    () =>
+      sheetCompletedAt(selectedSheet?.id ?? "", questions, attempts, equivalentQuestionSheetIds),
+    [attempts, questions, selectedSheet?.id],
   );
   const solvedCount = [...questionProgress.values()].filter(
     (item) => item.status === "solved",
@@ -169,14 +178,34 @@ export function CompanyQuestionsPage() {
           <>
             <CompanyResultMark company={group.company} logoUrl={group.logoUrl} />
             <h1>{selectedSheet.title}</h1>
-            <Button
-              className="page-action"
-              disabled={!attemptsQuery.isSuccess || unsolvedQuestions.length === 0}
-              onClick={pickRandomProblem}
-            >
-              <ShuffleIcon size={15} aria-hidden="true" />
-              Pick a problem
-            </Button>
+            {user && completedAt !== null ? (
+              <Button
+                className="page-action"
+                onClick={() =>
+                  setCertificate(
+                    sheetCertificate({
+                      name: user.displayName,
+                      sheetId: selectedSheet.id,
+                      sheetTitle: selectedSheet.title,
+                      questionCount: questions.length,
+                      completedAt,
+                    }),
+                  )
+                }
+              >
+                <CertificateIcon size={15} aria-hidden="true" />
+                View certificate
+              </Button>
+            ) : (
+              <Button
+                className="page-action"
+                disabled={!attemptsQuery.isSuccess || unsolvedQuestions.length === 0}
+                onClick={pickRandomProblem}
+              >
+                <ShuffleIcon size={15} aria-hidden="true" />
+                Pick a problem
+              </Button>
+            )}
           </>
         )}
         <button
@@ -351,6 +380,9 @@ export function CompanyQuestionsPage() {
             </div>
           )}
         </>
+      )}
+      {certificate && (
+        <CertificateDialog certificate={certificate} onClose={() => setCertificate(null)} />
       )}
     </div>
   );

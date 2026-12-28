@@ -1,3 +1,5 @@
+pub mod certificate;
+
 use crate::judge::{JudgeRequest, JudgeResponse, LocalJudge};
 use crate::runner::{
     detect_languages as detect, get_language_versions as versions, validate_source_and_input,
