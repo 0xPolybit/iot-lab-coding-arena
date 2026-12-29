@@ -5,21 +5,17 @@ import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowCircleUpIcon,
-  WarningCircleIcon,
-  CheckCircleIcon,
+  DownloadSimpleIcon,
   GithubLogoIcon,
   InfoIcon,
   LinkedinLogoIcon,
-  CircleNotchIcon,
   XIcon,
   type Icon,
 } from "@phosphor-icons/react";
 import packageMetadata from "../../../package.json";
-import { getLatestReleaseVersion } from "../../firebase/release";
-import { isUpdateAvailable } from "../../lib/appVersion";
+import { desktopDownloads } from "../../lib/desktopDownloads";
 import { BrandLogo } from "../BrandLogo";
-import { Button } from "../ui/Button";
+import { Button, ButtonAnchor } from "../ui/Button";
 import "./AboutDialog.css";
 
 // productName in src-tauri/tauri.conf.json.
@@ -43,64 +39,8 @@ const CREDITS: Credit[] = [
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-interface RuntimeInfo {
-  appVersion: string;
-}
-
-type UpdateCheck =
-  | { state: "checking" }
-  | { state: "current"; latest: string }
-  | { state: "available"; latest: string; running: string }
-  | { state: "unavailable" };
-
-async function loadRuntimeInfo(): Promise<RuntimeInfo> {
-  return { appVersion: isTauri() ? await getVersion() : packageMetadata.version };
-}
-
-function resolveUpdateCheck(
-  runningVersion: string | undefined,
-  runtimeFailed: boolean,
-  release: { data: string | undefined; isError: boolean; isFetching: boolean },
-): UpdateCheck {
-  if (runtimeFailed) return { state: "unavailable" };
-  if (!runningVersion || release.isFetching) return { state: "checking" };
-  // A failed refresh reports an error even when an older version is still cached.
-  if (release.isError || release.data === undefined) return { state: "unavailable" };
-  const newer = isUpdateAvailable(runningVersion, release.data);
-  if (newer === null) return { state: "unavailable" };
-  const latest = release.data;
-  return newer
-    ? { state: "available", latest, running: runningVersion }
-    : { state: "current", latest };
-}
-
-function statusCopy(check: UpdateCheck): { Icon: Icon; title: string; detail: string } {
-  switch (check.state) {
-    case "checking":
-      return {
-        Icon: CircleNotchIcon,
-        title: "Checking for updates…",
-        detail: "Comparing with the latest published version.",
-      };
-    case "current":
-      return {
-        Icon: CheckCircleIcon,
-        title: "You are on the latest version.",
-        detail: `Latest published version: ${check.latest}.`,
-      };
-    case "available":
-      return {
-        Icon: ArrowCircleUpIcon,
-        title: `Version ${check.latest} is available.`,
-        detail: `You are running ${check.running}.`,
-      };
-    case "unavailable":
-      return {
-        Icon: WarningCircleIcon,
-        title: "Could not check for updates.",
-        detail: "Check your connection and try again.",
-      };
-  }
+async function loadAppVersion(): Promise<string> {
+  return isTauri() ? getVersion() : packageMetadata.version;
 }
 
 // Keeps Tab and Shift+Tab inside the dialog while it is open.
@@ -159,18 +99,10 @@ export function AboutDialog() {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const runtimeQuery = useQuery({
-    queryKey: ["about-runtime-info"],
-    queryFn: loadRuntimeInfo,
+    queryKey: ["about-app-version"],
+    queryFn: loadAppVersion,
     enabled: open,
     staleTime: Number.POSITIVE_INFINITY,
-    retry: false,
-  });
-
-  const releaseQuery = useQuery({
-    queryKey: ["about-latest-release"],
-    queryFn: getLatestReleaseVersion,
-    enabled: open,
-    staleTime: 10 * 60_000,
     retry: false,
   });
 
@@ -197,10 +129,6 @@ export function AboutDialog() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open, closeDialog]);
 
-  const runtime = runtimeQuery.data;
-  const check = resolveUpdateCheck(runtime?.appVersion, runtimeQuery.isError, releaseQuery);
-  const status = statusCopy(check);
-  const StatusIcon = status.Icon;
   const loadingLabel = runtimeQuery.isError ? "Unknown" : "Loading…";
 
   return (
@@ -244,7 +172,7 @@ export function AboutDialog() {
                   <h2 id="about-dialog-title">{APP_NAME}</h2>
                   <p className="about-version">
                     Version{" "}
-                    <span className="about-selectable">{runtime?.appVersion ?? loadingLabel}</span>
+                    <span className="about-selectable">{runtimeQuery.data ?? loadingLabel}</span>
                   </p>
                 </div>
                 <Button
@@ -261,38 +189,27 @@ export function AboutDialog() {
                 </Button>
               </header>
 
-              <div
-                className="about-status"
-                data-state={check.state}
-                role="status"
-                aria-live="polite"
-              >
-                <span className="about-status-icon" aria-hidden="true">
-                  <StatusIcon
-                    size={16}
-                    className={check.state === "checking" ? "about-spin" : undefined}
-                  />
-                </span>
-                <div className="about-status-copy">
-                  <strong>{status.title}</strong>
-                  <span>{status.detail}</span>
-                </div>
-                {check.state === "unavailable" && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="about-retry"
-                    onClick={() => void releaseQuery.refetch()}
-                  >
-                    Try again
-                  </Button>
-                )}
-              </div>
-
               <p id="about-dialog-description" className="about-description">
                 {DESCRIPTION}
               </p>
+
+              <div>
+                <ButtonAnchor
+                  variant="primary"
+                  size="sm"
+                  href={desktopDownloads}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => {
+                    if (!isTauri()) return;
+                    event.preventDefault();
+                    void openUrl(desktopDownloads);
+                  }}
+                >
+                  <DownloadSimpleIcon size={15} aria-hidden="true" />
+                  Download app
+                </ButtonAnchor>
+              </div>
 
               <section className="about-credits" aria-labelledby="about-credits-title">
                 <h3 id="about-credits-title" className="about-section-title">

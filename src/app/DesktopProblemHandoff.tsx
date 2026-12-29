@@ -1,11 +1,10 @@
 import { Link, type LinkProps, useLocation } from "react-router-dom";
 import { CodeIcon } from "@phosphor-icons/react";
 import { ButtonAnchor } from "../components/ui/Button";
+import { desktopDownloads } from "../lib/desktopDownloads";
 import { desktopProblemUrl } from "./desktopProblemUrl";
 
 import { requestDesktopProblem } from "./useDesktopProblemNavigation";
-
-const desktopDownloads = "https://github.com/0xPolybit/iot-lab-coding-arena/releases/latest";
 
 export function ProblemLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { to: string }) {
   return (
