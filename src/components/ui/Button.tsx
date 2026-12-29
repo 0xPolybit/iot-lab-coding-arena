@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes } from "react";
 import { cn } from "../../lib/utils";
 
 const buttonStyles = cva(
@@ -35,3 +35,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = "Button";
+
+export function ButtonAnchor({
+  className,
+  variant,
+  size,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> & VariantProps<typeof buttonStyles>) {
+  return <a className={cn(buttonStyles({ variant, size }), className)} {...props} />;
+}

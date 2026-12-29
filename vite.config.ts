@@ -1,7 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === "pages" ? "/iot-lab-coding-arena/" : "/",
   plugins: [react()],
   clearScreen: false,
   server: {
@@ -10,4 +11,4 @@ export default defineConfig({
     strictPort: true,
     watch: { ignored: ["**/node_modules/**", "**/src-tauri/target/**"] },
   },
-});
+}));

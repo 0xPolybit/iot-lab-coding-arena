@@ -39,7 +39,7 @@ const roleTone: Record<UserRole, "quiet" | "default" | "strong"> = {
 };
 
 function platformName(): string {
-  if (!isTauri()) return "Browser preview";
+  if (!isTauri()) return "Web app";
   const agent = navigator.userAgent.toLowerCase();
   if (agent.includes("windows")) return "Windows";
   if (agent.includes("mac os") || agent.includes("macintosh")) return "macOS";

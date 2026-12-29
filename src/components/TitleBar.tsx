@@ -7,8 +7,6 @@ import { BrandLogo } from "./BrandLogo";
 
 const APP_NAME = "IoT Lab Coding Arena";
 
-// The native frame is off in tauri.conf.json, so this strip replaces it. In a plain browser
-// there is no window to control, so nothing is rendered there.
 function isDesktopShell(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
@@ -38,16 +36,17 @@ export function TitleBar() {
     };
   }, [desktop]);
 
-  if (!desktop) return null;
-
-  const appWindow = getCurrentWindow();
+  const appWindow = desktop ? getCurrentWindow() : null;
   const lastIndex = crumbs.length - 1;
 
   return (
     <header className="titlebar">
       {/* Drag regions hold the brand and the empty space. The crumbs sit outside them so their
           links receive clicks instead of starting a window drag. */}
-      <div className="titlebar-drag titlebar-brand" data-tauri-drag-region="deep">
+      <div
+        className="titlebar-drag titlebar-brand"
+        data-tauri-drag-region={desktop ? "deep" : undefined}
+      >
         <span className="titlebar-mark" aria-hidden="true">
           <BrandLogo />
         </span>
@@ -90,42 +89,44 @@ export function TitleBar() {
       )}
       <div
         className="titlebar-drag titlebar-filler"
-        data-tauri-drag-region="deep"
+        data-tauri-drag-region={desktop ? "deep" : undefined}
         aria-hidden="true"
       />
-      <div className="titlebar-controls">
-        <button
-          type="button"
-          className="titlebar-button"
-          aria-label="Minimize window"
-          title="Minimize"
-          onClick={() => void appWindow.minimize()}
-        >
-          <MinusIcon size={14} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="titlebar-button"
-          aria-label={maximized ? "Restore window" : "Maximize window"}
-          title={maximized ? "Restore" : "Maximize"}
-          onClick={() => void appWindow.toggleMaximize()}
-        >
-          {maximized ? (
-            <CopyIcon size={13} aria-hidden="true" />
-          ) : (
-            <SquareIcon size={12} aria-hidden="true" />
-          )}
-        </button>
-        <button
-          type="button"
-          className="titlebar-button titlebar-close"
-          aria-label="Close window"
-          title="Close"
-          onClick={() => void appWindow.close()}
-        >
-          <XIcon size={15} aria-hidden="true" />
-        </button>
-      </div>
+      {appWindow && (
+        <div className="titlebar-controls">
+          <button
+            type="button"
+            className="titlebar-button"
+            aria-label="Minimize window"
+            title="Minimize"
+            onClick={() => void appWindow.minimize()}
+          >
+            <MinusIcon size={14} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="titlebar-button"
+            aria-label={maximized ? "Restore window" : "Maximize window"}
+            title={maximized ? "Restore" : "Maximize"}
+            onClick={() => void appWindow.toggleMaximize()}
+          >
+            {maximized ? (
+              <CopyIcon size={13} aria-hidden="true" />
+            ) : (
+              <SquareIcon size={12} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            className="titlebar-button titlebar-close"
+            aria-label="Close window"
+            title="Close"
+            onClick={() => void appWindow.close()}
+          >
+            <XIcon size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

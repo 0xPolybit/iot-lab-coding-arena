@@ -1,8 +1,12 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { DesktopProblemHandoff } from "./DesktopProblemHandoff";
+import { useDesktopProblemNavigation } from "./useDesktopProblemNavigation";
 import { DitherAvatar } from "../components/DitherAvatar";
 import { Component, useEffect, useRef, lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   BrowserRouter,
+  HashRouter,
   Link,
   Navigate,
   Outlet,
@@ -40,11 +44,15 @@ import { useTitleCrumbs, useRouteTitleTrail } from "./titleTrailContext";
 import { ThemeProvider } from "./ThemeProvider";
 import type { UserRole } from "../types/models";
 
-const WeeklyWorkspace = lazy(() =>
-  import("../features/editor/WeeklyWorkspace").then((module) => ({
-    default: module.WeeklyWorkspace,
-  })),
-);
+const desktop = import.meta.env.MODE !== "pages" && isTauri();
+const WeeklyWorkspace =
+  import.meta.env.MODE === "pages"
+    ? () => null
+    : lazy(() =>
+        import("../features/editor/WeeklyWorkspace").then((module) => ({
+          default: module.WeeklyWorkspace,
+        })),
+      );
 const QuestionsPage = lazy(() =>
   import("../features/questions/QuestionsPage").then((module) => ({
     default: module.QuestionsPage,
@@ -262,8 +270,9 @@ function AppShell() {
   // Fallback crumbs for this route; a page replaces them with its own once its data loads.
   useRouteTitleTrail(fallback);
   const isWorkspaceRoute =
-    location.pathname === "/arena" ||
-    /^\/(?:week|sheet)\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname);
+    desktop &&
+    (location.pathname === "/arena" ||
+      /^\/(?:week|sheet)\/[^/]+\/question\/[^/]+\/?$/.test(location.pathname));
   if (!user) return <Navigate to="/signin" replace />;
 
   const navigation = navigationForRole(user.role);
@@ -429,12 +438,16 @@ function AuthenticatedApp() {
     enabled: bootstrapCandidate,
   });
 
+  useDesktopProblemNavigation(
+    !loading && !!user && (!bootstrapCandidate || bootstrapQuery.data?.initialized === true),
+  );
+
   if (loading) return <SessionLoadingScreen />;
   if (!user) {
     return (
       <Routes>
         <Route path="signin" element={<SignInPage />} />
-        <Route path="*" element={<Navigate to="/signin" replace />} />
+        <Route path="*" element={<SignInPage />} />
       </Routes>
     );
   }
@@ -525,7 +538,7 @@ function AuthenticatedApp() {
             path="arena"
             element={
               <RouteView label="Coding workspace">
-                <WeeklyWorkspace />
+                {desktop ? <WeeklyWorkspace /> : <Navigate to="/questions" replace />}
               </RouteView>
             }
           />
@@ -533,7 +546,7 @@ function AuthenticatedApp() {
             path="sheet/:sheetId/question/:questionId"
             element={
               <RouteView label="Problem workspace">
-                <WeeklyWorkspace />
+                {desktop ? <WeeklyWorkspace /> : <DesktopProblemHandoff />}
               </RouteView>
             }
           />
@@ -541,7 +554,7 @@ function AuthenticatedApp() {
             path="week/:weekId/question/:questionId"
             element={
               <RouteView label="Problem workspace">
-                <WeeklyWorkspace />
+                {desktop ? <WeeklyWorkspace /> : <DesktopProblemHandoff />}
               </RouteView>
             }
           />
@@ -555,6 +568,8 @@ function AuthenticatedApp() {
   );
 }
 
+const Router = desktop ? BrowserRouter : HashRouter;
+
 export function App() {
   return (
     <AppErrorBoundary>
@@ -563,10 +578,10 @@ export function App() {
           <ThemeProvider>
             <ToastProvider>
               <TitleTrailProvider>
-                <BrowserRouter>
+                <Router>
                   <TitleBar />
                   <AuthenticatedApp />
-                </BrowserRouter>
+                </Router>
               </TitleTrailProvider>
             </ToastProvider>
           </ThemeProvider>

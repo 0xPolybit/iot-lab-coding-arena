@@ -128,13 +128,7 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.6.0 highlights
-
-            - Get a certificate for finishing a company sheet. It opens when you solve the last problem, and stays on the company page.
-            - Get a certificate with your rank and solves for each marathon you took part in, once it ends.
-            - Save a certificate to Downloads as a PNG, or copy it as an image.
-            - Use the keyboard: Alt+1 to Alt+4 switch pages and Ctrl+K searches companies. Settings lists every shortcut.
-            - Turn on higher contrast or reduced motion in Settings, and skip straight to the main content with Tab.
+            Browse the Problems Bank, events and standings on the [Coding Arena website](https://0xpolybit.github.io/iot-lab-coding-arena/). Problem links now open the exact problem in the installed desktop app. Run the Linux AppImage once before opening a link.
 
             ## Downloads
 
@@ -194,13 +188,7 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            ## v0.6.0 highlights
-
-            - Get a certificate for finishing a company sheet. It opens when you solve the last problem, and stays on the company page.
-            - Get a certificate with your rank and solves for each marathon you took part in, once it ends.
-            - Save a certificate to Downloads as a PNG, or copy it as an image.
-            - Use the keyboard: Alt+1 to Alt+4 switch pages and Ctrl+K searches companies. Settings lists every shortcut.
-            - Turn on higher contrast or reduced motion in Settings, and skip straight to the main content with Tab.
+            Browse the Problems Bank, events and standings on the [Coding Arena website](https://0xpolybit.github.io/iot-lab-coding-arena/). Problem links now open the exact problem in the installed desktop app. Run the Linux AppImage once before opening a link.
 
             ## Downloads
 

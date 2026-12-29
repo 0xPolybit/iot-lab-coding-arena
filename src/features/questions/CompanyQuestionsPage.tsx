@@ -1,3 +1,5 @@
+import { ProblemLink } from "../../app/DesktopProblemHandoff";
+import { requestDesktopProblem } from "../../app/useDesktopProblemNavigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeftIcon,
@@ -151,9 +153,9 @@ export function CompanyQuestionsPage() {
   function pickRandomProblem() {
     if (!attemptsQuery.isSuccess || unsolvedQuestions.length === 0 || !selectedSheet) return;
     const question = unsolvedQuestions[Math.floor(Math.random() * unsolvedQuestions.length)];
-    navigate(
-      `/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`,
-    );
+    const path = `/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`;
+    requestDesktopProblem(path);
+    void navigate(path);
   }
 
   async function refresh() {
@@ -354,7 +356,7 @@ export function CompanyQuestionsPage() {
                   ? progressIcons[progress.status]
                   : CircleIcon;
                 return (
-                  <Link
+                  <ProblemLink
                     className="problem-row"
                     data-status={attemptsQuery.isSuccess ? progress.status : "unknown"}
                     to={`/sheet/${encodeURIComponent(selectedSheet.id)}/question/${encodeURIComponent(question.id)}`}
@@ -374,7 +376,7 @@ export function CompanyQuestionsPage() {
                     </span>
                     <span>{elapsedLabel(progress.elapsedMs)}</span>
                     <span>{question.points > 0 ? question.points : "—"}</span>
-                  </Link>
+                  </ProblemLink>
                 );
               })}
             </div>

@@ -1,8 +1,9 @@
+import { ProblemLink } from "../../app/DesktopProblemHandoff";
 import { DitherAvatar } from "../../components/DitherAvatar";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PulseIcon, SignOutIcon } from "@phosphor-icons/react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { useToast } from "../../components/toastContext";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
@@ -269,11 +270,11 @@ export function ProfilePage() {
                 return (
                   <li key={solve.key}>
                     <div className="history-problem">
-                      <Link
+                      <ProblemLink
                         to={`/sheet/${encodeURIComponent(solve.weekId)}/question/${encodeURIComponent(solve.questionId)}`}
                       >
                         {question?.title ?? solve.questionId}
-                      </Link>
+                      </ProblemLink>
                       <span>{question?.company ?? solve.weekId}</span>
                     </div>
                     <span className="history-time">{formatElapsed(solve.elapsedMs)}</span>

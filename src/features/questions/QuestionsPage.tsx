@@ -1,3 +1,4 @@
+import { ProblemLink } from "../../app/DesktopProblemHandoff";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRightIcon,
@@ -184,7 +185,7 @@ export function QuestionsPage() {
       {sheetsQuery.isPending && <SheetSkeleton label="Loading the Problems Bank" />}
 
       {resumeAttempt && resumeQuestion && (
-        <Link
+        <ProblemLink
           className="bank-resume"
           to={`/sheet/${encodeURIComponent(resumeAttempt.weekId)}/question/${encodeURIComponent(resumeAttempt.questionId)}`}
         >
@@ -199,20 +200,20 @@ export function QuestionsPage() {
             Resume
             <ArrowRightIcon size={14} aria-hidden="true" />
           </span>
-        </Link>
+        </ProblemLink>
       )}
 
       {bookmarkedProblems.length > 0 && (
         <ul className="bank-saved" aria-label="Saved problems">
           {bookmarkedProblems.map((question) => (
             <li key={`${question.sheetId}/${question.id}`}>
-              <Link
+              <ProblemLink
                 to={`/sheet/${encodeURIComponent(question.sheetId)}/question/${encodeURIComponent(question.id)}`}
                 title={`Saved problem from ${question.company}`}
               >
                 <BookmarkSimpleIcon size={14} weight="fill" aria-hidden="true" />
                 {question.title}
-              </Link>
+              </ProblemLink>
             </li>
           ))}
         </ul>
