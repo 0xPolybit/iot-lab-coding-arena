@@ -128,7 +128,7 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            Browse the Problems Bank, events and standings on the [Coding Arena website](https://0xpolybit.github.io/iot-lab-coding-arena/). Problem links now open the exact problem in the installed desktop app. Run the Linux AppImage once before opening a link.
+            Open the Info dialog and select **Download app** to find the latest installers. The dialog still shows the version you’re running.
 
             ## Downloads
 
@@ -188,7 +188,7 @@ jobs:
           tagName: ${{ needs.prepare.outputs.release_tag }}
           releaseName: IoT Lab Coding Arena ${{ needs.prepare.outputs.release_tag }}
           releaseBody: |
-            Browse the Problems Bank, events and standings on the [Coding Arena website](https://0xpolybit.github.io/iot-lab-coding-arena/). Problem links now open the exact problem in the installed desktop app. Run the Linux AppImage once before opening a link.
+            Open the Info dialog and select **Download app** to find the latest installers. The dialog still shows the version you’re running.
 
             ## Downloads
 

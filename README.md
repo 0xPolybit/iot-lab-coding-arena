@@ -1,6 +1,6 @@
 # IoT Lab Coding Arena
 
-IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview problems from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.7.0.
+IoT Lab Coding Arena is a Tauri desktop app for KIIT students to practice interview problems from company-specific sheets. It combines a Monaco coding workspace with local compilation and judging, Firestore-backed attempts, and standings derived from saved scores and elapsed coding time. The current release is v0.7.1. Open the Info dialog and select **Download app** to find the latest installers.
 
 ## Web app
 
@@ -194,7 +194,7 @@ Build on Windows using the MSVC Rust target, Microsoft C++ Build Tools, and WebV
     pnpm install --frozen-lockfile
     pnpm tauri:build
 
-The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.7.0 WiX/MSI package uses the numeric Windows installer version 0.7.0.0. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
+The current Tauri configuration requests all supported bundle targets. Windows installers appear under src-tauri/target/release/bundle/msi/ and src-tauri/target/release/bundle/nsis/ when the corresponding bundlers complete. The v0.7.1 WiX/MSI package uses the numeric Windows installer version 0.7.1.0. MSI requires VBScript enabled on Windows. Release binaries are unsigned unless a signing identity and signing process are configured; this repository does not contain signing credentials.
 
 The release workflow publishes Windows x64 installers and Linux x64 packages through the GitHub release workflow. It retains the function-style company problem execution introduced in v0.3.0 for Python, JavaScript, Java, C++, and Rust, along with local runner limits for test counts, input size, output size, and execution time. Release builds receive the existing Firebase web configuration through GitHub Actions secrets; those values are embedded in the client bundle and are not Firebase Admin credentials.
 
